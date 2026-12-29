@@ -28,8 +28,11 @@ object Real {
     fun ways(l: String) = runBlocking { repo.nav.ways(l, now).map { it.toward to it.calls } }
     fun runs(l: String) = runBlocking { repo.runs(l) }
     fun vehicles(l: String) = runBlocking { repo.vehicles(l) }
+    private fun trip(a: Place, b: Place): Found { val at = Times.day(now).plusDays(1).atTime(9, 0).atZone(PARIS).toInstant().toEpochMilli(); return runBlocking { runCatching { repo.plan(a, b, Wishes(at = at)) }.getOrElse { println(it); throw it } } }
     /** Un trajet du lendemain matin : à toute heure du jour ou de la nuit, il a des trains à montrer. */
-    val found by lazy { val at = Times.day(now).plusDays(1).atTime(9, 0).atZone(PARIS).toInstant().toEpochMilli(); runBlocking { runCatching { repo.plan(houilles, nation, Wishes(at = at)) }.getOrElse { println(it); throw it } } }
+    val found by lazy { trip(houilles, nation) }
+    /** Le même, porte à porte, pour les écrans qui montrent la marche. */
+    val door by lazy { trip(Place("Mairie de Houilles", "Houilles", 48.92270, 2.18870, Kind.POI), Place("Place de la Nation", "Paris", 48.84840, 2.39590, Kind.ADDRESS)) }
     /** Un moment avant ce départ. */
     val then by lazy { found.options.first().first.start - 9 * 60_000 }
 }

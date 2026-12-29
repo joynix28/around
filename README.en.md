@@ -30,7 +30,7 @@ Eight families (trip, countdown, departures, station screen, one line, traffic, 
 
 - **Simple mode**: large text, strong contrast, essentials only. Text goes up to 175%, on top of the phone's own setting.
 - **Wheelchair**: accessible trips, and broken lifts reported.
-- **Search that understands**: “mureau”, “chatlet” or “bone nouvelle” find the right stop, even offline.
+- **Search that understands**: “houiles”, “chatlet” or “bone nouvelle” find the right stop, even offline.
 - **Optional assistant**: “I need to be at Nation at 9 tomorrow, no bus”. It understands the sentence; times always come from the transport services, never from the AI.
 - Light, dark or black theme, your wallpaper's colours, French and English.
 
@@ -39,20 +39,33 @@ Eight families (trip, countdown, departures, station screen, one line, traffic, 
 Idfmium has no server. Your phone talks directly to the transport services, with your personal key.
 
 1. Create a free account on [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr) (in French).
-2. In your account, open **Mes jetons d'authentification**, then generate a token.
+2. In your account, open **[Mes jetons d'authentification](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification)**, then generate a token. Copy it at once: the site shows it only once.
 3. Paste it into the app, when you first open it or in **More, Access keys**. It is checked at once.
 
-| Key | What it brings | |
-|---|---|---|
-| [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr) | Live times, trips, traffic, vehicles | **Required** |
-| [SNCF](https://numerique.sncf.com/startup/api/token-developpeur/) | Trains in the rest of France, when Transitous finds nothing | Optional |
-| [Gemini](https://aistudio.google.com/apikey) | The assistant and search with Google Maps | Optional |
+### Every key, and where to get it
 
-Keys are encrypted by the phone and only go to the service they belong to. The APK published here contains none: the automatic build checks this before every release.
+| Key | What it brings | Price | Where |
+|---|---|---|---|
+| **Île-de-France Mobilités** | Live times, trips, traffic, vehicles | Free | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) · **required** |
+| SNCF | Trains in the rest of France, when the open service finds nothing | Free | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/) |
+| Groq | The assistant, the fastest one | Free, daily limit | [console.groq.com](https://console.groq.com/keys) |
+| Google Gemini | The assistant, and search with Google Maps | Free, daily limit | [aistudio.google.com](https://aistudio.google.com/apikey) |
+| OpenRouter | The assistant, through several companies' free models | Free, daily limit | [openrouter.ai](https://openrouter.ai/settings/keys) |
+| Cerebras | The assistant, very fast too | Free trial, then paid | [cloud.cerebras.ai](https://cloud.cerebras.ai) |
+| Mistral | The assistant | Paid | [console.mistral.ai](https://console.mistral.ai/api-keys) |
+| OpenAI | The assistant | Paid | [platform.openai.com](https://platform.openai.com/api-keys) |
+| Anthropic Claude | The assistant | Paid | [platform.claude.com](https://platform.claude.com/settings/keys) |
+| xAI Grok | The assistant | Paid | [console.x.ai](https://console.x.ai) |
+| DeepSeek | The assistant | Paid | [platform.deepseek.com](https://platform.deepseek.com/api_keys) |
+| Another service | The assistant, through any OpenAI-compatible service, even your own | | Its address and key |
+
+Only one is required. You can add several, even several for the same service: when one is refused, used up or too slow, the next one takes over by itself. At Groq and Google, keys from the same account share one limit: one key at two different services helps more than two keys at the same one.
+
+Paste a message or a file that holds all your keys: the app recognises them, files them and tries them. They are encrypted on the phone and each is only sent to the service it belongs to. The APK published here contains none: the automatic build checks this before every release.
 
 ## Install
 
-Take the APK from [Releases](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone. Android 9 or later. Every version is opened on simulated phones, from Android 9 to Android 17, before it is published.
+Take the APK from [Releases](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone. Android 9 or later. A robot also opens every version on simulated phones, from Android 9 to Android 17.
 
 ## Good to know
 
@@ -73,18 +86,6 @@ You need JDK 21 and the Android SDK.
 ```sh
 ./gradlew :app:assembleRelease
 ```
-
-To make yourself a version with your keys already inside, keep them in a file **outside the repository**:
-
-```json
-{ "PRIM_KEY": "…", "SNCF_KEY": "…", "GEMINI_KEY": "…" }
-```
-
-```sh
-./gradlew :app:assembleRelease -Pprive=/path/outside/the/repo/keys.json
-```
-
-It installs beside the public version, as “Idfmium privé”. Do not share it: anyone can read the keys inside an APK.
 
 <details>
 <summary>How it is made</summary>

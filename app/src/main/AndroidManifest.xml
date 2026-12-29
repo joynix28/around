@@ -37,7 +37,7 @@
         android:fullBackupContent="@xml/backup_old"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="${label}"
+        android:label="Idfmium"
         android:largeHeap="true"
         android:localeConfig="@xml/locales"
         android:resizeableActivity="true"
@@ -50,7 +50,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|keyboard|keyboardHidden|navigation|locale|layoutDirection|colorMode|fontWeightAdjustment|grammaticalGender"
             android:exported="true"
             android:launchMode="singleTask"
-            android:label="${label}"
+            android:label="Idfmium"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -70,7 +70,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".widget.ConfigActivity" android:exported="true" android:label="${label}" android:theme="@style/Idfmium" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".widget.ConfigActivity" android:exported="true" android:label="Idfmium" android:theme="@style/Idfmium" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
 

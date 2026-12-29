@@ -9,21 +9,16 @@ plugins {
 // Facultatif, jamais versionné : la signature de qui compile.
 val keystore = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 
-// « -Pprive=/chemin/cles.json » fabrique une version à soi, avec ses clés dedans, qui s'installe à côté de la publique.
-// Le fichier vit hors du dépôt. Sans cette option, l'APK ne contient aucune clé, et la compilation automatique le vérifie.
-val prive = providers.gradleProperty("prive").orNull
-
 android {
     namespace = "io.github.joynix28.idfmium"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
-        applicationId = "io.github.joynix28.idfmium" + if (prive != null) ".prive" else ""
+        applicationId = "io.github.joynix28.idfmium"
         minSdk = 28
         targetSdk = 36
-        versionCode = 210
-        versionName = "1.1.0"
-        manifestPlaceholders["label"] = if (prive != null) "Idfmium privé" else "Idfmium"
+        versionCode = 220
+        versionName = "1.2.0"
         ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }
     }
 
@@ -57,16 +52,6 @@ kotlin {
     compilerOptions {
         freeCompilerArgs.addAll("-opt-in=androidx.compose.foundation.ExperimentalFoundationApi", "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi", "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api", "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi", "-opt-in=kotlinx.coroutines.FlowPreview")
     }
-}
-
-abstract class Cles : DefaultTask() {
-    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val source: RegularFileProperty
-    @get:OutputDirectory abstract val sortie: DirectoryProperty
-    @TaskAction fun copier() { source.get().asFile.copyTo(sortie.get().file("cles.json").asFile, overwrite = true) }
-}
-if (prive != null) {
-    val cles = tasks.register<Cles>("cles") { source.set(File(prive)) }
-    androidComponents.onVariants { v -> v.sources.assets?.addGeneratedSourceDirectory(cles, Cles::sortie) }
 }
 
 dependencies {

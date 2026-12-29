@@ -30,7 +30,7 @@ Huit familles (trajet, compte à rebours, passages, écran de gare, une ligne, t
 
 - **Mode simple** : grand texte, contraste fort, l'essentiel seulement. Le texte va jusqu'à 175 %, en plus du réglage du téléphone.
 - **Fauteuil roulant** : trajets accessibles et ascenseurs en panne signalés.
-- **Recherche qui comprend** : « mureau », « chatlet » ou « bone nouvelle » trouvent le bon arrêt, même sans réseau.
+- **Recherche qui comprend** : « houiles », « chatlet » ou « bone nouvelle » trouvent le bon arrêt, même sans réseau.
 - **Assistant facultatif** : « je dois être à Nation demain à 9 h, sans bus ». Il comprend la phrase ; les horaires viennent toujours des transports, jamais de l'IA.
 - Thème clair, sombre ou noir, couleurs de votre fond d'écran, français et anglais.
 
@@ -39,20 +39,33 @@ Huit familles (trajet, compte à rebours, passages, écran de gare, une ligne, t
 Idfmium n'a pas de serveur. Votre téléphone parle directement aux services de transport, avec votre clé personnelle.
 
 1. Créez un compte gratuit sur [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr).
-2. Dans votre compte, ouvrez **Mes jetons d'authentification**, puis générez un jeton.
+2. Dans votre compte, ouvrez **[Mes jetons d'authentification](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification)**, puis générez un jeton. Copiez-le tout de suite : le site ne le montre qu'une fois.
 3. Collez-le dans l'application, à la première ouverture ou dans **Plus, Clés d'accès**. Elle le vérifie aussitôt.
 
-| Clé | Ce qu'elle apporte | |
-|---|---|---|
-| [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr) | Horaires en direct, itinéraires, trafic, véhicules | **Nécessaire** |
-| [SNCF](https://numerique.sncf.com/startup/api/token-developpeur/) | Trains du reste de la France, quand Transitous ne trouve rien | Facultative |
-| [Gemini](https://aistudio.google.com/apikey) | L'assistant et la recherche avec Google Maps | Facultative |
+### Toutes les clés, et où les obtenir
 
-Les clés sont chiffrées par le téléphone et ne vont qu'au service concerné. L'APK publié ici n'en contient aucune : la compilation automatique le vérifie avant chaque publication.
+| Clé | Ce qu'elle apporte | Prix | Où l'obtenir |
+|---|---|---|---|
+| **Île-de-France Mobilités** | Horaires en direct, itinéraires, trafic, véhicules | Gratuit | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) · **nécessaire** |
+| SNCF | Trains du reste de la France, quand le service ouvert ne trouve rien | Gratuit | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/) |
+| Groq | L'assistant, le plus rapide | Gratuit, limité par jour | [console.groq.com](https://console.groq.com/keys) |
+| Google Gemini | L'assistant, et la recherche avec Google Maps | Gratuit, limité par jour | [aistudio.google.com](https://aistudio.google.com/apikey) |
+| OpenRouter | L'assistant, par les modèles gratuits de plusieurs entreprises | Gratuit, limité par jour | [openrouter.ai](https://openrouter.ai/settings/keys) |
+| Cerebras | L'assistant, très rapide aussi | Essai offert, puis payant | [cloud.cerebras.ai](https://cloud.cerebras.ai) |
+| Mistral | L'assistant | Payant | [console.mistral.ai](https://console.mistral.ai/api-keys) |
+| OpenAI | L'assistant | Payant | [platform.openai.com](https://platform.openai.com/api-keys) |
+| Anthropic Claude | L'assistant | Payant | [platform.claude.com](https://platform.claude.com/settings/keys) |
+| xAI Grok | L'assistant | Payant | [console.x.ai](https://console.x.ai) |
+| DeepSeek | L'assistant | Payant | [platform.deepseek.com](https://platform.deepseek.com/api_keys) |
+| Autre service | L'assistant, par tout service compatible avec OpenAI, même chez vous | | Son adresse et sa clé |
+
+Une seule est nécessaire. Vous pouvez en mettre plusieurs, y compris plusieurs pour le même service : quand l'une est refusée, épuisée ou trop lente, la suivante prend le relais toute seule. Chez Groq et Google, les clés d'un même compte partagent la même limite : une clé chez deux services différents aide plus que deux clés chez le même.
+
+Collez un message ou un fichier qui contient toutes vos clés : l'application les reconnaît, les range et les essaie. Elle les chiffre sur le téléphone et n'envoie chacune qu'au service à qui elle appartient. L'APK publié ici n'en contient aucune : la compilation automatique le vérifie avant chaque publication.
 
 ## Installer
 
-Prenez l'APK dans [Releases](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone. Android 9 ou plus récent. Chaque version est ouverte sur des téléphones simulés, d'Android 9 à Android 17, avant d'être publiée.
+Prenez l'APK dans [Releases](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone. Android 9 ou plus récent. Chaque version est aussi ouverte par un robot sur des téléphones simulés, d'Android 9 à Android 17.
 
 ## Ce qu'il faut savoir
 
@@ -73,18 +86,6 @@ Il faut un JDK 21 et le SDK Android.
 ```sh
 ./gradlew :app:assembleRelease
 ```
-
-Pour vous faire une version avec vos clés déjà dedans, gardez-les dans un fichier **hors du dépôt** :
-
-```json
-{ "PRIM_KEY": "…", "SNCF_KEY": "…", "GEMINI_KEY": "…" }
-```
-
-```sh
-./gradlew :app:assembleRelease -Pprive=/chemin/hors/du/depot/cles.json
-```
-
-Elle s'installe à côté de la version publique, sous le nom « Idfmium privé ». Ne la partagez pas : n'importe qui peut lire les clés d'un APK.
 
 <details>
 <summary>Comment c'est fait</summary>

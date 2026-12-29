@@ -16,7 +16,7 @@ Idfmium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follo
 | [OpenFreeMap](https://openfreemap.org), [LFMaps](https://lfmaps.fr) | Tuiles de la carte · Map tiles | Données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL ; schéma © [OpenMapTiles](https://www.openmaptiles.org), CC BY 4.0 |
 | [routing.openstreetmap.de](https://routing.openstreetmap.de) | Chemins à pied, en secours · Walking routes, fallback | ODbL |
 | [CARTO](https://carto.com/attributions) | Fond de carte au choix · Optional map background | © CARTO, © contributeurs OpenStreetMap |
-| [Gemini, Google Maps](https://ai.google.dev/gemini-api/terms) | Assistant, facultatif · Assistant, optional | Clé personnelle, conditions de Google |
+| [Google Gemini et Google Maps](https://ai.google.dev/gemini-api/terms), [Groq](https://console.groq.com/docs/legal), [OpenRouter](https://openrouter.ai/terms), [Cerebras](https://www.cerebras.ai/terms-of-service), [Mistral](https://mistral.ai/terms), [OpenAI](https://openai.com/policies), [Anthropic](https://www.anthropic.com/legal/commercial-terms), [xAI](https://x.ai/legal), [DeepSeek](https://platform.deepseek.com) | Assistant, facultatif, celui que vous choisissez · Assistant, optional, whichever you choose | Clé personnelle, conditions de chaque service · Personal key, each service's terms |
 
 ## Données embarquées dans l'application · Data shipped in the app
 
