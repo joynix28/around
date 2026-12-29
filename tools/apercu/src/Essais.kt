@@ -34,6 +34,17 @@ fun main(a: Array<String>) = runBlocking {
         go(st("64741"), st("71673"), Wishes()); go(st("64741"), Place("12 Rue de la Paix", "Paris", 48.8692, 2.3312, Kind.ADDRESS), Wishes()); go(Place("Nantes", "", 47.2173, -1.5421, Kind.ADDRESS), st("71370"), Wishes(at = now + 40_000_000))
         println("quotas : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
+    if ("positions" in a) {
+        // Ce que le calculateur officiel dit de la voiture où monter, réponse brute.
+        val key = Real.keys.first { it.of == "PRIM" }.secret; val base = "https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia"
+        for (p in a.dropWhile { it != "positions" }.drop(1)) {
+            val (x, y) = p.split('-'); println("== $x → $y")
+            attempt { parse(Http.get("$base/journeys?" + Http.q("from" to "stop_area:IDFM:$x", "to" to "stop_area:IDFM:$y", "datetime" to "20261230T083000", "count" to 5), mapOf("apikey" to key), 0, 30_000)) }.onFailure { println("  ERREUR $it") }.onSuccess { r ->
+                for (j in r.all("journeys")) println("  " + j.all("sections").joinToString(" › ") { s -> val i = s["display_informations"]; val b = s.all("best_boarding_positions").mapNotNull { it.text() }; (if (s.str("type") == "public_transport") i.str("commercial_mode") + " " + i.str("code") + " vers " + i.str("direction")?.take(22) + " [" + s["from"]["stop_point"].str("id")?.substringAfterLast(':') + "→" + s["to"]["stop_point"].str("id")?.substringAfterLast(':') + "]" else s.str("type")?.take(9)) + (if (b.isEmpty()) "" else " " + b) })
+            }
+        }
+        return@runBlocking
+    }
     if ("reseau" !in a) return@runBlocking
     val ring = Ring { Real.keys.filter { it.of == "PRIM" }.map { it.secret } }; val prim = Prim(ring); val nav = idfm(ring)
     val from = idx.place(idx.find("64741")!!); val to = idx.place(idx.find("71673")!!)
