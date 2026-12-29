@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_home">Rentrer</string>
+    <string name="w_trip">Mon trajet</string>
+    <string name="w_trip_about">Le prochain départ d\'un trajet, avec ses véhicules et les suivants</string>
+    <string name="w_count">Compte à rebours</string>
+    <string name="w_count_about">Le prochain passage d\'une ligne, seconde par seconde</string>
+    <string name="w_stop">Prochains passages</string>
+    <string name="w_stop_about">Tout ce qui part d\'un arrêt, ligne par ligne</string>
+    <string name="w_board">Écran de gare</string>
+    <string name="w_board_about">Le tableau des départs, comme dans la gare</string>
+    <string name="w_line">Une ligne, une direction</string>
+    <string name="w_line_about">Les trois prochains, avec le dessin du véhicule</string>
+    <string name="w_traffic">Trafic</string>
+    <string name="w_traffic_about">L\'état de vos lignes d\'un coup d\'œil</string>
+    <string name="w_search">Recherche</string>
+    <string name="w_search_about">Où allons-nous ? Un nouveau trajet en un geste</string>
+    <string name="w_places">Mes lieux</string>
+    <string name="w_places_about">Rentrer, aller au travail, retrouver ses lieux</string>
+    <string name="s_home">Rentrer</string>
+    <string name="s_work">Travail</string>
+    <string name="s_search">Nouveau trajet</string>
+    <string name="s_traffic">Trafic</string>
+    <string name="w_refresh">Actualiser</string>
+    <string name="w_mic">Dicter</string>
+</resources>

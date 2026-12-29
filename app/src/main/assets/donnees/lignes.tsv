@@ -1,0 +1,2137 @@
+# ligne, nom, mode, couleur, encre, réseau, 1 si pas encore ouverte
+C00001	482	BUS	0055c8	ffffff	Seine Orly	
+C00003	Licorne	BUS	ff82b4	000000	Seine Orly	
+C00004	483	BUS	ff5a00	000000	Seine Orly	
+C00006	480	BUS	3c91dc	ffffff	Seine Orly	
+C00007	282	BUS	82dc73	000000	Seine Orly	
+C00009	3103	BUS	640082	ffffff	Pays Briard	
+C00010	3104	BUS	ff1400	ffffff	Pays Briard	
+C00011	3105	BUS	a0006e	ffffff	Pays Briard	
+C00012	3107	BUS	82dc73	000000	Pays Briard	
+C00014	3110	BUS	dc9600	000000	Pays Briard	
+C00015	3111	BUS	00643c	ffffff	Pays Briard	
+C00016	3114	BUS	ff5a00	000000	Pays Briard	
+C00017	3118	BUS	0055c8	ffffff	Pays Briard	
+C00018	3119	BUS	ff1400	ffffff	Pays Briard	
+C00019	3123	BUS	ffbe00	000000	Pays Briard	
+C00020	3115	BUS	6e491e	ffffff	Pays Briard	
+C00021	3145	BUS	00643c	ffffff	Pays Briard	
+C00024	3109	BUS	d2d200	000000	Pays Briard	
+C00025	3146	BUS	82c8e6	000000	Pays Briard	
+C00026	3147	BUS	dc9600	000000	Pays Briard	
+C00027	7716	BUS	3c91dc	ffffff	Pays Briard	
+C00028	771	BUS	dc9600	000000	Marne et Brie	
+C00029	761	BUS	ffbe00	000000	Marne et Brie	
+C00030	770	BUS	d282be	000000	Marne et Brie	
+C00031	730	BUS	00643c	ffffff	Marne et Brie	
+C00032	760	BUS	0055c8	ffffff	Marne et Brie	
+C00033	740	BUS	a50034	ffffff	Marne et Brie	
+C00034	750	BUS	640082	ffffff	Marne et Brie	
+C00038	6132	BUS	ffbe00	000000	Vélizy Vallées	
+C00039	6175	BUS	ff1400	ffffff	Vélizy Vallées	
+C00040	6178	BUS	ff1400	ffffff	Vélizy Vallées	
+C00042	6133	BUS	82dc73	000000	Vélizy Vallées	
+C00043	6124	BUS	0055c8	ffffff	Vélizy Vallées	
+C00046	9160	BUS	87d3df	000000	Paris Saclay	
+C00048	6140	BUS	ff5a00	000000	Vélizy Vallées	
+C00049	6142	BUS	00643c	ffffff	Vélizy Vallées	
+C00050	6123	BUS	ff82b4	000000	Vélizy Vallées	
+C00051	6145	BUS	a0006e	ffffff	Vélizy Vallées	
+C00052	6122	BUS	a0006e	ffffff	Vélizy Vallées	
+C00054	5332	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C00057	5209	BUS	82c8e6	000000	Centre et Sud Yvelines	
+C00060	5213	BUS	ff82b4	000000	Centre et Sud Yvelines	
+C00061	5116	BUS	ff82b4	000000	Lignes Île-de-France Ouest	
+C00062	7806	BUS	3c91dc	ffffff	Centre et Sud Yvelines	
+C00064	5367	BUS	82c8e6	000000	Centre et Sud Yvelines	
+C00066	4660	BUS	c5a3cd	000000	Paris Saclay	
+C00068	4603	BUS	78c597	ffffff	Paris Saclay	
+C00069	4604	BUS	f78f4b	000000	Paris Saclay	
+C00070	4605	BUS	4d90cd	ffffff	Paris Saclay	
+C00072	4607	BUS	ffcd03	000000	Paris Saclay	
+C00073	4608	BUS	f59eb3	000000	Paris Saclay	
+C00074	4601	BUS	ed1c2a	ffffff	Paris Saclay	
+C00075	4614	BUS	4d90cd	000000	Paris Saclay	
+C00076	4655	BUS	006db8	ffffff	Paris Saclay	
+C00078	4616	BUS	f78f4b	000000	Paris Saclay	
+C00079	4619	BUS	f78f4b	000000	Paris Saclay	
+C00082	4437	BUS	00a092	ffffff	Essonne Sud Ouest	
+C00083	4553	BUS	ff1400	ffffff	Cœur d’Essonne	
+C00084	437	BUS	82dc73	000000	Marne et Seine	
+C00085	438	BUS	00a092	ffffff	Marne et Seine	
+C00086	4511	BUS	ff1400	ffffff	Cœur d’Essonne	
+C00087	4512	BUS	ffbe00	000000	Cœur d’Essonne	
+C00089	4514	BUS	82c8e6	000000	Cœur d’Essonne	
+C00090	4501	BUS	82c8e6	000000	Cœur d’Essonne	
+C00092	4305	BUS	a0006e	ffffff	Essonne Sud Est	
+C00093	4634	BUS	00b397	000000	Paris Saclay	
+C00094	4515	BUS	82dc73	000000	Cœur d’Essonne	
+C00097	4442	BUS	ff1400	ffffff	Essonne Sud Ouest	
+C00098	4441	BUS	6e6e00	ffffff	Essonne Sud Ouest	
+C00100	4323	BUS	82c8e6	000000	Essonne Sud Est	
+C00101	4324	BUS	ff1400	ffffff	Essonne Sud Est	
+C00102	4325	BUS	6e491e	ffffff	Essonne Sud Est	
+C00103	4510	BUS	d2d200	000000	Cœur d’Essonne	
+C00104	4326	BUS	a0006e	ffffff	Essonne Sud Est	
+C00105	4413	BUS	82dc73	000000	Essonne Sud Ouest	
+C00106	6521	BUS	dc9600	000000	Poissy - Les Mureaux	
+C00107	6522	BUS	6e491e	ffffff	Poissy - Les Mureaux	
+C00108	5444	BUS	dc9600	000000	Mantois	
+C00109	5445	BUS	640082	ffffff	Mantois	
+C00110	6573	BUS	a0006e	ffffff	Poissy - Les Mureaux	
+C00111	6511	BUS	d2d200	000000	Poissy - Les Mureaux	
+C00112	5314	BUS	82dc73	000000	Centre et Sud Yvelines	
+C00113	6217	BUS	ff5a00	000000	Grand Versailles	
+C00114	7819	BUS	3c91dc	ffffff	Poissy - Les Mureaux	
+C00115	6593	BUS	82dc73	000000	Poissy - Les Mureaux	
+C00116	6533	BUS	00643c	ffffff	Poissy - Les Mureaux	
+C00117	6526	BUS	0055c8	ffffff	Poissy - Les Mureaux	
+C00118	5484	BUS	640082	ffffff	Mantois	
+C00119	5341	BUS	0055c8	ffffff	Centre et Sud Yvelines	
+C00120	5442	BUS	6e6e00	ffffff	Mantois	
+C00121	5443	BUS	3c91dc	ffffff	Mantois	
+C00122	6283	BUS	640082	ffffff	Grand Versailles	
+C00124	5270	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C00125	5271	BUS	d2d200	000000	Centre et Sud Yvelines	
+C00126	5299	BUS	640082	ffffff	Centre et Sud Yvelines	
+C00128	6560	BUS	ffbe00	000000	Poissy - Les Mureaux	
+C00129	6561	BUS	82c8e6	000000	Poissy - Les Mureaux	
+C00130	6562	BUS	a50034	ffffff	Poissy - Les Mureaux	
+C00137	5211	BUS	6e6e00	ffffff	Centre et Sud Yvelines	
+C00138	5212	BUS	d2d200	000000	Centre et Sud Yvelines	
+C00139	1114	BUS	0055c8	ffffff	Vexin	
+C00140	1115	BUS	a0006e	ffffff	Vexin	
+C00141	1130	BUS	640082	ffffff	Vexin	
+C00142	1131	BUS	ff1400	ffffff	Vexin	
+C00143	7826	BUS	3c91dc	ffffff	Saint Germain Boucles de Seine	
+C00144	6308	BUS	ff82b4	000000	Saint Germain Boucles de Seine	
+C00145	6309	BUS	d282be	000000	Saint Germain Boucles de Seine	
+C00149	6304	BUS	640082	ffffff	Saint Germain Boucles de Seine	
+C00150	6315	BUS	00643c	ffffff	Saint Germain Boucles de Seine	
+C00151	7816	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C00153	6350	BUS	d2d200	000000	Saint Germain Boucles de Seine	
+C00154	6321	BUS	6e491e	ffffff	Saint Germain Boucles de Seine	
+C00156	6305	BUS	82dc73	000000	Saint Germain Boucles de Seine	
+C00157	6307	BUS	82c8e6	000000	Saint Germain Boucles de Seine	
+C00158	6302	BUS	0055c8	ffffff	Saint Germain Boucles de Seine	
+C00160	6301	BUS	ff1400	ffffff	Saint Germain Boucles de Seine	
+C00161	6306	BUS	6e6e00	ffffff	Saint Germain Boucles de Seine	
+C00163	5311	BUS	ff82b4	000000	Centre et Sud Yvelines	
+C00164	5233	BUS	dc9600	000000	Centre et Sud Yvelines	
+C00165	5334	BUS	640082	ffffff	Centre et Sud Yvelines	
+C00166	5325	BUS	0055c8	ffffff	Centre et Sud Yvelines	
+C00167	4461	BUS	a0006e	ffffff	Essonne Sud Ouest	
+C00168	5208	BUS	00643c	ffffff	Centre et Sud Yvelines	
+C00170	7810	BUS	3c91dc	ffffff	Centre et Sud Yvelines	
+C00171	7811	BUS	3c91dc	ffffff	Centre et Sud Yvelines	
+C00172	5215	BUS	6e6e00	ffffff	Centre et Sud Yvelines	
+C00173	5318	BUS	a50034	ffffff	Centre et Sud Yvelines	
+C00175	5320	BUS	640082	ffffff	Centre et Sud Yvelines	
+C00176	4450	BUS	00643c	ffffff	Essonne Sud Ouest	
+C00177	5224	BUS	dc9600	000000	Centre et Sud Yvelines	
+C00178	5225	BUS	a0006e	ffffff	Centre et Sud Yvelines	
+C00179	5226	BUS	a50034	ffffff	Centre et Sud Yvelines	
+C00181	5230	BUS	00a092	ffffff	Centre et Sud Yvelines	
+C00182	5301	BUS	ff1400	ffffff	Centre et Sud Yvelines	
+C00183	5302	BUS	0055c8	ffffff	Centre et Sud Yvelines	
+C00184	5303	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C00187	5333	BUS	a50034	ffffff	Centre et Sud Yvelines	
+C00189	1	BUS	00643c	ffffff	Terres d'Envol	
+C00191	1611	BUS	a0006e	ffffff	Roissy Ouest	
+C00194	1312	BUS	6e491e	ffffff	Haut Val d'Oise	
+C00196	1314	BUS	640082	ffffff	Haut Val d'Oise	
+C00197	15	BUS	0055c8	ffffff	Terres d'Envol	
+C00198	2116	BUS	a0006e	ffffff	Roissy Est	
+C00199	2117	BUS	82c8e6	000000	Roissy Est	
+C00200	2118	BUS	ff5a00	000000	Roissy Est	
+C00201	2119	BUS	82dc73	000000	Roissy Est	
+C00202	2121	BUS	640082	ffffff	Roissy Est	
+C00203	2122	BUS	6e491e	ffffff	Roissy Est	
+C00204	2123	BUS	ff1400	ffffff	Roissy Est	
+C00205	1630	BUS	82c8e6	000000	Roissy Ouest	
+C00206	1603	BUS	6e6e00	ffffff	Roissy Ouest	
+C00207	1638	BUS	ff82b4	000000	Roissy Ouest	
+C00208	1631	BUS	ff1400	ffffff	Roissy Ouest	
+C00209	1632	BUS	00643c	ffffff	Roissy Ouest	
+C00211	1633	BUS	3c91dc	ffffff	Roissy Ouest	
+C00213	39	BUS	ff5a00	000000	Terres d'Envol	
+C00214	43	BUS	a0006e	ffffff	Terres d'Envol	
+C00216	45	BUS	ff82b4	000000	Terres d'Envol	
+C00217	1346	BUS	d282be	000000	Haut Val d'Oise	
+C00218	1347	BUS	82dc73	000000	Haut Val d'Oise	
+C00219	1348	BUS	dc9600	000000	Haut Val d'Oise	
+C00220	1350	BUS	82c8e6	000000	Haut Val d'Oise	
+C00221	2127	BUS	ff82b4	000000	Roissy Est	
+C00223	9301	BUS	3c91dc	ffffff	Roissy Ouest	
+C00224	1639	BUS	ff82b4	000000	Roissy Ouest	
+C00225	2176	BUS	6e491e	ffffff	Roissy Est	
+C00226	1677	BUS	ff82b4	000000	Roissy Ouest	
+C00228	1610	BUS	00643c	ffffff	Roissy Ouest	
+C00229	1612	BUS	ff5a00	000000	Roissy Ouest	
+C00230	1613	BUS	dc9600	000000	Roissy Ouest	
+C00231	1614	BUS	00a092	ffffff	Roissy Ouest	
+C00232	1615	BUS	ffbe00	000000	Roissy Ouest	
+C00233	1616	BUS	82c8e6	000000	Roissy Ouest	
+C00234	1617	BUS	d282be	000000	Roissy Ouest	
+C00235	1670	BUS	6e491e	ffffff	Roissy Ouest	
+C00236	1671	BUS	ff5a00	000000	Roissy Ouest	
+C00237	1672	BUS	a50034	ffffff	Roissy Ouest	
+C00238	1673	BUS	ff1400	ffffff	Roissy Ouest	
+C00239	1664	BUS	3c91dc	ffffff	Roissy Ouest	
+C00240	1665	BUS	82c8e6	000000	Roissy Ouest	
+C00241	1666	BUS	640082	ffffff	Roissy Ouest	
+C00242	1667	BUS	a0006e	ffffff	Roissy Ouest	
+C00243	1668	BUS	ff82b4	000000	Roissy Ouest	
+C00244	1669	BUS	d282be	000000	Roissy Ouest	
+C00245	2101	BUS	ff1400	ffffff	Roissy Est	
+C00246	2102	BUS	6e491e	ffffff	Roissy Est	
+C00247	2103	BUS	82c8e6	000000	Roissy Est	
+C00248	2104	BUS	ff5a00	000000	Roissy Est	
+C00250	2107	BUS	82dc73	000000	Roissy Est	
+C00251	2108	BUS	d2d200	000000	Roissy Est	
+C00252	2109	BUS	dc9600	000000	Roissy Est	
+C00253	2110	BUS	d282be	000000	Roissy Est	
+C00254	2111	BUS	ff82b4	000000	Roissy Est	
+C00260	2163	BUS	a0006e	ffffff	Roissy Est	
+C00261	1621	BUS	ff5a00	000000	Roissy Ouest	
+C00262	2377	BUS	00643c	ffffff	Meaux et Ourcq	
+C00263	100	BUS	3c91dc	ffffff	Marne et Seine	
+C00264	1601	BUS	3c91dc	ffffff	Roissy Ouest	
+C00265	1602	BUS	0055c8	ffffff	Roissy Ouest	
+C00267	6531	BUS	dc9600	000000	Poissy - Les Mureaux	
+C00270	6540	BUS	82dc73	000000	Poissy - Les Mureaux	
+C00271	6591	BUS	ffbe00	000000	Poissy - Les Mureaux	
+C00272	6517	BUS	ffbe00	000000	Poissy - Les Mureaux	
+C00273	7809	BUS	3c91dc	ffffff	Poissy - Les Mureaux	
+C00274	6512	BUS	ff82b4	000000	Poissy - Les Mureaux	
+C00275	6570	BUS	dc9600	000000	Poissy - Les Mureaux	
+C00276	5323	BUS	d282be	000000	Centre et Sud Yvelines	
+C00279	5295	BUS	ff82b4	000000	Centre et Sud Yvelines	
+C00280	6532	BUS	640082	ffffff	Poissy - Les Mureaux	
+C00281	6503	BUS	6e491e	ffffff	Poissy - Les Mureaux	
+C00285	6536	BUS	d2d200	000000	Poissy - Les Mureaux	
+C00286	6510	BUS	a0006e	ffffff	Poissy - Les Mureaux	
+C00287	7804	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C00288	5437	BUS	ffbe00	000000	Mantois	
+C00292	6411	BUS	0055c8	ffffff	Argenteuil - Boucles de Seine	
+C00294	6422	BUS	ff5a00	000000	Argenteuil - Boucles de Seine	
+C00295	6414	BUS	82dc73	000000	Argenteuil - Boucles de Seine	
+C00297	6403	BUS	6e491e	ffffff	Argenteuil - Boucles de Seine	
+C00298	6401	BUS	ff1400	ffffff	Argenteuil - Boucles de Seine	
+C00299	1510	BUS	d2d200	000000	Vallée de Montmorency	
+C00301	1512	BUS	ffbe00	000000	Vallée de Montmorency	
+C00302	1513	BUS	ff5a00	000000	Vallée de Montmorency	
+C00303	6418	BUS	ffbe00	000000	Argenteuil - Boucles de Seine	
+C00304	1511	BUS	0055c8	ffffff	Vallée de Montmorency	
+C00305	1533	BUS	ff82b4	000000	Vallée de Montmorency	
+C00306	6424	BUS	a50034	ffffff	Argenteuil - Boucles de Seine	
+C00307	1537	BUS	640082	ffffff	Vallée de Montmorency	
+C00308	6416	BUS	640082	ffffff	Argenteuil - Boucles de Seine	
+C00309	6464	BUS	dc9600	000000	Argenteuil - Boucles de Seine	
+C00310	6465	BUS	ff82b4	000000	Argenteuil - Boucles de Seine	
+C00311	6466	BUS	ff5a00	000000	Argenteuil - Boucles de Seine	
+C00312	6402	BUS	82c8e6	000000	Argenteuil - Boucles de Seine	
+C00315	1514	BUS	a0006e	ffffff	Vallée de Montmorency	
+C00316	6433	BUS	6e491e	ffffff	Argenteuil - Boucles de Seine	
+C00317	6423	BUS	82c8e6	000000	Argenteuil - Boucles de Seine	
+C00319	4301	BUS	82dc73	000000	Essonne Sud Est	
+C00322	4303	BUS	3c91dc	ffffff	Essonne Sud Est	
+C00323	4530	BUS	a0006e	ffffff	Cœur d’Essonne	
+C00324	6431	BUS	82dc73	000000	Argenteuil - Boucles de Seine	
+C00325	6450	BUS	82c8e6	000000	Argenteuil - Boucles de Seine	
+C00327	6281	BUS	ffbe00	000000	Grand Versailles	
+C00328	6282	BUS	6e491e	ffffff	Grand Versailles	
+C00330	6404	BUS	0055c8	ffffff	Argenteuil - Boucles de Seine	
+C00332	6430	BUS	d282be	000000	Argenteuil - Boucles de Seine	
+C00334	6436	BUS	d282be	000000	Argenteuil - Boucles de Seine	
+C00335	6405	BUS	ff1400	ffffff	Argenteuil - Boucles de Seine	
+C00336	6439	BUS	82dc73	000000	Argenteuil - Boucles de Seine	
+C00337	6429	BUS	640082	ffffff	Argenteuil - Boucles de Seine	
+C00339	401	BUS	82c8e6	000000	Bièvre	
+C00340	402	BUS	ff5a00	000000	Bièvre	
+C00341	3	BUS	a0006e	ffffff	Vallée Sud Grand Paris	
+C00342	412	BUS	ff1400	ffffff	Bièvre	
+C00343	6	BUS	ff1400	ffffff	Vallée Sud Grand Paris	
+C00344	7	BUS	82dc73	000000	Vallée Sud Grand Paris	
+C00345	408	BUS	ffbe00	000000	Bièvre	
+C00346	409	BUS	00643c	ffffff	Bièvre	
+C00350	14	BUS	0055c8	ffffff	Vallée Sud Grand Paris	
+C00355	4113	BUS	ffbe00	000000	Val d'Yerres Val de Seine	
+C00356	4118	BUS	82c8e6	000000	Val d'Yerres Val de Seine	
+C00358	4114	BUS	00643c	ffffff	Val d'Yerres Val de Seine	
+C00363	4150	BUS	d282be	000000	Val d'Yerres Val de Seine	
+C00364	4159	BUS	d2d200	000000	Val d'Yerres Val de Seine	
+C00365	4160	BUS	a0006e	ffffff	Val d'Yerres Val de Seine	
+C00366	4161	BUS	a0006e	ffffff	Val d'Yerres Val de Seine	
+C00367	4162	BUS	a0006e	ffffff	Val d'Yerres Val de Seine	
+C00374	4151	BUS	ff82b4	000000	Val d'Yerres Val de Seine	
+C00376	4116	BUS	ff5a00	000000	Val d'Yerres Val de Seine	
+C00378	4117	BUS	a50034	ffffff	Val d'Yerres Val de Seine	
+C00379	4121	BUS	0055c8	ffffff	Val d'Yerres Val de Seine	
+C00380	4277	BUS	82c8e6	000000	Evry Centre Essonne	
+C00382	4340	BUS	a0006e	ffffff	Essonne Sud Est	
+C00385	4203	BUS	0055c8	ffffff	Evry Centre Essonne	
+C00386	4230	BUS	ffbe00	000000	Evry Centre Essonne	
+C00387	4274	BUS	ffbe00	000000	Evry Centre Essonne	
+C00388	4243	BUS	00643c	ffffff	Evry Centre Essonne	
+C00389	4273	BUS	82dc73	000000	Evry Centre Essonne	
+C00391	4334	BUS	ff5a00	000000	Essonne Sud Est	
+C00392	4233	BUS	6e491e	ffffff	Evry Centre Essonne	
+C00393	1101	BUS	640082	ffffff	Vexin	
+C00394	1102	BUS	82dc73	000000	Vexin	
+C00395	1103	BUS	6e6e00	ffffff	Vexin	
+C00399	1113	BUS	6e491e	ffffff	Vexin	
+C00400	1317	BUS	ff82b4	000000	Haut Val d'Oise	
+C00401	5315	BUS	6e491e	ffffff	Centre et Sud Yvelines	
+C00402	5327	BUS	0055c8	ffffff	Centre et Sud Yvelines	
+C00403	5110	BUS	d2d200	000000	Saint-Quentin-en-Yvelines	
+C00408	6211	BUS	00643c	ffffff	Grand Versailles	
+C00409	5312	BUS	a0006e	ffffff	Centre et Sud Yvelines	
+C00410	5324	BUS	0055c8	ffffff	Centre et Sud Yvelines	
+C00411	7815	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C00413	5117	BUS	00a092	ffffff	Lignes Île-de-France Ouest	
+C00414	5214	BUS	82c8e6	000000	Centre et Sud Yvelines	
+C00416	5112	BUS	ff82b4	000000	Saint-Quentin-en-Yvelines	
+C00418	5101	BUS	ff5a00	000000	Saint-Quentin-en-Yvelines	
+C00420	6287	BUS	a50034	ffffff	Grand Versailles	
+C00421	5201	BUS	d2d200	000000	Centre et Sud Yvelines	
+C00422	5219	BUS	d282be	000000	Centre et Sud Yvelines	
+C00423	5206	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C00424	5289	BUS	a50034	ffffff	Centre et Sud Yvelines	
+C00425	6241	BUS	ff5a00	000000	Grand Versailles	
+C00426	7818	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C00436	1353	BUS	a50034	ffffff	Haut Val d'Oise	
+C00437	1401	BUS	82dc73	000000	Val Parisis	
+C00446	1518	BUS	ff82b4	000000	Vallée de Montmorency	
+C00454	6576	BUS	640082	ffffff	Poissy - Les Mureaux	
+C00455	1451	BUS	ff5a00	000000	Val Parisis	
+C00456	1351	BUS	ff82b4	000000	Haut Val d'Oise	
+C00458	1452	BUS	a50034	ffffff	Val Parisis	
+C00459	1453	BUS	d2d200	000000	Val Parisis	
+C00460	1454	BUS	82c8e6	000000	Val Parisis	
+C00461	1455	BUS	dc9600	000000	Val Parisis	
+C00462	1316	BUS	00643c	ffffff	Haut Val d'Oise	
+C00463	1428	BUS	82c8e6	000000	Val Parisis	
+C00465	1519	BUS	3c91dc	ffffff	Vallée de Montmorency	
+C00472	1412	BUS	82c8e6	000000	Val Parisis	
+C00473	1420	BUS	00a092	ffffff	Val Parisis	
+C00478	1456	BUS	82dc73	000000	Val Parisis	
+C00479	Navette	BUS	3c91dc	ffffff	Val Parisis	
+C00480	1435	BUS	ff82b4	000000	Val Parisis	
+C00481	1436	BUS	6e6e00	ffffff	Val Parisis	
+C00484	1440	BUS	dc9600	000000	Val Parisis	
+C00485	1520	BUS	82c8e6	000000	Vallée de Montmorency	
+C00486	1521	BUS	ff82b4	000000	Vallée de Montmorency	
+C00487	1441	BUS	00a092	ffffff	Val Parisis	
+C00488	5232	BUS	a0006e	ffffff	Centre et Sud Yvelines	
+C00489	5313	BUS	0055c8	ffffff	Centre et Sud Yvelines	
+C00490	4610	BUS	f59eb3	000000	Paris Saclay	
+C00495	4611	BUS	00b397	ffffff	Paris Saclay	
+C00497	5146	BUS	82dc73	000000	Lignes Île-de-France Ouest	
+C00498	5363	BUS	640082	ffffff	Centre et Sud Yvelines	
+C00500	5347	BUS	6e6e00	ffffff	Centre et Sud Yvelines	
+C00502	5359	BUS	ff1400	ffffff	Centre et Sud Yvelines	
+C00503	4612	BUS	ffcd03	000000	Paris Saclay	
+C00504	5337	BUS	a50034	ffffff	Centre et Sud Yvelines	
+C00505	5282	BUS	ff1400	ffffff	Centre et Sud Yvelines	
+C00506	5283	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C00507	5284	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C00508	5285	BUS	dc9600	000000	Centre et Sud Yvelines	
+C00509	5286	BUS	6e491e	ffffff	Centre et Sud Yvelines	
+C00510	5287	BUS	d2d200	000000	Centre et Sud Yvelines	
+C00511	5291	BUS	6e6e00	ffffff	Centre et Sud Yvelines	
+C00512	5292	BUS	00643c	ffffff	Centre et Sud Yvelines	
+C00513	5293	BUS	82dc73	000000	Centre et Sud Yvelines	
+C00514	5294	BUS	00a092	ffffff	Centre et Sud Yvelines	
+C00515	5279	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C00516	5242	BUS	6e491e	ffffff	Centre et Sud Yvelines	
+C00517	5281	BUS	dc9600	000000	Centre et Sud Yvelines	
+C00518	5330	BUS	ff1400	ffffff	Centre et Sud Yvelines	
+C00519	5290	BUS	0055c8	ffffff	Centre et Sud Yvelines	
+C00520	4653	BUS	87d3df	000000	Paris Saclay	
+C00521	5153	BUS	00643c	ffffff	Lignes Île-de-France Ouest	
+C00522	5227	BUS	00643c	ffffff	Centre et Sud Yvelines	
+C00523	5228	BUS	82dc73	000000	Centre et Sud Yvelines	
+C00524	5236	BUS	a0006e	ffffff	Centre et Sud Yvelines	
+C00525	6176	BUS	ff82b4	000000	Vélizy Vallées	
+C00527	6183	BUS	640082	ffffff	Vélizy Vallées	
+C00530	6163	BUS	d282be	000000	Vélizy Vallées	
+C00531	5278	BUS	ff1400	ffffff	Centre et Sud Yvelines	
+C00532	7807	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C00533	5340	BUS	a0006e	ffffff	Centre et Sud Yvelines	
+C00535	5188	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C00536	5189	BUS	dc9600	000000	Saint-Quentin-en-Yvelines	
+C00537	5190	BUS	ffbe00	000000	Saint-Quentin-en-Yvelines	
+C00538	5191	BUS	ff5a00	000000	Saint-Quentin-en-Yvelines	
+C00539	5192	BUS	82c8e6	000000	Saint-Quentin-en-Yvelines	
+C00540	5193	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C00541	5194	BUS	a50034	ffffff	Saint-Quentin-en-Yvelines	
+C00542	5195	BUS	82c8e6	000000	Saint-Quentin-en-Yvelines	
+C00543	5196	BUS	ff82b4	000000	Saint-Quentin-en-Yvelines	
+C00544	5141	BUS	00a092	ffffff	Saint-Quentin-en-Yvelines	
+C00545	5140	BUS	d282be	000000	Saint-Quentin-en-Yvelines	
+C00546	3101	BUS	82dc73	000000	Pays Briard	
+C00547	440	BUS	6e491e	ffffff	Marne et Seine	
+C00548	451	BUS	82c8e6	000000	Marne et Seine	
+C00549	BrieBus	BUS	d2d200	000000	Keolis Portes et Val de Brie	
+C00550	3121	BUS	00643c	ffffff	Pays Briard	
+C00551	423	BUS	ff5a00	000000	Pays Briard	
+C00552	431	BUS	640082	ffffff	Marne et Seine	
+C00553	432	BUS	ff1400	ffffff	Marne et Seine	
+C00554	433	BUS	3c91dc	ffffff	Marne et Seine	
+C00555	434	BUS	ffbe00	000000	Marne et Seine	
+C00556	435	BUS	ff5a00	000000	Marne et Seine	
+C00557	436	BUS	0055c8	ffffff	Marne et Seine	
+C00562	N1	NIGHT	df3a82	ffffff	ADP	
+C00563	CDG VAL	TRAIN	5cc5ed	ffffff	ADP	
+C00571	5199	BUS	82c8e6	000000	Saint-Quentin-en-Yvelines	
+C00573	428	BUS	ff1400	ffffff	Marne et Seine	
+C00574	427	BUS	ffbe00	000000	Marne et Seine	
+C00576	4115	BUS	a0006e	ffffff	Val d'Yerres Val de Seine	
+C00577	4119	BUS	a50034	ffffff	Val d'Yerres Val de Seine	
+C00579	4158	BUS	dc9600	000000	Val d'Yerres Val de Seine	
+C00580	4134	BUS	3c91dc	ffffff	Val d'Yerres Val de Seine	
+C00581	450	BUS	3c91dc	ffffff	Marne et Seine	
+C00582	4111	BUS	0055c8	ffffff	Val d'Yerres Val de Seine	
+C00586	4131	BUS	ff5a00	000000	Val d'Yerres Val de Seine	
+C00589	4154	BUS	00643c	ffffff	Val d'Yerres Val de Seine	
+C00590	4133	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C00591	4132	BUS	ffbe00	000000	Val d'Yerres Val de Seine	
+C00592	4110	BUS	6e491e	ffffff	Val d'Yerres Val de Seine	
+C00594	429	BUS	ff82b4	000000	Marne et Seine	
+C00597	449	BUS	0055c8	ffffff	Marne et Seine	
+C00598	4130	BUS	82c8e6	000000	Val d'Yerres Val de Seine	
+C00599	4135	BUS	ff1400	ffffff	Val d'Yerres Val de Seine	
+C00600	4152	BUS	d282be	000000	Val d'Yerres Val de Seine	
+C00601	4153	BUS	ff82b4	000000	Val d'Yerres Val de Seine	
+C00602	4120	BUS	d2d200	000000	Val d'Yerres Val de Seine	
+C00603	1304	BUS	ff1400	ffffff	Haut Val d'Oise	
+C00606	1303	BUS	d2d200	000000	Haut Val d'Oise	
+C00607	1309	BUS	ffbe00	000000	Haut Val d'Oise	
+C00609	1622	BUS	ffbe00	000000	Roissy Ouest	
+C00610	1623	BUS	ff1400	ffffff	Roissy Ouest	
+C00611	1625	BUS	a50034	ffffff	Roissy Ouest	
+C00612	1624	BUS	0055c8	ffffff	Roissy Ouest	
+C00613	1654	BUS	3c91dc	ffffff	Roissy Ouest	
+C00615	1655	BUS	82c8e6	000000	Roissy Ouest	
+C00616	1636	BUS	640082	ffffff	Roissy Ouest	
+C00617	1637	BUS	00a092	ffffff	Roissy Ouest	
+C00619	2252	BUS	82c8e6	000000	Marne-la-Vallée	
+C00620	2251	BUS	ff82b4	000000	Marne-la-Vallée	
+C00621	2290	BUS	ff5a00	000000	Marne-la-Vallée	
+C00622	2250	BUS	82dc73	000000	Marne-la-Vallée	
+C00623	2291	BUS	6e491e	ffffff	Marne-la-Vallée	
+C00624	3117	BUS	d282be	000000	Pays Briard	
+C00625	2221	BUS	d2d200	000000	Marne-la-Vallée	
+C00626	2222	BUS	00643c	ffffff	Marne-la-Vallée	
+C00627	2223	BUS	a0006e	ffffff	Marne-la-Vallée	
+C00628	2225	BUS	ff1400	ffffff	Marne-la-Vallée	
+C00629	2226	BUS	0055c8	ffffff	Marne-la-Vallée	
+C00630	2229	BUS	00643c	ffffff	Marne-la-Vallée	
+C00631	2292	BUS	ff5a00	000000	Marne-la-Vallée	
+C00632	2234	BUS	640082	ffffff	Marne-la-Vallée	
+C00633	2253	BUS	ffbe00	000000	Marne-la-Vallée	
+C00634	2220	BUS	ffbe00	000000	Marne-la-Vallée	
+C00635	2233	BUS	6e491e	ffffff	Marne-la-Vallée	
+C00636	2244	BUS	6e6e00	ffffff	Marne-la-Vallée	
+C00637	7718	BUS	3c91dc	ffffff	Meaux et Ourcq	
+C00638	2263	BUS	3c91dc	ffffff	Marne-la-Vallée	
+C00639	7719	BUS	3c91dc	ffffff	Marne et Brie	
+C00640	6542	BUS	82c8e6	000000	Poissy - Les Mureaux	
+C00641	6527	BUS	d282be	000000	Poissy - Les Mureaux	
+C00642	6528	BUS	ff5a00	000000	Poissy - Les Mureaux	
+C00643	6571	BUS	ff1400	ffffff	Poissy - Les Mureaux	
+C00644	6543	BUS	ffbe00	000000	Poissy - Les Mureaux	
+C00649	6537	BUS	0055c8	ffffff	Poissy - Les Mureaux	
+C00651	6518	BUS	a0006e	ffffff	Poissy - Les Mureaux	
+C00652	7808	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C00654	6541	BUS	ff1400	ffffff	Poissy - Les Mureaux	
+C00655	7801	BUS	3c91dc	ffffff	Poissy - Les Mureaux	
+C00656	2128	BUS	00643c	ffffff	Roissy Est	
+C00658	2130	BUS	d2d200	000000	Roissy Est	
+C00659	2120	BUS	0055c8	ffffff	Roissy Est	
+C00660	2169	BUS	ffbe00	000000	Roissy Est	
+C00661	7720	BUS	3c91dc	ffffff	Meaux et Ourcq	
+C00662	4540	BUS	82c8e6	000000	Cœur d’Essonne	
+C00663	4541	BUS	ff1400	ffffff	Cœur d’Essonne	
+C00664	4523	BUS	ff82b4	000000	Cœur d’Essonne	
+C00665	4205	BUS	82c8e6	000000	Evry Centre Essonne	
+C00666	4505	BUS	0055c8	ffffff	Cœur d’Essonne	
+C00667	4516	BUS	ffbe00	000000	Cœur d’Essonne	
+C00668	4517	BUS	00643c	ffffff	Cœur d’Essonne	
+C00669	4280	BUS	6e6e00	ffffff	Evry Centre Essonne	
+C00670	4518	BUS	ff5a00	000000	Cœur d’Essonne	
+C00671	4539	BUS	a0006e	ffffff	Cœur d’Essonne	
+C00673	4650	BUS	008c5a	ffffff	Paris Saclay	
+C00674	4643	BUS	006db8	ffffff	Paris Saclay	
+C00675	4641	BUS	f58f53	000000	Paris Saclay	
+C00676	4613	BUS	006db8	ffffff	Paris Saclay	
+C00677	4543	BUS	d282be	000000	Cœur d’Essonne	
+C00678	4537	BUS	ff1400	ffffff	Cœur d’Essonne	
+C00679	4542	BUS	00643c	ffffff	Cœur d’Essonne	
+C00680	4617	BUS	4d90cd	ffffff	Paris Saclay	
+C00681	4538	BUS	82c8e6	000000	Cœur d’Essonne	
+C00682	4550	BUS	0055c8	ffffff	Cœur d’Essonne	
+C00683	4521	BUS	ffbe00	000000	Cœur d’Essonne	
+C00684	4522	BUS	d282be	000000	Cœur d’Essonne	
+C00685	4223	BUS	ff1400	ffffff	Evry Centre Essonne	
+C00687	4644	BUS	ffbe00	000000	Paris Saclay	
+C00688	4556	BUS	ff82b4	000000	Cœur d’Essonne	
+C00689	9115	BUS	3c91dc	ffffff	Cœur d’Essonne	
+C00691	4503	BUS	82c8e6	000000	Cœur d’Essonne	
+C00692	6201	BUS	ff1400	ffffff	Grand Versailles	
+C00693	6202	BUS	0055c8	ffffff	Grand Versailles	
+C00694	6203	BUS	00643c	ffffff	Grand Versailles	
+C00695	6204	BUS	ff5a00	000000	Grand Versailles	
+C00696	6205	BUS	a0006e	ffffff	Grand Versailles	
+C00697	6206	BUS	00643c	ffffff	Grand Versailles	
+C00698	6207	BUS	6e491e	ffffff	Grand Versailles	
+C00699	6208	BUS	82dc73	000000	Grand Versailles	
+C00700	6209	BUS	ff82b4	000000	Grand Versailles	
+C00701	6210	BUS	ffbe00	000000	Grand Versailles	
+C00702	6135	BUS	82c8e6	000000	Vélizy Vallées	
+C00703	6136	BUS	ff5a00	000000	Vélizy Vallées	
+C00704	6213	BUS	640082	ffffff	Grand Versailles	
+C00705	6171	BUS	00643c	ffffff	Vélizy Vallées	
+C00706	6172	BUS	6e491e	ffffff	Vélizy Vallées	
+C00707	6173	BUS	ff82b4	000000	Vélizy Vallées	
+C00708	6174	BUS	d282be	000000	Vélizy Vallées	
+C00709	6285	BUS	ff82b4	000000	Grand Versailles	
+C00710	6286	BUS	6e6e00	ffffff	Grand Versailles	
+C00725	5421	BUS	00643c	ffffff	Mantois	
+C00727	5465	BUS	82c8e6	000000	Mantois	
+C00728	5424	BUS	a0006e	ffffff	Mantois	
+C00730	5467	BUS	ffbe00	000000	Mantois	
+C00731	5409	BUS	00643c	ffffff	Mantois	
+C00733	5455	BUS	a50034	ffffff	Mantois	
+C00734	5476	BUS	0055c8	ffffff	Mantois	
+C00735	5447	BUS	3c91dc	ffffff	Mantois	
+C00736	5478	BUS	82dc73	000000	Mantois	
+C00737	5479	BUS	ff82b4	000000	Mantois	
+C00738	5480	BUS	d282be	000000	Mantois	
+C00740	5422	BUS	82c8e6	000000	Mantois	
+C00741	5486	BUS	640082	ffffff	Mantois	
+C00744	5482	BUS	00a092	ffffff	Mantois	
+C00747	5457	BUS	dc9600	000000	Mantois	
+C00748	5451	BUS	ff5a00	000000	Mantois	
+C00749	5452	BUS	dc9600	000000	Mantois	
+C00751	5469	BUS	dc9600	000000	Mantois	
+C00752	5470	BUS	ffbe00	000000	Mantois	
+C00753	7821	BUS	3c91dc	ffffff	Poissy - Les Mureaux	
+C00754	7822	BUS	3c91dc	ffffff	Poissy - Les Mureaux	
+C00755	5438	BUS	ffbe00	000000	Mantois	
+C00756	5490	BUS	6e6e00	ffffff	Mantois	
+C00757	5448	BUS	6e491e	ffffff	Mantois	
+C00758	5489	BUS	0055c8	ffffff	Mantois	
+C00760	5491	BUS	ff1400	ffffff	Mantois	
+C00761	5458	BUS	82dc73	000000	Mantois	
+C00762	1230	BUS	ff82b4	000000	Cergy-Pontoise Confluence	
+C00763	1203	BUS	dc9600	000000	Cergy-Pontoise Confluence	
+C00764	1206	BUS	82dc73	000000	Cergy-Pontoise Confluence	
+C00765	1236	BUS	a0006e	ffffff	Cergy-Pontoise Confluence	
+C00766	1238	BUS	ff1400	ffffff	Cergy-Pontoise Confluence	
+C00767	1239	BUS	d2d200	000000	Cergy-Pontoise Confluence	
+C00768	1240	BUS	0055c8	ffffff	Cergy-Pontoise Confluence	
+C00769	1202	BUS	ff5a00	000000	Cergy-Pontoise Confluence	
+C00770	1223	BUS	6e6e00	ffffff	Cergy-Pontoise Confluence	
+C00771	1224	BUS	d282be	000000	Cergy-Pontoise Confluence	
+C00772	1201	BUS	a50034	ffffff	Cergy-Pontoise Confluence	
+C00773	1237	BUS	6e491e	ffffff	Cergy-Pontoise Confluence	
+C00774	1207	BUS	ff5a00	000000	Cergy-Pontoise Confluence	
+C00778	1208	BUS	00a092	ffffff	Cergy-Pontoise Confluence	
+C00781	1226	BUS	6e491e	ffffff	Cergy-Pontoise Confluence	
+C00782	1232	BUS	00643c	ffffff	Cergy-Pontoise Confluence	
+C00783	1228	BUS	82c8e6	000000	Cergy-Pontoise Confluence	
+C00784	1241	BUS	a0006e	ffffff	Cergy-Pontoise Confluence	
+C00785	1242	BUS	a50034	ffffff	Cergy-Pontoise Confluence	
+C00786	3409	BUS	d2d200	000000	Fontainebleau - Moret	
+C00787	3405	BUS	3c91dc	ffffff	Fontainebleau - Moret	
+C00788	3406	BUS	a0006e	ffffff	Fontainebleau - Moret	
+C00789	3441	BUS	82dc73	000000	Fontainebleau - Moret	
+C00790	3442	BUS	a0006e	ffffff	Fontainebleau - Moret	
+C00791	3444	BUS	00643c	ffffff	Fontainebleau - Moret	
+C00792	3445	BUS	a50034	ffffff	Fontainebleau - Moret	
+C00793	3401	BUS	ff1400	ffffff	Fontainebleau - Moret	
+C00794	3404	BUS	82dc73	000000	Fontainebleau - Moret	
+C00796	3403	BUS	ff5a00	000000	Fontainebleau - Moret	
+C00797	3412	BUS	ff5a00	000000	Fontainebleau - Moret	
+C00798	7706	BUS	3c91dc	ffffff	Pays de Montereau	
+C00799	3439	BUS	00643c	ffffff	Fontainebleau - Moret	
+C00801	3633	BUS	82dc73	000000	Grand Melun	
+C00803	3106	BUS	dc9600	000000	Pays Briard	
+C00813	3443	BUS	d2d200	000000	Fontainebleau - Moret	
+C00814	3665	BUS	6e491e	ffffff	Grand Melun	
+C00815	34	BUS	3c91dc	ffffff	Vallée du Loing - Nemours	
+C00817	3432	BUS	a50034	ffffff	Fontainebleau - Moret	
+C00818	3431	BUS	6e491e	ffffff	Fontainebleau - Moret	
+C00819	3503	BUS	d282be	000000	Vallée du Loing - Nemours	
+C00820	3530	BUS	ff1400	ffffff	Vallée du Loing - Nemours	
+C00821	3534	BUS	82c8e6	000000	Vallée du Loing - Nemours	
+C00822	3540	BUS	6e6e00	ffffff	Vallée du Loing - Nemours	
+C00823	3543	BUS	00643c	ffffff	Vallée du Loing - Nemours	
+C00824	3510	BUS	ff82b4	000000	Vallée du Loing - Nemours	
+C00826	3515	BUS	82c8e6	000000	Vallée du Loing - Nemours	
+C00827	3518	BUS	ff5a00	000000	Vallée du Loing - Nemours	
+C00828	3437	BUS	ff5a00	000000	Fontainebleau - Moret	
+C00830	3536	BUS	00643c	ffffff	Vallée du Loing - Nemours	
+C00831	3544	BUS	ff1400	ffffff	Vallée du Loing - Nemours	
+C00832	3501	BUS	dc9600	000000	Vallée du Loing - Nemours	
+C00833	3502	BUS	82dc73	000000	Vallée du Loing - Nemours	
+C00834	3504	BUS	ff5a00	000000	Vallée du Loing - Nemours	
+C00835	3505	BUS	0055c8	ffffff	Vallée du Loing - Nemours	
+C00836	7715	BUS	3c91dc	ffffff	Sénart	
+C00837	3751	BUS	640082	ffffff	Sénart	
+C00838	3755	BUS	ff82b4	000000	Sénart	
+C00839	3754	BUS	ff5a00	000000	Sénart	
+C00840	3779	BUS	82dc73	000000	Sénart	
+C00842	3775	BUS	6e491e	ffffff	Sénart	
+C00843	3703	BUS	ffbe00	000000	Sénart	
+C00844	3753	BUS	00643c	ffffff	Sénart	
+C00845	3711	BUS	640082	ffffff	Sénart	
+C00846	3712	BUS	ff1400	ffffff	Sénart	
+C00847	3713	BUS	00643c	ffffff	Sénart	
+C00850	3734	BUS	ff5a00	000000	Sénart	
+C00851	3736	BUS	ffbe00	000000	Sénart	
+C00852	3737	BUS	82c8e6	000000	Sénart	
+C00853	3741	BUS	640082	ffffff	Sénart	
+C00854	3742	BUS	ff1400	ffffff	Sénart	
+C00855	3743	BUS	00643c	ffffff	Sénart	
+C00859	Tzen1	BUS	d2d200	000000	Sénart	
+C00860	3774	BUS	a0006e	ffffff	Sénart	
+C00861	3714	BUS	ff5a00	000000	Sénart	
+C00862	3704	BUS	640082	ffffff	Sénart	
+C00863	3722	BUS	ff1400	ffffff	Sénart	
+C00864	3725	BUS	00643c	ffffff	Sénart	
+C00865	3724	BUS	ff1400	ffffff	Sénart	
+C00866	3726	BUS	ffbe00	000000	Sénart	
+C00867	3723	BUS	00643c	ffffff	Sénart	
+C00868	3732	BUS	ff1400	ffffff	Sénart	
+C00869	3735	BUS	ff82b4	000000	Sénart	
+C00871	3733	BUS	00643c	ffffff	Sénart	
+C00875	3604	BUS	ff1400	ffffff	Grand Melun	
+C00876	3609	BUS	ffbe00	000000	Grand Melun	
+C00877	3607	BUS	6e491e	ffffff	Grand Melun	
+C00878	3608	BUS	dc9600	000000	Grand Melun	
+C00879	3602	BUS	0055c8	ffffff	Grand Melun	
+C00880	3603	BUS	ff82b4	000000	Grand Melun	
+C00881	3601	BUS	ff5a00	000000	Grand Melun	
+C00882	3605	BUS	00643c	ffffff	Grand Melun	
+C00883	3606	BUS	82dc73	000000	Grand Melun	
+C00885	3610	BUS	6e6e00	ffffff	Grand Melun	
+C00886	3656	BUS	ff82b4	000000	Grand Melun	
+C00887	3612	BUS	d282be	000000	Grand Melun	
+C00890	3654	BUS	ffbe00	000000	Grand Melun	
+C00891	3611	BUS	00a092	ffffff	Grand Melun	
+C00892	3651	BUS	ff5a00	000000	Grand Melun	
+C00893	3652	BUS	a50034	ffffff	Grand Melun	
+C00894	3653	BUS	82c8e6	000000	Grand Melun	
+C00895	3634	BUS	3c91dc	ffffff	Grand Melun	
+C00897	3630	BUS	a0006e	ffffff	Grand Melun	
+C00898	2315	BUS	3c91dc	ffffff	Meaux et Ourcq	
+C00899	2335	BUS	3c91dc	ffffff	Meaux et Ourcq	
+C00900	2306	BUS	640082	ffffff	Meaux et Ourcq	
+C00901	2374	BUS	640082	ffffff	Meaux et Ourcq	
+C00902	2303	BUS	ff82b4	000000	Meaux et Ourcq	
+C00903	2262	BUS	82dc73	000000	Marne-la-Vallée	
+C00905	2412	BUS	6e491e	ffffff	Brie et 2 Morin	
+C00906	2413	BUS	dc9600	000000	Brie et 2 Morin	
+C00907	2414	BUS	d282be	000000	Brie et 2 Morin	
+C00908	2310	BUS	dc9600	000000	Meaux et Ourcq	
+C00909	2318	BUS	82c8e6	000000	Meaux et Ourcq	
+C00910	2490	BUS	ff82b4	000000	Brie et 2 Morin	
+C00911	2264	BUS	d282be	000000	Marne-la-Vallée	
+C00912	2312	BUS	82dc73	000000	Meaux et Ourcq	
+C00913	2491	BUS	640082	ffffff	Brie et 2 Morin	
+C00914	2319	BUS	ff5a00	000000	Meaux et Ourcq	
+C00915	2313	BUS	00643c	ffffff	Meaux et Ourcq	
+C00916	2321	BUS	a0006e	ffffff	Meaux et Ourcq	
+C00917	2322	BUS	d2d200	000000	Meaux et Ourcq	
+C00919	2323	BUS	0055c8	ffffff	Meaux et Ourcq	
+C00920	2418	BUS	640082	ffffff	Brie et 2 Morin	
+C00921	2481	BUS	0055c8	ffffff	Brie et 2 Morin	
+C00922	2420	BUS	00643c	ffffff	Brie et 2 Morin	
+C00923	2421	BUS	a0006e	ffffff	Brie et 2 Morin	
+C00924	2404	BUS	dc9600	000000	Brie et 2 Morin	
+C00925	2483	BUS	6e491e	ffffff	Brie et 2 Morin	
+C00926	2422	BUS	ffbe00	000000	Brie et 2 Morin	
+C00927	2340	BUS	a50034	ffffff	Meaux et Ourcq	
+C00928	2341	BUS	ff5a00	000000	Meaux et Ourcq	
+C00929	2342	BUS	ffbe00	000000	Meaux et Ourcq	
+C00930	2346	BUS	640082	ffffff	Meaux et Ourcq	
+C00934	2428	BUS	d282be	000000	Brie et 2 Morin	
+C00935	2350	BUS	00643c	ffffff	Meaux et Ourcq	
+C00937	2352	BUS	3c91dc	ffffff	Meaux et Ourcq	
+C00938	2353	BUS	0055c8	ffffff	Meaux et Ourcq	
+C00939	2354	BUS	6e491e	ffffff	Meaux et Ourcq	
+C00940	2364	BUS	6e491e	ffffff	Meaux et Ourcq	
+C00941	2406	BUS	ff1400	ffffff	Brie et 2 Morin	
+C00942	2492	BUS	ff5a00	000000	Brie et 2 Morin	
+C00943	2261	BUS	a50034	ffffff	Marne-la-Vallée	
+C00944	2407	BUS	d2d200	000000	Brie et 2 Morin	
+C00945	2260	BUS	3c91dc	ffffff	Marne-la-Vallée	
+C00946	2361	BUS	d2d200	000000	Meaux et Ourcq	
+C00947	7712	BUS	3c91dc	ffffff	Brie et 2 Morin	
+C00948	2317	BUS	82dc73	000000	Meaux et Ourcq	
+C00949	2311	BUS	82c8e6	000000	Meaux et Ourcq	
+C00951	2474	BUS	00a092	ffffff	Brie et 2 Morin	
+C00952	2476	BUS	ffbe00	000000	Brie et 2 Morin	
+C00953	2302	BUS	ffbe00	000000	Meaux et Ourcq	
+C00954	2301	BUS	ff1400	ffffff	Meaux et Ourcq	
+C00955	2308	BUS	a0006e	ffffff	Meaux et Ourcq	
+C00957	2307	BUS	d282be	000000	Meaux et Ourcq	
+C00958	2304	BUS	a50034	ffffff	Meaux et Ourcq	
+C00959	2309	BUS	0055c8	ffffff	Meaux et Ourcq	
+C00960	7708	BUS	3c91dc	ffffff	Brie et 2 Morin	
+C00961	7709	BUS	3c91dc	ffffff	Meaux et Ourcq	
+C00962	4551	BUS	3c91dc	ffffff	Cœur d’Essonne	
+C00963	4552	BUS	ff1400	ffffff	Cœur d’Essonne	
+C00964	4582	BUS	00643c	ffffff	Cœur d’Essonne	
+C00965	4576	BUS	d2d200	000000	Cœur d’Essonne	
+C00966	4578	BUS	d282be	000000	Cœur d’Essonne	
+C00967	4439	BUS	ff82b4	000000	Essonne Sud Ouest	
+C00969	4438	BUS	a0006e	ffffff	Essonne Sud Ouest	
+C00970	4440	BUS	3c91dc	ffffff	Essonne Sud Ouest	
+C00971	4570	BUS	dc9600	000000	Cœur d’Essonne	
+C00972	4555	BUS	ff5a00	000000	Cœur d’Essonne	
+C00973	4459	BUS	d2d200	000000	Essonne Sud Ouest	
+C00974	4412	BUS	ff1400	ffffff	Essonne Sud Ouest	
+C00975	4401	BUS	ffbe00	000000	Essonne Sud Ouest	
+C00976	4402	BUS	a0006e	ffffff	Essonne Sud Ouest	
+C00977	4407	BUS	6e6e00	ffffff	Essonne Sud Ouest	
+C00978	4408	BUS	d2d200	000000	Essonne Sud Ouest	
+C00979	4410	BUS	00a092	ffffff	Essonne Sud Ouest	
+C00982	4403	BUS	3c91dc	ffffff	Essonne Sud Ouest	
+C00983	4405	BUS	ff82b4	000000	Essonne Sud Ouest	
+C00984	4409	BUS	82c8e6	000000	Essonne Sud Ouest	
+C00985	4231	BUS	d282be	000000	Evry Centre Essonne	
+C00986	4271	BUS	82dc73	000000	Evry Centre Essonne	
+C00987	4232	BUS	ff5a00	000000	Evry Centre Essonne	
+C00989	4275	BUS	ff1400	ffffff	Evry Centre Essonne	
+C00990	4276	BUS	0055c8	ffffff	Evry Centre Essonne	
+C01002	3451	BUS	00643c	ffffff	Fontainebleau - Moret	
+C01003	3453	BUS	ff5a00	000000	Fontainebleau - Moret	
+C01004	3550	BUS	00a092	ffffff	Vallée du Loing - Nemours	
+C01005	3556	BUS	6e491e	ffffff	Vallée du Loing - Nemours	
+C01006	3557	BUS	640082	ffffff	Vallée du Loing - Nemours	
+C01008	3458	BUS	82c8e6	000000	Fontainebleau - Moret	
+C01011	3455	BUS	a50034	ffffff	Fontainebleau - Moret	
+C01012	3454	BUS	0055c8	ffffff	Fontainebleau - Moret	
+C01013	4341	BUS	ff1400	ffffff	Essonne Sud Est	
+C01014	4342	BUS	ffbe00	000000	Essonne Sud Est	
+C01015	4343	BUS	ff5a00	000000	Essonne Sud Est	
+C01016	4344	BUS	ff82b4	000000	Essonne Sud Est	
+C01017	4346	BUS	a0006e	ffffff	Essonne Sud Est	
+C01033	5435	BUS	d2d200	000000	Mantois	
+C01034	5433	BUS	ffbe00	000000	Mantois	
+C01035	5474	BUS	ff5a00	000000	Mantois	
+C01036	5432	BUS	640082	ffffff	Mantois	
+C01040	2460	BUS	d2d200	000000	Brie et 2 Morin	
+C01043	3204	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C01044	3120	BUS	82c8e6	000000	Pays Briard	
+C01045	3124	BUS	ff5a00	000000	Pays Briard	
+C01046	2463	BUS	82c8e6	000000	Brie et 2 Morin	
+C01047	2464	BUS	0055c8	ffffff	Brie et 2 Morin	
+C01048	2465	BUS	ff82b4	000000	Brie et 2 Morin	
+C01049	2466	BUS	00643c	ffffff	Brie et 2 Morin	
+C01052	3132	BUS	00643c	ffffff	Pays Briard	
+C01053	3133	BUS	ff82b4	000000	Pays Briard	
+C01057	2423	BUS	00643c	ffffff	Brie et 2 Morin	
+C01058	3139	BUS	82c8e6	000000	Pays Briard	
+C01059	2424	BUS	82c8e6	000000	Brie et 2 Morin	
+C01060	2425	BUS	a50034	ffffff	Brie et 2 Morin	
+C01062	7701	BUS	3c91dc	ffffff	Brie et 2 Morin	
+C01063	7717	BUS	3c91dc	ffffff	Brie et 2 Morin	
+C01071	TVM	BUS	216eb4	ffffff	Pompadour	
+C01072	20	BUS	ff5a00	000000	Rive Droite	
+C01073	21	BUS	82dc73	000000	Rive Gauche	
+C01074	22	BUS	00643c	ffffff	La Défense - Saint Cloud	
+C01075	24	BUS	a0006e	ffffff	Rive Gauche	
+C01076	26	BUS	ff5a00	000000	Rive Droite	
+C01077	27	BUS	ff5a00	000000	Seine Orly	
+C01078	28	BUS	ff82b4	000000	Rive Gauche	
+C01079	29	BUS	82c8e6	000000	Rive Droite	
+C01080	30	BUS	640082	ffffff	Rive Gauche	
+C01081	31	BUS	ffbe00	000000	Plaine Saint-Denis	
+C01082	32	BUS	6e6e00	ffffff	La Défense - Saint Cloud	
+C01083	38	BUS	0055c8	ffffff	Rive Droite	
+C01084	39	BUS	a0006e	ffffff	Rive Droite	
+C01085	42	BUS	ffbe00	000000	La Défense - Saint Cloud	
+C01086	43	BUS	ff1400	ffffff	La Défense - Saint Cloud	
+C01087	46	BUS	d2d200	000000	Rive Droite	
+C01088	47	BUS	ff82b4	000000	Seine Orly	
+C01089	48	BUS	0055c8	ffffff	Rive Droite	
+C01090	52	BUS	82c8e6	000000	La Défense - Saint Cloud	
+C01092	54	BUS	82c8e6	000000	Plaine Saint-Denis	
+C01093	56	BUS	a0006e	ffffff	Rive Droite	
+C01094	57	BUS	6e6e00	ffffff	Rive Droite	
+C01095	58	BUS	00643c	ffffff	Rive Gauche	
+C01096	60	BUS	ff1400	ffffff	Rive Droite	
+C01097	61	BUS	00643c	ffffff	Ourcq	
+C01098	62	BUS	6e491e	ffffff	Seine Orly	
+C01099	63	BUS	d2d200	000000	Rive Gauche	
+C01100	64	BUS	82dc73	000000	Rive Gauche	
+C01102	66	BUS	00643c	ffffff	Boucles Nord de Seine	
+C01103	67	BUS	ff82b4	000000	Rive Gauche	
+C01104	68	BUS	ffbe00	000000	Rive Gauche	
+C01105	69	BUS	82c8e6	000000	Rive Droite	
+C01106	70	BUS	ff5a00	000000	Rive Gauche	
+C01107	72	BUS	ff1400	ffffff	La Défense - Saint Cloud	
+C01108	73	BUS	6e491e	ffffff	La Défense - Saint Cloud	
+C01109	74	BUS	d2d200	000000	Boucles Nord de Seine	
+C01110	75	BUS	ffbe00	000000	Ourcq	
+C01111	76	BUS	640082	ffffff	Rive Droite	
+C01112	80	BUS	ff82b4	000000	Rive Droite	
+C01114	82	BUS	ff5a00	000000	Rive Gauche	
+C01115	83	BUS	ffbe00	000000	Seine Orly	
+C01116	84	BUS	d282be	000000	Rive Gauche	
+C01117	85	BUS	6e491e	ffffff	Boucles Nord de Seine	
+C01118	86	BUS	ff1400	ffffff	Rive Droite	
+C01119	87	BUS	640082	ffffff	Rive Droite	
+C01120	88	BUS	d2d200	000000	Rive Gauche	
+C01121	89	BUS	82c8e6	000000	Seine Orly	
+C01122	91	BUS	dc9600	000000	Seine Orly	
+C01123	92	BUS	ffbe00	000000	Rive Gauche	
+C01124	93	BUS	82dc73	000000	La Défense - Saint Cloud	
+C01125	94	BUS	a0006e	ffffff	Rive Gauche	
+C01126	95	BUS	640082	ffffff	Plaine Saint-Denis	
+C01127	96	BUS	dc9600	000000	Rive Droite	
+C01130	101	BUS	ffbe00	000000	Bord de Marne	
+C01131	102	BUS	ffbe00	000000	Rive Droite	
+C01132	103	BUS	ff5a00	000000	Pompadour	
+C01133	104	BUS	ff1400	ffffff	Pompadour	
+C01134	105	BUS	ff5a00	000000	Ourcq	
+C01135	106	BUS	ff1400	ffffff	Bord de Marne	
+C01136	107	BUS	ff82b4	000000	Bord de Marne	
+C01137	108	BUS	ff82b4	000000	Bord de Marne	
+C01138	109	BUS	d2d200	000000	Rive Droite	
+C01139	110	BUS	640082	ffffff	Bord de Marne	
+C01140	111	BUS	d282be	000000	Bord de Marne	
+C01141	112	BUS	ff5a00	000000	Bord de Marne	
+C01142	113	BUS	ff1400	ffffff	Bord de Marne	
+C01143	114	BUS	82dc73	000000	Bord de Marne	
+C01144	115	BUS	00643c	ffffff	Rive Droite	
+C01145	116	BUS	82c8e6	000000	Bord de Marne	
+C01146	117	BUS	00643c	ffffff	Pompadour	
+C01147	118	BUS	dc9600	000000	Bord de Marne	
+C01148	119	BUS	ffbe00	000000	Massy-Juvisy	
+C01149	120	BUS	d282be	000000	Bord de Marne	
+C01150	121	BUS	ff1400	ffffff	Rive Droite	
+C01151	122	BUS	d282be	000000	Rive Droite	
+C01152	123	BUS	00643c	ffffff	Rive Gauche	
+C01153	124	BUS	ff82b4	000000	Bord de Marne	
+C01154	125	BUS	0055c8	ffffff	Seine Orly	
+C01155	126	BUS	82c8e6	000000	Rive Gauche	
+C01156	127	BUS	ff5a00	000000	Bord de Marne	
+C01157	128	BUS	6e491e	ffffff	Rive Gauche	
+C01158	129	BUS	6e6e00	ffffff	Rive Droite	
+C01159	131	BUS	6e491e	ffffff	Pompadour	
+C01160	132	BUS	640082	ffffff	Seine Orly	
+C01161	133	BUS	82dc73	000000	Ourcq	
+C01163	137	BUS	ff5a00	000000	Boucles Nord de Seine	
+C01164	138	BUS	a0006e	ffffff	Boucles Nord de Seine	
+C01165	139	BUS	ff5a00	000000	Plaine Saint-Denis	
+C01166	140	BUS	ff1400	ffffff	Boucles Nord de Seine	
+C01167	141	BUS	dc9600	000000	La Défense - Saint Cloud	
+C01168	143	BUS	0055c8	ffffff	Ourcq	
+C01169	144	BUS	d282be	000000	La Défense - Saint Cloud	
+C01170	145	BUS	a0006e	ffffff	Ourcq	
+C01171	146	BUS	d282be	000000	Ourcq	
+C01172	147	BUS	ff1400	ffffff	Ourcq	
+C01173	148	BUS	6e491e	ffffff	Ourcq	
+C01174	150	BUS	ff82b4	000000	Plaine Saint-Denis	
+C01175	151	BUS	a0006e	ffffff	Ourcq	
+C01176	152	BUS	ff1400	ffffff	Ourcq	
+C01177	153	BUS	00643c	ffffff	Plaine Saint-Denis	
+C01180	157	BUS	a0006e	ffffff	La Défense - Saint Cloud	
+C01181	158	BUS	ff5a00	000000	La Défense - Saint Cloud	
+C01182	159	BUS	640082	ffffff	La Défense - Saint Cloud	
+C01183	160	BUS	00643c	ffffff	La Défense - Saint Cloud	
+C01184	162	BUS	0055c8	ffffff	Seine Orly	
+C01185	163	BUS	dc9600	000000	La Défense - Saint Cloud	
+C01186	164	BUS	a0006e	ffffff	La Défense - Saint Cloud	
+C01187	165	BUS	ff5a00	000000	La Défense - Saint Cloud	
+C01188	166	BUS	640082	ffffff	Boucles Nord de Seine	
+C01189	167	BUS	82dc73	000000	La Défense - Saint Cloud	
+C01190	169	BUS	82dc73	000000	Rive Gauche	
+C01191	170	BUS	82c8e6	000000	Plaine Saint-Denis	
+C01192	171	BUS	ff1400	ffffff	Rive Gauche	
+C01193	172	BUS	00643c	ffffff	Seine Orly	
+C01194	173	BUS	0055c8	ffffff	Plaine Saint-Denis	
+C01195	174	BUS	00643c	ffffff	Boucles Nord de Seine	
+C01196	175	BUS	0055c8	ffffff	Boucles Nord de Seine	
+C01197	176	BUS	dc9600	000000	La Défense - Saint Cloud	
+C01198	177	BUS	82dc73	000000	Boucles Nord de Seine	
+C01199	178	BUS	0055c8	ffffff	Boucles Nord de Seine	
+C01200	179	BUS	00643c	ffffff	Croix du Sud	
+C01201	180	BUS	6e6e00	ffffff	Seine Orly	
+C01202	181	BUS	6e491e	ffffff	Pompadour	
+C01203	182	BUS	a0006e	ffffff	Seine Orly	
+C01204	183	BUS	ff1400	ffffff	Pompadour	
+C01205	184	BUS	dc9600	000000	Pompadour	
+C01206	185	BUS	ff5a00	000000	Pompadour	
+C01207	186	BUS	a0006e	ffffff	Pompadour	
+C01208	187	BUS	640082	ffffff	Pompadour	
+C01209	188	BUS	d282be	000000	Rive Gauche	
+C01210	189	BUS	ff5a00	000000	Croix du Sud	
+C01211	190	BUS	6e491e	ffffff	Croix du Sud	
+C01212	191	BUS	ff82b4	000000	Croix du Sud	
+C01213	192	BUS	82dc73	000000	Pompadour	
+C01214	194	BUS	ff5a00	000000	Croix du Sud	
+C01215	195	BUS	a0006e	ffffff	Croix du Sud	
+C01216	196	BUS	dc9600	000000	Massy-Juvisy	
+C01217	197	BUS	ff1400	ffffff	Massy-Juvisy	
+C01218	199	BUS	d2d200	000000	Massy-Juvisy	
+C01219	201	BUS	6e491e	ffffff	Bord de Marne	
+C01220	203	BUS	ff82b4	000000	Bord de Marne	
+C01221	206	BUS	6e491e	ffffff	Marne et Brie	
+C01222	207	BUS	dc9600	000000	Marne et Brie	
+C01223	208	BUS	a0006e	ffffff	Pompadour	
+C01224	210	BUS	ffbe00	000000	Bord de Marne	
+C01225	211	BUS	ff82b4	000000	Marne et Brie	
+C01226	212	BUS	82c8e6	000000	Marne et Brie	
+C01227	213	BUS	6e6e00	ffffff	Marne et Brie	
+C01228	214	BUS	d282be	000000	Bord de Marne	
+C01229	215	BUS	82dc73	000000	Rive Droite	
+C01230	216	BUS	ff1400	ffffff	Massy-Juvisy	
+C01231	217	BUS	640082	ffffff	Pompadour	
+C01232	220	BUS	a0006e	ffffff	Marne et Brie	
+C01233	221	BUS	ff82b4	000000	Bord de Marne	
+C01234	234	BUS	ff5a00	000000	Ourcq	
+C01235	235	BUS	ffbe00	000000	Boucles Nord de Seine	
+C01236	237	BUS	d282be	000000	Boucles Nord de Seine	
+C01237	238	BUS	ff82b4	000000	Boucles Nord de Seine	
+C01238	239	BUS	a0006e	ffffff	Plaine Saint-Denis	
+C01239	241	BUS	6e491e	ffffff	La Défense - Saint Cloud	
+C01240	244	BUS	a0006e	ffffff	La Défense - Saint Cloud	
+C01241	249	BUS	d2d200	000000	Ourcq	
+C01242	250	BUS	a0006e	ffffff	Plaine Saint-Denis	
+C01243	251	BUS	ff1400	ffffff	Ourcq	
+C01244	252	BUS	ff0000	ffffff	Plaine Saint-Denis	
+C01245	253	BUS	ffbe00	000000	Plaine Saint-Denis	
+C01246	255	BUS	6e6e00	ffffff	Plaine Saint-Denis	
+C01247	256	BUS	6e5b1e	ffffff	Plaine Saint-Denis	
+C01248	258	BUS	ff1400	ffffff	La Défense - Saint Cloud	
+C01249	261	BUS	ff1400	ffffff	Plaine Saint-Denis	
+C01250	6419	BUS	a0006e	ffffff	Argenteuil - Boucles de Seine	
+C01251	268	BUS	dc9600	000000	Plaine Saint-Denis	
+C01252	269	BUS	ff5a00	000000	Plaine Saint-Denis	
+C01253	270	BUS	ff82b4	000000	Plaine Saint-Denis	
+C01254	272	BUS	ff5a00	000000	La Défense - Saint Cloud	
+C01255	274	BUS	ff1400	ffffff	Boucles Nord de Seine	
+C01256	275	BUS	ffbe00	000000	La Défense - Saint Cloud	
+C01257	276	BUS	ff1400	ffffff	La Défense - Saint Cloud	
+C01258	278	BUS	d282be	000000	La Défense - Saint Cloud	
+C01260	281	BUS	dc9600	000000	Pompadour	
+C01262	285	BUS	a0006e	ffffff	Massy-Juvisy	
+C01263	286	BUS	d282be	000000	Pompadour	
+C01264	289	BUS	a0006e	ffffff	Croix du Sud	
+C01265	290	BUS	d282be	000000	Croix du Sud	
+C01267	292	BUS	ff82b4	000000	Massy-Juvisy	
+C01268	294	BUS	d282be	000000	Massy-Juvisy	
+C01270	297	BUS	a0006e	ffffff	Massy-Juvisy	
+C01271	299	BUS	ff5a00	000000	Massy-Juvisy	
+C01272	301	BUS	d2d200	000000	Ourcq	
+C01273	302	BUS	ffbe00	000000	Plaine Saint-Denis	
+C01274	303	BUS	6e6e00	ffffff	Bord de Marne	
+C01275	304	BUS	d2d200	000000	La Défense - Saint Cloud	
+C01276	306	BUS	0055c8	ffffff	Bord de Marne	
+C01277	308	BUS	82dc73	000000	Pompadour	
+C01278	310	BUS	d2d200	000000	Marne et Brie	
+C01279	312	BUS	ff5a00	000000	Marne et Brie	
+C01280	317	BUS	d2d200	000000	Pompadour	
+C01281	318	BUS	0055c8	ffffff	Rive Droite	
+C01282	319	BUS	00643c	ffffff	Massy-Juvisy	
+C01283	320	BUS	dc9600	000000	Marne et Brie	
+C01285	321	BUS	ffbe00	000000	Marne et Brie	
+C01286	322	BUS	82c8e6	000000	Rive Droite	
+C01287	323	BUS	d2d200	000000	Seine Orly	
+C01288	325	BUS	82c8e6	000000	Seine Orly	
+C01289	330	BUS	ffbe00	000000	Origami / Paris Seine Mobilités	
+C01292	340	BUS	dc9600	000000	Boucles Nord de Seine	
+C01294	341	BUS	ffbe00	000000	Rive Droite	
+C01295	346	BUS	d2d200	000000	Ourcq	
+C01298	350	BUS	640082	ffffff	Express Roissy	
+C01299	351	BUS	ffbe00	000000	Express Roissy	
+C01302	355	BUS	640082	ffffff	Plaine Saint-Denis	
+C01303	356	BUS	ff5a00	000000	Plaine Saint-Denis	
+C01304	360	BUS	d2d200	000000	La Défense - Saint Cloud	
+C01305	361	BUS	0055c8	ffffff	Plaine Saint-Denis	
+C01306	366	BUS	0055c8	ffffff	La Défense - Saint Cloud	
+C01307	367	BUS	ffbe00	000000	La Défense - Saint Cloud	
+C01308	368	BUS	d2d200	000000	Plaine Saint-Denis	
+C01309	370	BUS	82c8e6	000000	Plaine Saint-Denis	
+C01310	372	BUS	ffbe00	000000	Pompadour	
+C01311	378	BUS	00643c	ffffff	La Défense - Saint Cloud	
+C01313	385	BUS	dc9600	000000	Massy-Juvisy	
+C01314	388	BUS	ffbe00	000000	Rive Gauche	
+C01315	389	BUS	0055c8	ffffff	Croix du Sud	
+C01316	390	BUS	82c8e6	000000	Croix du Sud	
+C01317	391	BUS	d2d200	000000	Croix du Sud	
+C01318	393	BUS	82c8e6	000000	Pompadour	
+C01319	394	BUS	640082	ffffff	Croix du Sud	
+C01320	395	BUS	0055c8	ffffff	Massy-Juvisy	
+C01321	396	BUS	d2d200	000000	Pompadour	
+C01322	399	BUS	82c8e6	000000	Massy-Juvisy	
+C01323	421	BUS	00643c	ffffff	Marne et Brie	
+C01324	467	BUS	6e6e00	ffffff	La Défense - Saint Cloud	
+C01326	485	BUS	ff5a00	000000	Massy-Juvisy	
+C01327	488	BUS	0055c8	ffffff	Massy-Juvisy	
+C01328	492	BUS	ffbe00	000000	Massy-Juvisy	
+C01329	CHARONNE	BUS	0055c8	ffffff	Grisel	
+C01330	BIEVRES	BUS	a0006e	ffffff	Grisel	
+C01331	TILLBUS	BUS	c5a3ca	000000	Origami / Paris Seine Mobilités	
+C01332	BATIGNO	BUS	640082	ffffff	Grisel	
+C01333	NEY-FLA	BUS	d282be	000000	Grisel	
+C01334	520	BUS	00643c	ffffff	Bord de Marne	
+C01336	MONTBUS	BUS	82dc73	000000	Vallée Sud Grand Paris	
+C01337	AUDONIE	BUS	ff82b4	000000	Boucles Nord de Seine	
+C01338	EOLIEN	BUS	82dc73	000000	Bluestation	
+C01340	AS	BUS	216eb4	ffffff	Origami / Paris Seine Mobilités	
+C01342	TUB	BUS	8e6538	ffffff	Origami / Paris Seine Mobilités	
+C01345	559A	BUS	ffbe00	000000	Origami / Paris Seine Mobilités	
+C01350	565	BUS	00643c	ffffff	Origami / Paris Seine Mobilités	
+C01352	TIM	BUS	89c7d6	000000	Grand Paris Seine Ouest	
+C01353	SUBB N	BUS	8e6538	ffffff	Grand Paris Seine Ouest	
+C01354	Jaune	BUS	f4c931	000000	Origami / Paris Seine Mobilités	
+C01356	577	BUS	dc9600	000000	Boucles Nord de Seine	
+C01357	CLAM	BUS	ffbe00	000000	Vallée Sud Grand Paris	
+C01359	V3	BUS	d2d200	000000	Origami / Paris Seine Mobilités	
+C01360	CHOISYBUS	BUS	dfb039	000000	Origami / Paris Seine Mobilités	
+C01361	V2	BUS	ff82b4	000000	Origami / Paris Seine Mobilités	
+C01362	V5	BUS	328e5b	ffffff	Origami / Paris Seine Mobilités	
+C01363	V7	BUS	ff1400	ffffff	Origami / Paris Seine Mobilités	
+C01365	TUVIM CV	BUS	ff1400	ffffff	Grand Paris Seine Ouest	
+C01366	AMIBUS	BUS	3c91dc	ffffff	Vallée Sud Grand Paris	
+C01368	FONT	BUS	ff82b4	000000	Vallée Sud Grand Paris	
+C01369	595	BUS	0055c8	ffffff	Croix du Sud	
+C01370	HIRO	BUS	00643c	ffffff	Vallée Sud Grand Paris	
+C01371	1	METRO	ffbe00	000000	RATP	
+C01372	2	METRO	0055c8	ffffff	RATP	
+C01373	3	METRO	6e6e00	ffffff	RATP	
+C01374	4	METRO	a0006e	ffffff	RATP	
+C01375	5	METRO	ff5a00	000000	RATP	
+C01376	6	METRO	82dc73	000000	RATP	
+C01377	7	METRO	ff82b4	000000	RATP	
+C01378	8	METRO	d282be	000000	RATP	
+C01379	9	METRO	d2d200	000000	RATP	
+C01380	10	METRO	dc9600	000000	RATP	
+C01381	11	METRO	6e491e	ffffff	RATP	
+C01382	12	METRO	00643c	ffffff	RATP	
+C01383	13	METRO	82c8e6	000000	RATP	
+C01384	14	METRO	640082	ffffff	RATP	
+C01385	FUN	FUNI	d282be	000000	RATP	
+C01386	3B	METRO	82c8e6	000000	RATP	
+C01387	7B	METRO	82dc73	000000	RATP	
+C01388	ORLYVAL	TRAIN	3c91dc	ffffff	RATP	
+C01389	T1	TRAM	0055c8	ffffff	RATP	
+C01390	T2	TRAM	a0006e	ffffff	RATP	
+C01391	T3a	TRAM	ff5a00	000000	RATP	
+C01392	N24	NIGHT	ff5a00	000000	Seine Orly	
+C01393	N52	NIGHT	d2d200	000000	Rive Droite	
+C01394	N51	NIGHT	ffbe00	000000	Rive Droite	
+C01395	N44	NIGHT	82dc73	000000	Rive Droite	
+C01396	N42	NIGHT	dc9600	000000	Rive Droite	
+C01397	N23	NIGHT	dc9600	000000	Seine Orly	
+C01398	N34	NIGHT	d2d200	000000	Bord de Marne	
+C01399	N33	NIGHT	ff5a00	000000	Bord de Marne	
+C01400	N31	NIGHT	ff82b4	000000	Seine Orly	
+C01401	N21	NIGHT	82dc73	000000	Seine Orly	
+C01402	N61	NIGHT	dc9600	000000	Croix du Sud	
+C01403	N62	NIGHT	ff82b4	000000	Croix du Sud	
+C01404	N32	NIGHT	dc9600	000000	Bord de Marne	
+C01405	N45	NIGHT	ffbe00	000000	Rive Droite	
+C01406	N43	NIGHT	ff5a00	000000	Rive Droite	
+C01407	N22	NIGHT	ffbe00	000000	Seine Orly	
+C01408	N63	NIGHT	d2d200	000000	Croix du Sud	
+C01409	N53	NIGHT	82dc73	000000	Rive Droite	
+C01410	N71	NIGHT	a0006e	ffffff	Bord de Marne	
+C01411	N41	NIGHT	ff82b4	000000	Rive Droite	
+C01412	N35	NIGHT	ffbe00	000000	Bord de Marne	
+C01413	N01	NIGHT	a0006e	ffffff	Rive Droite	
+C01414	N02	NIGHT	ff1400	ffffff	Rive Droite	
+C01415	N11	NIGHT	ff5a00	000000	Bord de Marne	
+C01416	N16	NIGHT	d2d200	000000	Bord de Marne	
+C01417	N15	NIGHT	ffbe00	000000	Seine Orly	
+C01418	N14	NIGHT	82dc73	000000	Seine Orly	
+C01419	N13	NIGHT	ff82b4	000000	Rive Droite	
+C01420	N12	NIGHT	dc9600	000000	Croix du Sud	
+C01421	N122	NIGHT	0a0082	ffffff	Centre et Sud Yvelines	
+C01422	N153	NIGHT	ff1400	ffffff	Saint Germain Boucles de Seine	
+C01423	701	BUS	ffbe00	000000	Marne et Brie	
+C01426	702	BUS	0055c8	ffffff	Marne et Brie	
+C01427	705	BUS	82c8e6	000000	Marne et Brie	
+C01428	5410	BUS	ff1400	ffffff	Mantois	
+C01429	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C01431	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C01432	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C01433	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C01435	3301	BUS	a50034	ffffff	Pays de Montereau	
+C01436	3303	BUS	d282be	000000	Pays de Montereau	
+C01437	3304	BUS	ff82b4	000000	Pays de Montereau	
+C01438	3310	BUS	0055c8	ffffff	Pays de Montereau	
+C01439	3305	BUS	640082	ffffff	Pays de Montereau	
+C01440	3311	BUS	82c8e6	000000	Pays de Montereau	
+C01441	3306	BUS	ff5a00	000000	Pays de Montereau	
+C01442	3307	BUS	00643c	ffffff	Pays de Montereau	
+C01443	3302	BUS	d2d200	000000	Pays de Montereau	
+C01444	3438	BUS	0055c8	ffffff	Fontainebleau - Moret	
+C01445	3434	BUS	ff82b4	000000	Fontainebleau - Moret	
+C01446	3435	BUS	a0006e	ffffff	Fontainebleau - Moret	
+C01447	3436	BUS	640082	ffffff	Fontainebleau - Moret	
+C01448	3430	BUS	00a092	ffffff	Fontainebleau - Moret	
+C01450	3433	BUS	ffbe00	000000	Fontainebleau - Moret	
+C01451	3319	BUS	6e6e00	ffffff	Pays de Montereau	
+C01452	3240	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C01453	3241	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C01454	3243	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C01455	3244	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C01456	3201	BUS	00a092	ffffff	Provinois - Brie et Seine	
+C01457	3242	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C01459	3256	BUS	d282be	000000	Provinois - Brie et Seine	
+C01461	3250	BUS	82c8e6	000000	Provinois - Brie et Seine	
+C01462	3257	BUS	82c8e6	000000	Provinois - Brie et Seine	
+C01463	3258	BUS	82c8e6	000000	Provinois - Brie et Seine	
+C01464	3202	BUS	0055c8	ffffff	Provinois - Brie et Seine	
+C01467	3252	BUS	82dc73	000000	Provinois - Brie et Seine	
+C01468	3253	BUS	82dc73	000000	Provinois - Brie et Seine	
+C01469	3260	BUS	82c8e6	000000	Provinois - Brie et Seine	
+C01472	9518	BUS	3c91dc	ffffff	Haut Val d'Oise	
+C01473	6412	BUS	82dc73	000000	Argenteuil - Boucles de Seine	
+C01475	1205	BUS	ff1400	ffffff	Cergy-Pontoise Confluence	
+C01476	6428	BUS	82c8e6	000000	Argenteuil - Boucles de Seine	
+C01477	1231	BUS	d2d200	000000	Cergy-Pontoise Confluence	
+C01478	6432	BUS	ff5a00	000000	Argenteuil - Boucles de Seine	
+C01479	1234	BUS	dc9600	000000	Cergy-Pontoise Confluence	
+C01480	1227	BUS	d282be	000000	Cergy-Pontoise Confluence	
+C01481	426	BUS	6e491e	ffffff	La Défense - Saint Cloud	
+C01482	6227	BUS	ff1400	ffffff	Grand Versailles	
+C01484	6231	BUS	82c8e6	000000	Grand Versailles	
+C01485	459	BUS	ff1400	ffffff	La Défense - Saint Cloud	
+C01488	471	BUS	0055c8	ffffff	La Défense - Saint Cloud	
+C01489	6216	BUS	640082	ffffff	Grand Versailles	
+C01490	7803	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C01491	6451	BUS	ff5a00	000000	Argenteuil - Boucles de Seine	
+C01492	6452	BUS	ffbe00	000000	Argenteuil - Boucles de Seine	
+C01493	6280	BUS	3c91dc	ffffff	Grand Versailles	
+C01494	3407	BUS	ffbe00	000000	Fontainebleau - Moret	
+C01495	4531	BUS	ff1400	ffffff	Cœur d’Essonne	
+C01497	4534	BUS	dc9600	000000	Cœur d’Essonne	
+C01498	4533	BUS	82dc73	000000	Cœur d’Essonne	
+C01499	7704	BUS	3c91dc	ffffff	Provinois - Brie et Seine	
+C01500	7705	BUS	3c91dc	ffffff	Provinois - Brie et Seine	
+C01501	3251	BUS	0055c8	ffffff	Provinois - Brie et Seine	
+C01502	3262	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C01503	3215	BUS	00643c	ffffff	Provinois - Brie et Seine	
+C01504	3261	BUS	6e6e00	ffffff	Provinois - Brie et Seine	
+C01505	7707	BUS	3c91dc	ffffff	Provinois - Brie et Seine	
+C01506	3218	BUS	a50034	ffffff	Provinois - Brie et Seine	
+C01507	3211	BUS	d2d200	000000	Provinois - Brie et Seine	
+C01508	3212	BUS	d282be	000000	Provinois - Brie et Seine	
+C01509	3213	BUS	82dc73	000000	Provinois - Brie et Seine	
+C01510	3214	BUS	dc9600	000000	Provinois - Brie et Seine	
+C01511	3315	BUS	dc9600	000000	Pays de Montereau	
+C01512	3249	BUS	6e6e00	ffffff	Provinois - Brie et Seine	
+C01513	3246	BUS	6e491e	ffffff	Provinois - Brie et Seine	
+C01517	3208	BUS	a0006e	ffffff	Provinois - Brie et Seine	
+C01518	3207	BUS	82dc73	000000	Provinois - Brie et Seine	
+C01519	3209	BUS	82c8e6	000000	Provinois - Brie et Seine	
+C01520	TàD 3209	BUS	ffbe00	000000	Provinois - Brie et Seine	
+C01521	5134	BUS	00643c	ffffff	Saint-Quentin-en-Yvelines	
+C01522	5121	BUS	ff82b4	000000	Saint-Quentin-en-Yvelines	
+C01523	5132	BUS	82c8e6	000000	Saint-Quentin-en-Yvelines	
+C01524	5120	BUS	00a092	ffffff	Saint-Quentin-en-Yvelines	
+C01526	5122	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C01527	5104	BUS	a50034	ffffff	Saint-Quentin-en-Yvelines	
+C01528	5105	BUS	ff1400	ffffff	Saint-Quentin-en-Yvelines	
+C01530	5107	BUS	ff5a00	000000	Saint-Quentin-en-Yvelines	
+C01531	5106	BUS	a0006e	ffffff	Saint-Quentin-en-Yvelines	
+C01532	5143	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C01533	5144	BUS	ff82b4	000000	Saint-Quentin-en-Yvelines	
+C01535	5142	BUS	6e6e00	ffffff	Saint-Quentin-en-Yvelines	
+C01537	5133	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C01538	5145	BUS	d2d200	000000	Saint-Quentin-en-Yvelines	
+C01539	5103	BUS	a0006e	ffffff	Saint-Quentin-en-Yvelines	
+C01540	5152	BUS	82c8e6	000000	Saint-Quentin-en-Yvelines	
+C01541	5150	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C01542	5151	BUS	00643c	ffffff	Saint-Quentin-en-Yvelines	
+C01543	7805	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C01544	Selected	BUS	82c8e6	000000	Magical Shuttle	
+C01545	CDG	BUS	3c91dc	ffffff	Magical Shuttle	
+C01546	Orly	BUS	3c91dc	ffffff	Magical Shuttle	
+C01548	710	BUS	0055c8	ffffff	Marne et Brie	
+C01549	702	BUS	0055c8	ffffff	Terres d'Envol	
+C01550	703	BUS	0055c8	ffffff	Terres d'Envol	
+C01552	9504	BUS	3c91dc	ffffff	Vexin	
+C01553	1111	BUS	a0006e	ffffff	Vexin	
+C01554	1116	BUS	0055c8	ffffff	Vexin	
+C01555	1137	BUS	82c8e6	000000	Vexin	
+C01556	1138	BUS	d282be	000000	Vexin	
+C01557	1139	BUS	ff82b4	000000	Vexin	
+C01558	1140	BUS	d2d200	000000	Vexin	
+C01559	1141	BUS	00643c	ffffff	Vexin	
+C01560	1142	BUS	00a092	ffffff	Vexin	
+C01561	4609	BUS	b80c4b	ffffff	Paris Saclay	
+C01562	9101	BUS	0055c8	ffffff	Val d'Yerres Val de Seine	
+C01563	9102	BUS	3c91dc	ffffff	Essonne Sud Ouest	
+C01564	9103	BUS	3c91dc	ffffff	Essonne Sud Ouest	
+C01565	4504	BUS	ff1400	ffffff	Cœur d’Essonne	
+C01566	9105	BUS	87d3df	000000	Paris Saclay	
+C01567	4606	BUS	87d3df	000000	Paris Saclay	
+C01568	4457	BUS	3c91dc	ffffff	Essonne Sud Ouest	
+C01569	9108	BUS	87d3df	000000	Paris Saclay	
+C01570	4122	BUS	0055c8	ffffff	Val d'Yerres Val de Seine	
+C01571	5154	BUS	ffbe00	000000	Lignes Île-de-France Ouest	
+C01574	602	BUS	ff1400	ffffff	Marne et Brie	
+C01575	603	BUS	6e491e	ffffff	Marne et Brie	
+C01576	604	BUS	640082	ffffff	Marne et Brie	
+C01577	605	BUS	d2d200	000000	Marne et Brie	
+C01578	607	BUS	ff5a00	000000	Terres d'Envol	
+C01579	609	BUS	a0006e	ffffff	Terres d'Envol	
+C01580	610	BUS	d282be	000000	Terres d'Envol	
+C01581	613	BUS	00643c	ffffff	Marne et Brie	
+C01583	615	BUS	82dc73	000000	Terres d'Envol	
+C01584	616	BUS	0055c8	ffffff	Terres d'Envol	
+C01585	617	BUS	ff82b4	000000	Terres d'Envol	
+C01586	618	BUS	dc9600	000000	Terres d'Envol	
+C01587	619	BUS	82dc73	000000	Terres d'Envol	
+C01588	620	BUS	00643c	ffffff	Terres d'Envol	
+C01589	623	BUS	82c8e6	000000	Marne et Brie	
+C01591	637	BUS	ff82b4	000000	Terres d'Envol	
+C01594	642	BUS	0055c8	ffffff	Terres d'Envol	
+C01595	644	BUS	82dc73	000000	Marne et Brie	
+C01600	5402	BUS	0055c8	ffffff	Mantois	
+C01601	5403	BUS	82c8e6	000000	Mantois	
+C01602	5420	BUS	ff5a00	000000	Mantois	
+C01603	5405	BUS	0055c8	ffffff	Mantois	
+C01604	5414	BUS	d2d200	000000	Mantois	
+C01605	5406	BUS	ff82b4	000000	Mantois	
+C01606	5407	BUS	dc9600	000000	Mantois	
+C01607	5425	BUS	82dc73	000000	Mantois	
+C01612	5408	BUS	6e491e	ffffff	Mantois	
+C01613	5427	BUS	00643c	ffffff	Mantois	
+C01615	4221	BUS	6e6e00	ffffff	Evry Centre Essonne	
+C01616	4201	BUS	d282be	000000	Evry Centre Essonne	
+C01618	4212	BUS	ff5a00	000000	Evry Centre Essonne	
+C01619	4204	BUS	d2d200	000000	Evry Centre Essonne	
+C01620	4241	BUS	0055c8	ffffff	Evry Centre Essonne	
+C01622	4202	BUS	82c8e6	000000	Evry Centre Essonne	
+C01623	4217	BUS	00a092	ffffff	Evry Centre Essonne	
+C01624	4244	BUS	82dc73	000000	Evry Centre Essonne	
+C01625	4246	BUS	6e6e00	ffffff	Evry Centre Essonne	
+C01626	4213	BUS	ffbe00	000000	Evry Centre Essonne	
+C01627	4214	BUS	ff82b4	000000	Evry Centre Essonne	
+C01628	4245	BUS	6e491e	ffffff	Evry Centre Essonne	
+C01629	4218	BUS	82dc73	000000	Evry Centre Essonne	
+C01630	4219	BUS	ff5a00	000000	Evry Centre Essonne	
+C01633	N132	NIGHT	0a0082	ffffff	Fontainebleau - Moret	
+C01634	N130	NIGHT	ff1400	ffffff	Brie et 2 Morin	
+C01635	N151	NIGHT	cec92a	000000	Mantois	
+C01636	N131	NIGHT	ffbe00	000000	Cœur d’Essonne	
+C01637	N150	NIGHT	0a0082	ffffff	Vexin	
+C01638	N140	NIGHT	3c91dc	ffffff	Roissy Ouest	
+C01639	N141	NIGHT	ff5a00	000000	Meaux et Ourcq	
+C01640	N142	NIGHT	a0006e	ffffff	Pays Briard	
+C01641	N152	NIGHT	0a0082	ffffff	Vexin	
+C01642	N134	NIGHT	00643c	ffffff	Val d'Yerres Val de Seine	
+C01643	N135	NIGHT	00643c	ffffff	Val d'Yerres Val de Seine	
+C01644	N143	NIGHT	3c91dc	ffffff	Roissy Ouest	
+C01645	N139	NIGHT	00643c	ffffff	Evry Centre Essonne	
+C01646	N161	NIGHT	82dc73	000000	Centre et Sud Yvelines	
+C01647	N154	NIGHT	0a0082	ffffff	Vexin	
+C01648	N133	NIGHT	ffbe00	000000	Val d'Yerres Val de Seine	
+C01651	4661	BUS	ffcd03	000000	Paris Saclay	
+C01653	4663	BUS	78c632	000000	Paris Saclay	
+C01654	4664	BUS	f59eb3	000000	Paris Saclay	
+C01657	418	BUS	0055c8	ffffff	Bièvre	
+C01658	415	BUS	d2d200	000000	Bièvre	
+C01659	1301	BUS	ff82b4	000000	Haut Val d'Oise	
+C01660	1302	BUS	a50034	ffffff	Haut Val d'Oise	
+C01662	1356	BUS	00a092	ffffff	Haut Val d'Oise	
+C01663	4502	BUS	a50034	ffffff	Cœur d’Essonne	
+C01664	3203	BUS	ff1400	ffffff	Provinois - Brie et Seine	
+C01668	5197	BUS	00643c	ffffff	Saint-Quentin-en-Yvelines	
+C01669	3705	BUS	640082	ffffff	Sénart	
+C01672	4216	BUS	ff82b4	000000	Evry Centre Essonne	
+C01673	4583	BUS	6e6e00	ffffff	Cœur d’Essonne	
+C01674	1222	BUS	0055c8	ffffff	Cergy-Pontoise Confluence	
+C01675	100	BUS	3c91dc	ffffff	Haut Val d'Oise	
+C01676	5131	BUS	d282be	000000	Saint-Quentin-en-Yvelines	
+C01677	5130	BUS	ff82b4	000000	Saint-Quentin-en-Yvelines	
+C01679	T3b	TRAM	00643c	ffffff	RATP	
+C01680	35	BUS	82dc73	000000	Plaine Saint-Denis	
+C01681	6413	BUS	00643c	ffffff	Argenteuil - Boucles de Seine	
+C01683	T4	BUS	dc9600	000000	STRETTO	
+C01684	T5	TRAM	640082	ffffff	RATP	
+C01685	1221	BUS	ff5a00	000000	Cergy-Pontoise Confluence	
+C01686	3308	BUS	82dc73	000000	Pays de Montereau	
+C01687	6131	BUS	82c8e6	000000	Vélizy Vallées	
+C01688	6177	BUS	ff82b4	000000	Vélizy Vallées	
+C01689	6184	BUS	640082	ffffff	Vélizy Vallées	
+C01690	6179	BUS	6e6e00	ffffff	Vélizy Vallées	
+C01691	6180	BUS	6e6e00	ffffff	Vélizy Vallées	
+C01692	6181	BUS	00a092	ffffff	Vélizy Vallées	
+C01693	6182	BUS	00a092	ffffff	Vélizy Vallées	
+C01695	247	BUS	ff5a00	000000	Ourcq	
+C01696	248	BUS	d282be	000000	Ourcq	
+C01697	4602	BUS	ffcd03	000000	Paris Saclay	
+C01698	4621	BUS	6e491e	ffffff	Paris Saclay	
+C01699	4622	BUS	cec92b	000000	Paris Saclay	
+C01700	6164	BUS	3c91dc	ffffff	Vélizy Vallées	
+C01701	6161	BUS	ff5a00	000000	Vélizy Vallées	
+C01702	6162	BUS	ff1400	ffffff	Vélizy Vallées	
+C01703	4571	BUS	ff1400	ffffff	Cœur d’Essonne	
+C01704	4572	BUS	00643c	ffffff	Cœur d’Essonne	
+C01705	4573	BUS	ff5a00	000000	Cœur d’Essonne	
+C01706	4574	BUS	a50034	ffffff	Cœur d’Essonne	
+C01707	4575	BUS	00a092	ffffff	Cœur d’Essonne	
+C01708	4436	BUS	ff5a00	000000	Essonne Sud Ouest	
+C01710	487	BUS	ffbe00	000000	Massy-Juvisy	
+C01711	4642	BUS	9b993b	ffffff	Paris Saclay	
+C01712	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C01713	2228	BUS	a0006e	ffffff	Marne-la-Vallée	
+C01714	4240	BUS	ff5a00	000000	Evry Centre Essonne	
+C01715	2416	BUS	3c91dc	ffffff	Brie et 2 Morin	
+C01716	2471	BUS	82c8e6	000000	Brie et 2 Morin	
+C01717	708	BUS	6e491e	ffffff	Marne et Brie	
+C01719	5267	BUS	6e6e00	ffffff	Centre et Sud Yvelines	
+C01720	5277	BUS	d2d200	000000	Centre et Sud Yvelines	
+C01721	5307	BUS	00a092	ffffff	Centre et Sud Yvelines	
+C01724	3210	BUS	ff5a00	000000	Provinois - Brie et Seine	
+C01725	3217	BUS	82c8e6	000000	Provinois - Brie et Seine	
+C01726	3259	BUS	6e491e	ffffff	Provinois - Brie et Seine	
+C01727	C	RER	ffbe00	000000	RER	
+C01728	D	RER	00643c	ffffff	RER	
+C01729	E	RER	a0006e	ffffff	RER	
+C01730	P	TRAIN	ff5a00	000000	Transilien	
+C01731	R	TRAIN	ff82b4	000000	Transilien	
+C01735	1305	BUS	82c8e6	000000	Haut Val d'Oise	
+C01736	N	TRAIN	00a092	ffffff	Transilien	
+C01737	H	TRAIN	6e491e	ffffff	Transilien	
+C01738	K	TRAIN	6e6e00	ffffff	Transilien	
+C01739	J	TRAIN	d2d200	000000	Transilien	
+C01740	L	TRAIN	d282be	000000	Île-de-France Mobilités	
+C01741	U	TRAIN	a50034	ffffff	Transilien	
+C01742	A	RER	ff1400	ffffff	RER	
+C01743	B	RER	3c91dc	ffffff	RER	
+C01744	TER	TRAIN	aaaaaa	000000	TER	
+C01745	TER	TRAIN	aaaaaa	000000	TER	
+C01746	TER	TRAIN	aaaaaa	000000	TER	
+C01747	TER	TRAIN	aaaaaa	000000	TER	
+C01748	TER	TRAIN	aaaaaa	000000	TER	
+C01751	430	BUS	a50034	ffffff	Marne et Seine	
+C01752	4657	BUS	cec92b	000000	Paris Saclay	
+C01753	3655	BUS	00643c	ffffff	Grand Melun	
+C01755	6421	BUS	640082	ffffff	Argenteuil - Boucles de Seine	
+C01756	337	BUS	640082	ffffff	Plaine Saint-Denis	
+C01757	Traverse	BUS	82dc73	000000	Grisel	
+C01763	4554	BUS	0055c8	ffffff	Cœur d’Essonne	
+C01764	4321	BUS	ff5a00	000000	Essonne Sud Est	
+C01765	4322	BUS	ff82b4	000000	Essonne Sud Est	
+C01766	4636	BUS	f78f4b	ffffff	Paris Saclay	
+C01772	6230	BUS	00a092	ffffff	Grand Versailles	
+C01773	6534	BUS	d282be	000000	Poissy - Les Mureaux	
+C01774	T7	TRAM	6e491e	ffffff	RATP	
+C01775	6472	BUS	6e491e	ffffff	Argenteuil - Boucles de Seine	
+C01776	2129	BUS	a50034	ffffff	Roissy Est	
+C01777	2168	BUS	ff5a00	000000	Roissy Est	
+C01779	2171	BUS	dc9600	000000	Roissy Est	
+C01780	THIAIS	BUS	3c91dc	ffffff	Origami / Paris Seine Mobilités	
+C01784	6504	BUS	a50034	ffffff	Poissy - Les Mureaux	
+C01785	1110	BUS	0055c8	ffffff	Vexin	
+C01786	1112	BUS	ff5a00	000000	Vexin	
+C01787	1132	BUS	d282be	000000	Vexin	
+C01788	1133	BUS	ff82b4	000000	Vexin	
+C01789	1134	BUS	82c8e6	000000	Vexin	
+C01790	1135	BUS	00643c	ffffff	Vexin	
+C01791	1136	BUS	dc9600	000000	Vexin	
+C01792	N2	NIGHT	6ca513	ffffff	ADP	
+C01793	5198	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C01794	T6	TRAM	ff1400	ffffff	RATP	
+C01795	T8	TRAM	6e6e00	ffffff	RATP	
+C01796	5413	BUS	00a092	ffffff	Mantois	
+C01797	5412	BUS	3c91dc	ffffff	Mantois	
+C01798	5462	BUS	d282be	000000	Mantois	
+C01799	6160	BUS	a50034	ffffff	Vélizy Vallées	
+C01801	2113	BUS	ffbe00	000000	Roissy Est	
+C01802	1516	BUS	ff1400	ffffff	Vallée de Montmorency	
+C01804	1515	BUS	00a092	ffffff	Vallée de Montmorency	
+C01805	6134	BUS	6e491e	ffffff	Vélizy Vallées	
+C01806	3702	BUS	d282be	000000	Sénart	
+C01807	N66	NIGHT	ff1400	ffffff	Croix du Sud	
+C01808	254	BUS	82dc73	000000	Plaine Saint-Denis	
+C01809	380	BUS	82dc73	000000	Seine Orly	
+C01810	9118	BUS	3c91dc	ffffff	Cœur d’Essonne	
+C01811	4306	BUS	d282be	000000	Essonne Sud Est	
+C01812	4316	BUS	640082	ffffff	Essonne Sud Est	
+C01815	1635	BUS	dc9600	000000	Roissy Ouest	
+C01816	1674	BUS	ffbe00	000000	Roissy Ouest	
+C01820	7702	BUS	3c91dc	ffffff	Meaux et Ourcq	
+C01821	486	BUS	00643c	ffffff	Massy-Juvisy	
+C01822	6437	BUS	ffbe00	000000	Argenteuil - Boucles de Seine	
+C01823	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C01826	Titus 1	BUS	f04e3b	ffffff	Titus	
+C01827	Titus 2	BUS	0d7937	ffffff	Titus	
+C01830	A	BUS	ee7d00	ffffff	Paris-Saclay Mobilités	
+C01831	B	BUS	e50051	ffffff	Paris-Saclay Mobilités	
+C01832	C	BUS	951b81	ffffff	Paris-Saclay Mobilités	
+C01833	D	BUS	0077ba	ffffff	Paris-Saclay Mobilités	
+C01836	G	BUS	b51f1f	ffffff	Paris-Saclay Mobilités	
+C01837	J	BUS	f4c000	000000	Paris-Saclay Mobilités	
+C01839	PORT	BUS	dc9600	000000	Boucles Nord de Seine	
+C01840	U	BUS	a50034	ffffff	Transilien	
+C01841	P	BUS	ff5a00	000000	Transilien	
+C01842	H	BUS	6e491e	ffffff	Transilien	
+C01843	T4	TRAM	dc9600	000000	STRETTO	
+C01844	K	BUS	6e6e00	ffffff	Transilien	
+C01845	N	BUS	00a092	ffffff	Transilien	
+C01846	J	BUS	d2d200	000000	Transilien	
+C01847	L	BUS	d282be	000000	Île-de-France Mobilités	
+C01848	R	BUS	ff82b4	000000	Transilien	
+C01849	A	BUS	ff1400	ffffff	RER	
+C01850	B	BUS	3c91dc	ffffff	RER	
+C01851	C	BUS	ffbe00	000000	RER	
+C01852	D	BUS	00643c	ffffff	RER	
+C01853	E	BUS	a0006e	ffffff	RER	
+C01854	TER	BUS	aaaaaa	000000	TER	
+C01855	TER	BUS	aaaaaa	000000	TER	
+C01856	TER	BUS	aaaaaa	000000	TER	
+C01857	TER	TRAIN	aaaaaa	000000	TER	
+C01858	TER	BUS	aaaaaa	000000	TER	
+C01859	TER	BUS	aaaaaa	000000	SNCF	
+C01862	TER	BUS	aaaaaa	000000	TER	
+C01863	TER	TRAIN	aaaaaa	000000	TER	
+C01864	TER	BUS	aaaaaa	000000	SNCF	
+C01866	2124	BUS	d282be	000000	Roissy Est	
+C01867	1620	BUS	ff5a00	000000	Roissy Ouest	
+C01868	6240	BUS	ff82b4	000000	Grand Versailles	
+C01869	5102	BUS	ff1400	ffffff	Saint-Quentin-en-Yvelines	
+C01870	5115	BUS	00643c	ffffff	Saint-Quentin-en-Yvelines	
+C01871	5111	BUS	82c8e6	000000	Saint-Quentin-en-Yvelines	
+C01872	6243	BUS	d2d200	000000	Grand Versailles	
+C01873	6251	BUS	3c91dc	ffffff	Grand Versailles	
+C01874	5288	BUS	6e491e	ffffff	Centre et Sud Yvelines	
+C01879	2224	BUS	ff82b4	000000	Marne-la-Vallée	
+C01886	4112	BUS	82dc73	000000	Val d'Yerres Val de Seine	
+C01890	TàD	BUS	ffbe00	000000	Marne et Brie	
+C01895	TàD	BUS	ffbe00	000000	Grand Melun	
+C01896	TàD	BUS	ffbe00	000000	Provinois - Brie et Seine	
+C01900	P'TIT BUS	BUS	d20d44	ffffff	Origami / Paris Seine Mobilités	
+C01902	F	BUS	77623a	ffffff	Paris-Saclay Mobilités	
+C01903	H	BUS	253b82	ffffff	Paris-Saclay Mobilités	
+C01904	L	BUS	a74fff	ffffff	Paris-Saclay Mobilités	
+C01934	6284	BUS	6e6e00	ffffff	Grand Versailles	
+C01937	6516	BUS	00a092	ffffff	Poissy - Les Mureaux	
+C01947	3408	BUS	0055c8	ffffff	Fontainebleau - Moret	
+C01949	5401	BUS	ff1400	ffffff	Mantois	
+C01950	4532	BUS	0055c8	ffffff	Cœur d’Essonne	
+C01951	7812	BUS	3c91dc	ffffff	Centre et Sud Yvelines	
+C01952	5349	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C01953	5249	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C01954	5259	BUS	ff82b4	000000	Centre et Sud Yvelines	
+C01955	5379	BUS	82c8e6	000000	Centre et Sud Yvelines	
+C01956	4220	BUS	00643c	ffffff	Evry Centre Essonne	
+C01957	5216	BUS	00a092	ffffff	Centre et Sud Yvelines	
+C01958	3531	BUS	ff82b4	000000	Vallée du Loing - Nemours	
+C01959	3532	BUS	640082	ffffff	Vallée du Loing - Nemours	
+C01960	3533	BUS	d282be	000000	Vallée du Loing - Nemours	
+C01961	3535	BUS	0055c8	ffffff	Vallée du Loing - Nemours	
+C01962	3541	BUS	6e491e	ffffff	Vallée du Loing - Nemours	
+C01963	3506	BUS	6e491e	ffffff	Vallée du Loing - Nemours	
+C01964	3542	BUS	82dc73	000000	Vallée du Loing - Nemours	
+C01965	3511	BUS	d282be	000000	Vallée du Loing - Nemours	
+C01966	3512	BUS	a0006e	ffffff	Vallée du Loing - Nemours	
+C01967	3513	BUS	640082	ffffff	Vallée du Loing - Nemours	
+C01969	3516	BUS	00a092	ffffff	Vallée du Loing - Nemours	
+C01970	3517	BUS	0055c8	ffffff	Vallée du Loing - Nemours	
+C01971	3519	BUS	ff1400	ffffff	Vallée du Loing - Nemours	
+C01973	3537	BUS	6e491e	ffffff	Vallée du Loing - Nemours	
+C01974	3546	BUS	ff5a00	000000	Vallée du Loing - Nemours	
+C01975	4430	BUS	82c8e6	000000	Essonne Sud Ouest	
+C01976	4431	BUS	dc9600	000000	Essonne Sud Ouest	
+C01977	4432	BUS	00a092	ffffff	Essonne Sud Ouest	
+C01978	4433	BUS	d2d200	000000	Essonne Sud Ouest	
+C01979	5426	BUS	a0006e	ffffff	Mantois	
+C01980	5221	BUS	ff82b4	000000	Centre et Sud Yvelines	
+C01981	5342	BUS	d282be	000000	Centre et Sud Yvelines	
+C01982	5231	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C01983	5235	BUS	dc9600	000000	Centre et Sud Yvelines	
+C01984	5338	BUS	6e491e	ffffff	Centre et Sud Yvelines	
+C01985	5240	BUS	640082	ffffff	Centre et Sud Yvelines	
+C01986	5241	BUS	ff82b4	000000	Centre et Sud Yvelines	
+C01987	5245	BUS	640082	ffffff	Centre et Sud Yvelines	
+C01988	5348	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C01989	5251	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C01990	5355	BUS	dc9600	000000	Centre et Sud Yvelines	
+C01991	5298	BUS	640082	ffffff	Centre et Sud Yvelines	
+C01992	5317	BUS	d2d200	000000	Centre et Sud Yvelines	
+C01993	2427	BUS	ff82b4	000000	Brie et 2 Morin	
+C01994	2351	BUS	a0006e	ffffff	Meaux et Ourcq	
+C01995	2375	BUS	d282be	000000	Meaux et Ourcq	
+C01999	T11	TRAM	ff5a00	000000	STRETTO	
+C02000	259	BUS	3c91dc	ffffff	La Défense - Saint Cloud	
+C02005	1427	BUS	ff82b4	000000	Val Parisis	
+C02006	1429	BUS	a0006e	ffffff	Val Parisis	
+C02007	168	BUS	82c8e6	000000	Plaine Saint-Denis	
+C02008	353	BUS	d2d200	000000	Plaine Saint-Denis	
+C02015	2235	BUS	d282be	000000	Marne-la-Vallée	
+C02016	2231	BUS	00643c	ffffff	Marne-la-Vallée	
+C02019	T11	BUS	ff5a00	000000	STRETTO	
+C02020	4307	BUS	ff5a00	000000	Essonne Sud Est	
+C02021	4308	BUS	3c91dc	ffffff	Essonne Sud Est	
+C02022	4327	BUS	ff82b4	000000	Essonne Sud Est	
+C02023	4328	BUS	d282be	000000	Essonne Sud Est	
+C02024	4329	BUS	82c8e6	000000	Essonne Sud Est	
+C02025	4330	BUS	00a092	ffffff	Essonne Sud Est	
+C02026	4331	BUS	6e491e	ffffff	Essonne Sud Est	
+C02027	260	BUS	ffbe00	000000	Rive Gauche	
+C02030	Soir	BUS	640082	ffffff	Roissy Ouest	
+C02031	3514	BUS	ffbe00	000000	Vallée du Loing - Nemours	
+C02032	3547	BUS	ffbe00	000000	Vallée du Loing - Nemours	
+C02033	1349	BUS	ff5a00	000000	Haut Val d'Oise	
+C02035	2401	BUS	ff1400	ffffff	Brie et 2 Morin	
+C02036	2402	BUS	0055c8	ffffff	Brie et 2 Morin	
+C02039	4580	BUS	82c8e6	000000	Cœur d’Essonne	
+C02040	1434	BUS	d282be	000000	Val Parisis	
+C02041	1426	BUS	d2d200	000000	Val Parisis	
+C02049	1432	BUS	ff5a00	000000	Val Parisis	
+C02056	3245	BUS	ff82b4	000000	Provinois - Brie et Seine	
+C02057	4406	BUS	d282be	000000	Essonne Sud Ouest	
+C02059	1627	BUS	ff82b4	000000	Roissy Ouest	
+C02060	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C02062	700	BUS	82c8e6	000000	Marne et Brie	
+C02065	4581	BUS	82c8e6	000000	Cœur d’Essonne	
+C02066	4416	BUS	6e6e00	ffffff	Essonne Sud Ouest	
+C02067	4417	BUS	82dc73	000000	Essonne Sud Ouest	
+C02068	4418	BUS	dc9600	000000	Essonne Sud Ouest	
+C02069	2403	BUS	dc9600	000000	Brie et 2 Morin	
+C02070	2411	BUS	d2d200	000000	Brie et 2 Morin	
+C02071	2456	BUS	00a092	ffffff	Brie et 2 Morin	
+C02072	2415	BUS	0055c8	ffffff	Brie et 2 Morin	
+C02073	2461	BUS	82c8e6	000000	Brie et 2 Morin	
+C02074	2462	BUS	6e491e	ffffff	Brie et 2 Morin	
+C02076	6276	BUS	dc9600	000000	Grand Versailles	
+C02077	2419	BUS	a50034	ffffff	Brie et 2 Morin	
+C02078	2472	BUS	ffbe00	000000	Brie et 2 Morin	
+C02079	2473	BUS	dc9600	000000	Brie et 2 Morin	
+C02080	559B	BUS	d282be	000000	Origami / Paris Seine Mobilités	
+C02081	559C	BUS	ff5a00	000000	Origami / Paris Seine Mobilités	
+C02082	559D	BUS	6e6e00	ffffff	Origami / Paris Seine Mobilités	
+C02085	1233	BUS	82dc73	000000	Cergy-Pontoise Confluence	
+C02086	1225	BUS	d282be	000000	Cergy-Pontoise Confluence	
+C02087	3134	BUS	ff5a00	000000	Pays Briard	
+C02088	3129	BUS	dc9600	000000	Pays Briard	
+C02089	3128	BUS	640082	ffffff	Pays Briard	
+C02090	3122	BUS	d282be	000000	Pays Briard	
+C02091	3125	BUS	a0006e	ffffff	Pays Briard	
+C02092	643	BUS	ff5a00	000000	Marne et Brie	
+C02093	2450	BUS	ff5a00	000000	Brie et 2 Morin	
+C02094	2451	BUS	a0006e	ffffff	Brie et 2 Morin	
+C02095	2452	BUS	82dc73	000000	Brie et 2 Morin	
+C02096	2453	BUS	640082	ffffff	Brie et 2 Morin	
+C02097	2454	BUS	ff82b4	000000	Brie et 2 Morin	
+C02098	2455	BUS	00a092	ffffff	Brie et 2 Morin	
+C02103	4155	BUS	82dc73	000000	Val d'Yerres Val de Seine	
+C02104	4156	BUS	00a092	ffffff	Val d'Yerres Val de Seine	
+C02107	3137	BUS	ff82b4	000000	Pays Briard	
+C02108	3140	BUS	d282be	000000	Pays Briard	
+C02109	3143	BUS	ff5a00	000000	Pays Briard	
+C02111	443	BUS	6e6e00	ffffff	Marne et Seine	
+C02112	444	BUS	d2d200	000000	Marne et Seine	
+C02116	2457	BUS	6e491e	ffffff	Brie et 2 Morin	
+C02117	2458	BUS	a50034	ffffff	Brie et 2 Morin	
+C02118	2459	BUS	640082	ffffff	Brie et 2 Morin	
+C02120	3126	BUS	ff1400	ffffff	Pays Briard	
+C02121	3130	BUS	a50034	ffffff	Pays Briard	
+C02122	3127	BUS	ff82b4	000000	Pays Briard	
+C02124	3148	BUS	ff1400	ffffff	Pays Briard	
+C02125	3131	BUS	6e6e00	ffffff	Pays Briard	
+C02126	3135	BUS	00643c	ffffff	Pays Briard	
+C02127	3136	BUS	82dc73	000000	Pays Briard	
+C02128	3138	BUS	d2d200	000000	Pays Briard	
+C02129	703	BUS	a0006e	ffffff	Marne et Brie	
+C02130	713	BUS	a0006e	ffffff	Marne et Brie	
+C02131	706	BUS	ff1400	ffffff	Marne et Brie	
+C02132	719	BUS	6e6e00	ffffff	Marne et Brie	
+C02133	709	BUS	6e6e00	ffffff	Marne et Brie	
+C02135	717	BUS	d2d200	000000	Marne et Brie	
+C02136	707	BUS	d2d200	000000	Marne et Brie	
+C02137	704	BUS	ff5a00	000000	Marne et Brie	
+C02138	714	BUS	ff5a00	000000	Marne et Brie	
+C02139	718	BUS	6e491e	ffffff	Marne et Brie	
+C02141	1229	BUS	82c8e6	000000	Cergy-Pontoise Confluence	
+C02142	6434	BUS	a0006e	ffffff	Argenteuil - Boucles de Seine	
+C02144	6427	BUS	ff5a00	000000	Argenteuil - Boucles de Seine	
+C02145	6470	BUS	6e491e	ffffff	Argenteuil - Boucles de Seine	
+C02146	6454	BUS	ffbe00	000000	Argenteuil - Boucles de Seine	
+C02147	6468	BUS	6e6e00	ffffff	Argenteuil - Boucles de Seine	
+C02148	6471	BUS	dc9600	000000	Argenteuil - Boucles de Seine	
+C02149	6417	BUS	00643c	ffffff	Argenteuil - Boucles de Seine	
+C02150	6415	BUS	82c8e6	000000	Argenteuil - Boucles de Seine	
+C02151	6455	BUS	82dc73	000000	Argenteuil - Boucles de Seine	
+C02152	6435	BUS	ff82b4	000000	Argenteuil - Boucles de Seine	
+C02153	6467	BUS	d282be	000000	Argenteuil - Boucles de Seine	
+C02154	2426	BUS	ff82b4	000000	Brie et 2 Morin	
+C02155	4615	BUS	006db8	ffffff	Paris Saclay	
+C02156	3429	BUS	6e491e	ffffff	Fontainebleau - Moret	
+C02159	3421	BUS	0055c8	ffffff	Fontainebleau - Moret	
+C02160	2482	BUS	82dc73	000000	Brie et 2 Morin	
+C02161	5431	BUS	a50034	ffffff	Mantois	
+C02162	5436	BUS	ff82b4	000000	Mantois	
+C02164	1634	BUS	82dc73	000000	Roissy Ouest	
+C02165	1651	BUS	d282be	000000	Roissy Ouest	
+C02166	1618	BUS	3c91dc	ffffff	Roissy Ouest	
+C02167	1352	BUS	a0006e	ffffff	Haut Val d'Oise	
+C02168	1354	BUS	d282be	000000	Haut Val d'Oise	
+C02169	5114	BUS	d282be	000000	Saint-Quentin-en-Yvelines	
+C02170	5113	BUS	6e6e00	ffffff	Saint-Quentin-en-Yvelines	
+C02171	5183	BUS	ff1400	ffffff	Saint-Quentin-en-Yvelines	
+C02172	5184	BUS	00a092	ffffff	Saint-Quentin-en-Yvelines	
+C02173	5185	BUS	ffbe00	000000	Saint-Quentin-en-Yvelines	
+C02174	5186	BUS	dc9600	000000	Saint-Quentin-en-Yvelines	
+C02175	5187	BUS	82dc73	000000	Saint-Quentin-en-Yvelines	
+C02179	A01 PPM	BUS	0000cc	ffffff	Aérobus	
+C02183	6253	BUS	82c8e6	000000	Grand Versailles	
+C02184	6254	BUS	ff82b4	000000	Grand Versailles	
+C02185	4462	BUS	00a092	ffffff	Essonne Sud Ouest	
+C02186	4463	BUS	dc9600	000000	Essonne Sud Ouest	
+C02191	3778	BUS	00a092	ffffff	Sénart	
+C02193	3773	BUS	ff82b4	000000	Sénart	
+C02194	3776	BUS	ffbe00	000000	Sénart	
+C02195	2480	BUS	ff5a00	000000	Brie et 2 Morin	
+C02196	2417	BUS	d282be	000000	Brie et 2 Morin	
+C02201	9111	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C02202	3411	BUS	640082	ffffff	Fontainebleau - Moret	
+C02204	7802	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	
+C02205	PC	BUS	0055c8	ffffff	Rive Gauche	
+C02206	1117	BUS	ff1400	ffffff	Vexin	
+C02207	2475	BUS	a50034	ffffff	Brie et 2 Morin	
+C02209	3659	BUS	d282be	000000	Grand Melun	
+C02216	5123	BUS	6e6e00	ffffff	Saint-Quentin-en-Yvelines	
+C02217	5124	BUS	d2d200	000000	Saint-Quentin-en-Yvelines	
+C02218	5125	BUS	82c8e6	000000	Saint-Quentin-en-Yvelines	
+C02219	6252	BUS	82dc73	000000	Grand Versailles	
+C02220	Soir	BUS	640082	ffffff	Essonne Sud Est	
+C02221	4309	BUS	a50034	ffffff	Essonne Sud Est	
+C02222	6563	BUS	ff5a00	000000	Poissy - Les Mureaux	
+C02224	4659	BUS	b80c4b	ffffff	Paris Saclay	
+C02225	1255	BUS	ff5a00	000000	Cergy-Pontoise Confluence	
+C02226	1204	BUS	00643c	ffffff	Cergy-Pontoise Confluence	
+C02229	2349	BUS	6e6e00	ffffff	Meaux et Ourcq	
+C02230	2326	BUS	640082	ffffff	Meaux et Ourcq	
+C02231	2332	BUS	82dc73	000000	Meaux et Ourcq	
+C02232	2333	BUS	00643c	ffffff	Meaux et Ourcq	
+C02233	2348	BUS	d2d200	000000	Meaux et Ourcq	
+C02234	2314	BUS	00a092	ffffff	Meaux et Ourcq	
+C02235	2324	BUS	6e6e00	ffffff	Meaux et Ourcq	
+C02236	2305	BUS	ff5a00	000000	Meaux et Ourcq	
+C02237	2325	BUS	ff5a00	000000	Meaux et Ourcq	
+C02239	6246	BUS	a0006e	ffffff	Grand Versailles	
+C02240	731	BUS	00643c	ffffff	Marne et Brie	
+C02243	25	BUS	ff1400	ffffff	Seine Orly	
+C02244	45	BUS	ff82b4	000000	Plaine Saint-Denis	
+C02245	59	BUS	dc9600	000000	Rive Gauche	
+C02246	71	BUS	6e491e	ffffff	Ourcq	
+C02248	7823	BUS	3c91dc	ffffff	Mantois	
+C02249	7820	BUS	3c91dc	ffffff	Mantois	
+C02251	77	BUS	0055c8	ffffff	Rive Droite	
+C02252	2331	BUS	82c8e6	000000	Meaux et Ourcq	
+C02254	40	BUS	82c8e6	000000	Rive Droite	
+C02255	Soir	BUS	640082	ffffff	Roissy Ouest	
+C02257	1421	BUS	ff5a00	000000	Val Parisis	
+C02258	3440	BUS	a50034	ffffff	Fontainebleau - Moret	
+C02260	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02264	6420	BUS	6e6e00	ffffff	Argenteuil - Boucles de Seine	
+C02265	T'bus 1	BUS	ff1400	ffffff	Terres d'Envol	
+C02266	T'bus 2	BUS	ffbe00	000000	Terres d'Envol	
+C02267	T'bus 3	BUS	0055c8	ffffff	Terres d'Envol	
+C02268	6	BUS	82dc73	000000	RATP	
+C02269	7824	BUS	3c91dc	ffffff	Saint Germain Boucles de Seine	
+C02270	4434	BUS	d282be	000000	Essonne Sud Ouest	
+C02271	4435	BUS	82dc73	000000	Essonne Sud Ouest	
+C02272	3661	BUS	dc9600	000000	Grand Melun	
+C02273	3662	BUS	640082	ffffff	Grand Melun	
+C02274	3663	BUS	82c8e6	000000	Grand Melun	
+C02275	3664	BUS	ff1400	ffffff	Grand Melun	
+C02276	3631	BUS	640082	ffffff	Grand Melun	
+C02277	3424	BUS	ffbe00	000000	Fontainebleau - Moret	
+C02278	3420	BUS	ff1400	ffffff	Fontainebleau - Moret	
+C02279	3423	BUS	00643c	ffffff	Fontainebleau - Moret	
+C02280	3666	BUS	6e6e00	ffffff	Grand Melun	
+C02281	3632	BUS	ff82b4	000000	Grand Melun	
+C02282	3613	BUS	82dc73	000000	Grand Melun	
+C02283	3657	BUS	a0006e	ffffff	Grand Melun	
+C02284	3658	BUS	0055c8	ffffff	Grand Melun	
+C02286	6214	BUS	3c91dc	ffffff	Grand Versailles	
+C02287	3425	BUS	82dc73	000000	Fontainebleau - Moret	
+C02288	193	BUS	6e491e	ffffff	Pompadour	
+C02289	3427	BUS	a50034	ffffff	Fontainebleau - Moret	
+C02290	3426	BUS	ffbe00	000000	Fontainebleau - Moret	
+C02291	TàD 2429	BUS	ffbe00	000000	Brie et 2 Morin	
+C02293	3660	BUS	d2d200	000000	Grand Melun	
+C02294	3216	BUS	a0006e	ffffff	Provinois - Brie et Seine	
+C02295	TàD	BUS	ffbe00	000000	Provinois - Brie et Seine	
+C02296	4456	BUS	d282be	000000	Essonne Sud Ouest	
+C02297	4458	BUS	6e6e00	ffffff	Essonne Sud Ouest	
+C02298	2245	BUS	ffbe00	000000	Marne-la-Vallée	
+C02300	469	BUS	f9bd1b	000000	Grand Paris Seine Ouest	
+C02301	GPSO Bus	BUS	ff9900	000000	Grand Paris Seine Ouest	
+C02304	ChavilBus	BUS	652d91	ffffff	Grand Paris Seine Ouest	
+C02307	6351	BUS	00a092	ffffff	Saint Germain Boucles de Seine	
+C02310	1	BUS	ffbe00	000000	RATP	
+C02311	3144	BUS	ff82b4	000000	Pays Briard	
+C02313	5310	BUS	82c8e6	000000	Centre et Sud Yvelines	
+C02314	263	BUS	ff82b4	000000	La Défense - Saint Cloud	
+C02316	4626	BUS	bb4b9b	ffffff	Paris Saclay	
+C02317	T9	TRAM	3c91dc	ffffff	Seine Orly	
+C02318	2470	BUS	6e6e00	ffffff	Brie et 2 Morin	
+C02344	T13	TRAM	6e491e	ffffff	RATP Cap Arc Sud et Ouest	
+C02351	445	BUS	ff5a00	000000	Marne et Seine	
+C02355	4618	BUS	cec92b	000000	Paris Saclay	
+C02360	6456	BUS	00a092	ffffff	Argenteuil - Boucles de Seine	
+C02361	6457	BUS	ff82b4	000000	Argenteuil - Boucles de Seine	
+C02363	BUS SNCF	BUS	aaaaaa	000000	Transilien	
+C02364	BUS SNCF	BUS	aaaaaa	000000	Transilien	
+C02365	2405	BUS	ffbe00	000000	Brie et 2 Morin	
+C02366	3219	BUS	640082	ffffff	Provinois - Brie et Seine	
+C02368	TER	TRAIN	aaaaaa	000000	TER	
+C02369	TER Bus	BUS	aaaaaa	000000	SNCF	
+C02370	TER	TRAIN	aaaaaa	000000	TER	
+C02371	TER Bus	BUS	aaaaaa	000000	TER	
+C02372	TER	TRAIN	aaaaaa	000000	TER	
+C02373	TER	BUS	aaaaaa	000000	SNCF	
+C02375	TER	TRAIN	aaaaaa	000000	TER	
+C02376	TER	BUS	aaaaaa	000000	SNCF	
+C02382	4662	BUS	4d90cf	ffffff	Paris Saclay	
+C02383	TàD 4596	BUS	ffbe00	000000	Cœur d’Essonne	
+C02385	B	BUS	3c91dc	ffffff	RER	
+C02387	4332	BUS	ff5a00	000000	Essonne Sud Est	
+C02390	4272	BUS	ff5a00	000000	Evry Centre Essonne	
+C02393	4345	BUS	d282be	000000	Essonne Sud Est	
+C02395	9114	BUS	3c91dc	ffffff	Cœur d’Essonne	
+C02396	4651	BUS	e0b03b	000000	Paris Saclay	
+C02397	4520	BUS	82dc73	000000	Cœur d’Essonne	
+C02398	4577	BUS	82c8e6	000000	Cœur d’Essonne	
+C02399	4579	BUS	d282be	000000	Cœur d’Essonne	
+C02400	2484	BUS	00a092	ffffff	Brie et 2 Morin	
+C02401	2485	BUS	ffbe00	000000	Brie et 2 Morin	
+C02403	DM152S	BUS	85c28e	000000	Paris Saclay	
+C02404	T1	BUS	0055c8	ffffff	RATP	
+C02405	T2	BUS	a0006e	ffffff	RATP	
+C02406	T3a	BUS	ff5a00	000000	RATP	
+C02407	T3b	BUS	00643c	ffffff	RATP	
+C02408	T5	BUS	640082	ffffff	RATP	
+C02409	T6	BUS	ff1400	ffffff	RATP	
+C02410	T7	BUS	6e491e	ffffff	RATP	
+C02411	T8	BUS	6e6e00	ffffff	RATP	
+C02413	1143	BUS	ffbe00	000000	Vexin	
+C02414	1118	BUS	ff5a00	000000	Vexin	
+C02418	4535	BUS	d282be	000000	Cœur d’Essonne	
+C02422	TàD	BUS	ffbe00	000000	Vallée de Montmorency	
+C02423	M	BUS	80ff00	000000	Paris-Saclay Mobilités	
+C02425	O	BUS	ff6600	000000	Paris-Saclay Mobilités	
+C02426	441	BUS	ff1400	ffffff	Marne et Seine	
+C02427	442	BUS	ff82b4	000000	Marne et Seine	
+C02428	446	BUS	00643c	ffffff	Marne et Seine	
+C02429	447	BUS	3c91dc	ffffff	Marne et Seine	
+C02430	448	BUS	0055c8	ffffff	Marne et Seine	
+C02431	4404	BUS	a50034	ffffff	Essonne Sud Ouest	
+C02432	3254	BUS	0055c8	ffffff	Provinois - Brie et Seine	
+C02433	3255	BUS	0055c8	ffffff	Provinois - Brie et Seine	
+C02435	3247	BUS	6e491e	ffffff	Provinois - Brie et Seine	
+C02436	3248	BUS	6e491e	ffffff	Provinois - Brie et Seine	
+C02437	209	BUS	00a092	ffffff	Marne et Brie	
+C02439	K	BUS	41a776	ffffff	Paris-Saclay Mobilités	
+C02440	P	BUS	2da445	ffffff	Paris-Saclay Mobilités	
+C02441	6523	BUS	ff82b4	000000	Poissy - Les Mureaux	
+C02442	A	BUS	ff1400	ffffff	RER	
+C02443	5237	BUS	00643c	ffffff	Centre et Sud Yvelines	
+C02444	5328	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C02446	5371	BUS	ff5a00	000000	Centre et Sud Yvelines	
+C02448	5343	BUS	d282be	000000	Centre et Sud Yvelines	
+C02449	4451	BUS	82c8e6	000000	Essonne Sud Ouest	
+C02450	4452	BUS	0055c8	ffffff	Essonne Sud Ouest	
+C02451	4453	BUS	ff82b4	000000	Essonne Sud Ouest	
+C02452	4454	BUS	6e6e00	ffffff	Essonne Sud Ouest	
+C02453	4455	BUS	00a092	ffffff	Essonne Sud Ouest	
+C02455	2280	BUS	d2d200	000000	Marne-la-Vallée	
+C02456	439	BUS	ff82b4	000000	Marne et Seine	
+C02457	LBLEUE	BUS	8ad3de	000000	Origami / Paris Seine Mobilités	
+C02458	3727	BUS	82c8e6	000000	Sénart	
+C02459	382	BUS	6e491e	ffffff	Pompadour	
+C02460	TàD 4597	BUS	ffbe00	000000	Cœur d’Essonne	
+C02461	4524	BUS	d2d200	000000	Cœur d’Essonne	
+C02462	1517	BUS	6e491e	ffffff	Vallée de Montmorency	
+C02463	1527	BUS	6e6e00	ffffff	Vallée de Montmorency	
+C02464	Soir	BUS	a0006e	ffffff	Vallée de Montmorency	
+C02465	Soir	BUS	a0006e	ffffff	Vallée de Montmorency	
+C02466	TàD 4591	BUS	ffbe00	000000	Cœur d’Essonne	
+C02467	TàD 4592	BUS	ffbe00	000000	Cœur d’Essonne	
+C02468	TàD 4595	BUS	ffbe00	000000	Cœur d’Essonne	
+C02469	T13	BUS	6e491e	ffffff	RATP Cap Arc Sud et Ouest	
+C02470	4411	BUS	0055c8	ffffff	Essonne Sud Ouest	
+C02471	12	BUS	00643c	ffffff	RATP	
+C02472	4414	BUS	00a092	ffffff	Essonne Sud Ouest	
+C02473	4415	BUS	dc9600	000000	Essonne Sud Ouest	
+C02474	Soir	BUS	a0006e	ffffff	Essonne Sud Ouest	
+C02475	7	BUS	ff82b4	000000	RATP	
+C02476	Soir	BUS	640082	ffffff	Roissy Est	
+C02478	6185	BUS	a0006e	ffffff	Vélizy Vallées	
+C02479	5441	BUS	d2d200	000000	Mantois	
+C02480	5411	BUS	d2d200	000000	Mantois	
+C02481	5322	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C02482	6288	BUS	d282be	000000	Grand Versailles	
+C02483	10	BUS	dc9600	000000	RATP	
+C02485	TàD 6131	BUS	ffbe00	000000	Vélizy Vallées	
+C02486	Soir	BUS	640082	ffffff	Essonne Sud Est	
+C02489	Soir	BUS	640082	ffffff	Meaux et Ourcq	
+C02490	Soir	BUS	640082	ffffff	Meaux et Ourcq	
+C02491	Soir	BUS	640082	ffffff	Saint Germain Boucles de Seine	
+C02492	3	BUS	6e6e00	ffffff	RATP	
+C02493	TàD	BUS	fecb00	000000	Paris Saclay	
+C02494	14	BUS	640082	ffffff	RATP	
+C02495	TàD 4305	BUS	ffbe00	000000	Essonne Sud Est	
+C02496	TàD 4301	BUS	ffbe00	000000	Essonne Sud Est	
+C02497	E	BUS	8bc63f	ffffff	Paris-Saclay Mobilités	
+C02498	Y	BUS	ed165a	ffffff	Paris-Saclay Mobilités	
+C02499	Z	BUS	f3be27	ffffff	Paris-Saclay Mobilités	
+C02500	T	BUS	ed2553	ffffff	Paris-Saclay Mobilités	
+C02501	U	BUS	0e8344	ffffff	Paris-Saclay Mobilités	
+C02502	V	BUS	646ab1	ffffff	Paris-Saclay Mobilités	
+C02503	TàD	BUS	ffbe00	000000	Saint Germain Boucles de Seine	
+C02508	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02511	Q	BUS	a3b1e4	ffffff	Paris-Saclay Mobilités	
+C02512	9	BUS	d2d200	000000	RATP	
+C02513	Soir	BUS	640082	ffffff	Vélizy Vallées	
+C02514	4	BUS	a0006e	ffffff	RATP	
+C02517	1442	BUS	a0006e	ffffff	Val Parisis	
+C02518	3112	BUS	82dc73	000000	Pays Briard	
+C02519	3113	BUS	00a092	ffffff	Pays Briard	
+C02520	3116	BUS	3c91dc	ffffff	Pays Briard	
+C02521	TàD	BUS	ffbe00	000000	Pays Briard	
+C02522	Soir	BUS	640082	ffffff	Pays Briard	
+C02523	Soir	BUS	640082	ffffff	Pays Briard	
+C02524	TàD 3144	BUS	ffbe00	000000	Pays Briard	
+C02525	ORLYVAL	BUS	3c91dc	ffffff	RATP	
+C02526	N155	NIGHT	640082	ffffff	Poissy - Les Mureaux	
+C02527	2	BUS	0055c8	ffffff	RATP	
+C02528	T10	TRAM	6e6e00	ffffff	Bièvre	
+C02529	T12	TRAM	a50034	ffffff	RATP Cap Arc Sud et Ouest	
+C02531	11	BUS	6e491e	ffffff	RATP	
+C02532	5	BUS	ff5a00	000000	RATP	
+C02533	8	BUS	d282be	000000	RATP	
+C02534	13	BUS	82c8e6	000000	RATP	
+C02536	6595	BUS	82c8e6	000000	Poissy - Les Mureaux	
+C02537	6515	BUS	6e491e	ffffff	Poissy - Les Mureaux	
+C02539	6524	BUS	3c91dc	ffffff	Poissy - Les Mureaux	
+C02540	6519	BUS	ff5a00	000000	Poissy - Les Mureaux	
+C02541	6525	BUS	00a092	ffffff	Poissy - Les Mureaux	
+C02542	6529	BUS	00643c	ffffff	Poissy - Les Mureaux	
+C02543	6590	BUS	ff1400	ffffff	Poissy - Les Mureaux	
+C02544	6592	BUS	6e6e00	ffffff	Poissy - Les Mureaux	
+C02545	6594	BUS	6e491e	ffffff	Poissy - Les Mureaux	
+C02547	6551	BUS	82dc73	000000	Poissy - Les Mureaux	
+C02548	6552	BUS	82c8e6	000000	Poissy - Les Mureaux	
+C02549	6553	BUS	0055c8	ffffff	Poissy - Les Mureaux	
+C02550	6554	BUS	a50034	ffffff	Poissy - Les Mureaux	
+C02551	6555	BUS	ff82b4	000000	Poissy - Les Mureaux	
+C02552	6556	BUS	ff1400	ffffff	Poissy - Les Mureaux	
+C02553	6557	BUS	ff5a00	000000	Poissy - Les Mureaux	
+C02554	6558	BUS	6e491e	ffffff	Poissy - Les Mureaux	
+C02555	6559	BUS	d2d200	000000	Poissy - Les Mureaux	
+C02556	6564	BUS	d2d200	000000	Poissy - Les Mureaux	
+C02557	6565	BUS	ff82b4	000000	Poissy - Les Mureaux	
+C02558	6566	BUS	00a092	ffffff	Poissy - Les Mureaux	
+C02559	6567	BUS	00643c	ffffff	Poissy - Les Mureaux	
+C02560	6568	BUS	3c91dc	ffffff	Poissy - Les Mureaux	
+C02561	6569	BUS	dc9600	000000	Poissy - Les Mureaux	
+C02562	6572	BUS	00643c	ffffff	Poissy - Les Mureaux	
+C02563	6574	BUS	00a092	ffffff	Poissy - Les Mureaux	
+C02564	6575	BUS	d282be	000000	Poissy - Les Mureaux	
+C02565	6501	BUS	ff1400	ffffff	Poissy - Les Mureaux	
+C02566	6502	BUS	ff5a00	000000	Poissy - Les Mureaux	
+C02567	6505	BUS	6e6e00	ffffff	Poissy - Les Mureaux	
+C02568	6506	BUS	d282be	000000	Poissy - Les Mureaux	
+C02569	6507	BUS	640082	ffffff	Poissy - Les Mureaux	
+C02570	6513	BUS	6e6e00	ffffff	Poissy - Les Mureaux	
+C02571	6514	BUS	82dc73	000000	Poissy - Les Mureaux	
+C02572	TàD	BUS	ffbe00	000000	Fontainebleau - Moret	
+C02573	3B	BUS	82c8e6	000000	RATP	
+C02574	TàD	BUS	ffbe00	000000	Pays de Montereau	
+C02575	TàD	BUS	ffbe00	000000	Pays de Montereau	
+C02576	TàD	BUS	ffbe00	000000	Pays de Montereau	
+C02577	TàD	BUS	ffbe00	000000	Pays de Montereau	
+C02578	TàD	BUS	ffbe00	000000	Pays de Montereau	
+C02580	Soir	BUS	640082	ffffff	Pays de Montereau	
+C02581	TàD	BUS	ffbe00	000000	Provinois - Brie et Seine	
+C02582	TàD	BUS	ffbe00	000000	Provinois - Brie et Seine	
+C02583	TàD	BUS	ffbe00	000000	Provinois - Brie et Seine	
+C02584	Soir	BUS	640082	ffffff	Provinois - Brie et Seine	
+C02585	Soir	BUS	640082	ffffff	Provinois - Brie et Seine	
+C02587	TàD	BUS	ffbe00	000000	Poissy - Les Mureaux	
+C02588	TàD	BUS	ffbe00	000000	Poissy - Les Mureaux	
+C02589	Soir	BUS	640082	ffffff	Poissy - Les Mureaux	
+C02590	7B	BUS	82dc73	000000	RATP	
+C02591	Soir	BUS	640082	ffffff	Roissy Est	
+C02594	N137	NIGHT	3c91dc	ffffff	Fontainebleau - Moret	
+C02595	Soir	BUS	640082	ffffff	Fontainebleau - Moret	
+C02596	Soir	BUS	640082	ffffff	Fontainebleau - Moret	
+C02597	T12	BUS	a50034	ffffff	RATP Cap Arc Sud et Ouest	
+C02598	R	BUS	e06666	ffffff	Paris-Saclay Mobilités	
+C02599	4318	BUS	0055c8	ffffff	Essonne Sud Est	
+C02600	N146	NIGHT	00643c	ffffff	Roissy Ouest	
+C02601	1681	BUS	82dc73	000000	Roissy Ouest	
+C02602	Soir	BUS	640082	ffffff	Roissy Ouest	
+C02603	Soir	BUS	640082	ffffff	Roissy Ouest	
+C02604	1619	BUS	640082	ffffff	Roissy Ouest	
+C02605	Soir	BUS	640082	ffffff	Roissy Ouest	
+C02607	4347	BUS	00a092	ffffff	Essonne Sud Est	
+C02608	4348	BUS	82c8e6	000000	Essonne Sud Est	
+C02609	4349	BUS	a50034	ffffff	Essonne Sud Est	
+C02610	3559	BUS	3c91dc	ffffff	Vallée du Loing - Nemours	
+C02611	TàD	BUS	ffbe00	000000	Roissy Est	
+C02612	3452	BUS	d282be	000000	Fontainebleau - Moret	
+C02613	TàD	BUS	ffbe00	000000	Provinois - Brie et Seine	
+C02615	6311	BUS	ff5a00	000000	Saint Germain Boucles de Seine	
+C02616	6312	BUS	82c8e6	000000	Saint Germain Boucles de Seine	
+C02617	3102	BUS	a0006e	ffffff	Pays Briard	
+C02618	2327	BUS	d282be	000000	Meaux et Ourcq	
+C02619	3108	BUS	82c8e6	000000	Pays Briard	
+C02620	3141	BUS	82c8e6	000000	Pays Briard	
+C02621	3142	BUS	0055c8	ffffff	Pays Briard	
+C02622	W	BUS	aaaaaa	000000	Paris-Saclay Mobilités	
+C02624	N147	NIGHT	6e491e	ffffff	Haut Val d'Oise	
+C02625	1235	BUS	ff1400	ffffff	Cergy-Pontoise Confluence	
+C02626	Soir	BUS	640082	ffffff	Poissy - Les Mureaux	
+C02627	Soir	BUS	640082	ffffff	Poissy - Les Mureaux	
+C02628	Soir	BUS	640082	ffffff	Poissy - Les Mureaux	
+C02629	6438	BUS	6e6e00	ffffff	Argenteuil - Boucles de Seine	
+C02630	612	BUS	640082	ffffff	Terres d'Envol	
+C02631	4250	BUS	0055c8	ffffff	Evry Centre Essonne	
+C02632	4251	NIGHT	0055c8	ffffff	Evry Centre Essonne	
+C02634	N162	NIGHT	3c91dc	ffffff	Centre et Sud Yvelines	
+C02635	N160	NIGHT	6e491e	ffffff	Centre et Sud Yvelines	
+C02636	Tzen4	BUS	d2d200	000000	Evry Centre Essonne	
+C02637	5234	BUS	0055c8	ffffff	Lignes Île-de-France Ouest	
+C02638	5304	BUS	d282be	000000	Centre et Sud Yvelines	
+C02640	Soir	BUS	640082	ffffff	Centre et Sud Yvelines	
+C02641	Soir	BUS	640082	ffffff	Centre et Sud Yvelines	
+C02642	7817	BUS	3c91dc	ffffff	Centre et Sud Yvelines	
+C02643	Soir	BUS	640082	ffffff	Saint-Quentin-en-Yvelines	1
+C02644	Soir	BUS	640082	ffffff	Saint-Quentin-en-Yvelines	
+C02645	Soir	BUS	640082	ffffff	Saint-Quentin-en-Yvelines	1
+C02646	Soir	BUS	640082	ffffff	Saint-Quentin-en-Yvelines	1
+C02647	Soir	BUS	640082	ffffff	Saint-Quentin-en-Yvelines	1
+C02659	N123	NIGHT	a50034	ffffff	Cœur d’Essonne	
+C02661	Soir	BUS	640082	ffffff	Cœur d’Essonne	
+C02662	4513	BUS	a50034	ffffff	Cœur d’Essonne	
+C02663	4536	BUS	ffbe00	000000	Cœur d’Essonne	
+C02664	TàD	BUS	ffbe00	000000	Roissy Ouest	
+C02665	Soir	BUS	652c8f	ffffff	Mantois	
+C02666	C1	CABLE	3c91dc	ffffff	Marne et Seine	
+C02667	Soir	BUS	652c8f	ffffff	Mantois	
+C02668	N72	NIGHT	3c91dc	ffffff	Marne et Seine	
+C02669	2281	BUS	ffbe00	000000	Marne-la-Vallée	
+C02670	2282	BUS	6e491e	ffffff	Marne-la-Vallée	
+C02671	2283	BUS	82c8e6	000000	Marne-la-Vallée	
+C02672	2284	BUS	d282be	000000	Marne-la-Vallée	
+C02673	2254	BUS	d2d200	000000	Marne-la-Vallée	
+C02674	Soir	BUS	640082	ffffff	Haut Val d'Oise	
+C02675	Soir	BUS	640082	ffffff	Haut Val d'Oise	
+C02676	2376	BUS	82dc73	000000	Meaux et Ourcq	
+C02677	A02 SDU	BUS	709974	ffffff	Aérobus	
+C02678	A03 DEF	BUS	e10098	ffffff	Aérobus	
+C02679	A05 DIS	BUS	a50034	ffffff	Aérobus	
+C02680	2343	BUS	0055c8	ffffff	Meaux et Ourcq	
+C02681	3752	BUS	ffbe00	000000	Sénart	
+C02682	4584	BUS	ff82b4	000000	Cœur d’Essonne	
+C02683	6460	BUS	00643c	ffffff	Argenteuil - Boucles de Seine	
+C02684	6461	BUS	ff82b4	000000	Argenteuil - Boucles de Seine	
+C02685	6462	BUS	0055c8	ffffff	Argenteuil - Boucles de Seine	
+C02686	6463	BUS	6e491e	ffffff	Argenteuil - Boucles de Seine	
+C02687	3417	BUS	ffbe00	000000	Fontainebleau - Moret	
+C02688	Soir	BUS	a0006e	ffffff	Marne-la-Vallée	
+C02689	Soir	BUS	a0006e	ffffff	Marne-la-Vallée	
+C02690	Soir	BUS	a0006e	ffffff	Marne-la-Vallée	
+C02691	Soir	BUS	a0006e	ffffff	Marne-la-Vallée	
+C02692	2150	BUS	ff1400	ffffff	Roissy Est	
+C02693	2151	BUS	ff5a00	000000	Roissy Est	
+C02694	2152	BUS	ffbe00	000000	Roissy Est	
+C02695	2153	BUS	dc9600	000000	Roissy Est	
+C02696	2154	BUS	6e491e	ffffff	Roissy Est	
+C02697	2155	BUS	d2d200	000000	Roissy Est	
+C02698	2156	BUS	6e6e00	ffffff	Roissy Est	
+C02699	2158	BUS	82dc73	000000	Roissy Est	
+C02700	2159	BUS	00a092	ffffff	Roissy Est	
+C02701	2160	BUS	82c8e6	000000	Roissy Est	
+C02702	2161	BUS	0055c8	ffffff	Roissy Est	
+C02703	2162	BUS	640082	ffffff	Roissy Est	
+C02704	2164	BUS	d282be	000000	Roissy Est	
+C02705	1257	BUS	d282be	000000	Cergy-Pontoise Confluence	
+C02706	2165	BUS	ff82b4	000000	Roissy Est	
+C02707	2166	BUS	a50034	ffffff	Roissy Est	
+C02708	2157	BUS	00643c	ffffff	Roissy Est	
+C02709	N148	NIGHT	00a092	ffffff	Val Parisis	
+C02711	V	TRAIN	6e6e00	ffffff	Transilien	
+C02712	V	BUS	6e6e00	ffffff	Transilien	
+C02713	245	BUS	a50034	ffffff	Rive Droite	
+C02714	202	BUS	640082	ffffff	Rive Droite	
+C02715	5477	BUS	6e491e	ffffff	Mantois	
+C02716	7825	BUS	3c91dc	ffffff	Mantois	
+C02720	3447	BUS	82c8e6	000000	Fontainebleau - Moret	
+C02721	3418	BUS	00643c	ffffff	Fontainebleau - Moret	
+C02723	A04 VIL	BUS	003da5	ffffff	Aérobus	
+C02724	4242	BUS	ff1400	ffffff	Evry Centre Essonne	
+C02725	9112	BUS	3c91dc	ffffff	Evry Centre Essonne	
+C02726	3771	BUS	a50034	ffffff	Sénart	
+C02727	3777	BUS	0055c8	ffffff	Sénart	
+C02728	3772	BUS	82c8e6	000000	Sénart	
+C02730	6426	BUS	00a092	ffffff	Argenteuil - Boucles de Seine	
+C02731	6425	BUS	ffbe00	000000	Argenteuil - Boucles de Seine	
+C02732	T14	TRAM	00a092	ffffff	STRETTO	
+C02733	T14	BUS	00a092	ffffff	STRETTO	
+C02735	TàD	BUS	ffbe00	000000	Meaux et Ourcq	
+C02736	4215	BUS	ff82b4	000000	Evry Centre Essonne	
+C02737	4270	BUS	82c8e6	000000	Evry Centre Essonne	
+C02738	4278	BUS	ffbe00	000000	Evry Centre Essonne	
+C02739	4279	BUS	82dc73	000000	Evry Centre Essonne	
+C02740	4222	BUS	d2d200	000000	Evry Centre Essonne	
+C02741	5297	BUS	a0006e	ffffff	Centre et Sud Yvelines	
+C02742	5296	BUS	d282be	000000	Centre et Sud Yvelines	
+C02744	277	BUS	640082	ffffff	La Défense - Saint Cloud	
+C02745	363	BUS	a50034	ffffff	Boucles Nord de Seine	
+C02746	TàD	BUS	ffbe00	000000	Vexin	
+C02747	TàD	BUS	ffbe00	000000	Vallée du Loing - Nemours	
+C02748	TàD	BUS	ffbe00	000000	Vexin	
+C02749	TàD	BUS	ffbe00	000000	Vexin	
+C02750	Soir	BUS	a0006e	ffffff	Vallée du Loing - Nemours	
+C02751	TàD	BUS	ffbe00	000000	Meaux et Ourcq	
+C02753	TàD	BUS	ffbe00	000000	Meaux et Ourcq	
+C02754	TàD	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C02755	TàD	BUS	ffbe00	000000	Meaux et Ourcq	
+C02756	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02757	TàD	BUS	ffbe00	000000	Meaux et Ourcq	
+C02758	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02759	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02760	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02761	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02762	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02763	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02768	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02769	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02770	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02771	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02772	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02773	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02774	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02775	Soir	BUS	640082	ffffff	Val d'Yerres Val de Seine	
+C02776	TàD	BUS	ffbe00	000000	Fontainebleau - Moret	
+C02777	TàD	BUS	ffbe00	000000	Fontainebleau - Moret	
+C02778	TàD	BUS	ffbe00	000000	Fontainebleau - Moret	
+C02779	TàD	BUS	ffbe00	000000	Grand Melun	
+C02780	TàD	BUS	ffbe00	000000	Grand Melun	
+C02781	TàD	BUS	ffbe00	000000	Grand Melun	
+C02782	4157	BUS	a50034	ffffff	Val d'Yerres Val de Seine	
+C02786	2378	BUS	d282be	000000	Meaux et Ourcq	1
+C02787	TàD	BUS	ffbe00	000000	Meaux et Ourcq	
+C02788	TàD	BUS	ffbe00	000000	Marne et Brie	
+C02789	TàD	BUS	ffbe00	000000	Marne et Brie	
+C02790	T10	BUS	6e6e00	ffffff	Bièvre	
+C02791	TàD	BUS	ffbe00	000000	Essonne Sud Ouest	
+C02792	TàD	BUS	ffbe00	000000	Essonne Sud Ouest	
+C02793	TàD	BUS	ffbe00	000000	Essonne Sud Ouest	
+C02794	TàD	BUS	ffbe00	000000	Mantois	
+C02795	1433	BUS	a50034	ffffff	Val Parisis	
+C02797	TàD 4308	BUS	ffbe00	000000	Essonne Sud Est	
+C02798	6535	BUS	ff1400	ffffff	Poissy - Les Mureaux	
+C02799	6550	BUS	640082	ffffff	Poissy - Les Mureaux	
+C02800	6577	BUS	a0006e	ffffff	Poissy - Les Mureaux	
+C02801	6578	BUS	ff5a00	000000	Poissy - Les Mureaux	
+C02802	6579	BUS	ff1400	ffffff	Poissy - Les Mureaux	
+C02803	6580	BUS	00a092	ffffff	Poissy - Les Mureaux	
+C02804	6581	BUS	ff5a00	000000	Poissy - Les Mureaux	
+C02805	6582	BUS	00a092	ffffff	Poissy - Les Mureaux	
+C02806	5404	BUS	82c8e6	000000	Mantois	
+C02807	5463	BUS	a50034	ffffff	Mantois	
+C02809	4627	BUS	82c8e6	000000	Paris Saclay	
+C02810	4665	BUS	ff1400	ffffff	Paris Saclay	
+C02811	4666	BUS	d282be	000000	Paris Saclay	
+C02812	4671	BUS	ff1400	ffffff	Paris Saclay	
+C02813	4673	BUS	0055c8	ffffff	Paris Saclay	
+C02814	4674	BUS	ff5a00	000000	Paris Saclay	
+C02815	4672	BUS	00a092	ffffff	Paris Saclay	
+C02816	4670	BUS	ffbe00	000000	Paris Saclay	
+C02817	4654	BUS	d2d200	000000	Paris Saclay	
+C02818	4652	BUS	00643c	ffffff	Paris Saclay	
+C02820	TàD 4318	BUS	ffbe00	000000	Essonne Sud Est	
+C02821	TàD 4306	BUS	ffbe00	000000	Essonne Sud Est	
+C02822	TàD 4342	BUS	ffbe00	000000	Essonne Sud Est	
+C02823	TàD 4343	BUS	ffbe00	000000	Essonne Sud Est	
+C02824	TàD 4344	BUS	ffbe00	000000	Essonne Sud Est	
+C02825	SUBB S	BUS	e0b03a	000000	Grand Paris Seine Ouest	
+C02826	TUVIM EP	BUS	f68f4a	000000	Grand Paris Seine Ouest	
+C02827	TUVIM ISG	BUS	f59eb2	000000	Grand Paris Seine Ouest	
+C02829	1104	BUS	00a092	ffffff	Vexin	
+C02830	9514	BUS	3c91dc	ffffff	Vexin	
+C02831	9513	BUS	3c91dc	ffffff	Vexin	
+C02832	9509	BUS	3c91dc	ffffff	Express Roissy	
+C02833	18	METRO	00a092	ffffff	Keolis Compagnie du Métro Grand Paris L18	1
+C02834	240	BUS	b90845	ffffff	Plaine Saint-Denis	
+C02835	9517	BUS	3c91dc	ffffff	Express Roissy	
+C02836	Soir	NIGHT	640082	ffffff	Val Parisis	
+C02837	Soir	NIGHT	640082	ffffff	Val Parisis	
+C02838	Soir	NIGHT	640082	ffffff	Val Parisis	
+C02839	Soir	NIGHT	640082	ffffff	Val Parisis	
+C02840	Soir	NIGHT	640082	ffffff	Val Parisis	
+C02841	Soir	NIGHT	640082	ffffff	Val Parisis	
+C02842	1410	BUS	dc9600	000000	Val Parisis	
+C02844	1411	BUS	6e491e	ffffff	Val Parisis	
+C02845	1450	BUS	ff82b4	000000	Val Parisis	
+C02846	1413	BUS	dc9600	000000	Val Parisis	
+C02847	1430	BUS	0055c8	ffffff	Val Parisis	
+C02848	1431	BUS	82c8e6	000000	Val Parisis	
+C02849	1414	BUS	d282be	000000	Val Parisis	
+C02850	1424	BUS	0055c8	ffffff	Val Parisis	
+C02851	1425	BUS	6e491e	ffffff	Val Parisis	
+C02852	1119	BUS	640082	ffffff	Vexin	
+C02853	TàD	BUS	ffbe00	000000	Haut Val d'Oise	
+C02854	7711	BUS	3c91dc	ffffff	Fontainebleau - Moret	
+C02855	1247	BUS	ff82b4	000000	Cergy-Pontoise Confluence	
+C02856	TàD	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C02859	732	BUS	00643c	ffffff	Marne et Brie	
+C02860	733	BUS	00643c	ffffff	Marne et Brie	
+C02861	772	BUS	dc9600	000000	Marne et Brie	
+C02862	773	BUS	dc9600	000000	Marne et Brie	
+C02863	774	BUS	dc9600	000000	Marne et Brie	
+C02864	762	BUS	ffbe00	000000	Marne et Brie	
+C02865	763	BUS	ffbe00	000000	Marne et Brie	
+C02866	723	BUS	a0006e	ffffff	Marne et Brie	
+C02867	724	BUS	ff5a00	000000	Marne et Brie	
+C02868	729	BUS	6e6e00	ffffff	Marne et Brie	
+C02869	739	BUS	6e6e00	ffffff	Marne et Brie	
+C02870	749	BUS	6e6e00	ffffff	Marne et Brie	
+C02872	313	BUS	00a092	ffffff	Marne et Brie	
+C02874	15	METRO	a50034	ffffff	ORA	1
+C02875	6538	BUS	82c8e6	000000	Poissy - Les Mureaux	
+C02876	Soir	BUS	640082	ffffff	Marne et Brie	
+C02877	2384	BUS	00a092	ffffff	Meaux et Ourcq	
+C02878	4234	BUS	00643c	ffffff	Evry Centre Essonne	
+C02879	1656	BUS	0055c8	ffffff	Roissy Ouest	
+C02880	1626	BUS	a0006e	ffffff	Roissy Ouest	
+C02881	3459	BUS	6e491e	ffffff	Fontainebleau - Moret	
+C02882	3450	BUS	640082	ffffff	Fontainebleau - Moret	
+C02883	2477	BUS	640082	ffffff	Brie et 2 Morin	
+C02884	3650	BUS	d2d200	000000	Grand Melun	
+C02886	TàD	BUS	aaaaaa	000000	Grisel	
+C02887	219	BUS	82dc73	000000	Massy-Juvisy	
+C02888	Abeilles	BUS	aaaaaa	000000	Grisel	
+C02889	Abeilles	BUS	aaaaaa	000000	Grisel	
+C02890	314	BUS	82c8e6	000000	Bord de Marne	
+C02891	357	BUS	82c8e6	000000	Plaine Saint-Denis	
+C02892	Verte	BUS	00643c	ffffff	Origami / Paris Seine Mobilités	
+C02893	7813	BUS	3c91dc	ffffff	Lignes Île-de-France Ouest	1
+C02894	TàD	BUS	ffbe00	000000	Centre et Sud Yvelines	
+C02895	TàD	BUS	ffbe00	000000	Brie et 2 Morin	
+C02896	426R	BUS	6e491e	ffffff	RATP Cap Défense Seine Ouest	
+C02897	3520	BUS	d2d200	000000	Vallée du Loing - Nemours	1
+C02898	1663	BUS	00a092	ffffff	Roissy Ouest	1
+C02899	CDGX	TRAIN	ff493a	ffffff	Hello Paris Services	1

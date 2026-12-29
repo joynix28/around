@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bar" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+    <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+        <ImageView android:id="@+id/field" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/w_field" android:scaleType="fitXY"/>
+        <ImageView android:id="@+id/glass" android:layout_width="23dp" android:layout_height="23dp" android:importantForAccessibility="no" android:layout_gravity="center"/>
+    </FrameLayout>
+    <TextView android:id="@+id/text" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="5dp" android:gravity="center" android:paddingStart="3dp" android:paddingEnd="3dp"/>
+</LinearLayout>

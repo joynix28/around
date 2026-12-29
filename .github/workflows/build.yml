@@ -1,0 +1,164 @@
+name: Compilation
+
+# Chaque envoi teste et compile l'application, sans aucune clé d'accès, puis l'ouvre sur des téléphones simulés.
+# Sur « main », quand versionName change dans app/build.gradle.kts, la version est publiée dans Releases.
+on:
+  push: { branches: ['**'] }
+  pull_request:
+  workflow_dispatch:
+
+concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs: { version: "${{ steps.apk.outputs.version }}", new: "${{ steps.apk.outputs.new }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Android n'accepte une mise à jour que signée par la même clé. Avec les secrets SIGNING_*, c'est la
+      # vôtre. Sinon, une clé est créée une fois et gardée dans le cache des Actions (voir key.yml).
+      - name: Retrouver la clé de signature
+        id: found
+        if: github.event_name != 'pull_request' && github.ref_name == 'main'
+        uses: actions/cache/restore@v4
+        with: { path: .signing, key: signing-good }
+
+      - name: Préparer la signature
+        if: github.event_name != 'pull_request' && github.ref_name == 'main'
+        env:
+          STORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p .signing
+          if [ -n "$STORE" ]; then
+            base64 -d <<< "$STORE" > .signing/own.jks; file=.signing/own.jks
+          else
+            file=.signing/ci.p12
+            if [ ! -f "$file" ]; then
+              openssl rand -hex 24 > .signing/pass
+              keytool -genkeypair -keystore "$file" -storetype PKCS12 -storepass "$(cat .signing/pass)" -alias idfmium -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Idfmium"
+            fi
+            STORE_PASSWORD="$(cat .signing/pass)"; KEY_ALIAS=idfmium; KEY_PASSWORD="$STORE_PASSWORD"; echo "::add-mask::$STORE_PASSWORD"
+          fi
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$file" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+
+      - name: Tester et compiler
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease --stacktrace
+
+      - name: Garder la clé de signature
+        if: github.event_name != 'pull_request' && github.ref_name == 'main' && steps.found.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: .signing, key: signing-good }
+
+      - name: Ranger l'APK
+        id: apk
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          rm -f keystore.properties
+          version="$(sed -n 's/^ *versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)"
+          mkdir -p dist; cp app/build/outputs/apk/release/app-release.apk "dist/idfmium-$version.apk"
+          # Une version publique ne contient aucune clé : vérifié avant toute publication.
+          mkdir -p /tmp/ouvert; unzip -q "dist/idfmium-$version.apk" -d /tmp/ouvert
+          if [ -e /tmp/ouvert/assets/cles.json ]; then echo "::error::un fichier de clés est dans l'APK"; exit 1; fi
+          if grep -rEaoq 'AIza[0-9A-Za-z_-]{30,}|(PRIM|SNCF|GEMINI)_KEY[^A-Za-z_]{1,8}[0-9A-Za-z_-]{24,}' /tmp/ouvert; then echo "::error::une clé est dans l'APK"; exit 1; fi
+          tool="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$tool" verify --print-certs "dist/idfmium-$version.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tee dist/signature-sha256.txt
+          (cd dist && sha256sum *.apk | tee sha256.txt); ls -la dist
+          new=false; if [ "$GITHUB_REF_NAME" = main ] && ! gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then new=true; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"; echo "new=$new" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with: { name: idfmium, path: dist/ }
+
+  # L'APK publiée, installée et ouverte sur quatre versions d'Android.
+  ouverture:
+    needs: apk
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.essai }}
+    strategy: { fail-fast: false, matrix: { include: [{ api: 28, essai: false }, { api: 33, essai: false }, { api: 36, essai: false }, { api: '37.0', essai: true }] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: idfmium, path: dist }
+      - name: Laisser le téléphone simulé utiliser le processeur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-boot-anim -no-snapshot -camera-back none
+          script: bash tools/appareil/ouvrir.sh dist/idfmium-${{ needs.apk.outputs.version }}.apk sortie io.github.joynix28.idfmium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ouverture-${{ matrix.api }}", path: sortie/, if-no-files-found: ignore }
+
+  # Passe par chaque écran et garde une photo de chacun, à télécharger au bas de la page de l'exécution.
+  photos:
+    needs: apk
+    if: github.event_name != 'pull_request' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[photos]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: idfmium, path: dist }
+      - name: Laisser le téléphone simulé utiliser le processeur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: true
+          script: python3 tools/appareil/visiter.py dist/idfmium-${{ needs.apk.outputs.version }}.apk photos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: photos, path: photos/, if-no-files-found: ignore }
+
+  # La version sort dès qu'elle est compilée et vérifiée sans clé ; les essais sur téléphone simulé suivent.
+  publier:
+    needs: apk
+    if: github.event_name == 'push' && github.ref_name == 'main' && needs.apk.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: idfmium, path: dist }
+      - run: |
+          awk -v v="${{ needs.apk.outputs.version }}" '$0 ~ "^## " { on = ($2 == v); next } on' CHANGELOG.md > notes.md; cat notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.apk.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Idfmium ${{ needs.apk.outputs.version }}
+          body_path: notes.md
+          files: |
+            dist/idfmium-${{ needs.apk.outputs.version }}.apk
+            dist/sha256.txt

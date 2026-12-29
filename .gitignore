@@ -1,0 +1,19 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+__pycache__/
+
+# Clés d'API et signature : jamais dans le dépôt.
+secrets.properties
+cles*.json
+*.jks
+*.p12
+*.keystore
+keystore.properties
+.signature/
+
+*.apk
+*.aab

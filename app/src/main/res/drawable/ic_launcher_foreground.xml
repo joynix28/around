@@ -1,0 +1,5 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Un « i » : la pastille d'une station, et la ligne qui en part. -->
+    <path android:fillColor="#FFFFFF" android:pathData="M54,25.5a12.5,12.5 0 1,1 0,25a12.5,12.5 0 1,1 0,-25zM54,32a6,6 0 1,0 0,12a6,6 0 1,0 0,-12z" android:fillType="evenOdd" />
+    <path android:fillColor="#FFFFFF" android:pathData="M54,54.5a7,7 0 0,1 7,7V77a7,7 0 0,1 -14,0V61.5a7,7 0 0,1 7,-7zM54,59.6a2.1,2.1 0 1,0 0,4.2a2.1,2.1 0 1,0 0,-4.2zM54,67.15a2.1,2.1 0 1,0 0,4.2a2.1,2.1 0 1,0 0,-4.2zM54,74.7a2.1,2.1 0 1,0 0,4.2a2.1,2.1 0 1,0 0,-4.2z" android:fillType="evenOdd" />
+</vector>

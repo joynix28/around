@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: MIT
+package io.github.joynix28.idfmium.ui.map
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.RectF
+import android.view.Gravity
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.joynix28.idfmium.Graph
+import io.github.joynix28.idfmium.core.*
+import io.github.joynix28.idfmium.data.MapStyle
+import io.github.joynix28.idfmium.net.Http
+import io.github.joynix28.idfmium.net.Places
+import io.github.joynix28.idfmium.net.attempt
+import io.github.joynix28.idfmium.ui.kit.*
+import io.github.joynix28.idfmium.widget.Ink
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression.*
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.Layer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory.*
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import kotlin.math.cos
+
+class Seen(val a: Pt, val b: Pt, val centre: Pt, val zoom: Double)
+/** Où la carte doit aller. Un nouvel objet la fait bouger de nouveau. @param up ce qui est en haut : le sens de la marche, ou le nord. */
+class Aim(val points: List<Pt>, val zoom: Double = 15.0, val quick: Boolean = false, val up: Double? = null, val tilt: Double = 0.0)
+
+/** Ce que la carte montre. Une seule carte pour toute l'application : elle ne se recharge jamais. */
+@Stable
+class Chart {
+    var journey by mutableStateOf<Journey?>(null)
+    var cue by mutableStateOf<Cue?>(null)
+    var vehicles by mutableStateOf<List<Vehicle>>(emptyList())
+    var me by mutableStateOf<Fix?>(null)
+    var heading by mutableStateOf<Float?>(null)
+    var pin by mutableStateOf<Place?>(null)
+    var line by mutableStateOf<Line?>(null)
+    var docks by mutableStateOf<List<Places.Dock>>(emptyList())
+    var aim by mutableStateOf<Aim?>(null)
+    var seen by mutableStateOf<Seen?>(null)
+    /** La personne a bougé la carte elle-même : elle ne se recentre plus toute seule. */
+    var free by mutableStateOf(false)
+    var moving by mutableStateOf(false)
+    var frame by mutableIntStateOf(0)
+    /** Marges en pixels : ce que les panneaux cachent. */
+    var bottom by mutableIntStateOf(0); var top by mutableIntStateOf(0); /** La barre d'état du téléphone. */ var bar by mutableIntStateOf(0)
+    var bearing by mutableFloatStateOf(0f)
+    var onStop: (Place) -> Unit = {}; var onVehicle: (Vehicle) -> Unit = {}; var onPoint: (Pt) -> Unit = {}; var onPoi: (Place) -> Unit = {}
+    fun clear() { journey = null; cue = null; vehicles = emptyList(); pin = null; line = null; docks = emptyList() }
+    fun go(p: Pt, zoom: Double = 15.0, quick: Boolean = false) { free = false; aim = Aim(listOf(p), zoom, quick) }
+    fun fit(l: List<Pt>, quick: Boolean = false) { free = false; if (l.isNotEmpty()) aim = Aim(l, quick = quick) }
+}
+
+private object Tiles {
+    private const val MAIN = "https://tiles.openfreemap.org"; private const val SPARE = "https://data.lfmaps.fr"
+    val server = mutableStateOf(MAIN); private var at = 0L
+    /** OpenFreeMap, ou LFMaps, qui sert les mêmes tuiles depuis la France quand le premier ne répond pas. */
+    suspend fun check() { if (System.currentTimeMillis() - at < 600_000) return; at = System.currentTimeMillis(); attempt { Http.get("$MAIN/planet", ttl = 1_800_000, timeout = 7_000) }.onSuccess { server.value = MAIN }.onFailure { attempt { Http.get("$SPARE/planet", ttl = 600_000, timeout = 7_000) }.onSuccess { server.value = SPARE } } }
+    fun json(c: Context, s: MapStyle, dark: Boolean, server: String): String = c.assets.open("carte/" + when (s) { MapStyle.SATELLITE -> "satellite"; MapStyle.IGN -> "ign"; MapStyle.CARTO -> if (dark) "carto-nuit" else "carto-jour"; else -> if (dark) "plan-nuit" else "plan-jour" } + ".json").bufferedReader().use { it.readText() }.replace(MAIN, server)
+}
+
+private const val NONE = """{"type":"FeatureCollection","features":[]}"""
+private fun css(c: Int) = "#%06X".format(c and 0xFFFFFF)
+private fun num(d: Double) = "%.6f".format(java.util.Locale.ROOT, d)
+private fun point(p: Pt) = """{"type":"Point","coordinates":[${num(p.lon)},${num(p.lat)}]}"""
+private fun path(l: List<Pt>) = """{"type":"LineString","coordinates":[${l.joinToString(",") { "[${num(it.lon)},${num(it.lat)}]" }}]}"""
+private fun quote(s: String) = kotlinx.serialization.json.JsonPrimitive(s).toString()
+private fun feature(g: String, vararg p: Pair<String, Any>) = """{"type":"Feature","geometry":$g,"properties":{${p.joinToString(",") { (k, v) -> "${quote(k)}:${if (v is Number) v else quote("$v")}" }}}}"""
+private fun set(l: List<String>) = """{"type":"FeatureCollection","features":[${l.joinToString(",")}]}"""
+private fun Style.put(id: String, json: String) { (getSource(id) as? GeoJsonSource)?.setGeoJson(json) }
+
+// --- Dessins posés sur la carte
+
+/** Une gare : ses lignes, côte à côte sur un fond clair. */
+private fun pill(c: Context, lines: List<Line>, dark: Boolean, small: Boolean): Bitmap { val h = if (small) 15f else 18f; val m = Ink.measure(c); val show = lines.take(if (small) 3 else 6); val more = lines.size - show.size; val skin = if (dark) Night else Day; var w = 0f
+    Ink.draw(c, 1f, 1f) { val g = 3.dp.toPx(); for (l in show) w += plate(l, 0f, -500f, h.dp.toPx(), Ink.type, m) + g; if (more > 0) w += m.measure("+$more", Ink.type.small).size.width + g; w = (w - g) / density }
+    return Ink.draw(c, w + 9f, h + 9f) { val b = 1.dp.toPx(); drawRoundRect(Color(0x33000000), Offset(0f, b), Size(size.width, size.height - b), CornerRadius(7.5.dp.toPx())); drawRoundRect(skin.card, Offset(b / 2, b / 2), Size(size.width - b, size.height - 2 * b), CornerRadius(7.dp.toPx())); var x = 4.5.dp.toPx(); val y = 4.dp.toPx(); for (l in show) x += plate(l, x, y, h.dp.toPx(), Ink.type, m) + 3.dp.toPx(); if (more > 0) { val r = m.measure("+$more", Ink.type.small.copy(color = skin.ink2)); drawText(r, x, y + (h.dp.toPx() - r.size.height) / 2) } } }
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawText(r: androidx.compose.ui.text.TextLayoutResult, x: Float, y: Float) = with(androidx.compose.ui.text.TextPainter) { drawContext.canvas.save(); drawContext.canvas.translate(x, y); paint(drawContext.canvas, r); drawContext.canvas.restore() }
+
+/** Un véhicule : la plaque de sa ligne dans un anneau blanc. */
+private fun disc(c: Context, l: Line): Bitmap { val m = Ink.measure(c); val s = if (l.name.length > 3) 34f else 28f; return Ink.draw(c, s, 28f) { val h = size.height; val b = 2.4.dp.toPx(); val r = if (l.mode == Mode.METRO) h / 2 else 8.dp.toPx(); drawRoundRect(Color(0x40000000), Offset(0f, 1.dp.toPx()), Size(size.width, h - 1.dp.toPx()), CornerRadius(r)); drawRoundRect(Color.White, Offset(0f, 0f), Size(size.width, h - 1.5.dp.toPx()), CornerRadius(r)); drawRoundRect(l.color.color(), Offset(b, b), Size(size.width - 2 * b, h - 1.5.dp.toPx() - 2 * b), CornerRadius(r - b)); val k = if (l.name.length > 3) 0.30f else if (l.name.length > 2) 0.34f else 0.48f; val t = m.measure(l.name, Ink.type.badge.copy(fontSize = androidx.compose.ui.unit.TextUnit(28 * k, androidx.compose.ui.unit.TextUnitType.Sp), color = l.ink.color()), maxLines = 1); drawText(t, (size.width - t.size.width) / 2, (h - 1.5.dp.toPx() - t.size.height) / 2) } }
+/** Le sens où il va : une pointe qui tourne autour. */
+private fun nose(c: Context, color: Int): Bitmap = Ink.draw(c, 50f, 50f) { val x = size.width / 2; val p = Path().apply { moveTo(x, 1.dp.toPx()); lineTo(x + 8.dp.toPx(), 12.dp.toPx()); lineTo(x - 8.dp.toPx(), 12.dp.toPx()); close() }; drawPath(p, Color.White, style = Stroke(3.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)); drawPath(p, color.color()) }
+/** Vers où pointe le téléphone. */
+private fun cone(c: Context, color: Color): Bitmap = Ink.draw(c, 92f, 92f) { val o = Offset(size.width / 2, size.height / 2); drawArc(androidx.compose.ui.graphics.Brush.radialGradient(listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0f)), o, size.width / 2), -122f, 64f, true) }
+private fun drop(c: Context, color: Color, flag: Boolean): Bitmap = Ink.draw(c, 40f, 50f) { val x = size.width / 2; val r = 17.dp.toPx(); val y = 19.dp.toPx(); drawOval(Color(0x33000000), Offset(x - 7.dp.toPx(), size.height - 6.dp.toPx()), Size(14.dp.toPx(), 5.dp.toPx())); val p = Path().apply { moveTo(x, size.height - 3.dp.toPx()); lineTo(x - 11.dp.toPx(), y + 12.dp.toPx()); lineTo(x + 11.dp.toPx(), y + 12.dp.toPx()); close() }; drawPath(p, Color.White, style = Stroke(4.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)); drawCircle(Color.White, r + 2.dp.toPx(), Offset(x, y)); drawPath(p, color); drawCircle(color, r, Offset(x, y)); val s = 18.dp.toPx(); glyph(if (flag) Ic.Flag else Ic.Pin, x - s / 2, y - s / 2, s, Color.White) }
+private fun bike(c: Context, n: Int): Bitmap { val m = Ink.measure(c); return Ink.draw(c, 26f, 26f) { drawCircle(Color.White); drawCircle(if (n == 0) Color(0xFF7A8798) else Color(0xFF179053), size.width / 2 - 2.dp.toPx()); val t = m.measure("$n", Ink.type.badge.copy(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp), color = Color.White)); drawText(t, (size.width - t.size.width) / 2, (size.height - t.size.height) / 2) } }
+
+/** Dessine une image d'après son nom, au moment où la carte la demande. */
+private fun art(c: Context, id: String, dark: Boolean): Bitmap? { val v = id.substringAfter(':', ""); fun lines() = v.split(',').mapNotNull { Book[it] }
+    return when (id.substringBefore(':')) {
+        "g" -> lines().ifEmpty { null }?.let { pill(c, it, dark, false) }; "a" -> pill(c, lines().ifEmpty { listOf(Line("", "?", Mode.BUS, 0xFF6D7C90.toInt(), -1)) }, dark, true)
+        "v" -> v.split('|').let { (name, mode, color, ink) -> disc(c, Line("", name, Mode.entries[mode.toInt()], color.toInt(), ink.toInt())) }; "n" -> nose(c, v.toInt()); "k" -> bike(c, v.toInt()); else -> null
+    } }
+private fun name(l: Line) = "v:${l.name.replace("|", "")}|${l.mode.ordinal}|${l.color}|${l.ink}"
+
+// --- Couches
+
+private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean) {
+    for (i in listOf("reseau", "gares", "arrets", "trajet", "etapes", "plaques", "velos", "vehicules", "but", "cercle", "moi")) s.addSource(GeoJsonSource(i, NONE))
+    val skin = if (dark) Night else Day; val halo = if (dark) "#0C1219" else "#FFFFFF"; val ink = if (dark) "#E4EAF3" else "#1E2D42"; val blue = if (dark) "#5B95FF" else "#1D5FD6"
+    fun under(l: Layer) { if (vector && s.getLayer("eau-nom") != null) s.addLayerBelow(l, "eau-nom") else s.addLayer(l) }
+    fun w(a: Float, b: Float, d: Float, e: Float) = interpolate(linear(), zoom(), stop(9, a), stop(12, b), stop(15, d), stop(18, e))
+    under(LineLayer("reseau-b", "reseau").withProperties(lineColor(halo), lineWidth(w(1.6f, 4f, 7.5f, 11f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(0.9f)))
+    under(LineLayer("reseau", "reseau").withProperties(lineColor(toColor(get("color"))), lineWidth(w(0.9f, 2.3f, 4.6f, 7.5f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(0.9f)))
+    val walk = eq(get("walk"), literal(1)); val ride = eq(get("walk"), literal(0))
+    under(FillLayer("cercle", "cercle").withProperties(fillColor(blue), fillOpacity(0.13f)))
+    under(LineLayer("trajet-b", "trajet").withProperties(lineColor("#FFFFFF"), lineWidth(w(6.5f, 9f, 13f, 19f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND)).withFilter(ride))
+    under(LineLayer("trajet", "trajet").withProperties(lineColor(toColor(get("color"))), lineWidth(w(4f, 6f, 9f, 14f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(switchCase(eq(get("past"), literal(1)), literal(0.35f), literal(1f)))).withFilter(ride))
+    under(LineLayer("marche-b", "trajet").withProperties(lineColor("#FFFFFF"), lineWidth(w(6f, 8f, 11f, 15f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(0.85f)).withFilter(walk))
+    under(LineLayer("marche", "trajet").withProperties(lineColor(blue), lineWidth(w(3.5f, 5f, 7f, 10f)), lineCap(Property.LINE_CAP_ROUND), lineDasharray(arrayOf(0.01f, 1.7f)), lineOpacity(switchCase(eq(get("past"), literal(1)), literal(0.35f), literal(1f)))).withFilter(walk))
+    s.addLayer(CircleLayer("gares-point", "gares").withProperties(circleColor("#FFFFFF"), circleRadius(interpolate(linear(), zoom(), stop(10, 1.4f), stop(12.6, 3f))), circleStrokeColor(if (dark) "#0C1219" else "#1E2D42"), circleStrokeWidth(interpolate(linear(), zoom(), stop(10, 0.8f), stop(12.6, 1.6f)))).apply { minZoom = 10.6f; maxZoom = 12.8f })
+    fun name(size: Float, y: Float) = arrayOf(textField(get("name")), textFont(arrayOf("Noto Sans Bold")), textSize(size), textColor(ink), textHaloColor(halo), textHaloWidth(1.5f), textAnchor(Property.TEXT_ANCHOR_TOP), textOffset(arrayOf(0f, y)), textMaxWidth(9f), textOptional(true), iconImage(get("icon")), iconPadding(2f), textPadding(2f), symbolSortKey(get("rank")))
+    s.addLayer(SymbolLayer("arrets", "arrets").withProperties(*name(11f, 1.05f)).apply { minZoom = 14.9f })
+    s.addLayer(SymbolLayer("gares", "gares").withProperties(*name(12.5f, 1.15f)).apply { minZoom = 12.8f })
+    s.addLayer(SymbolLayer("velos", "velos").withProperties(iconImage(get("icon")), iconAllowOverlap(false), iconSize(interpolate(linear(), zoom(), stop(14, 0.7f), stop(16.5, 1f)))).apply { minZoom = 13.8f })
+    s.addLayer(CircleLayer("etapes", "etapes").withProperties(circleColor("#FFFFFF"), circleStrokeColor(switchCase(eq(get("end"), literal(1)), literal("#0C1A2B"), toColor(get("color")))), circleRadius(interpolate(linear(), zoom(), stop(9, switchCase(eq(get("end"), literal(1)), literal(4f), literal(1.2f))), stop(14, switchCase(eq(get("end"), literal(1)), literal(6.5f), literal(3.4f))))), circleStrokeWidth(switchCase(eq(get("end"), literal(1)), literal(2.8f), literal(1.4f)))))
+    s.addLayer(SymbolLayer("etapes-nom", "etapes").withProperties(textField(get("name")), textFont(arrayOf("Noto Sans Bold")), textSize(interpolate(linear(), zoom(), stop(11, 11.5f), stop(16, 14f))), textColor(ink), textHaloColor(halo), textHaloWidth(1.8f), textVariableAnchor(arrayOf("left", "right", "top", "bottom")), textRadialOffset(0.95f), textMaxWidth(9f), symbolSortKey(get("rank"))))
+    s.addLayer(SymbolLayer("plaques", "plaques").withProperties(iconImage(get("icon")), iconAllowOverlap(false), iconPadding(4f)))
+    s.addLayer(SymbolLayer("vehicules-sens", "vehicules").withProperties(iconImage(get("nose")), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(10, 0.45f), stop(14, 0.8f), stop(16, 1f)))))
+    s.addLayer(SymbolLayer("vehicules", "vehicules").withProperties(iconImage(get("icon")), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(10, 0.45f), stop(14, 0.8f), stop(16, 1f)))))
+    s.addLayer(SymbolLayer("but", "but").withProperties(iconImage(get("icon")), iconAnchor(Property.ICON_ANCHOR_BOTTOM), iconAllowOverlap(true), iconIgnorePlacement(true)))
+    s.addLayer(SymbolLayer("moi-sens", "moi").withProperties(iconImage("cone"), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true)).withFilter(has("cap")))
+    s.addLayer(CircleLayer("moi-b", "moi").withProperties(circleColor("#FFFFFF"), circleRadius(10.5f), circleStrokeColor("#00000022"), circleStrokeWidth(1f)))
+    s.addLayer(CircleLayer("moi", "moi").withProperties(circleColor(blue), circleRadius(7.4f)))
+    s.addImage("cone", cone(c, Color(android.graphics.Color.parseColor(blue)))); s.addImage("but", drop(c, skin.accent.let { if (dark) Color(0xFF2B6BE0) else it }, true)); s.addImage("lieu", drop(c, Color(0xFFD33B48), false))
+}
+
+private var network: Pair<String?, String>? = null
+private fun network(only: String?): String { network?.takeIf { it.first == only }?.let { return it.second }; val r = Graph.open.rails
+    val ids = if (only != null) listOf(only) else r.lines.filter { id -> Book[id]?.let { it.name != "TER" && Book.open(it) } == true }.sortedByDescending { Book[it]!!.mode.ordinal }
+    return set(ids.flatMap { id -> val l = Book[id]!!; r.segments(id).map { feature(path(it), "color" to css(l.color)) } }).also { network = only to it } }
+
+private fun circle(p: Pt, m: Double): String { val k = cos(Math.toRadians(p.lat)); return """{"type":"Polygon","coordinates":[[${(0..36).joinToString(",") { val a = Math.toRadians(it * 10.0); "[${num(p.lon + Math.sin(a) * m / 111_320 / k)},${num(p.lat + Math.cos(a) * m / 111_320)}]" }}]]}""" }
+
+@Composable
+fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) {
+    val c = LocalContext.current; val dark = Ui.c.dark; val prefs by Graph.store.prefs.collectAsState(); val server by Tiles.server; val owner = LocalLifecycleOwner.current
+    var map by remember { mutableStateOf<MapLibreMap?>(null) }; var style by remember { mutableStateOf<Style?>(null) }
+    val night by rememberUpdatedState(dark || prefs.map == MapStyle.SATELLITE); val view = remember { MapLibre.getInstance(c); val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
+        MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(texture).compassEnabled(false).logoEnabled(false).attributionEnabled(true).maxZoomPreference(19.4).minZoomPreference(4.0).camera(CameraPosition.Builder().target(LatLng(h.lat, h.lon)).zoom(13.4).build())).apply { onCreate(null) } }
+    LaunchedEffect(Unit) { Tiles.check() }
+    DisposableEffect(owner) {
+        val o = LifecycleEventObserver { _, e -> when (e) { Lifecycle.Event.ON_START -> view.onStart(); Lifecycle.Event.ON_RESUME -> view.onResume(); Lifecycle.Event.ON_PAUSE -> view.onPause(); Lifecycle.Event.ON_STOP -> view.onStop(); else -> {} } }
+        owner.lifecycle.addObserver(o)
+        view.getMapAsync { m ->
+            map = m; view.addOnStyleImageMissingListener { id -> if (':' in id) runCatching { val x = m.style; if (x != null) art(c, id, night)?.let { x.addImage(id, it) } } }; m.uiSettings.apply { attributionGravity = Gravity.TOP or Gravity.START; isRotateGesturesEnabled = true; isTiltGesturesEnabled = true }
+            fun tell() { val b = m.projection.visibleRegion.latLngBounds; val p = m.cameraPosition; p.target?.let { s.seen = Seen(Pt(b.latitudeSouth, b.longitudeWest), Pt(b.latitudeNorth, b.longitudeEast), Pt(it.latitude, it.longitude), p.zoom) }; s.bearing = p.bearing.toFloat() }
+            m.addOnCameraIdleListener { s.moving = false; s.frame++; tell() }; m.addOnCameraMoveStartedListener { r -> s.moving = true; if (r == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) s.free = true }; m.addOnCameraMoveListener { s.frame++; s.bearing = m.cameraPosition.bearing.toFloat() }
+            m.addOnMapClickListener { p -> val at = m.projection.toScreenLocation(p); val r = 22 * c.resources.displayMetrics.density; fun far(q: Pt): Float { val x = m.projection.toScreenLocation(LatLng(q.lat, q.lon)); return (x.x - at.x) * (x.x - at.x) + (x.y - at.y) * (x.y - at.y) }
+                val v = s.vehicles.map { it to far(it.pt) }.filter { it.second < r * r }.minByOrNull { it.second }; val box = RectF(at.x - r, at.y - r, at.x + r, at.y + r)
+                val f = runCatching { m.queryRenderedFeatures(box, "gares", "arrets", "gares-point") }.getOrDefault(emptyList()).mapNotNull { x -> Graph.open.stops.find(x.getStringProperty("id")) }.map { it to far(Pt(it.lat.toDouble(), it.lon.toDouble())) }.minByOrNull { it.second }
+                val poi = runCatching { m.queryRenderedFeatures(RectF(at.x - r / 2, at.y - r / 2, at.x + r / 2, at.y + r / 2), "lieu0", "lieu1", "lieu2") }.getOrDefault(emptyList()).firstOrNull { it.hasProperty("name") }
+                when { v != null && (f == null || v.second <= f.second) -> s.onVehicle(v.first); f != null -> s.onStop(Graph.open.stops.place(f.first)); poi != null -> { val g = poi.geometry() as? org.maplibre.geojson.Point; s.onPoi(Place(poi.getStringProperty("name"), "", g?.latitude() ?: p.latitude, g?.longitude() ?: p.longitude, Kind.POI)) } }; true }
+            m.addOnMapLongClickListener { p -> s.onPoint(Pt(p.latitude, p.longitude)); true }
+        }
+        onDispose { owner.lifecycle.removeObserver(o); val st = owner.lifecycle.currentState; if (st.isAtLeast(Lifecycle.State.RESUMED)) view.onPause(); if (st.isAtLeast(Lifecycle.State.STARTED)) view.onStop(); map = null; style = null; view.onDestroy() }
+    }
+    LaunchedEffect(map, prefs.map, dark, server, prefs.map3d) { val m = map ?: return@LaunchedEffect; style = null; val vector = prefs.map == MapStyle.PLAN || prefs.map == MapStyle.COLOR || prefs.map == MapStyle.SATELLITE; val json = withContext(Dispatchers.IO) { Tiles.json(c, prefs.map, dark, server) }
+        m.setStyle(Style.Builder().fromJson(json)) { x -> runCatching { dress(c, x, dark || prefs.map == MapStyle.SATELLITE, vector); if (!prefs.map3d) x.getLayer("bati3d")?.setProperties(visibility(Property.NONE)) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) }; style = x } }
+
+    // Le réseau : pâle dès qu'un trajet est montré, réduit à une ligne quand on la regarde.
+    LaunchedEffect(style, s.line, prefs.mapLines) { val x = style ?: return@LaunchedEffect; if (!prefs.mapLines && s.line == null) { x.put("reseau", NONE); return@LaunchedEffect }; val j = withContext(Dispatchers.Default) { network(s.line?.id) }; x.put("reseau", j) }
+    LaunchedEffect(style, s.journey == null, s.line) { val x = style ?: return@LaunchedEffect; val o = if (s.journey != null) 0.16f else if (s.line != null) 1f else 0.9f; x.getLayer("reseau")?.setProperties(lineOpacity(o)); x.getLayer("reseau-b")?.setProperties(lineOpacity(if (s.journey != null) 0f else 0.9f)); for (n in listOf("gares", "gares-point", "arrets")) x.getLayer(n)?.setProperties(visibility(if (s.journey != null && n != "gares") Property.NONE else Property.VISIBLE)) }
+    // Les arrêts de ce que l'on voit, avec leurs lignes.
+    LaunchedEffect(style, s.line) { val x = style ?: return@LaunchedEffect; val only = s.line
+        val rail = withContext(Dispatchers.Default) { val i = Graph.open.stops; (if (only != null) i.on(only) else i.rows.filter { i.isRail(it) }).map { r -> val l = i.lines(r).filter { it.mode.rail || it.mode == Mode.CABLE || it.mode == Mode.FUNI || it.id == only?.id }.filter { it.name != "TER" }.sortedByDescending { it.id == only?.id }; Triple(r, l, "g:" + l.joinToString(",") { it.id }) }.filter { it.second.isNotEmpty() } }
+        x.put("gares", withContext(Dispatchers.Default) { set(rail.map { (r, l, k) -> feature(point(Pt(r.lat.toDouble(), r.lon.toDouble())), "id" to r.zone, "name" to r.name, "icon" to k, "rank" to -l.size) }) })
+        if (only != null) { x.put("arrets", NONE); return@LaunchedEffect }
+        snapshotFlow { s.seen }.collectLatest { v -> if (v == null || v.zoom < 14.6) return@collectLatest
+            x.put("arrets", withContext(Dispatchers.Default) { val i = Graph.open.stops; set(i.rows.filter { it.lat in v.a.lat - 0.004..v.b.lat + 0.004 && it.lon in v.a.lon - 0.004..v.b.lon + 0.004 && !i.isRail(it) }.take(260).map { r -> val l = i.lines(r); feature(point(Pt(r.lat.toDouble(), r.lon.toDouble())), "id" to r.zone, "name" to r.name, "icon" to "a:" + l.take(4).joinToString(",") { it.id }, "rank" to 10 - l.size) }) }) } }
+    LaunchedEffect(style, s.journey, s.cue?.leg, s.cue?.along?.let { (it / 12).toInt() }) { val x = style ?: return@LaunchedEffect; val j = s.journey; if (j == null) { for (n in listOf("trajet", "etapes", "plaques")) x.put(n, NONE); return@LaunchedEffect }; val q = s.cue
+        val rides = j.legs.withIndex().filter { it.value.ride }
+        val all = withContext(Dispatchers.Default) { set(j.legs.flatMapIndexed { i, l -> val p = l.path.ifEmpty { if (l.ride) l.calls.map { it.pt }.ifEmpty { listOf(l.from.pt, l.to.pt) } else listOf(l.from.pt, l.to.pt) }; val w = if (l.ride) 0 else 1; val col = css(l.line?.color ?: 0); val past = q != null && i < q.leg
+            if (q != null && i == q.leg && !l.ride && q.along > 5) { val t = Track(p); listOf(feature(path(t.slice(0.0, q.along)), "walk" to w, "color" to col, "past" to 1), feature(path(t.slice(q.along, t.length)), "walk" to w, "color" to col, "past" to 0)) } else listOf(feature(path(p), "walk" to w, "color" to col, "past" to if (past) 1 else 0)) }) }
+        x.put("trajet", all); x.put("etapes", set(rides.flatMap { (i, l) -> val n = l.calls.lastIndex; l.calls.mapIndexed { k, y -> val end = k == 0 || k == n; feature(point(y.pt), "color" to css(l.line!!.color), "end" to (if (end) 1 else 0), "name" to (if (end) y.name else ""), "rank" to i) } }))
+        x.put("plaques", set(rides.mapNotNull { (_, l) -> val t = Track(l.path.ifEmpty { l.calls.map { it.pt } }); if (t.pts.size < 2) null else feature(point(t.at(t.length / 2)), "icon" to name(l.line!!)) })) }
+    LaunchedEffect(style, s.vehicles) { val x = style ?: return@LaunchedEffect; x.put("vehicules", set(s.vehicles.map { v -> feature(point(v.pt), "icon" to name(v.line), "nose" to "n:${v.line.color}", "cap" to v.heading.toInt()) })) }
+    LaunchedEffect(style, s.docks) { val x = style ?: return@LaunchedEffect; x.put("velos", set(s.docks.map { d -> feature(point(Pt(d.lat, d.lon)), "icon" to "k:${d.bikes}") })) }
+    LaunchedEffect(style, s.me, s.heading, s.cue?.here) { val x = style ?: return@LaunchedEffect; val f = s.me; if (f == null) { x.put("moi", NONE); x.put("cercle", NONE); return@LaunchedEffect }; val p = s.cue?.takeIf { it.located && !it.off }?.here ?: f.pt; val h = s.heading; x.put("moi", set(listOf(if (h == null) feature(point(p)) else feature(point(p), "cap" to h.toInt())))); x.put("cercle", if (f.accuracy < 18) NONE else set(listOf(feature(circle(f.pt, f.accuracy.toDouble()))))) }
+    LaunchedEffect(style, s.pin, s.journey == null) { val x = style ?: return@LaunchedEffect; val j = s.journey; x.put("but", set(listOfNotNull(s.pin?.let { feature(point(it.pt), "icon" to "lieu") }, j?.legs?.last()?.to?.let { feature(point(it.pt), "icon" to "but") }))) }
+
+    LaunchedEffect(map, s.aim, s.bottom, s.top) { val m = map ?: return@LaunchedEffect; val a = s.aim ?: return@LaunchedEffect; if (s.free) return@LaunchedEffect; repeat(25) { if (view.width == 0) delay(40) }; val d = c.resources.displayMetrics.density; val e = (46 * d).toInt(); val h = view.height; val bottom = s.bottom.coerceAtMost((h * 0.72f).toInt()); val top = s.top.coerceAtMost((h * 0.3f).toInt())
+        runCatching {
+            val u = if (a.points.size == 1 || a.points.all { Geo.meters(it, a.points[0]) < 40 }) CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(a.points[0].lat, a.points[0].lon)).zoom(a.zoom).bearing(a.up ?: 0.0).tilt(a.tilt).padding(0.0, top.toDouble(), 0.0, bottom.toDouble()).build())
+            else { m.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, 0.0)); CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().apply { a.points.forEach { include(LatLng(it.lat, it.lon)) } }.build(), 0.0, 0.0, e, top + e, e, bottom + e) }
+            if (a.quick) m.moveCamera(u) else m.animateCamera(u, if (a.up != null) 900 else 650)
+        }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) } }
+    LaunchedEffect(map, s.top, s.bar) { val d = c.resources.displayMetrics.density; map?.uiSettings?.setAttributionMargins((8 * d).toInt(), maxOf(s.top, s.bar) + (12 * d).toInt(), 0, 0) }
+    AndroidView({ view }, modifier.semantics { contentDescription = tr("Carte", "Map") })
+}

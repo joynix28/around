@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MIT
+package io.github.joynix28.idfmium.data
+
+import io.github.joynix28.idfmium.core.*
+import kotlinx.serialization.Serializable
+
+/** Un trajet gardé. @param from null : là où l'on se trouve. */
+@Serializable
+data class Trip(val id: String, val name: String, val from: Place?, val to: Place, val wishes: Wishes = Wishes()) { val title get() = name.ifEmpty { to.name } }
+
+/** Un arrêt suivi, avec éventuellement une seule ligne et une seule direction. */
+@Serializable
+data class Watch(val id: String, val stop: Place, val line: String? = null, val toward: String? = null)
+
+/**
+ * Une surveillance : à certaines heures, certains jours, l'application cherche le trajet et prévient.
+ * @param days 1 lundi à 7 dimanche. @param minute de la journée. @param every heures entre deux contrôles avant le départ, 0 : seulement à l'heure dite. @param quiet ne prévenir qu'en cas de problème.
+ */
+@Serializable
+data class Alarm(val id: String, val trip: Trip, val days: Set<Int>, val minute: Int, val arrive: Boolean = false, val lead: Int = 20, val every: Int = 2, val quiet: Boolean = false, val on: Boolean = true)
+
+enum class Look { AUTO, DAY, NIGHT, BLACK }
+enum class Colors { IDFMIUM, WALLPAPER }
+enum class MapStyle { PLAN, COLOR, SATELLITE, IGN, CARTO }
+
+@Serializable
+data class Prefs(
+    val look: Look = Look.AUTO, val colors: Colors = Colors.IDFMIUM, val big: Float = 1f, val strong: Boolean = false, val calm: Boolean = false, val simple: Boolean = false, val glass: Boolean = true,
+    val map: MapStyle = MapStyle.PLAN, val map3d: Boolean = true, val mapLines: Boolean = true, val mapVehicles: Boolean = true,
+    val voice: Boolean = true, val buzz: Boolean = true, val wakeScreen: Boolean = true, val ai: Boolean = false, val alerts: Boolean = true, val language: String? = null, val welcomed: Boolean = false, val hinted: Int = 0,
+)
+
+/** Tout ce qui appartient à la personne. Reste sur le téléphone. */
+@Serializable
+data class Mine(val home: Place? = null, val work: Place? = null, val places: List<Place> = emptyList(), val recents: List<Place> = emptyList(), val trips: List<Trip> = emptyList(), val watches: List<Watch> = emptyList(), val lines: List<String> = emptyList(), val alarms: List<Alarm> = emptyList(), val wishes: Wishes = Wishes(), /** Où monter, noté par la personne. */ val seats: Map<String, Board.Zone> = emptyMap()) {
+    val known get() = listOfNotNull(home, work) + places + watches.map { it.stop } + recents
+}

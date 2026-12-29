@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MIT
+import io.github.joynix28.idfmium.core.*
+import io.github.joynix28.idfmium.data.*
+import io.github.joynix28.idfmium.net.*
+import kotlinx.coroutines.runBlocking
+import java.io.File
+
+fun res(n: String) = object {}.javaClass.getResourceAsStream("/$n")!!.bufferedReader().readLines().asSequence()
+
+/** Les essais passent par curl, l'outil de tous les jours pour interroger une API. La clé lui est donnée hors de sa ligne de commande. */
+val curl: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = { url, headers, body ->
+    val p = ProcessBuilder("curl", "-s", "-m", "40", "--compressed", "-w", "\n%{http_code}", "-K", "-").redirectErrorStream(false).start()
+    fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
+    p.outputStream.bufferedWriter().use { w -> w.write("url = \"${esc(url)}\"\n"); headers.forEach { (k, v) -> w.write("header = \"${esc("$k: $v")}\"\n") }; if (body != null) { w.write("header = \"Content-Type: application/json\"\n"); w.write("data-binary = \"${esc(body)}\"\n") } }
+    val out = p.inputStream.bufferedReader().readText(); p.waitFor(); val i = out.lastIndexOf('\n'); (out.substring(i + 1).trim().toIntOrNull() ?: 0) to out.substring(0, i.coerceAtLeast(0))
+}
+
+/** Interroge les vrais services avec les clés de PRIVE (un fichier cles.json hors du dépôt), et montre ce qui revient. */
+fun main(a: Array<String>) = runBlocking {
+    Lang.forced = "fr"; Http.version = "essais"; Http.carrier = curl
+    val t0 = System.nanoTime(); Book.load(res("donnees/lignes.tsv")); val idx = StopIndex(res("donnees/arrets.tsv")); val st = Stations(res("donnees/gares.tsv")); val rails = Rails(res("donnees/rails.tsv")); println("données lues en ${(System.nanoTime() - t0) / 1_000_000} ms, ${idx.rows.size} arrêts, ${Book.lines.size} lignes")
+    val me = Pt(48.9197, 2.1856)
+    for (q in listOf("houilles", "houille cariere", "nation", "gare de houilles", "chatlet", "bone nouvelle", "saint lazar", "st germain", "la def", "nanntere", "96", "montparnase", "gare de lyon", "cdg", "versaille chantier", "republique")) {
+        val t = System.nanoTime(); val r = idx.search(q, me, 5); val ms = (System.nanoTime() - t) / 1_000_000
+        println("« $q » ($ms ms) → " + r.joinToString(" | ") { h -> "${h.row.name} (${h.row.town}) ${"%.2f".format(h.score)} [${idx.lines(h.row).take(4).joinToString(",") { it.name }}]" })
+    }
+    for (q in listOf("rer a", "ligne j", "96", "t3a", "m14", "noctilien 151", "metro 3bis")) println("ligne « $q » → " + Book.search(q).joinToString { "${it.mode} ${it.name}" })
+    for (q in listOf("nantes", "lyon part dieu", "rouen")) println("gare « $q » → " + st.search(q).joinToString { "${it.first.name} ${"%.2f".format(it.second)}" })
+    if ("trajets" in a) {
+        val repo = Repo(OpenData { res("donnees/$it") }, { Real.keys }, null); val now = System.currentTimeMillis()
+        fun show(j: Journey) = println("     ${Times.hm(j.start)} → ${Times.hm(j.end)} ${Times.span(j.minutes)} marche ${j.walk} min, ${j.source} : " + j.legs.joinToString(" › ") { l -> if (l.ride) "${l.line!!.name}[${Times.hm(l.start)}-${Times.hm(l.end)}${if (l.live) " direct" else ""}${if (l.late != 0) " ${l.late} min" else ""} ${l.toward} ${l.mission} voie ${l.from.platform} tracé ${l.path.size} ${l.board?.let { b -> "${b.words()} ${b.car}/${b.of}" } ?: ""} ${l.exit?.words() ?: ""}]" else "${l.minutes} min à pied" })
+        suspend fun go(a: Place, b: Place, w: Wishes) { println("== ${a.name} → ${b.name}"); val t = System.nanoTime(); attempt { repo.plan(a, b, w) }.onSuccess { f -> println("   ${(System.nanoTime() - t) / 1_000_000} ms, ${f.sources}, ${f.why}"); f.options.forEach { o -> println("   • ${o.tags} ensuite ${o.journeys.drop(1).map { Times.hm(it.start) }}"); show(o.first) } }.onFailure { println("   ERREUR ${it.say}") } }
+        val s = repo.open.stops; fun st(z: String) = s.place(s.find(z)!!)
+        go(st("64741"), st("71673"), Wishes()); go(st("64741"), Place("12 Rue de la Paix", "Paris", 48.8692, 2.3312, Kind.ADDRESS), Wishes()); go(Place("Nantes", "", 47.2173, -1.5421, Kind.ADDRESS), st("71370"), Wishes(at = now + 40_000_000))
+        println("quotas : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
+    }
+    if ("reseau" !in a) return@runBlocking
+    val ring = Ring { Real.keys.filter { it.of == "PRIM" }.map { it.secret } }; val prim = Prim(ring); val nav = idfm(ring)
+    val from = idx.place(idx.find("64741")!!); val to = idx.place(idx.find("71673")!!)
+    fun show(j: Journey) = println("  ${Times.hm(j.start)} → ${Times.hm(j.end)} ${Times.span(j.minutes)} marche ${j.walk} min ${j.walkMeters} m, ${j.cents} c, ${j.grams} g : " + j.legs.joinToString(" › ") { l -> if (l.ride) "${l.line!!.name}[${Times.hm(l.start)}-${Times.hm(l.end)} ${l.toward} ${l.mission} live=${l.live} calls=${l.calls.size} path=${l.path.size} ${l.board?.words() ?: ""}]" else "${l.mode} ${l.minutes} min" } + " alertes=" + j.alerts().map { "${it.level}:${it.title.take(50)}" })
+    println("== trajets PRIM"); attempt { nav.plan(from, to, Wishes()) }.onSuccess { it.forEach(::show) }.onFailure { println("  ERREUR $it") }
+    println("== trajets PRIM sans bus, moins de marche"); attempt { nav.plan(from, to, Wishes(avoid = setOf(Mode.METRO), lessWalk = true, pace = Pace.SLOW)) }.onSuccess { it.forEach(::show) }.onFailure { println("  ERREUR $it") }
+    println("== trajets Transitous"); attempt { Open.plan(from, to, Wishes()) }.onSuccess { it.forEach(::show) }.onFailure { println("  ERREUR $it") }
+    println("== passages"); for (z in listOf("64741", "71370", "71673")) attempt { prim.departures(z) }.onSuccess { l -> println("  $z : ${l.size}"); l.take(6).forEach { println("    ${it.line.name} → ${it.toward} ${Times.hm(it.time)} (${it.late}) voie ${it.platform} ${it.mission} long=${it.long} quai=${it.atStop} ${it.trip}") } }.onFailure { println("  $z ERREUR $it") }
+    println("== véhicules"); for (l in listOf("C01739", "C01371", "C01379")) attempt { prim.runs(l, idx::find) }.onSuccess { r -> println("  $l : ${r.size} courses, ${r.count { it.next >= 0 }} en route"); r.filter { it.next >= 0 }.take(3).forEach { x -> println("    ${x.number} ${x.mission} → ${x.toward}, prochain ${x.calls[x.next].name} ${Times.hm(x.calls[x.next].time ?: 0)} ; ${x.calls.size} arrêts") } }.onFailure { println("  $l ERREUR $it") }
+    println("== trafic"); attempt { prim.traffic() }.onSuccess { t -> val now = System.currentTimeMillis(); println("  ${t.by.size} lignes"); for (l in Book.famous) { val x = t.by[l.id].orEmpty().filter { it.active(now) }; if (x.isNotEmpty()) println("    ${l.words()} : " + x.take(3).joinToString(" | ") { "${it.level}${if (it.whole) "" else "(local)"} ${it.title.take(70)}" }) } }.onFailure { println("  ERREUR $it") }
+    println("== tracé"); for ((line, s) in listOf("C01742" to listOf("71517", "71347", "71370", "474151", "73626", "71673"), "C01739" to listOf("64741", "71370"))) { val pts = s.mapNotNull { idx.find(it)?.pt }; val p = rails.along(line, pts); println("  $line ${pts.size} arrêts → ${p?.size} points, ${p?.let { Track(it).length.toInt() }} m") }
+    println("== marche"); attempt { Places.walk(me, Pt(48.9227, 2.1887), "Gare", Pace.NORMAL, System.currentTimeMillis()) }.onSuccess { w -> println("  ${w.meters} m ${w.minutes} min, ${w.steps.size} consignes : " + w.steps.take(6).joinToString { "${it.turn} ${it.street} ${it.meters}" }) }.onFailure { println("  ERREUR $it") }
+    println("== lignes, arrêts dans l'ordre"); attempt { nav.ways("C01379", System.currentTimeMillis()) }.onSuccess { it.forEach { w -> println("  ${w.toward} ${w.calls.size}") } }.onFailure { println("  ERREUR $it") }
+    println("== adresses"); attempt { Places.addresses("12 rue de la paix paris", me) }.onSuccess { println("  " + it.map { p -> p.name + ", " + p.detail }) }.onFailure { println("  ERREUR $it") }
+    println("quotas : " + Http.used.value.map { "${it.key} ${it.value.asked} (reste ${it.value.left})" })
+}

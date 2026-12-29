@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_home">Go home</string>
+    <string name="w_trip">My trip</string>
+    <string name="w_trip_about">The next departure of a trip, with its vehicles and the following ones</string>
+    <string name="w_count">Countdown</string>
+    <string name="w_count_about">The next vehicle of a line, second by second</string>
+    <string name="w_stop">Next departures</string>
+    <string name="w_stop_about">Everything leaving a stop, line by line</string>
+    <string name="w_board">Station screen</string>
+    <string name="w_board_about">The departure board, as in the station</string>
+    <string name="w_line">One line, one direction</string>
+    <string name="w_line_about">The next three, with a drawing of the vehicle</string>
+    <string name="w_traffic">Traffic</string>
+    <string name="w_traffic_about">Your lines at a glance</string>
+    <string name="w_search">Search</string>
+    <string name="w_search_about">Where to? A new trip in one touch</string>
+    <string name="w_places">My places</string>
+    <string name="w_places_about">Go home, go to work, find your places</string>
+    <string name="s_home">Go home</string>
+    <string name="s_work">Work</string>
+    <string name="s_search">New trip</string>
+    <string name="s_traffic">Traffic</string>
+    <string name="w_refresh">Refresh</string>
+    <string name="w_mic">Dictate</string>
+</resources>

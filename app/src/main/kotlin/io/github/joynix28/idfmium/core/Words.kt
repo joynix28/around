@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: MIT
+package io.github.joynix28.idfmium.core
+
+import java.text.Normalizer
+import kotlin.math.abs
+
+object Words {
+    private val marks = Regex("\\p{Mn}+")
+    private val seps = Regex("[^a-z0-9]+")
+    private val short = mapOf("st" to "saint", "ste" to "sainte", "sts" to "saints", "pte" to "porte", "av" to "avenue", "ave" to "avenue", "bd" to "boulevard", "bld" to "boulevard", "blvd" to "boulevard", "pl" to "place", "rte" to "route", "chu" to "hopital", "hop" to "hopital", "univ" to "universite", "gal" to "general", "mal" to "marechal", "cdg" to "charles gaulle")
+    private val small = setOf("de", "du", "des", "la", "le", "les", "l", "d", "et", "a", "au", "aux", "en", "sur", "sous")
+
+    /** Minuscules, sans accents ni ponctuation. */
+    fun plain(s: String): String = marks.replace(Normalizer.normalize(s, Normalizer.Form.NFD), "").lowercase().replace("œ", "oe").replace("æ", "ae").replace(seps, " ").trim()
+
+    fun list(s: String): List<String> = plain(s).split(' ').filter { it.isNotEmpty() }.flatMap { (short[it] ?: it).split(' ') }.let { l -> l.filter { it !in small }.ifEmpty { l } }
+
+    /** Combien de fautes de frappe séparent deux mots ; [max] + 1 au-delà. Deux lettres inversées n'en font qu'une. */
+    fun typos(a: String, b: String, max: Int): Int {
+        if (abs(a.length - b.length) > max) return max + 1
+        var p2 = IntArray(b.length + 1); var p1 = IntArray(b.length + 1) { it }; var cur = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            cur[0] = i; var low = i
+            for (j in 1..b.length) {
+                var v = minOf(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) v = minOf(v, p2[j - 2] + 1)
+                cur[j] = v; if (v < low) low = v
+            }
+            if (low > max) return max + 1
+            val t = p2; p2 = p1; p1 = cur; cur = t
+        }
+        return p1[b.length]
+    }
+
+    /** À quel point le mot tapé [q] désigne le mot [w], de 0 à 1. Le mot tapé peut être inachevé. */
+    fun match(q: String, w: String): Float {
+        if (q == w) return 1f
+        if (w.startsWith(q)) return if (q.length == 1) 0.55f else 0.80f + 0.18f * q.length / w.length
+        if (q.length < 4 || q[0].isDigit() || w[0].isDigit()) return 0f
+        val max = if (q.length >= 8) 2 else 1
+        val whole = typos(q, w, max)
+        if (whole <= max) return 0.84f - 0.12f * whole - if (q[0] != w[0]) 0.08f else 0f
+        // Un début de mot tapé avec une faute : « nanntre » pour « nanterre-ville ».
+        if (w.length > q.length) { val head = typos(q, w.substring(0, q.length), 1); if (head <= 1 && q[0] == w[0]) return 0.60f }
+        if (q.length >= 5 && w.contains(q)) return 0.55f
+        return 0f
+    }
+
+    /** Ressemblance de deux noms, de 0 à 1 : « Gare Saint-Lazare » et « Paris Saint-Lazare ». */
+    fun alike(a: String, b: String): Double {
+        val x = list(a).toSet(); val y = list(b).toSet(); if (x.isEmpty() || y.isEmpty()) return 0.0
+        if (x == y) return 1.0
+        val hit = x.sumOf { q -> y.maxOf { w -> match(q, w) }.toDouble() }
+        return hit / maxOf(x.size, y.size).coerceAtMost(minOf(x.size, y.size) + 1)
+    }
+
+    private val entity = Regex("&(#x?[0-9a-fA-F]+|[a-zA-Z]+);")
+    private val named = mapOf("nbsp" to " ", "amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "eacute" to "é", "egrave" to "è", "agrave" to "à", "ecirc" to "ê", "ccedil" to "ç", "ocirc" to "ô", "icirc" to "î", "ucirc" to "û", "acirc" to "â", "euml" to "ë", "rsquo" to "’", "laquo" to "«", "raquo" to "»", "ndash" to "–", "mdash" to "–", "hellip" to "…", "euro" to "€", "deg" to "°")
+
+    /** Le texte d'un message, sans ses balises, paragraphes gardés. */
+    fun fromHtml(s: String): String {
+        var t = s.replace(Regex("(?i)<br\\s*/?>|</p>|</div>|</li>|</h\\d>|</tr>"), "\n").replace(Regex("(?i)<li[^>]*>"), "• ").replace(Regex("<[^>]+>"), "")
+        repeat(2) { t = entity.replace(t) { m -> val k = m.groupValues[1]; if (k[0] == '#') (if (k.length > 1 && k[1] in "xX") k.substring(2).toIntOrNull(16) else k.substring(1).toIntOrNull())?.let { c -> if (c in 32..0xFFFF) c.toChar().toString() else " " } ?: " " else named[k] ?: m.value } }
+        return t.replace('\u00A0', ' ').lines().map { it.trim().replace(Regex("[ \\t]+"), " ") }.fold(ArrayList<String>()) { l, x -> if (x.isNotEmpty() || l.lastOrNull()?.isNotEmpty() == true) l += x; l }.joinToString("\n").trim()
+    }
+
+    /** « Nation (Paris) » → « Nation », « Paris ». */
+    fun town(s: String?): Pair<String, String> { val m = Regex("^(.*) \\(([^()]*)\\)$").matchEntire(s.orEmpty().trim()); return if (m == null) s.orEmpty().trim() to "" else m.groupValues[1] to m.groupValues[2] }
+
+    /** « AVENUE DE LA GARE » → « Avenue de la Gare ». */
+    fun title(s: String) = if (s.any { it.isLowerCase() }) s else s.lowercase().split(' ').mapIndexed { i, w -> if (i > 0 && w in small) w else w.split('-').joinToString("-") { p -> if (p in small && '-' in w) p else p.replaceFirstChar { it.uppercase() } } }.joinToString(" ")
+    fun cap(s: String) = s.replaceFirstChar { it.uppercase() }
+}

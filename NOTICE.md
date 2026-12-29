@@ -1,0 +1,50 @@
+# Sources et licences · Sources and licences
+
+Le code d'Idfmium est sous licence [MIT](LICENSE), © 2026 joynix28. Ce qui suit vient d'ailleurs.
+Idfmium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follows comes from elsewhere.
+
+## Services interrogés par le téléphone · Services the phone talks to
+
+| Service | Usage | Conditions |
+|---|---|---|
+| [Île-de-France Mobilités, PRIM](https://prim.iledefrance-mobilites.fr) | Passages, itinéraires, trafic, véhicules · Departures, trips, traffic, vehicles | Conditions d'utilisation de PRIM, clé personnelle |
+| [Transitous](https://transitous.org) ([MOTIS](https://github.com/motis-project/motis)) | Trajets et passages dans toute la France · Trips and departures all over France | Service libre ; [sources](https://transitous.org/sources/) |
+| [API SNCF](https://numerique.sncf.com/startup/api/) | Trains, facultatif · Trains, optional | Clé personnelle |
+| [Géoplateforme de l'IGN](https://geoservices.ign.fr) | Adresses, chemins à pied, photos aériennes, Plan IGN · Addresses, walking routes, aerial photos, map | Licence Ouverte 2.0 |
+| [Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) | Commerces, écoles · Shops, schools | Licence Ouverte 2.0 |
+| [Vélib' Métropole](https://opendata.paris.fr) | Vélos disponibles · Bikes available | Licence Ouverte |
+| [OpenFreeMap](https://openfreemap.org), [LFMaps](https://lfmaps.fr) | Tuiles de la carte · Map tiles | Données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL ; schéma © [OpenMapTiles](https://www.openmaptiles.org), CC BY 4.0 |
+| [routing.openstreetmap.de](https://routing.openstreetmap.de) | Chemins à pied, en secours · Walking routes, fallback | ODbL |
+| [CARTO](https://carto.com/attributions) | Fond de carte au choix · Optional map background | © CARTO, © contributeurs OpenStreetMap |
+| [Gemini, Google Maps](https://ai.google.dev/gemini-api/terms) | Assistant, facultatif · Assistant, optional | Clé personnelle, conditions de Google |
+
+## Données embarquées dans l'application · Data shipped in the app
+
+Refaites par `tools/donnees/construire.py` · Rebuilt by `tools/donnees/construire.py`.
+
+| Jeu de données · Dataset | Producteur · Publisher | Licence |
+|---|---|---|
+| Référentiel des lignes ; Arrêts et lignes associées | Île-de-France Mobilités | ODbL |
+| Référentiel des arrêts : arrêts, zones d'arrêts, zones de correspondance, accès | Île-de-France Mobilités | Licence Ouverte 2.0 |
+| Tracés du réseau ferré d'Île-de-France | Île-de-France Mobilités | Licence Ouverte 2.0 |
+| Validations sur le réseau ferré : profils horaires, 1er trimestre 2026 | Île-de-France Mobilités | ODbL |
+| Fontaines à proximité des arrêts ; Fiches horaires et plans (liens) | Île-de-France Mobilités | Licence Ouverte 2.0 |
+| Positionnement dans la rame | RATP | Licence Ouverte 2.0 |
+| Toilettes publiques dans le réseau RATP | RATP | ODbL |
+| [Gares européennes](https://github.com/trainline-eu/stations) | Trainline | ODbL |
+
+Les fichiers de `app/src/main/assets/donnees` qui viennent de jeux sous ODbL restent sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). · The files in `app/src/main/assets/donnees` that come from ODbL datasets stay under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Bibliothèques et dessins · Libraries and art
+
+| Nom · Name | Licence |
+|---|---|
+| [MapLibre Native](https://github.com/maplibre/maplibre-native) | BSD 2 clauses, [texte](LICENCES/MapLibre-BSD2.txt) |
+| [Jetpack Compose et AndroidX](https://developer.android.com/jetpack) | Apache 2.0 |
+| [Kotlin, coroutines, serialization](https://kotlinlang.org) | Apache 2.0 |
+| [Archivo](https://github.com/Omnibus-Type/Archivo), les caractères · the typeface | SIL Open Font License 1.1, [texte](LICENCES/Archivo-OFL.txt) |
+| [Phosphor Icons](https://phosphoricons.com), les icônes · the icons | MIT, [texte](LICENCES/Phosphor-MIT.txt) |
+
+Les véhicules, le ruban de trajet et l'icône ont été dessinés pour Idfmium. · The vehicles, the trip strip and the icon were drawn for Idfmium.
+
+Les noms et les couleurs de lignes appartiennent à Île-de-France Mobilités et aux exploitants, et ne servent qu'à désigner leurs lignes. · Line names and colours belong to Île-de-France Mobilités and the operators, and are only used to refer to their lines.

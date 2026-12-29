@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: MIT
+package io.github.joynix28.idfmium.ui.screen
+
+import android.widget.FrameLayout
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import io.github.joynix28.idfmium.Graph
+import io.github.joynix28.idfmium.core.*
+import io.github.joynix28.idfmium.data.*
+import io.github.joynix28.idfmium.net.attempt
+import io.github.joynix28.idfmium.system.Store
+import io.github.joynix28.idfmium.ui.kit.*
+import io.github.joynix28.idfmium.ui.view.Ask
+import io.github.joynix28.idfmium.ui.view.groups
+import io.github.joynix28.idfmium.widget.*
+
+/** De quoi montrer un widget avant qu'il ait de vraies données. */
+object Sample {
+    private fun line(id: String) = Book[id] ?: Line(id, "A", Mode.RER, 0xFFE3051C.toInt(), -1)
+    val stop get() = Graph.open.stops.find("64741")?.let(Graph.open.stops::place) ?: Place("Houilles - Carrières-sur-Seine", "Houilles", 48.9197, 2.1856, Kind.STOP, "IDFM:64741")
+    val trip get() = Trip("exemple", "Nation", stop, Graph.open.stops.find("71673")?.let(Graph.open.stops::place) ?: stop)
+    private fun t(now: Long, m: Int) = now / 60_000 * 60_000 + m * 60_000L
+    fun journey(now: Long, at: Int = 6): Journey {
+        fun c(n: String, a: Int) = Call(n, 48.9, 2.0, arr = t(now, a), dep = t(now, a))
+        fun leg(m: Mode, a: Int, b: Int, l: Line? = null, to: String = "") = Leg(m, c("", at + a), c("", at + b), t(now, at + a), t(now, at + b), line = l, toward = to, live = l != null, calls = if (l == null) emptyList() else listOf(c("", at + a), c("", at + b)))
+        return Journey(listOf(leg(Mode.WALK, 0, 4), leg(Mode.TRAIN, 6, 20, line("C01739"), "Paris Saint-Lazare"), leg(Mode.WALK, 20, 24), leg(Mode.METRO, 26, 47, line("C01379"), "Mairie de Montreuil"), leg(Mode.WALK, 47, 50)), Source.PRIM, now) }
+    fun shown(f: Family, now: Long): Shown {
+        fun d(l: String, to: String, m: Int, p: String? = null, live: Boolean = true) = Departure(line(l), to, t(now, m), t(now, m), live, platform = p)
+        return when (f.needs) { Family.Need.TRIP -> Shown(now, listOf(journey(now), journey(now, 36), journey(now, 66))); Family.Need.LINES -> Shown(now, states = mapOf("C01742" to Alert("1", tr("RER A : trafic ralenti", "RER A: slow service"), "", Level.DISTURBED))); Family.Need.NOTHING -> Shown(now); else -> Shown(now, departures = listOf(d("C01742", "Boissy-Saint-Léger", 4, "2"), d("C01742", "Cergy le Haut", 7, "1"), d("C01742", "Marne-la-Vallée Chessy", 11, "2"), d("C01739", "Paris Saint-Lazare", 14, "4"), d("C01742", "Poissy", 17, "1"), d("C01742", "Boissy-Saint-Léger", 21, "2"), d("C01742", "Boissy-Saint-Léger", 34, "2"))) } }
+    fun look(f: Family, trip: Trip?, watch: Watch?): Store.Look = when (f.needs) { Family.Need.TRIP -> Store.Look(f.name, trip = trip ?: this.trip); Family.Need.STOP -> Store.Look(f.name, watch = watch ?: Watch("", stop)); Family.Need.LINE -> Store.Look(f.name, watch = watch?.takeIf { it.line != null } ?: Watch("", stop, "C01742", "Boissy-Saint-Léger")); Family.Need.LINES -> Store.Look(f.name, lines = Graph.store.mine.value.lines.ifEmpty { listOf("C01742", "C01743", "C01727", "C01739", "C01371", "C01384", "C01381", "C01386") }); else -> Store.Look(f.name) }
+}
+
+/** Le vrai widget, dessiné par le même code que sur l'écran d'accueil. */
+@Composable
+fun Shot(f: Family, look: Store.Look, s: Shown, modifier: Modifier = Modifier, h: Int = f.h) = BoxWithConstraints(modifier.clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(Color(0xFF7FA3C7), Color(0xFFB7A6C9), Color(0xFFE2B79B)))).padding(14.dp), Alignment.Center) { val w = minOf(maxWidth.value.toInt(), f.w); AndroidView({ FrameLayout(it) }, Modifier.size(w.dp, h.dp).clearAndSetSemantics { }, update = { v -> v.removeAllViews(); runCatching { v.addView(Widgets.build(v.context, f, look, s, 0, w, h).apply(v.context.applicationContext, v)) } }) }
+
+/** La galerie. Huit familles, onze habillages : quatre-vingt-huit widgets, et chacun se pose autant de fois que l'on veut. */
+class WidgetsPage(first: Family = Family.TRIP, private val watch: Watch? = null, private val trip: Trip? = null) : Page() {
+    private var f by mutableStateOf(first)
+    @Composable
+    override fun Show(pad: PaddingValues) { val now = rememberNow(60_000); val mine by Graph.store.mine.collectAsState(); val s = remember(f, now) { Sample.shown(f, now) }
+        Column(Modifier.fillMaxSize().background(Ui.c.bg)) { Bar("Widgets", pad)
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp + pad.calculateBottomPadding()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                item { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp)) { Family.entries.forEach { x -> Chip(x.label(), on = x == f) { f = x } } } }
+                item { Column(Modifier.padding(horizontal = 20.dp)) { Txt(f.about(), style = Ui.t.strong); Txt(tr("Touchez un habillage pour le régler et le poser.", "Touch a look to set it up and place it."), style = Ui.t.label, color = Ui.c.ink3) } }
+                items(Dress.entries, { it.name }) { d -> val look = Sample.look(f, trip ?: mine.trips.firstOrNull(), watch ?: mine.watches.firstOrNull()).copy(look = d.name); Column(Modifier.padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).tap { Nav.open(StudioPage(f, d, watch, trip)) }) { Shot(f, look, s, Modifier.fillMaxWidth()); Txt(d.label(), Modifier.padding(horizontal = 10.dp, vertical = 8.dp), Ui.t.label, Ui.c.ink2) } }
+            } } }
+}
+
+/** Régler un widget avant de le poser. */
+class StudioPage(private val f: Family, d: Dress, watch: Watch?, trip: Trip?) : Page() {
+    private var look by mutableStateOf(Store.Look(f.name, d.name, trip ?: Graph.store.mine.value.trips.firstOrNull().takeIf { f.needs == Family.Need.TRIP }, watch ?: Graph.store.mine.value.watches.firstOrNull().takeIf { f.needs == Family.Need.STOP || f.needs == Family.Need.LINE }, if (f.needs == Family.Need.LINES) Graph.store.mine.value.lines else emptyList()))
+    @Composable
+    override fun Show(pad: PaddingValues) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) { Bar(f.label(), pad); Box(Modifier.weight(1f)) { Studio(f, look) { look = it } }
+        Box(Modifier.fillMaxWidth().background(Ui.c.card).padding(16.dp).padding(bottom = pad.calculateBottomPadding())) { MainButton(tr("Poser sur l'écran d'accueil", "Place on the home screen"), Modifier.fillMaxWidth(), Ic.Plus, enabled = complete(f, look)) { if (!Widgets.pin(Graph.app, f, look)) Nav.tell(tr("Votre écran d'accueil ne permet pas de le poser d'ici. Appuyez longuement dessus, puis Widgets, Idfmium.", "Your home screen does not allow placing it from here. Long-press it, then Widgets, Idfmium."), bad = true) } } }
+}
+fun complete(f: Family, l: Store.Look) = when (f.needs) { Family.Need.TRIP -> l.trip != null; Family.Need.STOP -> l.watch != null; Family.Need.LINE -> l.watch?.line != null; else -> true }
+
+@Composable
+fun Studio(f: Family, look: Store.Look, onChange: (Store.Look) -> Unit) { val mine by Graph.store.mine.collectAsState(); val now = rememberNow(60_000); var real by remember { mutableStateOf<Shown?>(null) }; var ways by remember { mutableStateOf<List<Pair<Line, String>>>(emptyList()) }; val pick by rememberUpdatedState(onChange); val current by rememberUpdatedState(look)
+    LaunchedEffect(look.trip, look.watch, look.lines) { real = null; real = attempt { Widgets.load(look, f) }.getOrNull()?.takeIf { it.error == null } }
+    LaunchedEffect(look.watch?.stop?.key) { val p = look.watch?.stop ?: return@LaunchedEffect; ways = attempt { groups(Graph.repo.departures(p).departures, System.currentTimeMillis()).map { it.line to it.toward } }.getOrDefault(emptyList()) }
+    Column(Modifier.fillMaxSize()) {
+        Shot(f, if (complete(f, look)) look else Sample.look(f, null, null).copy(look = look.look), real ?: Sample.shown(f, now), Modifier.fillMaxWidth().padding(12.dp))
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            item { Ask(tr("Habillage", "Look")) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Dress.entries.forEach { d -> Chip(d.label(), on = look.look == d.name) { onChange(look.copy(look = d.name)) } } } } }
+            if (f.needs == Family.Need.TRIP) item { Ask(tr("Quel trajet ?", "Which trip?")) { Card { mine.trips.forEach { t -> Choice(t.title, (t.from?.name ?: tr("Ma position", "My location")) + " → " + t.to.name, look.trip?.id == t.id) { onChange(look.copy(trip = t)) } }; Item(Ic.Plus, tr("Un autre trajet", "Another trip"), tint = Ui.c.accent) { Finder.find(tr("Aller où ?", "Go where?")) { to -> Finder.find(tr("Partir d'où ?", "Leave from where?")) { from -> pick(current.copy(trip = Trip(id(), "", if (from.kind == Kind.HERE) null else from, to))) } } } } } }
+            if (f.needs == Family.Need.STOP || f.needs == Family.Need.LINE) { item { Ask(tr("Quel arrêt ?", "Which stop?")) { Card { mine.watches.distinctBy { it.stop.key }.forEach { w -> Choice(w.stop.name, w.stop.detail, look.watch?.stop?.key == w.stop.key) { onChange(look.copy(watch = Watch(id(), w.stop))) } }; if (look.watch != null && mine.watches.none { it.stop.key == look.watch.stop.key }) Choice(look.watch.stop.name, look.watch.stop.detail, true) {}; Item(Ic.Search, tr("Chercher un arrêt", "Find a stop"), tint = Ui.c.accent) { Finder.find(tr("Un arrêt ou une gare", "A stop or a station"), true) { p -> pick(current.copy(watch = Watch(id(), p))) } } } } }
+                if (look.watch != null) item { Ask(if (f.needs == Family.Need.LINE) tr("Quelle ligne, quelle direction ?", "Which line, which direction?") else tr("Une seule ligne ? (facultatif)", "One line only? (optional)")) { if (ways.isEmpty()) Ghost(80.dp) else Card { if (f.needs == Family.Need.STOP) Choice(tr("Toutes", "All"), null, look.watch.line == null) { onChange(look.copy(watch = look.watch.copy(line = null, toward = null))) }; ways.forEach { (l, to) -> val on = look.watch.line == l.id && look.watch.toward == to; Row(Modifier.fillMaxWidth().tap(give = 1f) { onChange(look.copy(watch = look.watch.copy(line = l.id, toward = to))) }.background(if (on) Ui.c.soft else Color.Transparent).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Badge(l, size = 26.dp); Txt(to, Modifier.weight(1f), Ui.t.strong, lines = 1); if (on) androidx.compose.material3.Icon(Ic.Check, null, Modifier.size(18.dp), Ui.c.accent) } } } } } }
+            if (f.needs == Family.Need.LINES) item { Ask(tr("Quelles lignes ?", "Which lines?")) { FlowRow(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) { Book.famous.forEach { l -> val on = l.id in look.lines; Box(Modifier.clip(RoundedCornerShape(12.dp)).then(if (on) Modifier.border(2.5.dp, Ui.c.ink, RoundedCornerShape(12.dp)) else Modifier).tap { onChange(look.copy(lines = if (on) look.lines - l.id else look.lines + l.id)) }.padding(5.dp)) { Badge(l, size = 30.dp) } } } } }
+            item { Spacer(Modifier.height(24.dp)) }
+        } } }
+@Composable private fun Choice(a: String, b: String?, on: Boolean, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = onClick).background(if (on) Ui.c.soft else Color.Transparent).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Txt(a, style = Ui.t.strong, lines = 1); if (!b.isNullOrEmpty()) Txt(b, style = Ui.t.small, color = Ui.c.ink3, lines = 1) }; if (on) androidx.compose.material3.Icon(Ic.Check, null, Modifier.size(18.dp), Ui.c.accent) }
+
+/** Chercher un lieu, que l'on soit dans l'application ou dans le réglage d'un widget. */
+object Finder { var open: ((String, Boolean, (Place) -> Unit) -> Unit)? = null; fun find(hint: String, stops: Boolean = false, f: (Place) -> Unit) { val o = open; if (o != null) o(hint, stops, f) else Nav.search(hint, stops, here = !stops) { p -> Nav.back(); f(p) } } }

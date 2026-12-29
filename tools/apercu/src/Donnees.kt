@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: MIT
+import io.github.joynix28.idfmium.core.*
+import io.github.joynix28.idfmium.data.*
+import io.github.joynix28.idfmium.net.*
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonElement
+import java.io.File
+
+/** De vraies réponses, prises une fois puis relues : les images montrent ce que l'application montrera, sans user le quota. */
+object Real {
+    private val dir = File(System.getenv("ECHANTILLONS") ?: "build/echantillons").apply { mkdirs() }
+    val open by lazy { OpenData { res("donnees/$it") } }
+    /** Les clés du fichier nommé par PRIVE, hors du dépôt : le texte peut avoir n'importe quelle forme. */
+    val keys: List<Key> by lazy { System.getenv("PRIVE")?.let { f -> Services.find(File(f).readText()).mapIndexed { i, h -> Key("k$i", h.service.id, h.secret) } }.orEmpty() }
+    val repo by lazy { Http.carrier = kept; Repo(open, { keys }, null) }
+    /** L'instant des réponses gardées : les écrans sont dessinés à cette heure-là. */
+    val now: Long by lazy { File(dir, "instant").let { f -> if (!f.exists()) f.writeText(System.currentTimeMillis().toString()); f.readText().trim().toLong() } }
+
+    private val kept: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = { url, h, b ->
+        val f = File(dir, (url.replace(Regex("datetime=[^&]*|time=[^&]*|startTime=[^&]*|endTime=[^&]*"), "") + b.orEmpty()).hashCode().toUInt().toString(16) + ".txt")
+        if (f.exists()) 200 to f.readText() else curl(url, h, b).also { (c, t) -> if (c == 200) f.writeText(t); println("  réseau $c ${url.take(110)}") }
+    }
+    fun stop(z: String) = open.stops.place(open.stops.find(z)!!)
+    val houilles by lazy { stop("64741") }; val nation by lazy { stop("71673") }; val republique by lazy { stop("71311") }
+    fun table(p: Place) = runBlocking { repo.departures(p) }
+    val traffic by lazy { runBlocking { repo.traffic() } }
+    val line by lazy { Book["C01739"]!! }
+    fun ways(l: String) = runBlocking { repo.nav.ways(l, now).map { it.toward to it.calls } }
+    fun runs(l: String) = runBlocking { repo.runs(l) }
+    fun vehicles(l: String) = runBlocking { repo.vehicles(l) }
+    /** Un trajet du lendemain matin : à toute heure du jour ou de la nuit, il a des trains à montrer. */
+    val found by lazy { val at = Times.day(now).plusDays(1).atTime(9, 0).atZone(PARIS).toInstant().toEpochMilli(); runBlocking { runCatching { repo.plan(houilles, nation, Wishes(at = at)) }.getOrElse { println(it); throw it } } }
+    /** Un moment avant ce départ. */
+    val then by lazy { found.options.first().first.start - 9 * 60_000 }
+}
