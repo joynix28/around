@@ -10,6 +10,7 @@ import io.github.joynix28.idfmium.net.Http
 import io.github.joynix28.idfmium.net.attempt
 import io.github.joynix28.idfmium.net.say
 import io.github.joynix28.idfmium.system.Links
+import io.github.joynix28.idfmium.system.Move
 import io.github.joynix28.idfmium.system.Updates
 import io.github.joynix28.idfmium.ui.view.*
 import kotlinx.coroutines.launch
@@ -22,10 +23,12 @@ class UpdatePage : Page(), UpdateActions { override val full get() = true
     override fun Show(pad: PaddingValues) { val f by Updates.fetch.collectAsState(); val p by Graph.store.prefs.collectAsState(); Phone.turn; val ok = Updates.allowed
         // De retour des réglages d'Android, l'installation reprend toute seule.
         var was by remember { mutableStateOf(ok) }; LaunchedEffect(ok) { if (ok && !was && Updates.fetch.value == Fetch.Ready) Updates.install(); was = ok }
-        UpdateView(UpdateState(Updates.now, next?.version, asking, f, changes, ok, p.updates, error), this, pad) }
+        UpdateView(UpdateState(Updates.now, next?.version, asking, f, changes, ok, p.updates, error, Move.state(Graph.app)), this, pad) }
     override fun back() { Nav.back() }
     override fun look() { if (asking) return; asking = true; error = null; scope.launch { attempt { Updates.check(true) }.onSuccess { r: Release? -> next = r }.onFailure { error = it.say }; attempt { Updates.changes() }.onSuccess { changes = it }; asking = false } }
     override fun load() { next?.let(Updates::load) }
+    override fun open() = Move.open(Graph.app)
+    override fun remove() = Move.remove(Graph.app)
     override fun stop() = Updates.stop()
     override fun allow() = Updates.allow()
     override fun install() = Updates.install()

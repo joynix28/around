@@ -26,7 +26,7 @@ import io.github.joynix28.idfmium.ui.kit.*
 class TripNow(val option: Option?, val at: Long, val busy: Boolean, val error: String? = null)
 class StopNow(val table: Table?, val busy: Boolean, val error: String? = null)
 
-class HomeState(val mine: Mine, val trips: Map<String, TripNow>, val watches: Map<String, StopNow>, val around: List<Pair<Place, Int>>, val aroundNow: Map<String, StopNow>, val ongoing: Journey? = null, val cue: Cue? = null, val located: Boolean = false, val ai: Boolean = false, val nokey: Boolean = false, val update: String? = null, val alerts: List<Pair<Line, Alert>> = emptyList())
+class HomeState(val mine: Mine, val trips: Map<String, TripNow>, val watches: Map<String, StopNow>, val around: List<Pair<Place, Int>>, val aroundNow: Map<String, StopNow>, val ongoing: Journey? = null, val cue: Cue? = null, val located: Boolean = false, val ai: Boolean = false, val nokey: Boolean = false, val update: String? = null, val move: Moving = Moving.READY, val alerts: List<Pair<Line, Alert>> = emptyList())
 interface HomeActions { fun search(); fun mic(); fun ask(); fun go(p: Place); fun setHome(); fun setWork(); fun addPlace(); fun edit(p: Place); fun trip(t: Trip, j: Journey?); fun tripMenu(t: Trip); fun stop(p: Place); fun locate(); fun resume(); fun keys(); fun update(); fun line(l: Line); fun plans(); /** Toutes les lignes d'ici. */ fun lines() {} }
 
 /** Le champ de recherche : la seule chose qu'on doit voir en ouvrant l'application. */
@@ -52,7 +52,10 @@ private fun Quick(icon: ImageVector, title: String, note: String, set: Boolean, 
 fun LazyListScope.homeItems(s: HomeState, now: Long, a: HomeActions) {
     val side = Modifier.padding(horizontal = 12.dp)
     s.ongoing?.let { j -> item("encours") { Ongoing(j, s.cue, now, a, side) } }
-    s.update?.let { v -> item("maj") { Notice(Level.INFO, tr("Around $v est disponible", "Around $v is available"), tr("Touchez pour voir ce qui change et l'installer.", "Touch to see what changes and install it."), side, onClick = a::update) } }
+    s.update?.let { v -> item("maj") { when (s.move) {
+        Moving.READY -> Notice(Level.INFO, tr("Around $v est disponible", "Around $v is available"), tr("Touchez pour voir ce qui change et l'installer.", "Touch to see what changes and install it."), side, onClick = a::update)
+        Moving.THERE -> Notice(Level.INFO, tr("Le nouvel Around est installé", "The new Around is installed"), tr("Ouvrez-le : il reprend vos lieux, vos trajets, vos réglages et vos clés.", "Open it: it takes over your places, trips, settings and keys."), side, onClick = a::update)
+        Moving.LEFT -> Notice(Level.INFO, tr("Tout est dans le nouvel Around", "Everything is in the new Around"), tr("Cette ancienne application ne sert plus : vous pouvez l'enlever.", "This old app is no longer needed: you can remove it."), side, onClick = a::update) } } }
     // Un message à la fois : la clé attend que la mise à jour soit faite.
     if (s.nokey && s.update == null) item("cle") { Notice(Level.INFO, tr("Ajoutez votre clé Île-de-France Mobilités", "Add your Île-de-France Mobilités key"), tr("Le temps réel marche déjà sans elle, par un relais libre. Avec elle, l'application lit aussi la source officielle : plus de passages en direct et plus de voies. Elle est gratuite.", "Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free."), side, 5, a::keys) }
     if (s.alerts.isNotEmpty()) items(s.alerts.shared().take(3), { "alerte" + it.first.first().id }) { (l, x) -> AlertRow(l, x, side, 18.dp) { a.line(l.first()) } }

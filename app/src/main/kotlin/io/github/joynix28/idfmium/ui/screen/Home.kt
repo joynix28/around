@@ -58,7 +58,7 @@ class HomePage : Page(), HomeActions {
         LaunchedEffect(Unit) { update = io.github.joynix28.idfmium.system.Updates.check()?.version }
         // Mode simple : ses trajets, ses arrêts, et les deux arrêts les plus proches. Rien d'autre.
         Vehicles(prefs.mapVehicles && !prefs.simple)
-        val s = HomeState(mine, trips, watches, if (prefs.simple) around.take(2) else around, aroundNow, going?.journey, going?.cue, from != null, prefs.ai && !prefs.simple, !Graph.repo.prim.ready && from.let { it == null || Geo.inIdf(it) }, update.takeIf { !prefs.simple }, alerts)
+        val s = HomeState(mine, trips, watches, if (prefs.simple) around.take(2) else around, aroundNow, going?.journey, going?.cue, from != null, prefs.ai && !prefs.simple, !Graph.repo.prim.ready && from.let { it == null || Geo.inIdf(it) }, update.takeIf { !prefs.simple }, remember(Phone.turn, update) { io.github.joynix28.idfmium.system.Move.state(Graph.app) }, alerts)
         Box(Modifier.fillMaxSize()) {
             Sheet(sheet, { h -> listOf(150.dp + pad.calculateBottomPadding(), h * 0.56f, h - pad.calculateTopPadding() - 10.dp) }, onVisible = { chart.bottom = it }) {
                 Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(s.ai, this@HomePage, Modifier.padding(horizontal = 16.dp)); Shortcuts(mine, this@HomePage) }

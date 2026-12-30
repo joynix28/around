@@ -41,11 +41,13 @@ object Planner {
 
     private fun pending(c: Context) = PendingIntent.getBroadcast(c, 1, Intent(c, Wake::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     fun exact(c: Context) = Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
-    private fun lines(c: Context): Long? = if (!Graph.store.prefs.value.alerts || Graph.store.mine.value.lines.isEmpty()) null else { val t = maxOf(Graph.store.long("lignes") + 1_800_000, System.currentTimeMillis() + 5_000); val h = t.paris().hour; if (h in 1..4) Times.day(t).atTime(5, 0).atZone(PARIS).toInstant().toEpochMilli() else t }
+    /** Après le passage au nouvel Around, c'est lui qui prévient : deux fois la même alerte n'aiderait personne. */
+    private fun alarms(c: Context) = if (io.github.joynix28.idfmium.system.Move.left(c)) emptyList() else Graph.store.mine.value.alarms
+    private fun lines(c: Context): Long? = if (io.github.joynix28.idfmium.system.Move.left(c) || !Graph.store.prefs.value.alerts || Graph.store.mine.value.lines.isEmpty()) null else { val t = maxOf(Graph.store.long("lignes") + 1_800_000, System.currentTimeMillis() + 5_000); val h = t.paris().hour; if (h in 1..4) Times.day(t).atTime(5, 0).atZone(PARIS).toInstant().toEpochMilli() else t }
 
     fun set(c: Context) { runCatching {
         val now = System.currentTimeMillis(); val m = c.getSystemService(AlarmManager::class.java)
-        val trip = Graph.store.mine.value.alarms.mapNotNull { checks(it, now).firstOrNull() }.minByOrNull { it.at }; val at = listOfNotNull(trip?.at, lines(c), Widgets.next(c, now)).minOrNull() ?: run { m.cancel(pending(c)); return }
+        val trip = alarms(c).mapNotNull { checks(it, now).firstOrNull() }.minByOrNull { it.at }; val at = listOfNotNull(trip?.at, lines(c), Widgets.next(c, now)).minOrNull() ?: run { m.cancel(pending(c)); return }
         val sharp = trip != null && trip.at == at && trip.soon
         if (sharp && exact(c)) m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(c)) else m.setAndAllowWhileIdle(if (trip?.at == at) AlarmManager.RTC_WAKEUP else AlarmManager.RTC, at, pending(c))
     } }
@@ -53,7 +55,7 @@ object Planner {
     /** Fait ce qui est dû, puis prépare la suite. */
     suspend fun run(c: Context) {
         val now = System.currentTimeMillis(); val since = Graph.store.long("controle").takeIf { it > now - 900_000 && it <= now } ?: (now - 60_000)
-        val due = Graph.store.mine.value.alarms.mapNotNull { a -> checks(a, since - 1, 1).lastOrNull { it.at <= now + 20_000 } }; Graph.store.long("controle", now + 20_000)
+        val due = alarms(c).mapNotNull { a -> checks(a, since - 1, 1).lastOrNull { it.at <= now + 20_000 } }; Graph.store.long("controle", now + 20_000)
         for (x in due) attempt { trip(c, x) }
         val l = lines(c); if (l != null && l <= now + 6_000 + 5_000 && now - Graph.store.long("lignes") > 1_500_000) { Graph.store.long("lignes", now); attempt { traffic(c) } }
         attempt { Widgets.refresh(c, false) }

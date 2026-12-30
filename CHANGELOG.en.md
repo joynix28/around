@@ -1,5 +1,12 @@
 # Versions
 
+## 1.7.3
+
+- **Moving to the new Around.** On the phone, the app was still called `io.github.joynix28.idfmium`. What comes next is called `io.github.joynix28.around`, and to Android that is another app: this version gets things ready.
+  - As soon as it is out, it installs from here, next to this one.
+  - It comes and takes over your places, trips, settings and keys. Only it can: its signature is checked, and nothing goes through the internet.
+  - Once everything has moved, this one stops alerting you and offers to remove itself.
+
 The app shows these notes in English, Spanish, Italian, German, Dutch and Portuguese. The whole history, since the first version, is in [French](CHANGELOG.md).
 
 ## 1.7.2

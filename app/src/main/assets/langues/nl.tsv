@@ -872,6 +872,10 @@ Globe of the towns where Around works	Wereldbol met de steden waar Around werkt
 Ask the assistant	Vraag het de assistent
 A place	Een plek
 Touch to see what changes and install it.	Tik om te zien wat er verandert en te installeren.
+The new Around is installed	De nieuwe Around is geïnstalleerd
+Open it: it takes over your places, trips, settings and keys.	Open hem: hij neemt je plaatsen, reizen, instellingen en sleutels over.
+Everything is in the new Around	Alles staat in de nieuwe Around
+This old app is no longer needed: you can remove it.	Deze oude app is niet meer nodig: je kunt hem verwijderen.
 Add your Île-de-France Mobilités key	Voeg uw sleutel van Île-de-France Mobilités toe
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Realtime werkt al zonder, via een vrije dienst. Met de sleutel leest de app ook de officiële bron: meer live vertrektijden en meer perrons. Hij is gratis.
 My trips	Mijn reizen
@@ -1034,8 +1038,10 @@ Starting␣	Vanaf␣
 ␣now	␣nu
 A new version?	Een nieuwe versie?
 You are up to date	U bent helemaal bij
-You have {1}. Your places, keys and widgets stay where they are.	U hebt {1}. Uw plaatsen, sleutels en widgets blijven staan.
+You have {1}. To Android, the new Around is another app: it installs next to this one, then takes over your places, trips, settings and keys. Only the widgets have to be placed again.	Je hebt {1}. Voor Android is de nieuwe Around een andere app: hij komt naast deze te staan en neemt dan je plaatsen, reizen, instellingen en sleutels over. Alleen de widgets moet je opnieuw plaatsen.
 The versions page is not answering	De pagina met versies antwoordt niet
+Remove this old app	Deze oude app verwijderen
+Open the new Around	De nieuwe Around openen
 Looking	Bezig met zoeken
 Look again	Opnieuw zoeken
 {1} of {2} MB	{1} van {2} MB

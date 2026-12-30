@@ -8,8 +8,8 @@ import kotlinx.serialization.Serializable
 data class Release(val version: String, val file: String, val mark: String) {
     companion object {
         private val line = Regex("([0-9a-f]{64})\\s+\\*?([\\w.-]+?-(\\d+(?:\\.\\d+)+)\\.apk)")
-        /** « 2ef1…  around-1.7.0.apk » : ce que publie chaque version, à côté de son fichier. */
-        fun read(text: String): Release? = line.find(text)?.let { Release(it.groupValues[3], it.groupValues[2], it.groupValues[1]) }
+        /** « 2ef1…  around-1.7.0.apk » : ce que publie chaque version, à côté de son fichier. S'il y en a plusieurs, la plus récente. */
+        fun read(text: String): Release? = line.findAll(text).map { Release(it.groupValues[3], it.groupValues[2], it.groupValues[1]) }.reduceOrNull { a, b -> if (newer(b.version, a.version)) b else a }
 
         fun newer(a: String, b: String): Boolean { val x = a.split('.').map { it.toIntOrNull() ?: 0 }; val y = b.split('.').map { it.toIntOrNull() ?: 0 }; for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }; if (d != 0) return d > 0 }; return false }
     }

@@ -872,6 +872,10 @@ Globe of the towns where Around works	Globo de las ciudades donde funciona Aroun
 Ask the assistant	Preguntar al asistente
 A place	Un lugar
 Touch to see what changes and install it.	Toque para ver qué cambia e instalarla.
+The new Around is installed	El nuevo Around está instalado
+Open it: it takes over your places, trips, settings and keys.	Ábralo: recupera sus lugares, viajes, ajustes y claves.
+Everything is in the new Around	Todo está en el nuevo Around
+This old app is no longer needed: you can remove it.	Esta aplicación antigua ya no hace falta: puede quitarla.
 Add your Île-de-France Mobilités key	Añada su clave de Île-de-France Mobilités
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	El tiempo real ya funciona sin ella, gracias a un servicio libre. Con ella, la aplicación lee también la fuente oficial: más salidas en directo y más andenes. Es gratuita.
 My trips	Mis trayectos
@@ -1034,8 +1038,10 @@ Starting␣	Desde␣
 ␣now	␣ahora
 A new version?	¿Una nueva versión?
 You are up to date	Está al día
-You have {1}. Your places, keys and widgets stay where they are.	Tiene la {1}. Sus lugares, sus claves y sus widgets siguen en su sitio.
+You have {1}. To Android, the new Around is another app: it installs next to this one, then takes over your places, trips, settings and keys. Only the widgets have to be placed again.	Tiene la {1}. Para Android, el nuevo Around es otra aplicación: se instala junto a esta y luego recupera sus lugares, viajes, ajustes y claves. Solo habrá que volver a colocar los widgets.
 The versions page is not answering	La página de versiones no responde
+Remove this old app	Quitar esta aplicación antigua
+Open the new Around	Abrir el nuevo Around
 Looking	Buscando
 Look again	Buscar de nuevo
 {1} of {2} MB	{1} de {2} MB

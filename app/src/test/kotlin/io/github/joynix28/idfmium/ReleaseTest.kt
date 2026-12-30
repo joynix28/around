@@ -13,6 +13,8 @@ class ReleaseTest {
 
     @Test fun `une version se lit dans son empreinte`() { val r = Release.read("$mark  around-1.7.0.apk\n")!!; assertEquals("1.7.0", r.version); assertEquals("around-1.7.0.apk", r.file); assertEquals(mark, r.mark)
         assertEquals("les anciennes aussi", "1.6.14", Release.read("$mark *idfmium-1.6.14.apk")!!.version); assertNull("une page d'erreur n'est pas une version", Release.read("<html>Not Found</html>")); assertNull(Release.read("abc  around-1.7.0.apk")) }
+    /** Depuis que l'application a changé de nom de paquet, la liste nomme aussi celle qui fait le passage. */
+    @Test fun `de plusieurs versions, la plus recente`() { val r = Release.read("${mark.reversed()}  around-1.7.3.apk\n$mark  around-1.8.0.apk\n")!!; assertEquals("1.8.0", r.version); assertEquals(mark, r.mark); assertEquals("1.10.0", Release.read("$mark  around-1.10.0.apk\n$mark  around-1.9.2.apk")!!.version) }
     @Test fun `1,7,10 vient apres 1,7,9`() { assertTrue(Release.newer("1.7.10", "1.7.9")); assertTrue(Release.newer("1.7.0", "1.6.14")); assertTrue(Release.newer("2.0", "1.9.9")); assertFalse(Release.newer("1.7.0", "1.7.0")); assertFalse(Release.newer("1.7", "1.7.0")); assertFalse(Release.newer("1.6.14", "1.7.0")) }
 
     private val notes = "# Versions\n\n## 1.7.1\n\n- **Un.** Voir [la liste](docs/liste.md) et le widget *Mon trajet*.\n  suite de la phrase.\n  - un détail\n\n## 1.7.0\n\n- Deux\n\n## 1.6.14\n\n- Trois\n"

@@ -33,9 +33,12 @@ import io.github.joynix28.idfmium.ui.kit.*
 /** Où en est une nouvelle version : rien, en route, vérifiée, prête, ou ratée. */
 sealed interface Fetch { data object Idle : Fetch; data class Load(val done: Long, val all: Long) : Fetch { val part get() = if (all > 0) (done.toFloat() / all).coerceIn(0f, 1f) else 0f }; data object Check : Fetch; data object Ready : Fetch; data class Failed(val why: String) : Fetch }
 
+/** Le passage au nouvel Around, qui est pour Android une autre application : à prendre, installé, ou déjà chez soi. */
+enum class Moving { READY, THERE, LEFT }
+
 /** @param next la nouvelle version ; null, celle-ci est la dernière. @param asking on regarde s'il y en a une. @param allowed Android laisse l'application proposer une installation. */
-class UpdateState(val now: String, val next: String?, val asking: Boolean, val fetch: Fetch, val changes: List<Change>, val allowed: Boolean, val daily: Boolean, val error: String? = null)
-interface UpdateActions { fun back(); fun look(); fun load(); fun stop(); fun allow(); fun install(); fun daily(); fun page() }
+class UpdateState(val now: String, val next: String?, val asking: Boolean, val fetch: Fetch, val changes: List<Change>, val allowed: Boolean, val daily: Boolean, val error: String? = null, val move: Moving = Moving.READY)
+interface UpdateActions { fun open(); fun remove(); fun back(); fun look(); fun load(); fun stop(); fun allow(); fun install(); fun daily(); fun page() }
 
 private fun size(b: Long) = "%.1f".format(Lang.locale, b / 1_048_576.0)
 
@@ -45,11 +48,14 @@ fun UpdateView(s: UpdateState, a: UpdateActions, pad: PaddingValues = PaddingVal
     LazyColumn(Modifier.veiled(pad), contentPadding = PaddingValues(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item("haut") { TopRow(a::back); Banner(s) }
         item("titre") { Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(3.dp)) {
-            Txt(when { s.next != null -> "Around ${s.next}"; s.asking -> tr("Une nouvelle version ?", "A new version?"); else -> tr("Vous êtes à jour", "You are up to date") }, style = Ui.t.hero)
-            Txt(if (s.next != null) tr("Vous avez la ${s.now}. Vos lieux, vos clés et vos widgets restent en place.", "You have ${s.now}. Your places, keys and widgets stay where they are.") else tr("Version ", "Version ") + s.now, style = Ui.t.body, color = c.ink2) } }
+            Txt(when { s.move == Moving.LEFT -> tr("Tout est dans le nouvel Around", "Everything is in the new Around"); s.move == Moving.THERE -> tr("Le nouvel Around est installé", "The new Around is installed"); s.next != null -> "Around ${s.next}"; s.asking -> tr("Une nouvelle version ?", "A new version?"); else -> tr("Vous êtes à jour", "You are up to date") }, style = Ui.t.hero)
+            Txt(when { s.move == Moving.LEFT -> tr("Cette ancienne application ne sert plus : vous pouvez l'enlever.", "This old app is no longer needed: you can remove it."); s.move == Moving.THERE -> tr("Ouvrez-le : il reprend vos lieux, vos trajets, vos réglages et vos clés.", "Open it: it takes over your places, trips, settings and keys.")
+                s.next != null -> tr("Vous avez la ${s.now}. Pour Android, le nouvel Around est une autre application : il s'installe à côté de celle-ci, puis reprend vos lieux, vos trajets, vos réglages et vos clés. Seuls les widgets seront à reposer.", "You have ${s.now}. To Android, the new Around is another app: it installs next to this one, then takes over your places, trips, settings and keys. Only the widgets have to be placed again.") else -> tr("Version ", "Version ") + s.now }, style = Ui.t.body, color = c.ink2) } }
         item("bouton") { Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) { val f = s.fetch
             s.error?.let { Notice(Level.DISTURBED, tr("La page des versions ne répond pas", "The versions page is not answering"), it) }
             when {
+                s.move == Moving.LEFT -> { MainButton(tr("Enlever cette ancienne application", "Remove this old app"), Modifier.fillMaxWidth(), Ic.Trash, onClick = a::remove); QuietButton(tr("Ouvrir le nouvel Around", "Open the new Around"), Modifier.fillMaxWidth(), Ic.Next, onClick = a::open) }
+                s.move == Moving.THERE -> MainButton(tr("Ouvrir le nouvel Around", "Open the new Around"), Modifier.fillMaxWidth(), Ic.Next, onClick = a::open)
                 s.next == null -> QuietButton(if (s.asking) tr("Recherche en cours", "Looking") else tr("Chercher à nouveau", "Look again"), Modifier.fillMaxWidth(), Ic.Refresh, enabled = !s.asking, onClick = a::look)
                 f is Fetch.Load -> { Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) { Txt(tr("Téléchargement", "Downloading"), Modifier.weight(1f), Ui.t.strong); if (f.all > 0) Txt(tr("${size(f.done)} sur ${size(f.all)} Mo", "${size(f.done)} of ${size(f.all)} MB"), style = Ui.t.label, color = c.ink2) }; QuietButton(tr("Arrêter", "Stop"), Modifier.fillMaxWidth(), Ic.Close, onClick = a::stop) }
                 f is Fetch.Check -> Row(Modifier.fillMaxWidth().heightIn(min = 54.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { Spinner(size = 20.dp); Txt(tr("Vérification du fichier", "Checking the file"), style = Ui.t.strong) }

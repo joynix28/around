@@ -37,9 +37,9 @@ object Updates {
     private val dir get() = File(Graph.app.cacheDir, "maj")
     private class Stop(val why: String) : Exception(why)
 
-    /** Une version plus récente que celle-ci ? Demandé une fois par jour au plus. */
+    /** Une version plus récente que celle-ci ? Demandé une fois par heure au plus : celle-ci ne sert plus qu'à passer à la suivante. */
     suspend fun check(force: Boolean = false): Release? { val s = Graph.store; val t = System.currentTimeMillis()
-        if (force || s.prefs.value.updates && t - s.long("maj") > 86_400_000) attempt { Release.read(Http.get(Http.HOME + "/releases/latest/download/sha256.txt", timeout = 10_000)) }.onSuccess { r -> s.long("maj", t); if (r != null) s.text("version", Jx.encodeToString(Release.serializer(), r)) }.onFailure { if (force) throw it }
+        if (force || s.prefs.value.updates && t - s.long("maj") > 3_600_000) attempt { Release.read(Http.get(Http.HOME + "/releases/latest/download/sha256.txt", timeout = 10_000)) }.onSuccess { r -> s.long("maj", t); if (r != null) s.text("version", Jx.encodeToString(Release.serializer(), r)) }.onFailure { if (force) throw it }
         return known().also { if (it == null) dir.deleteRecursively() } }
     fun known(): Release? = Graph.store.text("version")?.let { runCatching { Jx.decodeFromString(Release.serializer(), it) }.getOrNull() }?.takeIf { Release.newer(it.version, now) }
 
@@ -61,7 +61,8 @@ object Updates {
         val pm = Graph.app.packageManager; @Suppress("DEPRECATION") val flags = PackageManager.GET_SIGNATURES or (if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else 0)
         @Suppress("DEPRECATION") fun keys(p: PackageInfo?) = ((if (Build.VERSION.SDK_INT >= 28) p?.signingInfo?.apkContentsSigners else null) ?: p?.signatures)?.mapTo(HashSet()) { it.toCharsString() }.orEmpty()
         val new = pm.getPackageArchiveInfo(f.path, flags); val old = pm.getPackageInfo(Graph.app.packageName, flags)
-        return if (new?.packageName == old.packageName && (keys(new).isEmpty() || keys(new) == keys(old))) null else tr("Cette application n'a pas été installée depuis GitHub : sa signature est différente. Désinstallez-la, puis prenez la nouvelle version sur la page du projet.", "This app was not installed from GitHub: its signature is different. Uninstall it, then get the new version from the project page.") }
+        // La suite porte un autre nom de paquet : c'est la même clé qui dit qu'elle vient d'ici.
+        return if ((new?.packageName == old.packageName || new?.packageName == Move.NEXT) && (keys(new).isEmpty() || keys(new) == keys(old))) null else tr("Cette application n'a pas été installée depuis GitHub : sa signature est différente. Désinstallez-la, puis prenez la nouvelle version sur la page du projet.", "This app was not installed from GitHub: its signature is different. Uninstall it, then get the new version from the project page.") }
 
     /** Android laisse-t-il l'application proposer une installation ? */
     val allowed get() = Graph.app.packageManager.canRequestPackageInstalls()

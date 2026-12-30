@@ -1,5 +1,12 @@
 # Versions
 
+## 1.7.3
+
+- **Le passage au nouvel Around.** Dans le téléphone, l'application s'appelait encore `io.github.joynix28.idfmium`. La suite s'appelle `io.github.joynix28.around`, et pour Android c'est une autre application : cette version la prépare.
+  - Dès qu'elle est sortie, elle s'installe d'ici, à côté de celle-ci.
+  - Elle vient reprendre vos lieux, vos trajets, vos réglages et vos clés. Elle seule le peut : sa signature est vérifiée, et rien ne passe par internet.
+  - Une fois tout repris, celle-ci cesse de vous prévenir et propose de s'enlever.
+
 ## 1.7.2
 
 - « Hôpital » donne les vrais hôpitaux et cliniques d'autour, pris sur les cartes de l'IGN, et non plus des cabinets et des foyers. « Supermarché » laisse de côté les petites épiceries.
