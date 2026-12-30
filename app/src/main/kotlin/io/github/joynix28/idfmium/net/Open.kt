@@ -126,7 +126,7 @@ object Open {
         var at = 0; val steps = ArrayList<Step>()
         for (s in e.all("steps")) { val m = s.num("distance")?.toInt() ?: 0; val t = turn(s.str("relativeDirection")); val n = s.str("streetName").orEmpty(); val last = steps.lastOrNull(); if (last != null && t == Turn.STRAIGHT && (n.isEmpty() || n == last.street)) steps[steps.lastIndex] = last.copy(meters = last.meters + m) else steps += Step(t, n, m, at); at += m }
         val now = System.currentTimeMillis()
-        return Leg(l?.mode ?: mode(e.str("mode")), a, b, start, end, Times.iso(e.str("scheduledStartTime")) ?: start, Times.iso(e.str("scheduledEndTime")) ?: end, l, toward, mission, e.str("tripId"), e.yes("realTime"), e.yes("cancelled"),
+        return Leg(l?.mode ?: mode(e.str("mode")), a, b, start, end, Times.iso(e.str("scheduledStartTime")) ?: start, Times.iso(e.str("scheduledEndTime")) ?: end, l, toward, mission, e.str("tripId"), e.yes("realTime"), l != null && e.yes("cancelled"),
             if (l == null) emptyList() else listOf(a) + e.all("intermediateStops").map(::call) + b, path.ifEmpty { listOf(a.pt, b.pt) }, book = (e.str("mode") == "ODM" || e.str("mode") == "FLEX").let { call -> if (call || e.str("reservation") == "COMPULSORY") Book2(call, e.str("agencyUrl")?.takeIf { it.startsWith("http") }.orEmpty()) else null }, meters = e.num("distance")?.toInt() ?: Track(path).length.toInt(), steps = steps, alerts = e.all("alerts").map(::alert).filter { it.active(start) || it.active(now) }.distinctBy { it.title })
     }
 

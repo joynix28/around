@@ -1,5 +1,9 @@
 # Versions
 
+## 1.6.2
+
+- **Des trajets qui roulaient étaient marqués « Supprimé ».** Quand une correspondance passait par un terminus, comme Saint-Lazare ou Charles de Gaulle - Étoile, le calculateur annonçait « supprimée » la marche entre les deux véhicules, et l'application croyait le trajet entier perdu. Seul un véhicule peut l'être, maintenant.
+
 ## 1.6.1
 
 - **Où monter : dans les grands terminus aussi, même sans connaître la voie.** Montparnasse, gare du Nord, Austerlitz, Saint-Lazare, et ceux d'une quinzaine de grandes villes, jusqu'à Lisbonne, Zurich et Milan.

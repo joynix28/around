@@ -130,7 +130,8 @@ data class Journey(val legs: List<Leg>, val source: Source, val made: Long, val 
     val walkMeters get() = legs.filter { it.mode == Mode.WALK }.sumOf { it.meters }
     val changes get() = (rides.size - 1).coerceAtLeast(0)
     val live get() = rides.any { it.live }
-    val cancelled get() = legs.any { it.cancelled }
+    /** Un véhicule supprimé. Une marche ne l'est jamais, même quand le calculateur l'écrit : il parle alors du train qui ne repart pas de son terminus. */
+    val cancelled get() = legs.any { it.ride && it.cancelled }
     /** Une correspondance que les retards rendent impossible. */
     val broken get() = legs.zipWithNext().any { (a, b) -> b.ride && a.end > b.start + 30_000 }
     /** Les mêmes véhicules : la même proposition, même si ses heures ont bougé. */
