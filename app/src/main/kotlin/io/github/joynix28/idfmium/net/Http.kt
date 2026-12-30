@@ -128,6 +128,12 @@ object Http {
         out.toByteArray()
     }
 
+    /** Un gros fichier, écrit à mesure qu'il arrive. Coupé, il reprend où il en était. @param tell ce qui est là, puis ce qui est attendu, en octets. */
+    suspend fun file(url: String, to: java.io.File, tell: (Long, Long) -> Unit) { val have = to.length()
+        call(url, "*/*", 15_000, 30_000, if (have > 0) mapOf("Range" to "bytes=$have-") else emptyMap()) { c -> c.setRequestProperty("Accept-Encoding", "identity"); val code = c.responseCode; count(url, c, code)
+            if (code == 416) { to.delete(); throw Fault(Fault.Kind.SERVER, code) }; if (code !in 200..299) judge(code, ""); val on = code == 206; var got = if (on) have else 0L; val all = if (c.contentLengthLong < 0) 0L else c.contentLengthLong + got
+            java.io.FileOutputStream(to, on).use { o -> c.inputStream.use { s -> val b = ByteArray(65_536); var last = 0L; while (true) { val n = s.read(b); if (n < 0) break; o.write(b, 0, n); got += n; if (Thread.interrupted()) throw java.io.InterruptedIOException(); val t = System.currentTimeMillis(); if (t - last > 120) { last = t; tell(got, all) } } } }; tell(got, all) } }
+
     /** Un appel, de bout en bout : ce que l'application dit d'elle, ce qui a raté dit simplement, et la connexion refermée. @param connect le temps laissé au serveur pour répondre. @param read puis pour chaque morceau. */
     private suspend fun <T> call(url: String, accept: String, connect: Int, read: Int, headers: Map<String, String>, f: (HttpURLConnection) -> T): T = runInterruptible(Dispatchers.IO) {
         require(url.startsWith("https://")); val c = URL(url).openConnection() as HttpURLConnection

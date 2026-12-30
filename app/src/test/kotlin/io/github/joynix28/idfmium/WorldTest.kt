@@ -2,7 +2,11 @@
 package io.github.joynix28.idfmium
 
 import io.github.joynix28.idfmium.core.*
-import io.github.joynix28.idfmium.ui.view.Flat
+import io.github.joynix28.idfmium.data.Cover
+import io.github.joynix28.idfmium.ui.view.Earth
+import io.github.joynix28.idfmium.ui.view.Eye
+import io.github.joynix28.idfmium.ui.view.Globe
+import io.github.joynix28.idfmium.ui.view.Zone
 import io.github.joynix28.idfmium.ui.view.Timetable
 import org.junit.Assert.*
 import org.junit.Test
@@ -43,7 +47,16 @@ class WorldTest {
         assertEquals(18, Lands.regions.size); assertTrue(Lands.shapes.size > 35)
     }
 
-    @Test fun the_flat_map_goes_there_and_back() { val f = Flat(48.5, 7.0); for (p in listOf(Pt(48.8566, 2.3522), Pt(38.7, -9.1), Pt(60.2, 24.9), Pt(48.5, 7.0))) { val q = f.back(f.of(p)); assertEquals(p.lat, q.lat, 1e-3); assertEquals(p.lon, q.lon, 1e-3) } }
+    @Test fun the_globe_goes_there_and_back() { val e = Eye(48.5, 7.0, 500.0); for (p in listOf(Pt(48.8566, 2.3522), Pt(38.7, -9.1), Pt(60.2, 24.9), Pt(48.5, 7.0), Pt(40.7, -74.0), Pt(5.0, 20.0))) { val q = e.back(e.of(p)!!)!!; assertEquals(p.lat, q.lat, 1e-3); assertEquals(p.lon, q.lon, 1e-3) }
+        assertNull("Sydney est derrière", e.of(Pt(-33.87, 151.2))); assertNull("à côté, c'est le ciel", e.back(androidx.compose.ui.geometry.Offset(400f, 400f))); assertTrue("le nord en haut", e.of(Pt(60.0, 7.0))!!.y < 0); assertTrue("l'est à droite", e.of(Pt(48.5, 20.0))!!.x > 0) }
+    @Test fun the_globe_turns_under_the_finger() { val g = Globe(46.0, 2.0, 1.0); g.turn(100.0, 0.0, 500.0); assertTrue("tirée à droite, elle montre l'ouest", g.lon < 2.0); g.turn(0.0, 100.0, 500.0); assertTrue("tirée vers le bas, elle montre le nord", g.lat > 46.0); repeat(60) { g.turn(-300.0, 900.0, 500.0) }; assertEquals("jamais la tête en bas", 84.0, g.lat, 1e-9); assertTrue(g.lon in -180.0..180.0)
+        repeat(40) { g.zoom(2.0, androidx.compose.ui.geometry.Offset.Zero, 500.0) }; assertEquals(Globe.MAX, g.size, 1e-9); repeat(80) { g.zoom(0.5, androidx.compose.ui.geometry.Offset.Zero, 500.0) }; assertEquals(Globe.MIN, g.size, 1e-9) }
+    @Test fun every_country_opens_when_touched() { Lands.read = { asset("monde/$it") }; val e = Earth(Cover { asset("donnees/$it") }); fun at(la: Double, lo: Double) = e.at(Pt(la, lo), 30_000.0)?.code
+        for ((c, p) in listOf("US" to Pt(39.0, -98.0), "US" to Pt(40.75, -73.98), "CA" to Pt(46.81, -71.21), "JP" to Pt(35.68, 139.76), "AU" to Pt(-33.87, 151.1), "NZ" to Pt(-36.9, 174.8), "BR" to Pt(-23.55, -46.63), "FR" to Pt(46.5, 2.5), "PT" to Pt(39.5, -8.0), "AR" to Pt(-34.0, -64.0), "RU" to Pt(60.0, 90.0), "CN" to Pt(35.0, 105.0), "FR" to Pt(-21.1, 55.5), "FR" to Pt(4.0, -53.0))) assertEquals("$p", c, at(p.lat, p.lon))
+        assertNull("en plein océan", e.at(Pt(30.0, -40.0), 1_000.0)); assertEquals("de loin, le doigt touche l'île d'à côté", "IS", e.at(Pt(63.2, -19.0), 120_000.0)?.code)
+        // Chaque pays où l'application marche se montre, avec ses villes dans le cadre.
+        for (l in e.served) { val (mid, wide) = e.frame(Zone(l))!!; assertTrue("$l : $wide", wide in 0.01..45.0); val near = e.dots.filter { it.city.land == l && it.city.region.firstOrNull() != '0' }; assertTrue("$l : une ville au moins dans le cadre", near.any { Geo.meters(it.city.pt, mid) / 111_195 <= wide * 1.05 }) } 
+        val (us, wide) = e.frame(Zone("US"))!!; assertTrue("les États-Unis sans l'Alaska ni Hawaï : $us $wide", us.lat in 35.0..43.0 && us.lon in -102.0..-90.0 && wide < 26) }
 
     @Test fun a_timetable_reads_like_the_one_at_the_stop() { val l = Line("x", "T1", Mode.BUS, 0, -1); val day = LocalDate.of(2027, 1, 5); val z = ZoneId.of("Europe/Paris")
         fun at(h: Int, m: Int, to: String = "Hôpital") = day.atStartOfDay(z).plusHours(h.toLong()).plusMinutes(m.toLong()).toInstant().toEpochMilli().let { Departure(l, to, it, it, false) }

@@ -233,6 +233,9 @@ No trip found.	No se ha encontrado ningún trayecto.
 Checked at␣	Comprobado a las␣
 coming up,␣	próximamente,␣
 Go home	Ir a casa
+There is no room left on this phone.	No queda espacio en este teléfono.
+The file received is damaged. It was deleted: try again.	El archivo recibido está dañado. Se ha borrado: inténtelo de nuevo.
+This app was not installed from GitHub: its signature is different. Uninstall it, then get the new version from the project page.	Esta aplicación no se instaló desde GitHub: su firma es distinta. Desinstálela y descargue la nueva versión en la página del proyecto.
 Back	Volver
 instead of␣	en lugar de␣
 Try again	Reintentar
@@ -312,6 +315,7 @@ Leave␣	Sal␣
 The way back	La vuelta
 Later	Más tarde
 Less walking	Caminar menos
+Local buses	Autobuses de barrio
 No bus	Sin bus
 No metro	Sin metro
 No RER	Sin RER
@@ -485,6 +489,9 @@ denied	denegado
 Around, Carto, IGN or aerial view	Around, Carto, IGN o vista aérea
 Language	Idioma
 phone's	del teléfono
+Updates	Actualizaciones
+Around {1} is available	Around {1} está disponible
+You have␣	Tiene la␣
 Data and privacy	Datos y privacidad
 Diagnostics	Diagnóstico
 Check each service	Comprobar cada servicio
@@ -618,9 +625,7 @@ Version␣	Versión␣
 Public transport for all of France and the countries around it, in a free app. Made by joynix28. Not affiliated with Île-de-France Mobilités, RATP or SNCF.	El transporte de toda Francia y el de los países vecinos, en una aplicación libre. Hecha por joynix28. Sin relación con Île-de-France Mobilités, la RATP ni la SNCF.
 MIT licence: copy, change, share, crediting joynix28.	Licencia MIT: copia, cambia, comparte, citando a joynix28.
 The code on GitHub	El código en GitHub
-Check for an update	Buscar una actualización
-You have the latest version.	Tienes la última versión.
-Around {1} is available.	Around {1} está disponible.
+What changes, and install it from here	Qué cambia, e instalarla desde aquí
 Report a problem	Avisar de un problema
 A question, an idea, a network, a company:␣	Una pregunta, una idea, una red, una empresa:␣
 All the licences	Todas las licencias
@@ -797,7 +802,6 @@ Normally	Normal
 Longest walk	Máximo a pie
 Do not use	No usar
 Reset	Restablecer
-Map of the towns where Around works	Mapa de las ciudades donde funciona Around
 In town	En la ciudad
 Between towns	Entre ciudades
 Boats	Barcos
@@ -811,9 +815,18 @@ All over France	Toda Francia
 town checked	ciudad comprobada
 towns checked	ciudades comprobadas
 {1} with live times	{1} en tiempo real
+Nothing checked here yet	Nada verificado aquí por ahora
+Search and the map work there, but the app has seen no vehicle running. So it promises you nothing.	La búsqueda y el mapa funcionan allí, pero la aplicación no ha visto pasar ningún vehículo. Así que no le promete nada.
 Towns	Ciudades
-Tap a country or a region: its towns, its networks, and until when their times are published.	Toca un país o una región: sus ciudades, sus redes y hasta cuándo están publicados sus horarios.
+town	ciudad
+towns	ciudades
+Tap a region: its towns, its networks, and until when their times are published.	Toque una región: sus ciudades, sus redes y hasta cuándo están publicados sus horarios.
 French national access point for transport data, Transitous, GeoNames, IGN. Checked every week: a town where nothing runs any more disappears from here.	Punto de acceso nacional francés a los datos de transporte, Transitous, GeoNames, IGN. Se comprueba cada semana: una ciudad donde ya no pasa nada desaparece de aquí.
+Zoom in	Acercar
+Zoom out	Alejar
+See the whole Earth	Ver toda la Tierra
+Turn the Earth, touch a country	Gire la Tierra, toque un país
+not yet	todavía no
 stop	parada
 Published, but not served by Transitous yet	Publicado, pero Transitous aún no lo ofrece
 Times published until␣	Horarios publicados hasta el␣
@@ -838,12 +851,12 @@ Ride␣	Pedalea␣
 Walk␣	Camina␣
 ␣· {1} early	␣· {1} de antelación
 Show the streets	Ver las calles
+Globe of the towns where Around works	Globo de las ciudades donde funciona Around
 Ask the assistant	Preguntar al asistente
 A place	Un lugar
 Add your Île-de-France Mobilités key	Añada su clave de Île-de-France Mobilités
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	El tiempo real ya funciona sin ella, gracias a un servicio libre. Con ella, la aplicación lee también la fuente oficial: más salidas en directo y más andenes. Es gratuita.
-Around {1} is available	Around {1} está disponible
-Touch to download it from GitHub.	Toca para descargarla de GitHub.
+Touch to see what changes and install it.	Toque para ver qué cambia e instalarla.
 My trips	Mis trayectos
 Lines	Líneas
 See nearby stops	Ver las paradas cercanas
@@ -905,7 +918,6 @@ Leaving␣	Salir␣
 Options	Opciones
 Kept	Guardado
 Few changes	Pocos cambios
-Local buses	Autobuses de barrio
 No route	Sin trayecto
 These trips come from Transitous, a free service. With your free key, the official planner completes them.	Estos trayectos vienen de Transitous, un servicio libre. Con su clave, gratuita, el calculador oficial los completa.
 The official service did not answer.	El servicio oficial no ha respondido.
@@ -1001,6 +1013,26 @@ Stops:␣	Paradas:␣
 Until further notice	Hasta nuevo aviso
 Starting␣	Desde␣
 ␣now	␣ahora
+A new version?	¿Una nueva versión?
+You are up to date	Está al día
+You have {1}. Your places, keys and widgets stay where they are.	Tiene la {1}. Sus lugares, sus claves y sus widgets siguen en su sitio.
+The versions page is not answering	La página de versiones no responde
+Looking	Buscando
+Look again	Buscar de nuevo
+{1} of {2} MB	{1} de {2} MB
+Checking the file	Comprobando el archivo
+Android asks for your consent, only once	Android le pide permiso, una sola vez
+On the screen that opens, allow Around to install apps, then come back here.	En la pantalla que se abre, permita que Around instale aplicaciones y vuelva aquí.
+Install	Instalar
+The file is checked: it really is Around's.	El archivo está verificado: es el de Around.
+The update did not go through	La actualización no se completó
+Update	Actualizar
+What changes	Qué cambia
+In this version	En esta versión
+Look every day	Buscar cada día
+One small request to GitHub when you open the app. Nothing installs without you.	Una pequeña consulta a GitHub al abrir la aplicación. Nada se instala sin usted.
+All versions	Todas las versiones
+On GitHub, with their code	En GitHub, con su código
 You asked	Preguntas
 Loading	Cargando
 My trip	Mi trayecto

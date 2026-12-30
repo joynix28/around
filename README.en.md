@@ -124,7 +124,7 @@ Eight kinds of widgets, eleven looks. Place as many as you like, each with its o
 2. Android asks once for permission to install from your browser: accept, then install.
 3. Open Around. Everything already works. In Île-de-France, [your free key](#the-île-de-france-key) adds the official source.
 
-You need **Android 8** (2017) or later. A robot opens every version on simulated phones from Android 8 to Android 17. Tablets and foldables have their own layout. The app tells you when a new version is out.
+You need **Android 8** (2017) or later. A robot opens every version on simulated phones from Android 8 to Android 17. Tablets and foldables have their own layout. When a new version is out, Around tells you, downloads it and installs it on the spot: you read what changes, and you accept.
 
 Around was called **IDFMium** until version 1.6. It installs over it: your places, keys and widgets stay where they are.
 

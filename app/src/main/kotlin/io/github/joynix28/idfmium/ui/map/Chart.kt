@@ -245,7 +245,7 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
     val c = LocalContext.current; val dark = Ui.c.dark; val prefs by Graph.store.prefs.collectAsState(); val server by Tiles.server; val owner = LocalLifecycleOwner.current
     var map by remember { mutableStateOf<MapLibreMap?>(null) }; var style by remember { mutableStateOf<Style?>(null) }
     val night by rememberUpdatedState(prefs.map.night(dark, s.land)); val view = remember { MapLibre.getInstance(c); runCatching { org.maplibre.android.offline.OfflineManager.getInstance(c).setMaximumAmbientCacheSize(50L * 1_048_576, object : org.maplibre.android.offline.OfflineManager.FileSourceCallback { override fun onSuccess() {}; override fun onError(message: String) {} }) }; val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
-        MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(texture).compassEnabled(false).logoEnabled(false).attributionEnabled(true).maxZoomPreference(19.4).minZoomPreference(4.0).camera(CameraPosition.Builder().target(LatLng(h.lat, h.lon)).zoom(13.4).build())).apply { onCreate(null) } }
+        MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(texture).compassEnabled(false).logoEnabled(false).attributionEnabled(true).maxZoomPreference(19.4).minZoomPreference(0.6).camera(CameraPosition.Builder().target(LatLng(h.lat, h.lon)).zoom(13.4).build())).apply { onCreate(null) } }
     LaunchedEffect(Unit) { Tiles.check() }
     DisposableEffect(owner) {
         // Dans la petite fenêtre du guidage, l'écran est « en pause » mais bien visible : la carte continue de se dessiner.
@@ -256,7 +256,7 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         owner.lifecycle.addObserver(o)
         view.getMapAsync { m ->
             map = m; view.addOnStyleImageMissingListener { id -> if (':' in id) runCatching { val x = m.style; if (x != null) art(c, id, night)?.let { x.addImage(id, it) } } }; m.uiSettings.apply { attributionGravity = Gravity.TOP or Gravity.START; isRotateGesturesEnabled = true; isTiltGesturesEnabled = true }
-            fun tell() { val b = m.projection.visibleRegion.latLngBounds; val p = m.cameraPosition; p.target?.let { s.seen = Seen(Pt(b.latitudeSouth, b.longitudeWest), Pt(b.latitudeNorth, b.longitudeEast), Pt(it.latitude, it.longitude), p.zoom) }; s.bearing = p.bearing.toFloat() }
+            fun tell() { val b = runCatching { m.projection.visibleRegion.latLngBounds }.getOrNull() ?: return; val p = m.cameraPosition; p.target?.let { s.seen = Seen(Pt(b.latitudeSouth, b.longitudeWest), Pt(b.latitudeNorth, b.longitudeEast), Pt(it.latitude, it.longitude), p.zoom) }; s.bearing = p.bearing.toFloat() }
             m.addOnCameraIdleListener { s.moving = false; s.frame++; tell() }; m.addOnCameraMoveStartedListener { r -> s.moving = true; if (r == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) s.free = true }; m.addOnCameraMoveListener { s.frame++; s.bearing = m.cameraPosition.bearing.toFloat() }
             m.addOnMapClickListener { p -> val at = m.projection.toScreenLocation(p); val r = 22 * c.resources.displayMetrics.density; fun far(q: Pt): Float { val x = m.projection.toScreenLocation(LatLng(q.lat, q.lon)); return (x.x - at.x) * (x.x - at.x) + (x.y - at.y) * (x.y - at.y) }
                 val v = s.vehicles.map { it to far(it.pt) }.filter { it.second < r * r }.minByOrNull { it.second }; val box = RectF(at.x - r, at.y - r, at.x + r, at.y + r)

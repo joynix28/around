@@ -233,6 +233,9 @@ No trip found.	Geen reis gevonden.
 Checked at␣	Gecontroleerd om␣
 coming up,␣	binnenkort,␣
 Go home	Naar huis
+There is no room left on this phone.	Er is geen ruimte meer op deze telefoon.
+The file received is damaged. It was deleted: try again.	Het ontvangen bestand is beschadigd. Het is verwijderd: probeer het opnieuw.
+This app was not installed from GitHub: its signature is different. Uninstall it, then get the new version from the project page.	Deze app is niet via GitHub geïnstalleerd: de handtekening is anders. Verwijder de app en haal de nieuwe versie van de projectpagina.
 Back	Terug
 instead of␣	in plaats van␣
 Try again	Opnieuw proberen
@@ -312,6 +315,7 @@ Leave␣	Vertrek␣
 The way back	De terugweg
 Later	Later
 Less walking	Minder lopen
+Local buses	Buurtbussen
 No bus	Zonder bus
 No metro	Zonder metro
 No RER	Zonder RER
@@ -485,6 +489,9 @@ denied	geweigerd
 Around, Carto, IGN or aerial view	Around, Carto, IGN of luchtfoto
 Language	Taal
 phone's	van de telefoon
+Updates	Updates
+Around {1} is available	Around {1} is beschikbaar
+You have␣	U hebt␣
 Data and privacy	Gegevens en privacy
 Diagnostics	Diagnose
 Check each service	Elke dienst controleren
@@ -618,9 +625,7 @@ Version␣	Versie␣
 Public transport for all of France and the countries around it, in a free app. Made by joynix28. Not affiliated with Île-de-France Mobilités, RATP or SNCF.	Het openbaar vervoer in heel Frankrijk en de buurlanden, in een vrije app. Gemaakt door joynix28. Niet verbonden aan Île-de-France Mobilités, RATP of SNCF.
 MIT licence: copy, change, share, crediting joynix28.	MIT-licentie: kopieer, wijzig, deel, met vermelding van joynix28.
 The code on GitHub	De code op GitHub
-Check for an update	Zoeken naar een update
-You have the latest version.	Je hebt de nieuwste versie.
-Around {1} is available.	Around {1} is beschikbaar.
+What changes, and install it from here	Wat er verandert, en hier installeren
 Report a problem	Een probleem melden
 A question, an idea, a network, a company:␣	Een vraag, een idee, een netwerk, een bedrijf:␣
 All the licences	Alle licenties
@@ -797,7 +802,6 @@ Normally	Normaal
 Longest walk	Verste looproute
 Do not use	Niet gebruiken
 Reset	Herstellen
-Map of the towns where Around works	Kaart van de plaatsen waar Around werkt
 In town	In de stad
 Between towns	Tussen de steden
 Boats	Boten
@@ -811,9 +815,18 @@ All over France	Heel Frankrijk
 town checked	plaats gecontroleerd
 towns checked	plaatsen gecontroleerd
 {1} with live times	{1} met live tijden
+Nothing checked here yet	Hier is nog niets gecontroleerd
+Search and the map work there, but the app has seen no vehicle running. So it promises you nothing.	Zoeken en de kaart werken daar, maar de app heeft er geen voertuig zien rijden. Ze belooft u dus niets.
 Towns	Plaatsen
-Tap a country or a region: its towns, its networks, and until when their times are published.	Tik op een land of regio: de plaatsen, de netwerken en tot wanneer hun tijden gepubliceerd zijn.
+town	stad
+towns	steden
+Tap a region: its towns, its networks, and until when their times are published.	Tik op een regio: de steden, de netwerken en tot wanneer hun dienstregeling gepubliceerd is.
 French national access point for transport data, Transitous, GeoNames, IGN. Checked every week: a town where nothing runs any more disappears from here.	Frans nationaal toegangspunt voor vervoersgegevens, Transitous, GeoNames, IGN. Elke week gecontroleerd: een plaats waar niets meer rijdt, verdwijnt hier.
+Zoom in	Inzoomen
+Zoom out	Uitzoomen
+See the whole Earth	De hele aarde tonen
+Turn the Earth, touch a country	Draai de aarde, tik op een land
+not yet	nog niet
 stop	halte
 Published, but not served by Transitous yet	Gepubliceerd, maar nog niet bij Transitous
 Times published until␣	Tijden gepubliceerd tot␣
@@ -838,12 +851,12 @@ Ride␣	Fietsen:␣
 Walk␣	Lopen:␣
 ␣· {1} early	␣· {1} van tevoren
 Show the streets	De straten tonen
+Globe of the towns where Around works	Wereldbol met de steden waar Around werkt
 Ask the assistant	Vraag het de assistent
 A place	Een plek
 Add your Île-de-France Mobilités key	Voeg uw sleutel van Île-de-France Mobilités toe
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Realtime werkt al zonder, via een vrije dienst. Met de sleutel leest de app ook de officiële bron: meer live vertrektijden en meer perrons. Hij is gratis.
-Around {1} is available	Around {1} is beschikbaar
-Touch to download it from GitHub.	Tik om hem van GitHub te downloaden.
+Touch to see what changes and install it.	Tik om te zien wat er verandert en te installeren.
 My trips	Mijn reizen
 Lines	Lijnen
 See nearby stops	Haltes in de buurt
@@ -905,7 +918,6 @@ Leaving␣	Vertrekken␣
 Options	Opties
 Kept	Bewaard
 Few changes	Weinig overstappen
-Local buses	Buurtbussen
 No route	Geen reis
 These trips come from Transitous, a free service. With your free key, the official planner completes them.	Deze reizen komen van Transitous, een vrije dienst. Met uw gratis sleutel vult de officiële planner ze aan.
 The official service did not answer.	De officiële dienst antwoordde niet.
@@ -1001,6 +1013,26 @@ Stops:␣	Haltes:␣
 Until further notice	Tot nader order
 Starting␣	Vanaf␣
 ␣now	␣nu
+A new version?	Een nieuwe versie?
+You are up to date	U bent helemaal bij
+You have {1}. Your places, keys and widgets stay where they are.	U hebt {1}. Uw plaatsen, sleutels en widgets blijven staan.
+The versions page is not answering	De pagina met versies antwoordt niet
+Looking	Bezig met zoeken
+Look again	Opnieuw zoeken
+{1} of {2} MB	{1} van {2} MB
+Checking the file	Bestand controleren
+Android asks for your consent, only once	Android vraagt eenmalig uw toestemming
+On the screen that opens, allow Around to install apps, then come back here.	Sta Around op het volgende scherm toe om apps te installeren en kom hier terug.
+Install	Installeren
+The file is checked: it really is Around's.	Het bestand is gecontroleerd: het is echt van Around.
+The update did not go through	De update is niet gelukt
+Update	Bijwerken
+What changes	Wat er verandert
+In this version	In deze versie
+Look every day	Elke dag kijken
+One small request to GitHub when you open the app. Nothing installs without you.	Een kleine vraag aan GitHub wanneer u de app opent. Er wordt niets geïnstalleerd zonder u.
+All versions	Alle versies
+On GitHub, with their code	Op GitHub, met hun code
 You asked	Je vraagt
 Loading	Laden
 My trip	Mijn reis

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Passe par chaque écran sur un téléphone simulé, prend une photo de chacun, et vérifie l'essentiel en chemin.
 
-    visiter.py <apk> <dossier> [guidage|carte|gares|widgets|reglages]     sans visite nommée : toutes
+    visiter.py <apk> <dossier> [guidage|carte|gares|widgets|reglages|maj]     sans visite nommée : toutes, sauf maj
 
 Sans clé d'accès, comme une version publique qui vient d'être installée : les horaires viennent de Transitous.
 Échoue si l'application s'arrête. Le reste de ce qui manque est écrit dans problemes.txt.
@@ -103,8 +103,20 @@ def recherche():
     go("NEW"); text("lidl tarbes"); expect("un magasin et sa ville", "65000 Tarbes", seconds=20); time.sleep(4); shot("cherche-magasin")
     chercher("nation", "Paris 11e"); p = find("Options"); p and sh(f"input swipe 900 {p[1]} 100 {p[1]} 300"); time.sleep(1); tap("Bus de quartier", exact=True, must=False, wait=3); expect("trajets avec le bus de quartier seulement", "Partez", seconds=45); time.sleep(2); shot("bus-de-quartier")
 def partout():
-    """Où ça marche : la France, une région, un pays voisin."""
-    onglet("Plus"); tap("Où ça marche", wait=6); shot("partout"); swipe(); shot("partout-regions"); defiler("Occitanie"); tap("Occitanie", wait=4); shot("partout-region"); swipe(700, 1900); swipe(700, 1900); tap("Belgique", exact=True, must=False, wait=4); shot("partout-belgique"); back()
+    """Où ça marche : la mappemonde, que l'on tourne et que l'on grossit, un pays lointain, la France et une région, un pays voisin."""
+    onglet("Plus"); tap("Où ça marche", wait=7); shot("partout-monde"); sh("input swipe 300 1000 800 1000 500"); time.sleep(3); shot("partout-tournee"); tap("Zoomer", wait=2); tap("Zoomer", wait=3); shot("partout-zoom"); tap("Voir la Terre entière", wait=4)
+    defiler("États-Unis", 12); tap("États-Unis", exact=True, wait=6); shot("partout-usa"); tap("France", exact=True, wait=5); shot("partout-france"); defiler("Occitanie"); tap("Occitanie", wait=5); shot("partout-region"); tap("Belgique", exact=True, must=False, wait=5); shot("partout-belgique"); back(); time.sleep(3); shot("partout-retour")
+def maj():
+    """Une version qui se croit ancienne propose la dernière, la prend, la vérifie et l'installe, sans quitter l'application."""
+    def version(): return (re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}")) or [0, "?"])[1]
+    avant = version(); fermer(); expect("la nouvelle version sur l'accueil", "est disponible", seconds=30); shot("maj-accueil"); go("UPDATE"); expect("ce qui change", "Ce qui change", seconds=30); shot("maj-page"); swipe(); shot("maj-page-2"); swipe(700, 1900); tap("Mettre à jour", exact=True, wait=2); shot("maj-en-route")
+    expect("le fichier vérifié", "Autoriser", "Installer", seconds=300); shot("maj-accord")
+    if tap("Autoriser", exact=True, must=False, wait=5): shot("maj-android"); tap("Allow from this source", wait=3); back(); time.sleep(5)
+    if not regard(r"^(?i:update)$"): tap("Installer", exact=True, must=False, wait=5)
+    shot("maj-installateur"); tap("Update", exact=True, wait=20); end = time.time() + 90
+    while version() == avant and time.time() < end: time.sleep(4)
+    print("version :", avant, "→", version()); launch(); time.sleep(5); go("UPDATE"); time.sleep(6); shot("maj-faite")
+    if version() == avant: problems.append(f"la mise à jour n'a pas abouti : toujours {avant}, fermeture(s) ou refus")
 def france():
     """Ailleurs en France, sans aucune clé : ce qui passe, la carte, un trajet écrit d'un trait."""
     aller(LILLE, 14); shot("lille-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=12); shot("lille-carte")
@@ -152,6 +164,6 @@ def langues():
     sh(f"cmd locale set-app-locales {PKG} --locales fr-FR"); time.sleep(2); launch()
 
 # Chacune tient en une dizaine de minutes : sur GitHub, elles se font en même temps, chacune sur son téléphone.
-VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (recherche, horaires, fiche, trafic, partout), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues)}
-for f in (bienvenue, *(f for k, l in VISITES.items() if len(sys.argv) < 4 or k in sys.argv[3:] for f in l)): part(f)
+VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (recherche, horaires, fiche, trafic, partout), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues), "maj": (maj,)}
+for f in (bienvenue, *(f for k, l in VISITES.items() if (k in sys.argv[3:] if len(sys.argv) > 3 else k != "maj") for f in l)): part(f)
 sys.exit(fin())

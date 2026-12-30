@@ -124,7 +124,7 @@ Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chac
 2. Android demande une fois l'autorisation d'installer depuis votre navigateur : acceptez, puis installez.
 3. Ouvrez Around. Tout marche déjà. En Île-de-France, [votre clé gratuite](#la-clé-dîle-de-france) ajoute la source officielle.
 
-Il faut **Android 8** (2017) ou plus récent. Chaque version est ouverte par un robot sur des téléphones simulés d'Android 8 à Android 17. Les tablettes et les téléphones pliants ont leur mise en page. L'application vous prévient quand une nouvelle version sort.
+Il faut **Android 8** (2017) ou plus récent. Chaque version est ouverte par un robot sur des téléphones simulés d'Android 8 à Android 17. Les tablettes et les téléphones pliants ont leur mise en page. Quand une nouvelle version sort, Around vous le dit, la télécharge et l'installe sur place : vous lisez ce qui change, et vous acceptez.
 
 Around s'appelait **IDFMium** jusqu'à la version 1.6. Elle s'installe par-dessus : vos lieux, vos clés et vos widgets restent en place.
 

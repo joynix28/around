@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Proposer sa propre mise à jour : Android demande toujours son accord. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Remettre les trajets surveillés après un redémarrage. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -79,6 +81,11 @@
 
         <!-- Montre ce qui a fait fermer l'application, même si c'est arrivé à l'ouverture. -->
         <activity android:name=".system.CrashActivity" android:exported="false" android:excludeFromRecents="true" android:process=":rapport" android:taskAffinity="" />
+
+        <!-- Confie la mise à jour téléchargée à l'installateur du téléphone, et rien d'autre. -->
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fichiers" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/fichiers" />
+        </provider>
 
         <service android:name=".guide.GuideService" android:exported="false" android:foregroundServiceType="location|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Guidage d'un trajet en transports, quand la position n'est pas autorisée" />

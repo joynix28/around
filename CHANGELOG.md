@@ -1,5 +1,14 @@
 # Versions
 
+## 1.7.0
+
+- **L'application s'appelle Around.** Nouveau nom, nouvelle icône : un globe, une épingle, et un train qui en fait le tour. Vos lieux, vos clés et vos widgets restent en place.
+- **Elle se met à jour d'elle-même, avec votre accord.** Une nouvelle version s'annonce sur l'accueil : on lit ce qu'elle change, on la télécharge et on l'installe sans quitter l'application. Un téléchargement coupé reprend où il en était. Avant de l'installer, l'application vérifie que le fichier est entier et qu'il vient bien d'ici.
+- **« Où ça marche » est une mappemonde.** Faites-la tourner, pincez pour descendre jusqu'à la ville ou revoir la Terre entière. Touchez les États-Unis, le Japon ou le Portugal : le pays s'ouvre, avec ses villes. Là où rien n'a été vérifié, elle le dit.
+- La carte de l'accueil recule elle aussi jusqu'au monde entier.
+- Dans la recherche, un quartier de la ville où vous êtes n'est plus pris pour une ville lointaine, et une petite ville ne montre plus les gares de sa voisine.
+- L'assistant comprend « sans les grands bus », « bus de quartier seulement » et « pas de car ».
+
 ## 1.6.14
 
 - « mcdo Lille » trouve aussi les McDonald's du centre : beaucoup d'enseignes sont inscrites au registre national comme de l'immobilier, et l'application les écartait.

@@ -21,7 +21,7 @@ import io.github.joynix28.idfmium.net.Jx
 /** Ce que l'extérieur peut demander : un widget, une notification, un raccourci, une autre application. */
 object Links {
     const val ACTION = "io.github.joynix28.idfmium.OUVRIR"
-    enum class Go { HOME, WORK, SEARCH, NEW, MIC, ASK, TRAFFIC, TRIP, TO, STOP, SCREEN, LINE, LIVE, PLANS, KEYS, WIDGETS, PLACE_HOME, PLACE_WORK }
+    enum class Go { HOME, WORK, SEARCH, NEW, MIC, ASK, TRAFFIC, TRIP, TO, STOP, SCREEN, LINE, LIVE, PLANS, KEYS, WIDGETS, UPDATE, WORLD, PLACE_HOME, PLACE_WORK }
 
     fun intent(c: Context, go: Go, arg: String? = null): Intent = Intent(c, MainActivity::class.java).setAction(ACTION).putExtra("go", go.name).putExtra("arg", arg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         // Deux demandes différentes ne doivent jamais se confondre.

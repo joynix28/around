@@ -10,6 +10,7 @@ name: Compilation
 #   ecrans    chaque écran dessiné sans téléphone, de jour, de nuit et en grand texte ; ceux qui ont changé sont montrés, avant et après
 #   ouverture l'APK installée et ouverte sur cinq versions d'Android
 #   visite    chaque écran touché et photographié, en cinq visites simultanées : à chaque version, ou avec [photos] dans le message
+#   maj       une version qui se croit ancienne se met à jour depuis l'application, jusqu'à celle qui vient de sortir
 #   retirer   une version dont un essai échoue cesse aussitôt d'être « la dernière » : personne d'autre ne la reçoit
 on:
   push: { branches: ['**'] }
@@ -121,35 +122,10 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
 
-      # Android n'accepte une mise à jour que signée par la même clé. Avec les secrets SIGNING_*, c'est la
-      # vôtre. Sinon, une clé est créée une fois et gardée dans le cache des Actions (voir key.yml).
-      - name: Retrouver la clé de signature
-        id: found
+      - uses: ./.github/actions/signature
+        id: signature
         if: github.event_name != 'pull_request' && github.ref_name == 'main'
-        uses: actions/cache/restore@v4
-        with: { path: .signing, key: signing-good }
-
-      - name: Préparer la signature
-        if: github.event_name != 'pull_request' && github.ref_name == 'main'
-        env:
-          STORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          mkdir -p .signing
-          if [ -n "$STORE" ]; then
-            base64 -d <<< "$STORE" > .signing/own.jks; file=.signing/own.jks
-          else
-            file=.signing/ci.p12
-            if [ ! -f "$file" ]; then
-              openssl rand -hex 24 > .signing/pass
-              keytool -genkeypair -keystore "$file" -storetype PKCS12 -storepass "$(cat .signing/pass)" -alias idfmium -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Idfmium"
-            fi
-            STORE_PASSWORD="$(cat .signing/pass)"; KEY_ALIAS=idfmium; KEY_PASSWORD="$STORE_PASSWORD"; echo "::add-mask::$STORE_PASSWORD"
-          fi
-          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$file" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+        with: { store: "${{ secrets.SIGNING_KEYSTORE_BASE64 }}", store-password: "${{ secrets.SIGNING_STORE_PASSWORD }}", alias: "${{ secrets.SIGNING_KEY_ALIAS }}", password: "${{ secrets.SIGNING_KEY_PASSWORD }}" }
 
       - name: Compiler
         run: |
@@ -157,7 +133,7 @@ jobs:
           ./gradlew :app:assembleRelease --stacktrace
 
       - name: Garder la clé de signature
-        if: github.event_name != 'pull_request' && github.ref_name == 'main' && steps.found.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && github.ref_name == 'main' && steps.signature.outputs.gardee != 'true'
         uses: actions/cache/save@v4
         with: { path: .signing, key: signing-good }
 
@@ -175,6 +151,8 @@ jobs:
           if grep -rEaoq 'AIza[0-9A-Za-z_-]{30,}|(PRIM|SNCF|GEMINI)_KEY[^A-Za-z_]{1,8}[0-9A-Za-z_-]{24,}' /tmp/ouvert; then echo "::error::une clé est dans l'APK"; exit 1; fi
           tool="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
           "$tool" verify --print-certs "dist/around-$version.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tee dist/signature-sha256.txt
+          # Signée par une autre clé, elle ne s'installerait sur aucun téléphone par-dessus la précédente.
+          if [ "$GITHUB_REPOSITORY" = joynix28/around ] && [ "$GITHUB_REF_NAME" = main ] && ! grep -q "$(cat dist/signature-sha256.txt)" .github/signature.txt; then echo "::error::la clé de signature a changé"; exit 1; fi
           (cd dist && sha256sum *.apk | tee sha256.txt); ls -la dist
           new=false; if [ "$GITHUB_REF_NAME" = main ] && ! gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then new=true; fi
           echo "version=$version" >> "$GITHUB_OUTPUT"; echo "new=$new" >> "$GITHUB_OUTPUT"
@@ -238,6 +216,25 @@ jobs:
           files: |
             dist/around-${{ needs.apk.outputs.version }}.apk
             dist/sha256.txt
+
+  # Une version qui se croit ancienne propose celle qui vient de sortir, la prend, la vérifie et l'installe, sans quitter l'application.
+  maj:
+    needs: [apk, publier]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: ./.github/actions/signature
+        with: { store: "${{ secrets.SIGNING_KEYSTORE_BASE64 }}", store-password: "${{ secrets.SIGNING_STORE_PASSWORD }}", alias: "${{ secrets.SIGNING_KEY_ALIAS }}", password: "${{ secrets.SIGNING_KEY_PASSWORD }}" }
+      - run: chmod +x gradlew && ./gradlew :app:assembleRelease -Pancienne -Pabi=x86_64 && rm -f keystore.properties && mkdir -p dist && cp app/build/outputs/apk/release/app-release.apk dist/ancienne.apk
+      - uses: ./.github/actions/telephone
+        with: { calme: 'true', commande: "python3 tools/appareil/visiter.py dist/ancienne.apk maj maj" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: photos-maj, path: maj/, if-no-files-found: ignore }
 
   # Une version dont un essai de calcul échoue, ou qui s'arrête toute seule, ne reste pas « la dernière » : la précédente reprend sa place.
   # Un téléphone simulé qui n'a pas démarré n'est pas une preuve : il faut le journal d'un vrai arrêt.

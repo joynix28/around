@@ -20,10 +20,11 @@ import kotlinx.coroutines.launch
 
 /** Où l'application marche : la carte, les régions, les réseaux, les villes. */
 class CoverPage : Page(), CoverActions { override val full get() = true
-    private var zone by mutableStateOf(Zone("FR"))
+    private var zone by mutableStateOf(Zone.ALL); private val here = Graph.where.fresh(86_400_000)?.pt
+    /** Elle arrive de l'autre bout de l'océan, et se pose chez vous. */ private val globe = Globe(12.0, (here?.lon ?: 6.0) - 75, 0.62)
     @Composable
-    override fun Show(pad: PaddingValues) = CoverView(CoverState(Graph.cover, zone, Graph.where.fresh(86_400_000)?.pt), this, pad)
-    override fun step(): Boolean = when { zone.region != null -> { zone = Zone("FR"); true }; else -> false }
+    override fun Show(pad: PaddingValues) = CoverView(CoverState(Graph.cover, zone, here, globe), this, pad)
+    override fun step(): Boolean = when { zone.region != null -> { zone = Zone("FR"); true }; zone.land != null -> { zone = Zone.ALL; true }; else -> false }
     override fun back() { Nav.back() }
     override fun zone(z: Zone) { zone = z }
     override fun city(c: Cover.City) = Nav.open(HerePage(Place(c.name, c.region.takeIf { it.isNotEmpty() }?.let { r -> Lands.regions.firstOrNull { it.code == r }?.name } ?: Lands.name(c.land), c.pt.lat, c.pt.lon, Kind.POI, land = c.land.takeIf { it != "FR" }), 2_000))

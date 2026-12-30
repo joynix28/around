@@ -6,6 +6,7 @@
     python3 tools/donnees/monde.py --reseaux  sans les villes
     python3 tools/donnees/monde.py --fond     rarement : contours des pays et des régions, communes, liste des villes
     python3 tools/donnees/monde.py --communes seulement les communes de France
+    python3 tools/donnees/monde.py --terre    seulement les pays lointains, pour la mappemonde
 
 Rien n'est affirmé d'après une liste : une ville où aucun véhicule ne passe disparaît de la carte.
 Sources et licences : voir NOTICE.md.
@@ -50,6 +51,21 @@ def anneaux(g, tol, mini, cadre=None):
     return [s for _, s in sorted(out, key=lambda x: -x[0])]
 
 
+def terre(source="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"):
+    """Le reste de la Terre, pour la mappemonde : à grands traits, plus finement là où l'application marche. L'Europe a déjà ses contours."""
+    europe = {r[0] for r in table(os.path.join(ASSETS, "monde", "pays.tsv"))}; cadre = (-25.5, 27.0, 45, 72); L = collections.defaultdict(list); C = {"CYN": "CY", "SOL": "SO"}
+    for f in json.loads(lire(source, attente=240))["features"]:
+        p = f["properties"]; c = p["ISO_A2_EH"]; c = C.get(p["ADM0_A3"], c) if c == "-99" else c
+        if c == "-99": continue
+        fin = c in AILLEURS
+        for poly in (f["geometry"]["coordinates"] if f["geometry"]["type"] == "MultiPolygon" else [f["geometry"]["coordinates"]]):
+            r = [(p[1], p[0]) for p in poly[0]]
+            if c in europe and any(cadre[0] < lo < cadre[2] and cadre[1] < la < cadre[3] for la, lo in r): continue
+            q = simplifier(r, 3500 if fin else 11000, ferme=True)
+            if len(q) > 3 and aire(r) > (120 if fin or c in europe else 700): L[c].append((aire(r), q))
+    ecrire(os.path.join(ASSETS, "monde", "terre.tsv"), "Le reste de la Terre : code, contours (polylignes, deux décimales). Natural Earth, domaine public.", [[c] + [encoder(q, 100) for _, q in sorted(l, key=lambda x: -x[0])] for c, l in sorted(L.items())], False)
+
+
 def communes():
     """Toutes les communes de France : la recherche les connaît sans réseau, et sait où chercher « Lidl Tarbes »."""
     com = json.loads(lire("https://geo.api.gouv.fr/communes?fields=nom,code,mairie,centre,population,codeRegion,codeEpci,codeDepartement&format=json", attente=240))
@@ -89,7 +105,7 @@ def fond():
     for f in json.loads(lire("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places.geojson", attente=240))["features"]: lieux[str(f["properties"].get("GEONAMESID"))] = f["properties"]
     z = zipfile.ZipFile(io.BytesIO(lire("https://download.geonames.org/export/dump/cities15000.zip", attente=240))); T = [l.split("\t") for l in z.read("cities15000.txt").decode().splitlines()]
     for c, n in list(PAYS.items()) + [(c, None) for c in AILLEURS]:
-        l = sorted((t for t in T if t[8] == c and t[7] not in ("PPLX", "PPLQ", "PPLH")), key=lambda t: -int(t[14] or 0)); l = l[:n] if n else [t for t in l if t[1] in AILLEURS[c]]
+        l = sorted((t for t in T if t[8] == c and t[7] not in ("PPLX", "PPLQ", "PPLH")), key=lambda t: -int(t[14] or 0)); l = l[:n] if n else [next(t for t in l if t[1] == v) for v in AILLEURS[c]]  # la plus grande : il y a trente Washington
         for t in l:
             q = lieux.get(t[0]) or {}; noms = [q.get("NAME_" + g) or t[1] for g in LANGUES]; V.append([c, "", noms[0] if len(set(noms)) == 1 else "|".join(noms), f"{float(t[4]):.4f}", f"{float(t[5]):.4f}", int(t[14] or 0) // 1000])
     ecrire(os.path.join(ICI, "villes.tsv"), "Villes interrogées chaque semaine : pays, région, nom (ou noms en sept langues), latitude, longitude, milliers d'habitants. geo.api.gouv.fr, GeoNames (CC BY 4.0), Natural Earth.", V, False)
@@ -625,7 +641,8 @@ def villes(titres, vivant):
 
 if __name__ == "__main__":
     QUAND = os.environ.get("QUAND") or prochain()
-    if "--fond" in sys.argv: fond(); sys.exit()
+    if "--fond" in sys.argv: fond(); terre(); sys.exit()
+    if "--terre" in sys.argv: terre(); sys.exit()
     if "--communes" in sys.argv: communes(); sys.exit()
     # VU : garder l'observation dans un fichier, pour refaire la suite sans tout redemander.
     vu = os.environ.get("VU"); vus = json.load(open(vu)) if vu and os.path.exists(vu) else observer([v for v in a_voir() if v[0] == "FR"])

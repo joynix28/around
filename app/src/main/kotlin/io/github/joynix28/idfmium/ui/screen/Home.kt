@@ -55,7 +55,7 @@ class HomePage : Page(), HomeActions {
         Seen(mine.trips.map { it.id to it.wishes }, Phone.turn) { while (true) { attempt { trips() }; delay(60_000) } }
         Seen(mine.watches.size) { while (true) { attempt { stops() }; delay(30_000) } }
         Seen(mine.lines) { if (mine.lines.isNotEmpty()) while (true) { attempt { Graph.repo.traffic(only = mine.lines.mapNotNull { Book[it] }) }.onSuccess { t -> val n = System.currentTimeMillis(); alerts = mine.lines.mapNotNull { id -> Book[id]?.let { l -> state(t, id, n)?.takeIf { it.level <= Level.DISTURBED }?.let { l to it } } } }; delay(120_000) } }
-        LaunchedEffect(Unit) { update = Updates.check() }
+        LaunchedEffect(Unit) { update = io.github.joynix28.idfmium.system.Updates.check()?.version }
         // Mode simple : ses trajets, ses arrêts, et les deux arrêts les plus proches. Rien d'autre.
         Vehicles(prefs.mapVehicles && !prefs.simple)
         val s = HomeState(mine, trips, watches, if (prefs.simple) around.take(2) else around, aroundNow, going?.journey, going?.cue, from != null, prefs.ai && !prefs.simple, !Graph.repo.prim.ready && from.let { it == null || Geo.inIdf(it) }, update.takeIf { !prefs.simple }, alerts)
@@ -93,7 +93,7 @@ class HomePage : Page(), HomeActions {
     override fun locate() = Phone.locate { ok -> if (ok) scope.launch { val f = Graph.where.now(); if (f != null) { chart.me = f; near(f.pt); chart.go(f.pt, 15.6) } else Nav.tell(tr("Position introuvable pour l'instant.", "Location not found yet."), bad = true) } }
     override fun resume() = Nav.open(LivePage())
     override fun keys() = Nav.open(KeysPage())
-    override fun update() { Links.web(Graph.app, Http.HOME + "/releases/latest") }
+    override fun update() = Nav.open(UpdatePage())
     override fun line(l: Line) = Nav.open(LinePage(l))
     override fun plans() = Nav.open(AlarmsPage())
     override fun lines() { val p = from ?: chart.seen?.centre ?: return; Nav.open(HerePage(Place(tr("Les lignes d'ici", "Lines around here"), "", p.lat, p.lon, Kind.HERE))) }
@@ -109,14 +109,6 @@ fun MapButtons(modifier: Modifier = Modifier, layers: Boolean = true, onLocate: 
     GlassButton(if (Nav.chart.free || !Graph.where.allowed) Ic.Locate else Ic.LocateFill, tr("Me retrouver", "Find me"), onClick = onLocate)
     if (layers) GlassButton(Ic.Layers, tr("Choisir la carte", "Choose the map")) { Nav.sheet = { MapSheet() } }
     if (turned) GlassButton(Ic.Compass, tr("Remettre le nord en haut", "Put north up"), turn = -Nav.chart.bearing) { Nav.chart.seen?.let { Nav.chart.free = false; Nav.chart.aim = io.github.joynix28.idfmium.ui.map.Aim(listOf(it.centre), it.zoom) } }
-}
-
-/** Une nouvelle version sur GitHub ? Demandé une fois par jour au plus. */
-object Updates {
-    suspend fun check(force: Boolean = false): String? { val s = Graph.store; val now = System.currentTimeMillis(); val known = s.widgetData(-1)
-        if (force || now - s.long("maj") > 86_400_000) attempt { parse(Http.get("https://api.github.com/repos/joynix28/around/releases/latest", timeout = 8_000)).str("tag_name") }.onSuccess { v -> s.long("maj", now); s.widgetData(-1, v?.removePrefix("v")) }
-        return (s.widgetData(-1) ?: known)?.takeIf { newer(it, BuildConfig.VERSION_NAME.substringBefore('-')) } }
-    fun newer(a: String, b: String): Boolean { val x = a.split('.').map { it.toIntOrNull() ?: 0 }; val y = b.split('.').map { it.toIntOrNull() ?: 0 }; for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }; if (d != 0) return d > 0 }; return false }
 }
 
 // --- Horaires

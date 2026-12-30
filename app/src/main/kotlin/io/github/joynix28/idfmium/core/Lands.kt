@@ -15,8 +15,10 @@ object Lands {
     class Region(val code: String, val name: String, shape: () -> Outline) { val shape by lazy(shape) }
     @Volatile var read: (String) -> Sequence<String> = { emptySequence() }
     private fun rows(n: String) = read(n).filter { it.isNotEmpty() && it[0] != '#' }.map { it.split('\t') }.toList()
-    private fun shape(l: List<String>) = Outline(l.map { Geo.decode(it, 3) })
+    private fun shape(l: List<String>, fine: Int = 3) = Outline(l.map { Geo.decode(it, fine) })
     val shapes: Map<String, Outline> by lazy { rows("pays.tsv").filter { it.size > 1 }.associate { it[0] to shape(it.drop(1)) } }
+    /** Le reste de la Terre, à grands traits, pour la mappemonde. L'outre-mer et les îles lointaines des pays d'Europe y sont aussi. */
+    val far: Map<String, Outline> by lazy { rows("terre.tsv").filter { it.size > 1 }.associate { it[0] to shape(it.drop(1), 2) } }
     val regions: List<Region> by lazy { rows("regions.tsv").filter { it.size > 2 }.map { r -> Region(r[0], r[1]) { shape(r.drop(2)) } } }
 
     /** Le nom du pays dans la langue de l'application. */
