@@ -1,5 +1,11 @@
 # Versions
 
+## 1.6.9
+
+- Sur vos lignes suivies, une grève ou une fermeture prévue demain s'annonce la veille, avec son jour et son heure.
+- Les images que le téléphone montre au moment de choisir un widget sont refaites, à l'image de ceux d'aujourd'hui.
+- Dedans : à chaque envoi, tous les essais passent aussi comme si l'on était deux jours plus tard, puis quarante-cinq. Ce que le Nouvel An ou une fin d'horaires ferait casser se voit avant d'arriver.
+
 ## 1.6.8
 
 - **Un bus déjà passé ne revient plus.** À Cascais, l'autorité des transports calcule aussi le temps qu'il faudrait pour revenir aux arrêts déjà passés, et l'application les annonçait comme à venir. Le bus est maintenant là où il est, et ce qui est derrière lui est derrière.

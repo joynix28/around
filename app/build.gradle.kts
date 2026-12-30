@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.joynix28.idfmium"
         minSdk = 26
         targetSdk = 36
-        versionCode = 269
-        versionName = "1.6.8"
+        versionCode = 270
+        versionName = "1.6.9"
         ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }
     }
 
@@ -71,3 +71,6 @@ dependencies {
 
 // Les essais lisent les vraies tables : quand l'une change, ils se refont, au lieu de rendre leur dernier résultat.
 tasks.withType<Test>().configureEach { inputs.dir("src/main/assets").withPropertyName("tables"); inputs.dir("../donnees/carnets").withPropertyName("carnets"); inputs.dir("src/test/reponses").withPropertyName("reponses") }
+
+// FUTUR=+45d : les mêmes essais, comme s'ils passaient dans quarante-cinq jours. Une date écrite en dur se trahit avant d'arriver.
+System.getenv("FUTUR")?.let { jour -> tasks.withType<Test>().configureEach { outputs.upToDateWhen { false }; environment("LD_PRELOAD", System.getenv("FAKETIME_LIB") ?: "/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1"); environment("FAKETIME", jour); environment("FAKETIME_DONT_FAKE_MONOTONIC", "1"); environment("DONT_FAKE_MONOTONIC", "1") } }

@@ -5,6 +5,7 @@ name: Compilation
 #   apk       l'application, compilée et sans aucune clé d'accès
 #   publier   sur « main », quand versionName change dans app/build.gradle.kts
 #   essais    les calculs : guidage, horaires, classement des trajets, conseils, chaque fiche du dépôt
+#   avenir    les mêmes calculs, comme si l'on était après-demain, puis dans quarante-cinq jours : ce qu'une date ferait casser se voit avant elle
 #   qualite   pas de code recopié, pas de phrase sans traduction, des tables et des outils en bon état
 #   ecrans    chaque écran dessiné sans téléphone, de jour, de nuit et en grand texte ; ceux qui ont changé sont montrés, avant et après
 #   ouverture l'APK installée et ouverte sur cinq versions d'Android
@@ -63,6 +64,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: essais, path: app/build/reports/tests/, if-no-files-found: ignore }
+
+  avenir:
+    needs: tri
+    if: needs.tri.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get install -y -qq libfaketime && chmod +x gradlew
+      - run: for jour in +2d +45d; do echo "== $jour"; FUTUR=$jour ./gradlew :app:testDebugUnitTest || exit 1; done
 
   # Des trajets écrits d'avance, toujours les mêmes : si une image bouge, c'est que le code l'a fait bouger, voulu ou non.
   ecrans:

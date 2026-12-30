@@ -50,6 +50,8 @@ fun TableView(s: TableState, now: Long, a: TableActions, pad: PaddingValues = Pa
         LineTitle(s.line, s.stop.name, listOf(s.stop.detail, s.line.network).filter { it.isNotEmpty() }.distinct().joinToString(" · "), Modifier.padding(horizontal = 20.dp), 46.dp, Ui.t.title, 2, 1)
         if (s.ways.isNotEmpty()) Sliding(PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp)) { s.ways.forEachIndexed { i, w -> Chip("→ $w", on = i == s.way) { a.way(i) } } }
         Sliding(PaddingValues(horizontal = 16.dp, vertical = 12.dp)) { val today = Times.day(now, clock); for (d in 0..30) Chip(Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli(), now, clock)), on = d == s.day) { a.day(d) } }
+        // Au-dessus de la liste, et non dedans : elle défile d'elle-même jusqu'à l'heure qu'il est.
+        s.doubt?.let { x -> Notice(x.level, x.title, x.text, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), 7) }
     }
     // L'heure qu'il est arrive d'elle-même sous les yeux.
     LaunchedEffect(t) { if (t != null && s.day == 0) { val i = t.hours.indexOfFirst { it.index >= hourNow }; if (i > 1) list.animateScrollToItem(i) } }
@@ -58,7 +60,6 @@ fun TableView(s: TableState, now: Long, a: TableActions, pad: PaddingValues = Pa
             t == null -> pending(s.error, Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), 5, 72.dp, a::retry)
             t.rows.isEmpty() -> item { Empty(Ic.Calendar, tr("Rien ce jour-là", "Nothing that day"), if (s.until != null) tr("Ce réseau a publié ses horaires jusqu'au ${s.until}. La suite n'est pas encore connue.", "This network has published its times until ${s.until}. What follows is not known yet.") else tr("Aucun passage de cette ligne n'est publié pour ce jour. Elle ne roule peut-être pas, ou le réseau n'a pas encore publié ses horaires.", "No departure of this line is published for this day. It may not run, or the network has not published its times yet.")) }
             else -> {
-                s.doubt?.let { x -> item("doute") { Notice(x.level, x.title, x.text, lines = 8) } }
                 item("bilan") { Rhythm(s.line, t, if (s.day == 0) hourNow else -1, clock) }
                 t.hours.forEach { h -> item("h${h.index}") { HourRow(h, t, s.line, if (s.day == 0) now else 0L, s.day == 0 && h.index == hourNow, a) } }
                 if (t.marks.isNotEmpty()) item("notes") { Card { Column(Modifier.padding(16.dp), Arrangement.spacedBy(7.dp)) { t.marks.forEach { (to, k) -> Row(Modifier, Arrangement.spacedBy(10.dp)) { Txt("$k", Modifier.width(16.dp), Ui.t.strong.copy(fontWeight = FontWeight.Bold), c.accent); Txt(tr("vers ", "to ") + to, Modifier.weight(1f), Ui.t.label) } } } } }

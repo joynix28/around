@@ -14,10 +14,16 @@ def adb(*a, binary=False, timeout=90):
     return r.stdout if binary else r.stdout.decode(errors="ignore")
 def sh(c, **k): return adb("shell", c, **k)
 def alive(): return bool(sh("pidof " + PKG).strip())
+def systeme(): return sh("pidof system_server").strip()
+coeur = systeme()
+def arret(ou):
+    """Pourquoi l'application n'est plus là. Sur une machine trop chargée, c'est parfois Android lui-même qui s'arrête et emporte tout : elle n'y est pour rien."""
+    global coeur
+    c = systeme(); suite = c == coeur; coeur = c or coeur; problems.append(f"application arrêtée à « {ou} »" if suite else f"le téléphone simulé a redémarré à « {ou} », et l'application avec lui")
 def shot(name):
     global n
     n += 1; path = f"{OUT}/{n:02d}-{name}.png"; open(path, "wb").write(adb("exec-out", "screencap", "-p", binary=True)); print("·", os.path.basename(path), flush=True)
-    if not alive(): problems.append(f"application arrêtée à « {name} »"); launch()
+    if not alive(): arret(name); launch()
 def tree():
     for _ in range(3):
         sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml"); x = adb("exec-out", "cat", "/sdcard/ui.xml")

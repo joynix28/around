@@ -274,7 +274,7 @@ object Open {
 
     /** Toutes les lignes qui desservent un endroit, de tous les réseaux, qu'il en passe une maintenant ou non. */
     suspend fun lines(p: Pt, meters: Int): List<Line> = both({ Local.lines(p, meters) }) { parse(Http.get("$API/stop?" + Http.q("center" to around(p), "radius" to meters, "exactRadius" to true, "language" to Lang.code), ttl = 21_600_000, timeout = 15_000)).all("routes") }.filterNot(::copy).map { e -> line(e).let { l -> if (l.route.isEmpty()) l.copy(route = Words.title(e.str("routeLongName").orEmpty()).takeIf { it != l.name }.orEmpty()) else l } }
-        .distinctBy { if (it.mode.heavy) listOf(it.name, it.mode) else listOf(it.name, it.network, it.mode) }
+        .distinctBy { val n = Words.plain(it.name); if (it.mode.heavy) listOf(n, it.mode) else listOf(n, it.network, it.mode) }
 
     /** Tout ce qui passe autour d'un point, arrêt par arrêt, en une seule demande. La nuit, ce sont les premiers du matin. */
     suspend fun around(p: Pt, meters: Int, limit: Int = 12): List<Near> = coroutineScope { val back = back(p); if (back != null) launch { Direct.warm(p) }
