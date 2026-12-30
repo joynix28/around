@@ -199,6 +199,14 @@ No account, no ads, no tracking, no Around server. Your places, trips and settin
 - Trips computed offline, at least within your town.
 - The same app on iPhone and on computers. Every screen can already be drawn outside Android: that is how the pictures on this page were made.
 
+## Made with the help of an AI
+
+I used [Claude](https://claude.com), Anthropic's AI, to build Around, and I make no secret of it. It wrote the code with me; the ideas, the choices and the standards are mine.
+
+I have checked what is published here, and I stand by it. For each version, automated tests check the maths, robots open the app on five versions of Android and go through its screens, and a version that crashes is withdrawn. If something is still wrong, [tell me](https://github.com/joynix28/around/issues): I will fix it.
+
+As for those who cry "AI slop", screw them.
+
 ## Build
 
 You need JDK 21 and the Android SDK.
