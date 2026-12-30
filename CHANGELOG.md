@@ -1,5 +1,11 @@
 # Versions
 
+## 1.5.8
+
+- **Pourquoi mon train est-il en retard ?** L'application le dit, avec les mots de la SNCF : panne de signalisation, matériel qui arrive en retard, contrôle à la frontière… Pour chaque train de France, sans clé, et dans votre langue quand la SNCF l'a traduit.
+- **Où monter, dit par la SNCF** : à l'avant quand le quai de votre gare est trop court, dans la bonne moitié quand le train se coupe en deux, et jamais à l'arrière quand il est fermé.
+- Le train à prendre à la place d'un train supprimé, quand la SNCF en propose un.
+
 ## 1.5.7
 
 - L'application s'écrit maintenant **IDFMium**, en deux couleurs. À l'ouverture, un véhicule traverse l'écran et découvre son nom : un métro, un RER, un bus, un tram, un TGV ou un train, à la couleur d'une vraie ligne. Un doigt posé la passe ; avec « moins d'animations », elle ne se joue pas.

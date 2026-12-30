@@ -56,7 +56,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val free = async { attempt { Open.plan(from, to, w) } }
         val official = async { attempt { if (local) nav.plan(from, to, w) else emptyList() } }
         val a = official.await(); val main = a.getOrNull().orEmpty(); val now = System.currentTimeMillis(); val close = (w.at ?: now) - now < 5_400_000
-        suspend fun ready(l: List<Journey>) = l.map { enrich(it, to, w) }.let { if (close) rails(refresh(it, now), now) else it }
+        suspend fun ready(l: List<Journey>) = l.map { enrich(it, to, w) }.let { if (close) tell(rails(refresh(it, now), now)) else it }
         // L'officiel s'affiche dès qu'il est là ; le service ouvert le complète ensuite.
         val first = if (main.isEmpty()) emptyList() else ready(main).also { if (!free.isCompleted) early(Found(Rank.options(it, w, now), now, listOf(Source.PRIM))) }
         val b = if (main.isEmpty()) free.await() else withTimeoutOrNull(6_000) { free.await() } ?: Result.success(emptyList<Journey>()).also { free.cancel() }
@@ -115,13 +115,16 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         l.map { j -> adjust(j, now) { x -> val r = rows[uic(x)].orEmpty(); (r.firstOrNull { it.number.isNotEmpty() && it.number == x.mission } ?: r.firstOrNull { abs(it.plan - x.planStart) < 45_000 && Words.alike(it.toward, x.toward) > 0.6 })?.let { Departure(x.line!!, x.toward, it.time, it.plan, true, it.cancelled, it.platform, x.mission.ifEmpty { it.number }) } } }
     }
 
+    /** Ce que la SNCF écrit sur les trains de ces trajets. */
+    private suspend fun tell(l: List<Journey>): List<Journey> { if (l.none { j -> j.legs.any(Sncf::mine) }) return l; val n = Sncf.load(); return if (n.isEmpty()) l else l.map { j -> j.copy(legs = j.legs.map { Sncf.tell(it, n) }) } }
+
     /** Ce trajet-là, aux heures de maintenant, chez le service qui l'a trouvé. */
     suspend fun renew(j: Journey): Journey {
         val now = System.currentTimeMillis(); if (j.source != Source.OPEN || j.ref == null) return refresh(listOf(j), now).first()
         val tail = j.legs.drop(j.kept); val head = j.legs.take(j.kept).map { if (it.ride) aboard(it) else it }
-        val n = attempt { Open.renew(j.copy(legs = tail)) }.getOrNull()?.takeIf { x -> x.legs.size == tail.size && x.legs.zip(tail).all { (a, b) -> a.ride == b.ride && a.line?.id == b.line?.id } } ?: return rails(refresh(listOf(j.copy(legs = head + tail)), now), now).first()
+        val n = attempt { Open.renew(j.copy(legs = tail)) }.getOrNull()?.takeIf { x -> x.legs.size == tail.size && x.legs.zip(tail).all { (a, b) -> a.ride == b.ride && a.line?.id == b.line?.id } } ?: return tell(rails(refresh(listOf(j.copy(legs = head + tail)), now), now)).first()
         val m = j.copy(made = now, legs = head + tail.zip(n.legs) { a, b -> if (!a.ride) a.copy(start = b.start, end = b.end, planStart = b.planStart, planEnd = b.planEnd) else b.copy(path = a.path, board = a.board, exit = a.exit, toward = a.toward, mission = a.mission.ifEmpty { b.mission }, from = b.from.copy(platform = b.from.platform ?: a.from.platform), to = b.to.copy(platform = b.to.platform ?: a.to.platform)) })
-        return rails(refresh(listOf(settle(m)), now), now).first()
+        return tell(rails(refresh(listOf(settle(m)), now), now)).first()
     }
 
     /** Les marches se recalent sur les véhicules qui les entourent. */

@@ -12,7 +12,7 @@ val curl: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = 
     val p = ProcessBuilder("curl", "-s", "-L", "--proto-redir", "=https", "-m", "40", "--compressed", "-w", "\n%{http_code}", "-K", "-").redirectErrorStream(false).start()
     fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
     p.outputStream.bufferedWriter().use { w -> w.write("url = \"${esc(url)}\"\n"); headers.forEach { (k, v) -> w.write("header = \"${esc("$k: $v")}\"\n") }; if (headers.keys.none { it == "User-Agent" }) w.write("user-agent = \"IDFMium/essais (+https://github.com/joynix28/idfmium)\"\n"); if (body != null) { if ("Content-Type" !in headers) w.write("header = \"Content-Type: application/json\"\n"); w.write("data-binary = \"${esc(body)}\"\n") } }
-    val raw = p.inputStream.readBytes(); val out = String(raw, if (Direct.table().any { url.startsWith(it.url.substringBefore("{")) && !it.kind.single }) Charsets.ISO_8859_1 else Charsets.UTF_8); p.waitFor(); val i = out.lastIndexOf('\n'); (out.substring(i + 1).trim().toIntOrNull() ?: 0) to out.substring(0, i.coerceAtLeast(0))
+    val raw = p.inputStream.readBytes(); val out = String(raw, if ("situation-exchange" in url || Direct.table().any { url.startsWith(it.url.substringBefore("{")) && !it.kind.single }) Charsets.ISO_8859_1 else Charsets.UTF_8); p.waitFor(); val i = out.lastIndexOf('\n'); (out.substring(i + 1).trim().toIntOrNull() ?: 0) to out.substring(0, i.coerceAtLeast(0))
 }
 
 /** Interroge les vrais services avec les clés de PRIVE (un fichier cles.json hors du dépôt), et montre ce qui revient. */
@@ -77,6 +77,8 @@ fun main(a: Array<String>) = runBlocking {
         return@runBlocking
     }
     // Ce qui passe dans une ville, en direct ou non, et la course de quelques véhicules : ville <lat> <lon> <nom> …
+    // Ce que la SNCF écrit sur ses trains, tel que l'application le montre. « sncf en » : dans une autre langue.
+    if ("sncf" in a) { val lang = a.getOrNull(a.indexOf("sncf") + 1) ?: "fr"; val l = io.github.joynix28.idfmium.net.Sncf.read(io.github.joynix28.idfmium.net.Http.bytes("https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-situation-exchange", timeout = 30_000), lang); println("${l.size} messages, ${l.flatMap { it.trains }.distinct().size} trains"); l.distinctBy { it.title }.forEach { n -> println("• ${io.github.joynix28.idfmium.net.Sncf.alert(n).level} [${n.trains.take(2).joinToString(" ")}] ${n.title}" + if (n.text != n.title) "\n      ${n.text.take(170)}" else "") }; return@runBlocking }
     if ("ville" in a) { for (x in a.drop(a.indexOf("ville") + 1).filter { it != "tout" }.chunked(3)) { val p = Place(x[2], "", x[0].toDouble(), x[1].toDouble(), Kind.ADDRESS); val t = System.currentTimeMillis(); val l = attempt { Open.departures(p, 400) }.onFailure { println("ERREUR $it") }.getOrDefault(emptyList()); println("== ${x[2]} : ${l.count { it.live }}/${l.size} en direct, en ${System.currentTimeMillis() - t} ms")
             if ("tout" in a) l.filter { it.line.mode != Mode.TRAIN }.take(80).forEach { println("       ${it.line.name} ${it.toward.take(20)} ${it.hm} ${it.plan?.let { x -> Times.hm(x, it.clock) }} ${it.live} ${it.trip?.takeLast(12)} ${it.quay?.takeLast(8)}") }
             for ((f, g) in l.groupBy { it.line.id.substringBefore('_') }) println("     $f ${g.count { it.live }}/${g.size}"); println("   " + l.filter { it.live }.take(8).joinToString(" | ") { "${it.line.name} ${it.toward.take(14)} ${it.hm} ${if (it.late > 0) "+" else ""}${it.late}" })
