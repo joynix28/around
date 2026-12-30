@@ -127,7 +127,8 @@ def ecrire(chemin, nom, g, numeros=False, garde=None):
             for k in range(i + 1, j): temps[k] = temps[i] + (temps[j] - temps[i]) * (k - i) // (j - i)
             i = j
         if any(b < a for a, b in zip(temps, temps[1:])): continue
-        c = T[t]; tete = propre(c.get("trip_headsign")) or propre(S[h[-1][1]].get("stop_name")); marques = "".join("d" if x[5] == "1" and k else "m" if x[4] == "1" and k < n - 1 else "r" if x[4] in "23" and k < n - 1 else "." for k, x in enumerate(h)); marques = "" if set(marques) == {"."} else marques
+        # Une étoile renvoie à une note que personne ne voit ici ; « Départ - Arrivée » ne dit rien de plus que l'arrivée.
+        c = T[t]; de, vers = (propre(S[h[i][1]].get("stop_name")) for i in (0, -1)); tete = propre(c.get("trip_headsign")).rstrip("* ") or vers; tete = vers if simple(tete) == simple(f"{de} - {vers}") else tete; marques = "".join("d" if x[5] == "1" and k else "m" if x[4] == "1" and k < n - 1 else "r" if x[4] in "23" and k < n - 1 else "." for k, x in enumerate(h)); marques = "" if set(marques) == {"."} else marques
         m = (c["route_id"], c.get("direction_id") or "0", tete, tuple(x[1] for x in h), marques); im = motifs.setdefault(m, len(motifs)); d = (im, tuple(b - a for a, b in zip(temps, temps[1:]))); iden = durees.setdefault(d, len(durees))
         if c.get("shape_id") in formes: tracés[im][c["shape_id"]] += 1
         if t in F: departs = [x for a, b, e in F[t] if e > 0 for x in range(a, b, e)]
@@ -165,9 +166,12 @@ def porto():
     return next((r for r in R if "mais recente" in r["name"].lower()), max(R, key=lambda r: r.get("created", "")))["url"]
 
 
-def dados(id):
-    """Un jeu du portail portugais dados.gov.pt : sa ressource la plus récente."""
-    R = [r for r in json.loads(lire(f"https://dados.gov.pt/api/1/datasets/{id}/"))["resources"] if r["format"].lower() in ("zip", "gtfs")]; return max(R, key=lambda r: r.get("last_modified") or "")["url"]
+def leiria(fichier):
+    """La région de Leiria dépose ses fiches dans un dossier ouvert, celui que donne le point d'accès national portugais."""
+    def f():
+        page = lire("https://drive.google.com/embeddedfolderview?id=1QH90GAg1X49uo4x3PLuG1_Bkd6xKHyjP").decode("utf-8", "replace")
+        return "https://drive.usercontent.google.com/download?export=download&id=" + dict((n, i) for i, n in re.findall(r'/file/d/([\w-]+)/.{0,900}?flip-entry-title">([^<]+)<', page, re.S))[fichier]
+    return f
 
 
 def go(nom):
@@ -178,15 +182,39 @@ def go(nom):
     return f
 
 
+def minho(id, mot=""):
+    """Un réseau du Minho Access Point, le portail ouvert du nord du Portugal. Il ajoute un fichier par année : le plus
+    récent qui vaut aujourd'hui, sinon le plus récent."""
+    def f():
+        R = json.loads(lire("https://minhoaccesspoint.eu/api/3/action/package_show?id=" + id))["result"]["resources"]; dernier = None; jour = datetime.date.today()
+        for r in sorted((r for r in R if "gtfs" in r["name"].lower() and r["name"].endswith(mot) and r["url"].endswith(".zip")), key=lambda r: r["created"], reverse=True):
+            b = lire(r["url"], 300); dernier = dernier or b
+            if any(jour in d for d in dates_de(Gtfs(b)).values()): return b
+        return dernier
+    return f
+
+
 GO, CC0, CCBY = "GO Hub, TML", "CC0", "CC BY 4.0"
-# Les bus de Porto disent où ils sont, sur la plateforme ouverte de la ville.
-VIVANTS = {"porto-stcp": "https://broker.fiware.urbanplatform.portodigital.pt/v2/entities?q=vehicleType==bus&limit=1000&options=keyValues&attrs=location,annotations,observationDateTime"}
+SMTUC = "https://gtfs-api.smtuc.pt/api/"
+# Les bus de Porto disent où ils sont, sur la plateforme ouverte de la ville ; ceux de Coimbra, en GTFS-RT, au service public de leur réseau.
+VIVANTS = {"porto-stcp": "https://broker.fiware.urbanplatform.portodigital.pt/v2/entities?q=vehicleType==bus&limit=1000&options=keyValues&attrs=location,annotations,observationDateTime", "coimbra-smtuc": SMTUC + "vehicle-positions"}
 # nom du fichier : (réseau, pays, adresse, crédit, garder les numéros de course)
 AILLEURS = {
     "porto-stcp": ("STCP", "PT", porto, f"Câmara Municipal do Porto, {CC0}", True),
-    "coimbra-smtuc": ("SMTUC", "PT", lambda: dados("68de9dbccb03cc5f6e514095"), "SMTUC, dados.gov.pt", False),
+    "coimbra-smtuc": ("SMTUC", "PT", lambda: SMTUC + "static/", "SMTUC, gtfs.smtuc.pt", True),
     "coimbra-sit": ("SIT Região de Coimbra", "PT", go("SIT Metropolitano da Região de Coimbra"), f"{GO}, {CCBY}", False),
     "aveiro-busway": ("Busway CIRA", "PT", go("CIRA Busway"), f"{GO}, {CCBY}", False),
+    "minho-ave": ("Ave Mobilidade", "PT", minho("d4d6e951-1fb5-45f7-a36f-5484cc79a95d"), f"Minho Access Point, {CCBY}", False),
+    "minho-guimabus": ("Guimabus", "PT", minho("ee6d46e4-9f19-4f4a-ab93-1a3cd69df349"), f"Minho Access Point, {CCBY}", False),
+    "minho-barcelos": ("TUBA Barcelos", "PT", minho("1842a15c-1aec-4f65-8e29-e57c8b4cbd74"), f"Minho Access Point, {CCBY}", False),
+    "minho-famalicao": ("MobiAve", "PT", minho("fe6015e4-86c7-437a-8d31-10759fe21a1d"), f"Minho Access Point, {CCBY}", False),
+    "minho-cavado-l1": ("Mov Cávado", "PT", minho("332cc43a-5567-4521-88aa-6a0fc8d11eaa", "L1"), f"Minho Access Point, {CCBY}", False),
+    "minho-cavado-l2": ("Mov Cávado", "PT", minho("332cc43a-5567-4521-88aa-6a0fc8d11eaa", "L2"), f"Minho Access Point, {CCBY}", False),
+    "leiria-mobilis": ("Mobilis", "PT", leiria("mobilis.zip"), f"CIM Região de Leiria, {CCBY}", False),
+    "leiria-region": ("Rodoviária do Lis", "PT", leiria("cimrl.zip"), f"CIM Região de Leiria, {CCBY}", False),
+    "leiria-pombus": ("POMBUS", "PT", leiria("pombus.zip"), f"CIM Região de Leiria, {CCBY}", False),
+    "leiria-tumg": ("TUMG", "PT", leiria("tumg.zip"), f"CIM Região de Leiria, {CCBY}", False),
+    "tras-os-montes": ("CIM Terras de Trás-os-Montes", "PT", lambda: "https://transporte-regular.cim-ttm.pt/MobilityHub.Api/api/Gtfs", "CIM Terras de Trás-os-Montes, CC BY-SA 4.0", False),
     "tamega-transdev": ("Linhas do Tâmega e Sousa", "PT", go("Transdev"), f"{GO}, {CCBY}", False),
     "tamega-expressdiagram": ("Linhas do Tâmega e Sousa", "PT", go("Expressdiagram"), f"{GO}, {CCBY}", False),
     "tamega-etapas": ("Linhas do Tâmega e Sousa", "PT", go("Etapas Remotas"), f"{GO}, {CCBY}", False),

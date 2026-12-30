@@ -57,13 +57,18 @@ class LocalTest {
     // --- Une ville qui dit où sont ses bus : la ligne 1, une rue droite de trois kilomètres, dix minutes de bout en bout.
 
     private val now = System.currentTimeMillis() / 1000
+    /** La place d'un bus en GTFS-RT, comme à Coimbra. */
+    private fun place(id: String, q: Pt): String { fun v(x: Long): ByteArray { var r = x; val o = ByteArrayOutputStream(); while (r >= 0x80) { o.write((r and 0x7F).toInt() or 0x80); r = r ushr 7 }; o.write(r.toInt()); return o.toByteArray() }
+        fun b(f: Int, x: ByteArray) = v((f shl 3 or 2).toLong()) + v(x.size.toLong()) + x
+        fun f(n: Int, x: Double) = v((n shl 3 or 5).toLong()) + java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putFloat(x.toFloat()).array()
+        return String(b(1, b(1, "2.0".toByteArray())) + b(2, b(1, "1".toByteArray()) + b(4, b(1, b(1, id.toByteArray())) + b(2, f(1, q.lat) + f(2, q.lon) + f(3, 90.0)) + v(40) + v(now))), Charsets.ISO_8859_1) }
     /** @param id le numéro que porte le bus. @param along où il se trouve, en mètres. */
-    private fun city(id: String, along: Double) { val day = java.time.Instant.ofEpochSecond(now - 1_200).atZone(zone).toLocalDate(); val base = day.atTime(12, 0).atZone(zone).toEpochSecond() - 43_200; val line = StringBuilder(); var pa = 0L; var po = 0L
+    private fun city(id: String, along: Double, rt: Boolean = false) { val day = java.time.Instant.ofEpochSecond(now - 1_200).atZone(zone).toLocalDate(); val base = day.atTime(12, 0).atZone(zone).toEpochSecond() - 43_200; val line = StringBuilder(); var pa = 0L; var po = 0L
         fun put(v: Long) { var x = if (v < 0) (v shl 1).inv() else v shl 1; while (x >= 32) { line.append(((32L or (x and 31)) + 63).toInt().toChar()); x = x shr 5 }; line.append((x + 63).toInt().toChar()) }
         for (m in 0..30) { val q = far(m * 100.0, 0.0); val y = Math.round(q.lat * 1e5); val z = Math.round(q.lon * 1e5); put(y - pa); put(z - po); pa = y; po = z }
         val o = listOf("V\t1", "N\tVille\tEurope/Lisbon\t\t$day\t2099-01-01") + spots.take(3).map { (i, q) -> "S\t$i\tArrêt $i\t%.5f\t%.5f".format(java.util.Locale.ROOT, q.lat, q.lon) } + listOf("L\tr1\t1\tUn\t3", "P\t0\t0\tEst\t0.1.2\t...\t$line", "T\t0\t${n(300)}.${n(300)}", "C\t1", "R\t0\t0\t${n((now - 200 - base).toInt())}.${n(1_100)}\tX_0_1|350|D1|T1|N1 X_0_1|350|D1|T1|N2")
         val b = ByteArrayOutputStream().also { x -> GZIPOutputStream(x).use { it.write(o.joinToString("\n").toByteArray()) } }.toByteArray(); val e = Local.Entry("vivante${System.nanoTime()}", "Ville", "PT", far(-200.0, -500.0), far(3_200.0, 3_200.0), day, LocalDate.of(2099, 1, 1), 0, zone, "", "x", "https://ville.test/bus${System.nanoTime()}"); Local.table = { listOf(e) }; Local.load = { b }
-        val q = far(along, 8.0); Http.carrier = { u, _, _ -> if ("ville.test" in u) 200 to """[{"annotations":["stcp:route:1","stcp:nr_viagem:$id"],"heading":90,"location":{"coordinates":[${q.lon},${q.lat}]},"observationDateTime":"${java.time.Instant.ofEpochSecond(now)}"}]""" else 503 to "" } }
+        val q = far(along, 8.0); Http.carrier = { u, _, _ -> if ("ville.test" in u) 200 to if (rt) place(id, q) else """[{"annotations":["stcp:route:1","stcp:nr_viagem:$id"],"heading":90,"location":{"coordinates":[${q.lon},${q.lat}]},"observationDateTime":"${java.time.Instant.ofEpochSecond(now)}"}]""" else 503 to "" } }
     private suspend fun leaving(i: Int) = Open.departures(Place("ici", "", spots[i].second.lat, spots[i].second.lon, Kind.ADDRESS), 200)
 
     @Test fun a_bus_seen_on_the_road_gives_its_real_time() = runBlocking { city("X_0_1|350|D1|T1|N1", 500.0)
@@ -72,6 +77,8 @@ class LocalTest {
         assertEquals("il a quitté le premier arrêt : on ne l'y annonce plus", 1, leaving(0).size)
         val r = Open.run(l[0].trip!!, a)!!; assertTrue(r.live); assertEquals(1, r.next); assertEquals((now + 500).toDouble(), r.calls.last().arr!! / 1000.0, 8.0)
         val h = Open.hops(far(-100.0, -300.0), far(3_100.0, 300.0), 14.0, now * 1000).single(); assertEquals("sur la carte, il est là où il a été vu", 500.0, Geo.meters(a, h.at(now * 1000 + 1_000)!!.pt), 40.0) }
+
+    @Test fun the_same_bus_told_in_gtfs_rt() = runBlocking { city("X_0_1|350|D1|T1|N1", 500.0, rt = true); val l = leaving(1); assertEquals(2, l.size); assertTrue(l[0].live); assertEquals((now + 200).toDouble(), l[0].time / 1000.0, 8.0); assertEquals(2, l[0].late); assertFalse(l[1].live) }
 
     @Test fun a_bus_missing_from_the_sheet_replaces_the_one_that_does_not_exist() = runBlocking { city("X_0_1|355|D6|T9|N3", 500.0)
         val l = leaving(1); assertEquals(l.joinToString { it.hm + it.live }, 2, l.size); assertTrue(l[0].live); assertNull("aucune heure prévue : on n'invente pas de retard", l[0].plan); assertEquals("au rythme de la fiche, tant que rien n'est mesuré", (now + 200).toDouble(), l[0].time / 1000.0, 8.0); assertFalse(l[1].live)

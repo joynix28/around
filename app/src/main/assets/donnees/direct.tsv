@@ -10,6 +10,18 @@ arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1	CA_DU_
 arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1	CA_ROCHEFORT_OCEAN:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_ROCHEFORT_OCEAN	45.943	-0.968	2026-12-30
 astrobus-lisieux-normandie		RT	https://proxy.transport.data.gouv.fr/resource/astrobus-lisieux-gtfs-rt-trip-update	49.147	0.234	2026-12-30
 base-de-donnees-multimodale-des-reseaux-de-transport-public-normands		RT	https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update	48.680	-0.306	2026-12-30
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	49.680	5.809	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.404	4.439	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.453	3.942	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.469	4.862	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.624	5.566	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.824	3.264	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.836	4.336	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.882	4.715	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.036	3.711	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.197	3.217	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.217	4.421	2026-12-30	train
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.228	2.925	2026-12-30	train
 be-stib		STIB	https://api-management-discovery-production.azure-api.net/api/datasets/stibmivb/rt/WaitingTimes?where=pointid%20in%20({})	50.847	4.353	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	49.683	5.817	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.000	5.715	2026-12-30
@@ -89,6 +101,9 @@ offre-transport-du-reseau-txik-txak		RT	https://app.mecatran.com/utw/ws/gtfsfeed
 offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite		RT	https://bdx.mecatran.com/utw/ws/gtfsfeed/realtime/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt	44.828	-0.601	2026-12-30
 pt-Cascais-Próxima		EST	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/eta/gtfs.pb	38.700	-9.418	2026-12-30
 pt-Comboios-de-Portugal(CP)		EST	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/eta/gtfs.pb	38.744	-9.158	2026-12-30
+pt-Fergatus		VP	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/vehicles/positions/gtfs.pb	38.530	-8.885	2026-12-30
+pt-Fergatus		VP	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/vehicles/positions/gtfs.pb	38.666	-9.181	2026-12-30
+pt-Fergatus		VP	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/vehicles/positions/gtfs.pb	38.745	-9.149	2026-12-30
 pt-Flaviamobil		EST	https://go.tmlmobilidade.pt/hub/api/v1/QCY2N/eta/gtfs.pb	41.740	-7.470	2026-12-30
 pt-Madeira-SIGA		EST	https://go.tmlmobilidade.pt/hub/api/v1/CBBG5/eta/gtfs.pb	32.648	-16.908	2026-12-30
 reseau-a-citadina-porto-vecchio-horaires-theoriques-et-temps-reel		RT	https://pysae.com/api/v2/groups/porto-vecchio/gtfs-rt	41.592	9.277	2026-12-30

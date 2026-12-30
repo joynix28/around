@@ -567,45 +567,54 @@
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Carris | Lisbonne | En direct, 47 % des passages | Transitous |
-| Carris Metropolitana | Lisbonne, Cascais, Sintra, Setúbal, Almada | En direct, 43 % des passages | Transitous |
+| Carris | Lisbonne | En direct, 45 % des passages | Transitous |
+| Carris Metropolitana | Lisbonne, Cascais, Sintra, Setúbal, Almada | En direct, 42 % des passages | Transitous |
 | Transportes Urbanos de Braga | Braga | Horaires. Pas de temps réel pour l'instant |  |
-| UNIR | Porto, Matosinhos, Gaia, Aveiro | En direct, 10 % des passages | Transitous |
 | HF | Funchal | En direct pour les véhicules suivis | GO Hub |
-| Metro do Porto | Porto, Matosinhos, Gaia | Horaires. Pas de temps réel pour l'instant |  |
+| UNIR | Porto, Matosinhos, Gaia, Aveiro | En direct, 11 % des passages | Transitous |
 | CP - Comboios de Portugal | Lisbonne, Cascais, Sintra, Setúbal, Barreiro | En direct pour les véhicules suivis | GO Hub |
+| Metro do Porto | Porto, Matosinhos, Gaia | Horaires. Pas de temps réel pour l'instant |  |
 | RMTejo II | Leiria, Tomar | Horaires. Pas de temps réel pour l'instant |  |
 | Metropolitano de Lisboa, E.P.E. | Lisbonne | Horaires. Pas de temps réel pour l'instant |  |
+| Companhia de Autocarros da Madeira (CAM), S.A. | Funchal, Machico | En direct pour les véhicules suivis | GO Hub |
 | Vai e Vem - Circuito Urbano | Portimão | Horaires. Pas de temps réel pour l'instant |  |
 | Transportes Colectivos do Barreiro | Barreiro | Horaires. Pas de temps réel pour l'instant |  |
-| Cascais Próxima | Cascais | En direct pour les véhicules suivis | GO Hub |
-| Companhia de Autocarros da Madeira (CAM), S.A. | Funchal, Machico | En direct pour les véhicules suivis | GO Hub |
 | Metro Mondego | Coimbra | Horaires. Pas de temps réel pour l'instant |  |
-| A Onda - Mobilidade Urbana | Lagos | Horaires. Pas de temps réel pour l'instant |  |
-| CUBO | Olhão | Horaires. Pas de temps réel pour l'instant |  |
-| GIRO - Transportes Urbanos | Albufeira | Horaires. Pas de temps réel pour l'instant |  |
 | Flaviamobil | Chaves | En direct pour les véhicules suivis | GO Hub |
 | Próximo - Transportes Urbanos de Faro | Faro | Horaires. Pas de temps réel pour l'instant |  |
+| GIRO - Transportes Urbanos | Albufeira | Horaires. Pas de temps réel pour l'instant |  |
+| Cascais Próxima | Cascais | En direct pour les véhicules suivis | GO Hub |
+| CUBO | Olhão | Horaires. Pas de temps réel pour l'instant |  |
+| A Onda - Mobilidade Urbana | Lagos | Horaires. Pas de temps réel pour l'instant |  |
 | Sobe e Desce - Transportes Urbanos de Tavira | Tavira | Horaires. Pas de temps réel pour l'instant |  |
 | Vamus Algarve | Faro, Portimão, Lagos, Albufeira, Tavira | Horaires. Pas de temps réel pour l'instant |  |
-| SIGA Rodoeste | Funchal | En direct pour les véhicules suivis | GO Hub |
 | Metro Transportes do Sul | Almada | Horaires. Pas de temps réel pour l'instant |  |
-| Fertagus | Lisbonne, Setúbal | Horaires. Pas de temps réel pour l'instant |  |
+| SIGA Rodoeste | Funchal | En direct pour les véhicules suivis | GO Hub |
 | TTSL - Transtejo Soflusa | Lisbonne, Almada, Barreiro | Horaires. Pas de temps réel pour l'instant |  |
+| Fertagus | Lisbonne, Setúbal | En direct pour les trains suivis, d'après leur position | GO Hub |
+| Ave Mobilidade | Guimarães, Fafe, Vizela, Cabeceiras de Basto | Horaires, lus par le téléphone lui-même |  |
 | Busway CIRA | Aveiro et ses environs | Horaires, lus par le téléphone lui-même |  |
+| CIM Terras de Trás-os-Montes | Bragance, Mirandela, Macedo, Miranda do Douro | Horaires, lus par le téléphone lui-même |  |
+| Guimabus | Guimarães, Vizela | Horaires, lus par le téléphone lui-même |  |
 | Linhas do Tâmega e Sousa | Penafiel, Amarante, Paredes | Horaires, lus par le téléphone lui-même |  |
+| MobiAve | Famalicão, Santo Tirso, Trofa | Horaires, lus par le téléphone lui-même |  |
+| Mobilis | Leiria | Horaires, lus par le téléphone lui-même |  |
+| Mov Cávado | Braga, Barcelos, Esposende, Amares, Vila Verde | Horaires, lus par le téléphone lui-même |  |
+| POMBUS | Pombal | Horaires, lus par le téléphone lui-même |  |
+| Rodoviária do Lis | Leiria, Pombal, Batalha, Porto de Mós, Marinha Grande | Horaires, lus par le téléphone lui-même |  |
 | SIT Região de Coimbra | Coimbra et ses environs | Horaires, lus par le téléphone lui-même |  |
-| SMTUC | Coimbra | Horaires, lus par le téléphone lui-même |  |
+| SMTUC | Coimbra | En direct, d'après la position de chaque bus | SMTUC |
 | STCP | Porto | En direct, d'après la position de chaque bus | Ville de Porto |
+| TUBA Barcelos | Barcelos | Horaires, lus par le téléphone lui-même |  |
 
 ## Belgique
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| De Lijn | Bruxelles, Liège, Courtrai, Gand, Bruges | En direct, 8 % des passages | Transitous |
+| De Lijn | Bruxelles, Liège, Courtrai, Gand, Bruges | En direct, 6 % des passages | Transitous |
 | LETEC | Bruxelles, Liège, Charleroi, Namur, Mons | En direct pour les bus suivis, d'après leur position | Belgian Mobility |
 | STIB | Bruxelles | En direct, l'attente à chaque arrêt | Belgian Mobility |
-| NMBS/SNCB | Bruxelles, Liège, Charleroi, Namur, Mons | En direct, 19 % des passages | Transitous |
+| NMBS/SNCB | Bruxelles, Liège, Charleroi, Namur, Mons | En direct pour les trains suivis | GTFS.be |
 
 ## Luxembourg
 
