@@ -31,7 +31,7 @@ be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.036	3.711	2026-12
 be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.197	3.217	2026-12-30	partiel
 be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.217	4.421	2026-12-30	partiel
 be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.228	2.925	2026-12-30	partiel
-be-stib		STIB	https://api-management-discovery-production.azure-api.net/api/datasets/stibmivb/rt/WaitingTimes?where=pointid%20in%20({})	50.847	4.353	2026-12-30
+be-stib		RT	https://data.gtfs.be/rt/stib/tripupdates.pb	50.847	4.353	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	49.683	5.817	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.000	5.715	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.261	4.912	2026-12-30

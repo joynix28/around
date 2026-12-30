@@ -360,9 +360,9 @@ object Direct {
         // Il est déjà passé à l'arrêt où il fallait le prendre : ce départ est du passé, il ne sera plus proposé.
         if (now != null) { val d = Times.iso(e["from"].str("scheduledDeparture")); if (d != null && (first > 0 || !kind.single && seen(t, id(e["from"]), null, d)?.gone == true)) minOf(d, now - 120_000).let { g -> return JsonObject(e + mapOf("startTime" to iso(g), "from" to JsonObject((e["from"] as JsonObject) + ("departure" to iso(g))), "realTime" to YES)) } }
         var shift: Long? = null; var last = 0L; var any = false; var skip = false
-        fun fix(k: Int): JsonElement { val c = all[k]; val a = Times.iso(c.str("scheduledArrival")); val d = Times.iso(c.str("scheduledDeparture")); val x = seen(t, id(c), a, d).takeIf { it?.gone != true || !kind.single }
+        fun fix(k: Int): JsonElement { val c = all[k]; val a = Times.iso(c.str("scheduledArrival")); val d = Times.iso(c.str("scheduledDeparture")); val x = seen(t, id(c), a, d).takeIf { it?.gone != true || !kind.single && k <= first }
             if (k < first || x?.gone == true) return stamp(c, Seen(a?.let { minOf(it, past) }, d?.let { minOf(it, past) }, false))
-            // Entre deux arrêts annoncés, le retard du dernier se garde.
+            // Entre deux arrêts annoncés, et jusqu'au terminus dont certains ne disent rien, le retard du dernier se garde.
             val y = x ?: shift?.let { s -> Seen(a?.plus(s), d?.plus(s), false) } ?: return c!!
             if (y.skip) { skip = true; return stamp(c, y) }; (y.dep ?: y.arr)?.let { n -> (d ?: a)?.let { shift = n - it } }; any = true
             val z = Seen(y.arr?.let { maxOf(it, last) }, y.dep?.let { maxOf(it, y.arr ?: it, last) }, false); last = z.dep ?: z.arr ?: last; return stamp(c, z) }

@@ -1,5 +1,10 @@
 # Versions
 
+## 1.6.3
+
+- **Bruxelles en direct, véhicule par véhicule** : métros, trams et bus de la STIB se suivent maintenant d'arrêt en arrêt, avec leur retard. Avant, l'application ne connaissait que l'attente à quelques arrêts.
+- Un bus en retard l'est aussi à son terminus. Quand le réseau n'en disait rien, l'application y gardait l'heure prévue, déjà passée.
+
 ## 1.6.2
 
 - **Des trajets qui roulaient étaient marqués « Supprimé ».** Quand une correspondance passait par un terminus, comme Saint-Lazare ou Charles de Gaulle - Étoile, le calculateur annonçait « supprimée » la marche entre les deux véhicules, et l'application croyait le trajet entier perdu. Seul un véhicule peut l'être, maintenant.

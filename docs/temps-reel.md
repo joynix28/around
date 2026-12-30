@@ -614,7 +614,7 @@
 |---|---|---|---|
 | De Lijn | Bruxelles, Liège, Courtrai, Gand, Bruges | En direct pour les véhicules suivis | GTFS.be |
 | LETEC | Bruxelles, Liège, Charleroi, Namur, Mons | En direct pour les bus suivis, d'après leur position | Belgian Mobility |
-| STIB | Bruxelles | En direct, l'attente à chaque arrêt | Belgian Mobility |
+| STIB | Bruxelles | En direct pour les véhicules suivis | GTFS.be |
 | NMBS/SNCB | Bruxelles, Liège, Charleroi, Namur, Mons | En direct pour les trains suivis | GTFS.be |
 
 ## Luxembourg

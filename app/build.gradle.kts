@@ -70,4 +70,4 @@ dependencies {
 }
 
 // Les essais lisent les vraies tables : quand l'une change, ils se refont, au lieu de rendre leur dernier résultat.
-tasks.withType<Test>().configureEach { inputs.dir("src/main/assets").withPropertyName("tables"); inputs.dir("../donnees/carnets").withPropertyName("carnets") }
+tasks.withType<Test>().configureEach { inputs.dir("src/main/assets").withPropertyName("tables"); inputs.dir("../donnees/carnets").withPropertyName("carnets"); inputs.dir("src/test/reponses").withPropertyName("reponses") }

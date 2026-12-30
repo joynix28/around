@@ -65,6 +65,13 @@ class DirectTest {
         assertEquals("la marche suit", now + 1_140_000, l[1].start); assertTrue("le second bus part sans nous", j.broken); assertFalse(l[2].live)
     }
 
+    /** À Bruxelles, des heures sans un mot de retard, et rien sur le terminus : l'heure prévue y est déjà passée, mais le bus n'y est pas. */
+    @Test fun a_late_bus_is_late_at_its_terminus_too() = runBlocking {
+        fun call(id: String, a: Long) = """{"name":"$id","stopId":"fr-ville_$id","lat":43.6,"lon":3.88,"arrival":"${Times.toIso(a)}","scheduledArrival":"${Times.toIso(a)}","departure":"${Times.toIso(a)}","scheduledDeparture":"${Times.toIso(a)}"}"""
+        val leg = parse("""{"mode":"BUS","from":${call("P", now + 300_000)},"to":${call("R", now + 900_000)},"startTime":"${Times.toIso(now + 300_000)}","endTime":"${Times.toIso(now + 900_000)}","realTime":false,"routeId":"fr-ville_7","tripId":"${day}_08:00_fr-ville_77","routeShortName":"7","headsign":"X","intermediateStops":[${call("Q", now + 600_000)}]}""")
+        serve(feed(now, trip("77", "7", stop("P", now + 840_000, null), stop("Q", now + 1_140_000, null)))); val r = Direct.legs(listOf(leg)).single()
+        assertEquals(now + 1_140_000, Times.iso(r.all("intermediateStops").single().str("arrival"))); assertEquals("neuf minutes de retard jusqu'au bout", now + 1_440_000, Times.iso(r["to"].str("arrival"))); assertEquals(now + 1_440_000, Times.iso(r.str("endTime"))) }
+
     @Test fun siri_grenoble_and_marseille_read_alike() = runBlocking {
         val x = """<S:Envelope xmlns:S="s"><S:Body><siri:EstimatedVehicleJourney xmlns:siri="i"><LineRef>VILLE:Line:3:LOC</LineRef><DatedVehicleJourneyRef>VILLE:ServiceJourney:155:LOC</DatedVehicleJourneyRef><Monitored>true</Monitored><EstimatedCalls><EstimatedCall><StopPointRef>B</StopPointRef><AimedDepartureTime>${Times.toIso(now + 420_000)}</AimedDepartureTime><ExpectedDepartureTime>${Times.toIso(now + 600_000)}</ExpectedDepartureTime></EstimatedCall></EstimatedCalls></siri:EstimatedVehicleJourney></S:Body></S:Envelope>"""
         serve(x.toByteArray(), Direct.Kind.ET); assertEquals(now + 600_000, time(Direct.stops(listOf(row("VILLE:VehicleJourney:155", "VILLE:Line:3", "B", now + 420_000))).single()))
