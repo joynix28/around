@@ -97,6 +97,19 @@ class DirectTest {
         val r = Direct.stops(listOf(row("loin", "3", "B", now + 24 * m), row("pres", "3", "B", now + 4 * m), row("tard", "3", "B", now + 10 * m), row("muet", "3", "B", now + 5 * m), row("perdu", "3", "B", now + 50 * m)))
         assertEquals("dix minutes d'avance dans un quart d'heure : le conducteur attendra", 0L, late(r[0], now + 24 * m)); assertEquals("deux minutes d'avance, et il arrive", -120L, late(r[1], now + 4 * m)); assertEquals(240L, late(r[2], now + 10 * m)); assertNull("plus de nouvelles", late(r[3], now + 5 * m)); assertNull("quarante-cinq minutes d'avance : une erreur", late(r[4], now + 50 * m)) }
 
+    /** À Cascais, l'autorité dit aussi dans combien de temps le bus reviendrait aux arrêts qu'il a passés. */
+    @Test fun a_bus_does_not_come_back_to_the_stops_behind_it() = runBlocking { val m = 60_000L; val plan = listOf("P" to -15L, "Q" to -10L, "R" to -2L, "S" to 1L, "T" to 6L); val told = listOf(20L, 12L, 1L, 3L, 8L)
+        serve(feed(now, trip("c", "7", *plan.zip(told) { (n, p), t -> stop(n, now + t * m, ((t - p) * 60).toInt()) }.toTypedArray())), Direct.Kind.EST)
+        assertNotEquals("il est passé en P, il n'y revient pas dans vingt minutes", now + 20 * m, time(Direct.stops(listOf(row("c", "7", "P", now - 15 * m))).firstOrNull() ?: parse("{}")))
+        assertEquals("en S, dans trois minutes", now + 3 * m, time(Direct.stops(listOf(row("c", "7", "S", now + m))).single()))
+        fun call(n: String, t: Long) = """{"name":"$n","stopId":"fr-ville_$n","lat":43.6,"lon":3.88,"arrival":"${Times.toIso(now + t * m)}","scheduledArrival":"${Times.toIso(now + t * m)}","departure":"${Times.toIso(now + t * m)}","scheduledDeparture":"${Times.toIso(now + t * m)}"}"""
+        fun leg(l: List<Pair<String, Long>>) = parse("""{"mode":"BUS","from":${call(l[0].first, l[0].second)},"to":${call(l.last().first, l.last().second)},"startTime":"${Times.toIso(now + l[0].second * m)}","endTime":"${Times.toIso(now + l.last().second * m)}","realTime":false,"routeId":"fr-ville_7","tripId":"${day}_08:00_fr-ville_c","routeShortName":"7","headsign":"X","intermediateStops":[${l.drop(1).dropLast(1).joinToString { (n, t) -> call(n, t) }}]}""")
+        // Une boucle : il repasse en Q puis en P au retour. Ce que l'on dit du retour ne vaut pas pour l'aller.
+        serve(feed(now, trip("c", "7", stop("Q", now + 2 * m, -120), stop("P", now + 6 * m, -120))), Direct.Kind.EST)
+        val o = Direct.legs(listOf(leg(listOf("P" to -40L, "Q" to -35L, "R" to -20L, "Q" to 4L, "P" to 8L)))).single(); assertEquals(2L, (Times.iso(o.all("intermediateStops").last().str("arrival"))!! - now) / m); assertEquals("deux minutes d'avance : il attendra son heure au terminus, et n'y arrive pas dans quarante minutes", 8L, (Times.iso(o["to"].str("arrival"))!! - now) / m)
+        serve(feed(now, trip("c", "7", *plan.zip(told) { (n, p), t -> stop(n, now + t * m, ((t - p) * 60).toInt()) }.toTypedArray())), Direct.Kind.EST)
+        val r = Direct.legs(listOf(leg(plan))).single(); assertEquals(listOf(1L, 3L), r.all("intermediateStops").drop(1).map { (Times.iso(it.str("arrival"))!! - now) / m }); assertEquals("huit minutes jusqu'au bout, et non vingt", 8L, (Times.iso(r["to"].str("arrival"))!! - now) / m) }
+
     @Test fun when_only_the_next_two_are_told_they_take_the_place_of_the_timetable() = runBlocking { val m = 60_000L
         assertEquals("celui de 0 est passé, celui de 10 a six minutes de retard, puis le suivant", listOf(0L, 16 * m, 23 * m, null), Direct.pair(listOf(0L, 10 * m, 20 * m, 30 * m), listOf(16 * m, 23 * m)))
         assertEquals("deux véhicules qui se suivent", listOf(10 * m, 11 * m, null), Direct.pair(listOf(5 * m, 13 * m, 21 * m), listOf(10 * m, 11 * m)))

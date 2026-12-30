@@ -1,5 +1,12 @@
 # Versions
 
+## 1.6.8
+
+- **Un bus déjà passé ne revient plus.** À Cascais, l'autorité des transports calcule aussi le temps qu'il faudrait pour revenir aux arrêts déjà passés, et l'application les annonçait comme à venir. Le bus est maintenant là où il est, et ce qui est derrière lui est derrière.
+- **Les lignes en boucle**, qui s'arrêtent deux fois au même poteau, ne confondent plus l'aller et le retour. Une course pouvait se croire en retard d'une demi-heure. Cela vaut partout, en France comme ailleurs.
+- Widget *Mon trajet* : la voie, où monter et les départs suivants sur une seule ligne. La dernière était coupée.
+- Grand texte : les heures d'un trajet et celles de l'écran de gare ne se coupent plus, et la consigne du guidage tient au-dessus du panneau.
+
 ## 1.6.7
 
 - **Widgets, revus un par un.**

@@ -76,7 +76,8 @@ fun LiveSign(s: LiveState, now: Long, modifier: Modifier = Modifier, onAgain: ((
                 val bits = listOfNotNull(l.from.platform?.let { Words.cap(quay(l.line, it)) }, l.long?.let { if (it) tr("Rame longue", "Long train") else tr("Rame courte", "Short train") }, if (l.late >= 1) tr("+${l.late} min de retard", "+${l.late} min late") else null)
                 // Sur le quai, c'est ce qui compte : où se mettre, dessiné.
                 l.board?.let { b -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Txt(tr("Montez ", "Board ") + b.words() + if (b.of > 0) tr(", voiture ${b.car} sur ${b.of}", ", car ${b.car} of ${b.of}") else "", style = Ui.t.head, color = ink); Cars(b, l.line!!, sign = tone); if (b.goal.isNotEmpty()) Txt(Words.cap(b.goal), style = Ui.t.label, color = pale) } }
-                s.coming?.let { Approach(it, now) }
+                // En très grand texte, la place va à ce qu'il faut faire ; où en est le véhicule se lit encore dans les minutes.
+                if (Ui.line == 1) s.coming?.let { Approach(it, now) }
                 if (bits.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { bits.forEach { Txt(it, Modifier.clip(RoundedCornerShape(9.dp)).background(ink.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 5.dp), Ui.t.label, ink) } }
             }
             if (q.phase == Phase.RIDE && l != null) NextStops(l, q, hot, tone)

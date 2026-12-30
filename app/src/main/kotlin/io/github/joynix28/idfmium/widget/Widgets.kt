@@ -118,10 +118,11 @@ object Widgets {
             txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + j.leaves, if (j.cancelled) k.bad else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + j.reaches, k.ink)
             val room = w - 28; val tall = h >= 150
             art(R.id.strip, if (h >= 118 && room > 130) Ink.strip(c, j, room, k.skin, if (tall) 26 else 20) else null, say(j))
-            // Sur le quai, sans ouvrir l'application : quelle voie, et où se mettre.
-            val ride = j.rides.firstOrNull(); txt(R.id.lead, if (h < 186 || ride == null) null else listOfNotNull(ride.from.platform?.let { quay(ride.line, it) }, ride.board?.let { tr("montez ", "board ") + it.words() }).joinToString(" · ").let(Words::cap), k.ink)
-            val more = all.filter { it !== j && !it.cancelled }.map { it.leaves }.distinct().filter { it != j.leaves }.take(3).joinToString("  "); val bad = j.alerts().filter { it.level <= Level.DISTURBED }.minByOrNull { it.level }
-            txt(R.id.more, if (!tall && h >= 118) null else bad?.title ?: if (more.isEmpty()) null else tr("Ensuite  ", "Then  ") + more, if (bad != null) k.late else k.ink2)
+            // Sur le quai, sans ouvrir l'application : quelle voie, et où se mettre. Une perturbation passe devant, quand il n'y a pas la place des deux.
+            val ride = j.rides.firstOrNull(); val lead = listOfNotNull(ride?.from?.platform?.let { quay(ride.line, it) }, ride?.board?.let { tr("montez ", "board ") + it.words() }).joinToString(" · ").let(Words::cap)
+            val more = all.filter { it !== j && !it.cancelled }.map { it.leaves }.distinct().filter { it != j.leaves }; val bad = j.alerts().filter { it.level <= Level.DISTURBED }.minByOrNull { it.level }?.title
+            val row = h < 118 || h >= 174; val under = h >= 196; val said = when { !row -> null; bad != null && !under -> bad; lead.isNotEmpty() -> lead; more.isNotEmpty() -> tr("Ensuite", "Then"); else -> null }; val alone = said != null && said != lead && said != bad
+            txt(R.id.lead, said, if (alone) k.ink2 else if (said == bad) k.late else k.ink); txt(R.id.more, more.take(if (alone) 3 else if (room > 260) 2 else 1).takeIf { row && it.isNotEmpty() }?.let { l -> (if (alone) "" else tr("puis ", "then ")) + l.joinToString("  ") }, k.ink2); txt(R.id.note, bad.takeIf { under }, k.late)
         }
     }
 
@@ -141,13 +142,13 @@ object Widgets {
             txt(R.id.more, (listOf(d) + l.drop(1).take(if (w > 150) 2 else 1)).joinToString(" · ") { it.hm }.takeIf { h > 118 }, k.ink2)
     }
 
-    private fun Frame.stop() = rows(groups(mine(), now), 31, R.layout.w_row, { it.line }) { x -> txt(R.id.toward, x.toward, k.ink)
+    private fun Frame.stop() = rows(groups(mine(), now), 31, R.layout.w_row, { it.line }) { x -> txt(R.id.toward, Words.brief(x.toward, ((w - if (w > 220) 172 else 128) / 6.9f).toInt()), k.ink)
         // Le premier qui roule est en grand ; un départ supprimé avant lui reste écrit, barré.
         val a = x.next.firstOrNull { !it.cancelled } ?: x.next[0]; val gone = x.next.firstOrNull { it.cancelled && it.time < a.time }; hour(R.id.zero, gone, k.bad, k); art(R.id.live, if (a.live && !a.cancelled) Ink.live(c, color(a, k)) else null); hour(R.id.one, a, color(a, k), k); hour(R.id.two, x.next.firstOrNull { it.time > a.time }?.takeIf { w > if (gone == null) 220 else 300 }, k.ink2, k) }
 
     private fun Frame.board(): RemoteViews {
         val sign = k.back == 0xFF07152E.toInt()
-        return rows(mine(), 34, R.layout.w_board_row, { it.line }) { d -> hour(R.id.one, d, if (sign) 0xFFFFD24A.toInt() else color(d, k), k); txt(R.id.toward, d.toward, if (d.cancelled) k.ink2 else k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.bad else k.late); art(R.id.track, d.platform?.takeIf { !d.cancelled }?.let { Ink.platform(c, it, k.ink) }, d.platform?.let { quay(d.line, it) }) }
+        return rows(mine(), 34, R.layout.w_board_row, { it.line }) { d -> hour(R.id.one, d, if (sign) 0xFFFFD24A.toInt() else color(d, k), k); txt(R.id.toward, Words.brief(d.toward, ((w - if (d.cancelled || d.late >= 2) 200 else 150) / 7.2f).toInt()), if (d.cancelled) k.ink2 else k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.bad else k.late); art(R.id.track, d.platform?.takeIf { !d.cancelled }?.let { Ink.platform(c, it, k.ink) }, d.platform?.let { quay(d.line, it) }) }
     }
 
     private fun Frame.line() = next(R.layout.w_line, 28) { l -> val d = l[0]; val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) } }

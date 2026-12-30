@@ -62,7 +62,7 @@ fun LazyListScope.detailSteps(s: DetailState, now: Long, a: DetailActions) {
     if (s.journey.legs.last().ride) item("fin") { StopLine(s.journey.legs.last().to, s.journey.legs.last().end, null, null, true) }
 }
 
-private val HOUR = 54.dp; private val RAIL = 30.dp
+private val HOUR @Composable get() = Ui.t.strong.ems(3.6f); private val RAIL = 30.dp
 
 @Composable
 private fun StopLine(c: Call, time: Long, above: Color?, below: Color?, last: Boolean = false, plan: Long? = null, onClick: (() -> Unit)? = null, extra: @Composable () -> Unit = {}) = Row((if (onClick != null) Modifier.tap(give = 1f, onClick = onClick) else Modifier).fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 12.dp)) {

@@ -99,7 +99,7 @@ def trafic():
     onglet("Plus"); tap("Plans officiels", wait=8); shot("plans"); tap("Plan Métro", wait=9, must=False); shot("plan-metro"); sh("input tap 540 1100; input tap 540 1100"); time.sleep(3); shot("plan-metro-gros")
 def partout():
     """Où ça marche : la France, une région, un pays voisin."""
-    onglet("Plus"); tap("Où ça marche", wait=6); shot("partout"); swipe(); shot("partout-regions"); tap("Occitanie", wait=4); shot("partout-region"); swipe(700, 1900); swipe(700, 1900); tap("Belgique", exact=True, must=False, wait=4); shot("partout-belgique"); back()
+    onglet("Plus"); tap("Où ça marche", wait=6); shot("partout"); swipe(); shot("partout-regions"); defiler("Occitanie"); tap("Occitanie", wait=4); shot("partout-region"); swipe(700, 1900); swipe(700, 1900); tap("Belgique", exact=True, must=False, wait=4); shot("partout-belgique"); back()
 def france():
     """Ailleurs en France, sans aucune clé : ce qui passe, la carte, un trajet écrit d'un trait."""
     aller(LILLE, 14); shot("lille-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=12); shot("lille-carte")
@@ -130,7 +130,7 @@ def reglages():
     launch(); onglet("Plus"); shot("plus")
     for x in ("Clés d'accès", "Guidage", "Notifications", "Affichage", "Données et vie privée", "Diagnostic", "À propos"): defiler(x); tap(x, must=False, wait=14 if x == "Diagnostic" else 2); shot("reglages-" + re.sub(r"\W+", "-", x).lower()); back()
     onglet("Plus"); tap("Guidage", must=False, wait=2); defiler("La voix"); tap("La voix", wait=4); shot("reglages-voix"); back(); back()
-    go("PLANS"); shot("surveiller"); tap("Surveiller un trajet", wait=2); text("nation"); time.sleep(4); shot("surveiller-choix"); tap("Paris 11e", exact=True, wait=3); expect("réglage d'un trajet surveillé", "Enregistrer", seconds=10); shot("surveiller-reglage"); swipe(); shot("surveiller-reglage-2")
+    go("PLANS"); shot("surveiller"); tap("Surveiller un trajet", wait=2); text("nation"); time.sleep(4); shot("surveiller-choix"); tap("Paris 11e", exact=True, wait=3); tap("Ma position", exact=True, wait=3); expect("réglage d'un trajet surveillé", "Enregistrer", seconds=10); shot("surveiller-reglage"); swipe(); shot("surveiller-reglage-2")
 def nuit():
     dark(True); fermer(); time.sleep(7); shot("nuit-accueil"); chercher("chatelet", "Paris 4e", "nuit-resultats")
     if premier(10): shot("nuit-trajet")
