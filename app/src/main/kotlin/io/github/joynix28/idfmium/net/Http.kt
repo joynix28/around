@@ -129,6 +129,22 @@ object Http {
         } finally { c.disconnect() }
     }
 
+    /** Des octets bruts, d'un service ouvert et sans clé : ni gardés, ni lus comme du texte. @param body envoyé tel quel, s'il y en a un. */
+    suspend fun bytes(url: String, body: String? = null, headers: Map<String, String> = emptyMap(), timeout: Int = 6_000): ByteArray = carrier?.let { val (c, t) = it(url, headers, body); judge(c, t).toByteArray(Charsets.ISO_8859_1) } ?: runInterruptible(Dispatchers.IO) {
+        require(url.startsWith("https://")); val c = URL(url).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = timeout; c.readTimeout = timeout; c.setRequestProperty("User-Agent", "Idfmium/$version (+$HOME)"); c.setRequestProperty("Accept-Encoding", "gzip"); headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
+            if (body != null) { c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
+            val code = c.responseCode; count(url, c, code); if (code !in 200..299) judge(code, "")
+            val out = java.io.ByteArrayOutputStream(65_536); (if (c.contentEncoding.equals("gzip", true)) GZIPInputStream(c.inputStream, 32_768) else c.inputStream).use { s -> val b = ByteArray(32_768); while (true) { val n = s.read(b); if (n < 0) break; out.write(b, 0, n); if (out.size() > 16_000_000) throw IOException("trop gros") } }
+            out.toByteArray()
+        } catch (e: Fault) { throw e
+        } catch (e: SocketTimeoutException) { throw Fault(Fault.Kind.SLOW)
+        } catch (e: java.io.InterruptedIOException) { throw e
+        } catch (e: IOException) { throw Fault(Fault.Kind.OFFLINE, 0, e.javaClass.simpleName)
+        } finally { c.disconnect() }
+    }
+
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     fun q(vararg p: Pair<String, Any?>): String = p.filter { it.second != null && it.second != "" }.joinToString("&") { "${enc(it.first)}=${enc(it.second.toString())}" }
 }

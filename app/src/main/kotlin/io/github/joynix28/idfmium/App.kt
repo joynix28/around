@@ -55,7 +55,7 @@ object Graph {
         Http.version = BuildConfig.VERSION_NAME; Http.restore(store.uses()); Http.onUse = { store.keepUses(it) }
         fun shipped(name: String): Sequence<String> = sequence { app.assets.open("donnees/$name").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } }
         fresh = Fresh(File(app.filesDir, "donnees").apply { mkdirs() }, ::shipped) { v -> val old = store.flag("lot-essai"); if (v != null) store.flag("lot-essai", v); old }
-        fresh.trying(true); val first = OpenData(fresh::read); cover = io.github.joynix28.idfmium.data.Cover(fresh::read); io.github.joynix28.idfmium.net.Open.named = { cover.name(it) }; io.github.joynix28.idfmium.core.Lands.read = { n -> sequence { app.assets.open("monde/$n").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } } }
+        fresh.trying(true); val first = OpenData(fresh::read); cover = io.github.joynix28.idfmium.data.Cover(fresh::read); io.github.joynix28.idfmium.net.Open.named = { cover.name(it) }; io.github.joynix28.idfmium.net.Direct.table = { cover.direct }; io.github.joynix28.idfmium.net.Open.doubles = { cover.doubles }; io.github.joynix28.idfmium.core.Lands.read = { n -> sequence { app.assets.open("monde/$n").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } } }
         val keys = { vault.keys.value }; repo = Repo(first, keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })); repo.seats = { store.mine.value.seats }; where = Locator(app)
         // Les arrêts sont prêts avant la première lettre tapée.
         scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false) }

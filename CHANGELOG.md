@@ -1,5 +1,14 @@
 # Versions
 
+## 1.5.2
+
+- Le temps réel de bien plus de villes : quand Transitous ne le relaie pas, l'application le lit chez le réseau lui-même. Montpellier, Marseille et son métro, Clermont-Ferrand, Saint-Étienne, Le Mans, Grenoble, Niort, Rochefort, Menton, Auxerre, les trams de Bordeaux, et davantage de bus en direct à Lille, Nice, Bayonne, Vannes, Angers, Metz, Chartres…
+- Un bus en retard reste affiché après son heure prévue, jusqu'à ce qu'il passe. Un bus déjà passé disparaît. Un bus supprimé est barré.
+- Dans un trajet, les retards décalent les marches et montrent une correspondance manquée.
+- À Bordeaux, Vichy, Montélimar, Aix-les-Bains… un même bus publié par son réseau et par sa région ne passe plus deux fois.
+- Un tram publié « toutes les dix minutes » se suit à la bonne heure.
+- [Le temps réel, réseau par réseau](docs/temps-reel.md) : ce qui est en direct, ce qui ne l'est pas, et pourquoi. Refait chaque semaine.
+
 ## 1.5.1
 
 - Ce que dit l'application de la clé d'Île-de-France est corrigé : le temps réel des métros, des trams, des bus et des trains de la région marche déjà sans elle. Elle ajoute la source officielle.

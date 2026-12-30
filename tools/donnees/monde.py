@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: MIT
 """Où l'application marche, vérifié : les réseaux de France, et ce qui part vraiment de chaque grande ville.
 
-    python3 tools/donnees/monde.py            chaque semaine : reseaux.tsv et villes.tsv, embarqués
+    python3 tools/donnees/monde.py            chaque semaine, le matin : direct.tsv, reseaux.tsv et villes.tsv, embarqués
+    python3 tools/donnees/monde.py --reseaux  sans les villes
     python3 tools/donnees/monde.py --fond     rarement : contours des pays et des régions, liste des villes
 
 Rien n'est affirmé d'après une liste : une ville où aucun véhicule ne passe disparaît de la carte.
 Sources et licences : voir NOTICE.md.
 """
 import collections, concurrent.futures, csv, datetime, gzip, io, json, math, os, re, sys, time, unicodedata, urllib.parse, urllib.request, zipfile
+import xml.etree.ElementTree as ET
 
 ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.join(ICI, "..", ".."); ASSETS = os.path.join(RACINE, "app", "src", "main", "assets")
 AGENT = {"User-Agent": "Idfmium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)", "Accept-Encoding": "gzip"}
@@ -123,6 +125,215 @@ def fond():
     ecrire(os.path.join(ICI, "villes.tsv"), "Villes interrogées chaque semaine : pays, région, nom (ou noms en sept langues), latitude, longitude, milliers d'habitants. geo.api.gouv.fr, GeoNames (CC BY 4.0), Natural Earth.", V, False)
 
 
+# --- Chaque semaine : ce qui est vraiment en direct, là, maintenant
+
+VRAI = re.compile(r"^[^:]*:(?:Service|Vehicle)Journey:(.+?)(?::LOC)?$")
+
+
+def coeur(t):
+    """« CA_TULLE:VehicleJourney:155 » et « CA_TULLE:ServiceJourney:155:LOC » sont la même course. Comme Direct.core, dans l'application."""
+    m = VRAI.match(t); return (m.group(1) if m else t).replace(":", "-")
+
+
+def flux_de(route): return re.sub(r"--\d+$", "", (route or "").split("_")[0].partition("-")[2])
+
+
+def observer(V):
+    """Une heure de passages autour de chaque ville de France : par flux, combien sont en direct, et quelles courses."""
+    def une(v):
+        # Au centre des plus grandes villes, une heure entière est trop pour ce service : on regarde alors plus près, moins longtemps.
+        for rayon, duree in ((2500, 3600), (900, 1800)):
+            q = dict(center=f"{v[3]},{v[4]}", radius=rayon, exactRadius="true", n=250, window=duree, withAlerts="false")
+            try: return json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode(q), 1)).get("stopTimes", [])
+            except Exception as e: print("  sans réponse :", v[2], rayon, str(e)[:60], flush=True); time.sleep(3)
+        return []
+    vus = collections.defaultdict(lambda: dict(direct=0, passages=[])); T = "reseaux.tsv"
+    loin = [l.rstrip("\n").split("\t") for l in open(os.path.join(ASSETS, "donnees", T), encoding="utf-8") if not l.startswith("#")] if os.path.exists(os.path.join(ASSETS, "donnees", T)) else []
+    def tout():
+        with concurrent.futures.ThreadPoolExecutor(3) as ex:
+            yield from ex.map(une, V)
+            # Les petits réseaux loin de ces villes sont regardés au milieu de leur territoire.
+            yield from ex.map(une, [["FR", "", l[0], l[4], l[5]] for l in loin if l[10] != "0" and len(l) > 13 and l[13] and not any(f in vus for f in l[13].split(","))])
+    if True:
+        for S in tout():
+            for x in S:
+                tag = (x.get("routeId") or "").split("_")[0]
+                if not tag.startswith("fr-") or not x["tripId"].startswith(tag + "_", 15): continue
+                f = vus[flux_de(tag)]; f["direct"] += bool(x.get("realTime")); prevu = x["place"].get("scheduledDeparture") or x["place"].get("scheduledArrival")
+                f["passages"].append([x["tripId"][16 + len(tag):], x["routeId"][len(tag) + 1:], (x["place"].get("stopId") or "")[len(tag) + 1:], int(datetime.datetime.fromisoformat(prevu.replace("Z", "+00:00")).timestamp()) if prevu else 0, x["place"].get("lat") or 0, x["place"].get("lon") or 0, bool(x.get("realTime")), (x.get("routeShortName") or "").lower()])
+    return dict(vus)
+
+
+def proto(b):
+    i, n = 0, len(b)
+    def v():
+        nonlocal i; r = s = 0
+        while True:
+            x = b[i]; i += 1; r |= (x & 127) << s; s += 7
+            if x < 128: return r
+    while i < n:
+        k = v(); w = k & 7
+        if w == 0: yield k >> 3, v()
+        elif w == 2: l = v(); yield k >> 3, b[i:i + l]; i += l
+        elif w in (1, 5): i += 8 if w == 1 else 4
+        else: raise ValueError("format inconnu")
+
+
+def signe(x): return x - (1 << 64) if x >> 63 else x
+
+
+def lire_gtfs_rt(b):
+    """Les courses annoncées : numéro, puis (ligne, arrêt, minute prévue) quand le retard est donné."""
+    courses, prevus = set(), set()
+    for f, x in proto(b):
+        if f != 2: continue
+        for g, y in proto(x):
+            if g != 3: continue
+            ligne = ""
+            for h, z in proto(y):
+                if h == 1:
+                    for k, w in proto(z):
+                        if k == 1: courses.add(coeur(w.decode()))
+                        if k == 5: ligne = w.decode().removesuffix(":LOC")
+            for h, z in proto(y):
+                if h != 2: continue
+                q = dict(proto(z)); e = dict(proto(q[3] if 3 in q else q.get(2, b"")))
+                if 4 in q and 1 in e and 2 in e: prevus.add((ligne, q[4].decode(), (signe(e[2]) - signe(e[1])) // 60))
+    return courses, prevus
+
+
+def lire_siri(b):
+    courses, prevus = set(), set(); nu = lambda x: x.tag.rpartition("}")[2]
+    for j in ET.fromstring(b).iter():
+        if nu(j) != "EstimatedVehicleJourney": continue
+        ligne = next((x.text or "" for x in j if nu(x) == "LineRef"), "").removesuffix(":LOC"); courses |= {coeur(x.text) for x in j if nu(x) == "DatedVehicleJourneyRef" and x.text}
+        for c in j.iter():
+            if nu(c) not in ("EstimatedCall", "RecordedCall"): continue
+            d = {nu(x): x.text for x in c}; t = d.get("AimedDepartureTime") or d.get("AimedArrivalTime")
+            if t and d.get("StopPointRef"): prevus.add((ligne, d["StopPointRef"], int(datetime.datetime.fromisoformat(t).timestamp()) // 60))
+    return courses, prevus
+
+
+SIRI = """<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Body><sw:GetEstimatedTimetable xmlns:sw="http://wsdl.siri.org.uk" xmlns:siri="http://www.siri.org.uk/siri"><ServiceRequestInfo><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:RequestorRef>open-data</siri:RequestorRef><siri:MessageIdentifier>Idfmium::1</siri:MessageIdentifier></ServiceRequestInfo><Request version="2.0:FR-IDF-2.4"><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:MessageIdentifier>Idfmium::1</siri:MessageIdentifier></Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>"""
+# Ceux-là répondent arrêt par arrêt. M réso demande un en-tête Origin, que l'application envoie ; à Marseille, API Mobilité
+# RTM (réutilisation déclarée sur data.gouv.fr, tenue par un bénévole) relit le SIRI de la Métropole.
+ARRET_PAR_ARRET = {"horaires-theoriques-du-reseau-tag": ("", "OTP", "https://data.mobilites-m.fr/api/routers/default/index/stops/SEM:{}/stoptimes"),
+                   "reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone": ("RTM-", "RTM", "https://api-mobilite.rbgl.fr/api/v1/RTM/getStopMonitoring?stop_id={}")}
+DIRECT = os.path.join(ASSETS, "donnees", "direct.tsv")
+
+
+def essayer(genre, url, P):
+    """Combien de ces passages ce service sait-il reconnaître ? Par numéro de course, sinon par ligne, arrêt et minute prévue."""
+    if genre in ("OTP", "RTM"):
+        n = 0
+        for a in [a for a, _ in collections.Counter(p[2] for p in P).most_common(6)]:
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(url.replace("{}", a), headers={"User-Agent": AGENT["User-Agent"], "Origin": "https://github.com/joynix28/idfmium"}), timeout=30).read() or b"[]"); time.sleep(1)
+            if genre == "OTP": c = {coeur(t["tripId"].partition(":")[2]) for m in r if isinstance(m, dict) for t in m.get("times", []) if t.get("realtime")}; n += sum(coeur(p[0]) in c for p in P if p[2] == a)
+            else: c = {(d["route_id"], int(datetime.datetime.fromisoformat(d["AimedDepartureTime"]).timestamp()) // 60) for d in r.get("departures", []) if d.get("ExpectedDepartureTime") and d.get("AimedDepartureTime")}; n += sum((p[1], p[3] // 60) in c for p in P if p[2] == a)
+        return n
+    corps = SIRI.format(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")).encode() if genre == "ET" else None
+    with urllib.request.urlopen(urllib.request.Request(url, data=corps, headers={**AGENT, **({"Content-Type": "text/xml; charset=utf-8"} if corps else {})}), timeout=60) as r: b = r.read(); b = gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
+    courses, prevus = lire_siri(b) if genre == "ET" else lire_gtfs_rt(b)
+    # Ligne par ligne, comme l'application : certains services numérotent autrement les courses d'une partie de leurs lignes.
+    ids = {p[1] for p in P if coeur(p[0]) in courses}
+    return sum(coeur(p[0]) in courses or p[1] not in ids and (p[1].removesuffix(":LOC"), p[2], p[3] // 60) in prevus for p in P)
+
+
+REGIONS = re.compile(r"agreges|agregat|multimodale|reseaux-de-transport-des-membres|lignes-de-transports-en-commun-en-")
+
+
+def doubles(vus):
+    """Une région publie tous ses réseaux dans un seul fichier. Quand l'un d'eux publie aussi le sien, ses bus passeraient deux
+    fois, et le fichier de la région est souvent le plus vieux : à Bordeaux, il annonçait des trams qui ne roulent pas."""
+    ailleurs, L = collections.defaultdict(list), []
+    for f, v in vus.items():
+        if not REGIONS.search(f):
+            for p in v["passages"]: ailleurs[p[7]].append((p[4], p[5]))
+    for f, v in vus.items():
+        if not REGIONS.search(f): continue
+        G = collections.defaultdict(lambda: collections.defaultdict(list))
+        for p in v["passages"]:
+            t = p[1] if ":" in p[1] else p[0]
+            if ":" in t and p[7]: G[t.split(":")[0] + ":"][p[7]].append((p[4], p[5]))
+        for tete, lignes in G.items():
+            pres = lambda a, b: abs(a[0] - b[0]) < 0.0022 and abs(a[1] - b[1]) < 0.003
+            aussi = sum(any(pres(a, b) for a in set(P) for b in ailleurs[n]) for n, P in lignes.items())
+            if aussi >= 2 and aussi >= 0.5 * len(lignes) or aussi == len(lignes) == 1: L.append([f, tete, aussi, len(lignes)]); print(f"  en double : {tete:26} {aussi} lignes sur {len(lignes)}", flush=True)
+    ecrire(os.path.join(ASSETS, "donnees", "doubles.tsv"), "Réseaux publiés deux fois, par eux et par leur région : flux de la région, début des numéros à ignorer, lignes en double, lignes vues.", sorted(L), False)
+    return {(l[0], l[1]) for l in L}
+
+
+def direct(vus, D, jeux):
+    """Le temps réel que Transitous ne relaie pas, lu chez le réseau lui-même. N'est gardé que ce qui retrouve de vraies courses."""
+    avant = {}; jour = datetime.date.today()
+    if os.path.exists(DIRECT):
+        for l in open(DIRECT, encoding="utf-8"):
+            c = l.rstrip("\n").split("\t")
+            if len(c) >= 7 and not l.startswith("#"): avant[c[0], c[1]] = c
+    pistes = []
+    for f, v in sorted(vus.items(), key=lambda x: -len(x[1]["passages"])):
+        # Ce qui manque : les passages de la demi-heure que Transitous ne donne pas en direct.
+        P = [p for p in v["passages"] if not p[6] and p[3] < time.time() + 2400]
+        if len(P) < 8: continue
+        if f in ARRET_PAR_ARRET: tete, g, u = ARRET_PAR_ARRET[f]; pistes.append((f, tete, g, u, [p for p in P if p[0].startswith(tete)]))
+        for r in (jeux.get(f) or {}).get("resources", []):
+            u = r.get("original_url") or r["url"]; u = r["url"] if not u.startswith("https://") else u
+            if r.get("format") == "gtfs-rt" and u.startswith("https://") and (not r.get("features") or "trip_updates" in r["features"]): pistes.append((f, "", "RT", u, P))
+    # Un même service SIRI répond réseau par réseau ; le début des numéros de course dit lequel.
+    for u in sorted({r["original_url"] for d in D for r in d["resources"] if r.get("format") == "SIRI" and "datasetId=" in (r.get("original_url") or "")}):
+        tete = u.rpartition("datasetId=")[2] + ":"
+        for f, v in vus.items():
+            P = [p for p in v["passages"] if p[0].startswith(tete)]
+            if len(P) >= 8: pistes.append((f, tete, "ET", u, P))
+    L, faits, gagne, derniere, hote = [], set(), collections.Counter(), collections.defaultdict(float), lambda u: u.split("/")[2]
+    for f, tete, genre, u, P in pistes:
+        if (f, tete) in faits: continue
+        # Certains services n'acceptent qu'une demande toutes les trente secondes.
+        if genre == "ET": time.sleep(max(0, derniere[hote(u)] + 32 - time.time())); derniere[hote(u)] = time.time()
+        try: n = essayer(genre, u, P)
+        except Exception as e: print("  temps réel illisible :", f[:50], str(e)[:70]); continue
+        print(f"  {f[:58]:58} {tete[:22]:22} {genre} {n:5} passages reconnus sur {len(P)}", flush=True)
+        # Un réseau déjà relayé n'est relu que si cela change vraiment quelque chose.
+        if n >= max(3, (0.01 if vus[f]["direct"] < 0.04 * len(vus[f]["passages"]) else 0.3) * len(P)): faits.add((f, tete)); gagne[f] += n; la, lo = (sum(p[i] for p in P) / len(P) for i in (4, 5)); L.append([f, tete, genre, u, f"{la:.3f}", f"{lo:.3f}", jour.isoformat()])
+    # Un réseau muet ce matin, mais reconnu il y a peu, garde sa place : une panne passe.
+    for k, c in avant.items():
+        if k not in faits and (jour - datetime.date.fromisoformat(c[6])).days < 45: L.append(c)
+    ecrire(DIRECT, "Temps réel lu chez le réseau : flux de Transitous, début des numéros de course, genre, adresse, latitude, longitude, vérifié le.", sorted(L), False)
+    return {l[0]: gagne[l[0]] for l in L}
+
+
+# Ceux-là publient leur temps réel, mais ne l'ouvrent qu'à qui le demande.
+SUR_DEMANDE = {"Idelis", "Ginko", "évolitY", "TUB"}
+# Un seul jeu pour toute une métropole, dont une partie seulement est suivie.
+EN_PARTIE = {"Métropole Aix-Marseille-Provence": "En direct à Marseille (RTM) ; horaires à Aix, Aubagne, Martigues et Istres"}
+
+
+def rapport(D, flux, vus, chez):
+    """docs/temps-reel.md : réseau par réseau, ce qui est en direct, ce qui ne l'est pas, et pourquoi."""
+    N = [l.rstrip("\n").split("\t") for l in open(os.path.join(ASSETS, "donnees", "reseaux.tsv"), encoding="utf-8") if not l.startswith("#")]
+    R = {l.split("\t")[0]: l.rstrip("\n").split("\t")[1] for l in open(os.path.join(ASSETS, "monde", "regions.tsv"), encoding="utf-8") if not l.startswith("#")}
+    publie = {nom(d["title"]) for d in D if any(x.get("format") in ("SIRI", "SIRI Lite") or x.get("format") == "gtfs-rt" and (not x.get("features") or "trip_updates" in x["features"]) for x in d["resources"])}
+    bientot = time.time() + 2400; out = collections.defaultdict(list); total = collections.Counter()
+    for n in N:
+        F = [f for f in n[13].split(",") if f] if len(n) > 13 else []; P = [p for f in F for p in vus.get(f, {}).get("passages", []) if p[3] < bientot]; vif = sum(p[6] for p in P); plus = sum(chez.get(f, 0) for f in F)
+        # Un service qui répond arrêt par arrêt n'est essayé qu'à quelques arrêts : cela ne fait pas une part.
+        part = min(100, round(100 * (vif + plus) / len(P))) if P and not any(f in ARRET_PAR_ARRET for f in F) else None
+        if n[10] == "2" and n[0] in EN_PARTIE: e = EN_PARTIE[n[0]]
+        elif n[10] == "2" and part is None: e = "En direct"
+        elif n[10] == "2": e = f"En direct, {max(part, 1)} % des passages"
+        elif n[11] != "1": e = "Pas encore dans l'application"
+        elif n[0] in SUR_DEMANDE: e = "Horaires. Temps réel ouvert sur demande au réseau"
+        elif n[0] in publie: e = "Horaires. Temps réel publié, mais muet ou illisible ce jour-là"
+        else: e = "Horaires. Le réseau ne publie pas de temps réel"
+        total["En direct" if n[10] == "2" else e.split(".")[0]] += 1; out[(n[2].split(",") or [""])[0]].append((n[1] not in "UD", -int(n[8] or 0), n[0], n[3], e, "réseau" if plus else "Transitous" if n[10] == "2" else ""))
+    j = datetime.datetime.now(datetime.timezone.utc).strftime("%d/%m/%Y à %H h UTC")
+    T = ["# Le temps réel, réseau par réseau", "", f"Écrit par [`monde.py`](../tools/donnees/monde.py), chaque semaine, d'après ce qui passe vraiment autour de 391 villes. Dernier passage : {j}.", "",
+         f"**{total['En direct']} réseaux en direct**, {total['Horaires']} avec leurs seuls horaires, {total['Pas encore dans l' + chr(39) + 'application']} pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.", ""]
+    for r in sorted(out, key=lambda r: R.get(r, "zz")):
+        T += [f"## {R.get(r, 'Toute la France')}", "", "| Réseau | Territoire | Ce que montre l'application | Lu chez |", "|---|---|---|---|"] + [f"| {n} | {t} | {e} | {q} |" for _, _, n, t, e, q in sorted(out[r])] + [""]
+    p = os.path.join(RACINE, "docs", "temps-reel.md"); open(p, "w", encoding="utf-8", newline="\n").write("\n".join(T)); print("  → docs/temps-reel.md :", dict(total), flush=True)
+
+
 # --- Chaque semaine : les réseaux de France
 
 GENRES = (("vol", None), ("agregat", None), ("maritime", "B"), ("bac", "B"), ("navette a la voile", "B"), ("cable", "C"), ("telepherique", "C"), ("funiculaire", "C"), ("aeroport", "N"), ("saison", "S"), ("estival", "S"), ("hiver", "S"), ("skibus", "S"), ("tad", "D"), ("demande", "D"), ("trains regionaux", "T"), ("sncf", "T"), ("chemins de fer", "T"), ("europeen", "E"), ("national", "E"), ("scolaire", "K"), ("interurbain", "I"), ("cars ", "I"))
@@ -144,14 +355,20 @@ def nom(titre):
     return f"Cars {t}" if m and "interurbain" in titre else (t or titre)
 
 
-def reseaux():
+def catalogue():
+    """Les jeux du point d'accès national, et ce que Transitous en prend : par jeu, ses flux d'horaires, et s'il y rattache du temps réel."""
     D = json.loads(lire("https://transport.data.gouv.fr/api/datasets", attente=240)); F = json.loads(lire("https://raw.githubusercontent.com/public-transport/transitous/main/feeds/fr.json"))["sources"]
     base = lambda s: re.sub(r"--\d+$", "", s["name"]); numeros = {n: d["slug"] for d in D for n in (d.get("datagouv_id"), d.get("id")) if n}
     jeu = lambda s: numeros.get(s.get("x-data-gov-fr-dataset-id")) or (s.get("license") or {}).get("url", "").rpartition("/datasets/")[2] or SANS_LIEN.get(base(s)) or base(s)
     ok = [s for s in F if not s.get("skip")]; flux = collections.defaultdict(set); vif = {jeu(s) for s in ok if s.get("spec") in ("gtfs-rt", "siri")}; liens = json.dumps(ok)
     for s in ok:
         if s.get("spec", "gtfs") in ("gtfs", "netex"): flux[jeu(s)].add(base(s))
-    porte = set(flux) | AUTRES
+    return D, flux, vif, liens
+
+
+def reseaux(D, flux, vif, liens, vus, chez):
+    """@param vus ce qui a été vu en direct. @param chez les flux dont l'application lit le temps réel chez le réseau."""
+    porte = set(flux) | AUTRES; vivant = {f for f, v in vus.items() if v["direct"]} | chez
     com = json.loads(lire("https://geo.api.gouv.fr/communes?fields=code,centre,population,codeRegion,codeDepartement,codeEpci&format=json", attente=240)); par = collections.defaultdict(list)
     for x in com:
         c = x["centre"]["coordinates"]; v = (c[1], c[0], (x.get("population") or 0) + 1, x.get("codeRegion") or "")
@@ -169,7 +386,7 @@ def reseaux():
         if any("Monaco" in a["nom"] for a in d["covered_area"]): la, lo, reg = 43.738, 7.424, collections.Counter({"93": w})
         st = [m.get("stats") or {} for m in M]; ici = d["slug"] in porte or any(r["url"] in liens or r["original_url"] in liens for r in R)
         rt = any(r["format"] in ("gtfs-rt", "SIRI", "SIRI Lite") for r in d["resources"]); modes = "".join(sorted({{"tramway": "T", "subway": "M", "metro": "M", "rail": "R", "ferry": "F", "gondola": "G", "cable_car": "G", "funicular": "G", "coach": "C"}.get(m, "B") for r in R for m in (r.get("modes") or [])}))
-        L.append([nom(d["title"]), g, "" if pays else ",".join(r for r, n in reg.most_common(3) if n > w * 0.12 and r), "France" if pays else ", ".join(re.sub(r"^(CA|CC|CU|Métropole) (de |d'|du |des |de la |de l')?", "", a["nom"]) for a in d["covered_area"][:3]), f"{la:.3f}", f"{lo:.3f}", modes, max((s.get("routes_count") or 0 for s in st), default=0), max((s.get("stops_count") or 0 for s in st), default=0), fin, 2 if rt and d["slug"] in vif else 1 if rt else 0, 1 if ici else 0, min(flux.get(d["slug"], ()), default=d["slug"]), ",".join(sorted(flux.get(d["slug"], ())))])
+        L.append([nom(d["title"]), g, "" if pays else ",".join(r for r, n in reg.most_common(3) if n > w * 0.12 and r), "France" if pays else ", ".join(re.sub(r"^(CA|CC|CU|Métropole) (de |d'|du |des |de la |de l')?", "", a["nom"]) for a in d["covered_area"][:3]), f"{la:.3f}", f"{lo:.3f}", modes, max((s.get("routes_count") or 0 for s in st), default=0), max((s.get("stops_count") or 0 for s in st), default=0), fin, 2 if flux.get(d["slug"], set()) & vivant or rt and d["slug"] in vif and not flux.get(d["slug"], set()) & set(vus) else 1 if rt else 0, 1 if ici else 0, min(flux.get(d["slug"], ()), default=d["slug"]), ",".join(sorted(flux.get(d["slug"], ())))])
     L.sort(key=lambda l: (-int(l[8]), l[0])); vus = set(); L = [l for l in L if not ((simple(l[0]), l[2], l[1]) in vus or vus.add((simple(l[0]), l[2], l[1])))]
     ecrire(os.path.join(ASSETS, "donnees", "reseaux.tsv"), "Réseaux de France : nom, genre, régions, territoire, latitude, longitude, modes, lignes, arrêts, horaires jusqu'au, temps réel (2 : servi ici), servi ici, son flux chez Transitous, tous ses flux. Point d'accès national transport.data.gouv.fr.", L)
     return {f: l[0] for l in L for f in l[13].split(",") if f}
@@ -210,9 +427,12 @@ def prochain():
     return d.isoformat() + "T07:30:00Z"
 
 
-def villes(titres):
-    V = [l.rstrip("\n").split("\t") for l in open(os.path.join(ICI, "villes.tsv"), encoding="utf-8") if not l.startswith("#")]; vif = set()
-    for c in sorted({v[0] for v in V}):
+def a_voir(): return [l.rstrip("\n").split("\t") for l in open(os.path.join(ICI, "villes.tsv"), encoding="utf-8") if not l.startswith("#")]
+
+
+def villes(titres, vivant):
+    V = a_voir(); vif = {("fr", f) for f in vivant}
+    for c in sorted({v[0] for v in V} - {"FR"}):
         try: vif |= {(c.lower(), re.sub(r"--\d+$", "", s["name"])) for s in json.loads(lire(f"https://raw.githubusercontent.com/public-transport/transitous/main/feeds/{c.lower()}.json", 2))["sources"] if not s.get("skip") and s.get("spec") in ("gtfs-rt", "siri")}
         except Exception: print("  pas de liste pour", c)
     # Trois demandes à la fois, une fois par semaine : ce service est tenu par des bénévoles.
@@ -222,6 +442,14 @@ def villes(titres):
 
 if __name__ == "__main__":
     QUAND = os.environ.get("QUAND") or prochain()
-    if "--fond" in sys.argv: fond()
-    elif "--reseaux" in sys.argv: reseaux()
-    else: print("heure demandée :", QUAND); villes(reseaux())
+    if "--fond" in sys.argv: fond(); sys.exit()
+    # VU : garder l'observation dans un fichier, pour refaire la suite sans tout redemander.
+    vu = os.environ.get("VU"); vus = json.load(open(vu)) if vu and os.path.exists(vu) else observer([v for v in a_voir() if v[0] == "FR"])
+    if vu: json.dump(vus, open(vu, "w"))
+    print(f"{len(vus)} flux observés, {sum(1 for v in vus.values() if v['direct'])} en direct", flush=True)
+    D, flux, vif, liens = catalogue(); jeux = {f: d for d in D for f in flux.get(d["slug"], ())}; copies = doubles(vus)
+    # Une copie ignorée par l'application ne compte ni comme un réseau en direct, ni comme un réseau qui ne l'est pas.
+    for f, tete in copies: vus[f]["passages"] = [p for p in vus[f]["passages"] if not p[0].startswith(tete) and not p[1].startswith(tete)]
+    chez = direct(vus, D, jeux)
+    titres = reseaux(D, flux, vif, liens, vus, set(chez)); rapport(D, flux, vus, chez)
+    if "--reseaux" not in sys.argv: print("heure demandée :", QUAND, flush=True); villes(titres, {f for f, v in vus.items() if v["direct"]} | set(chez))

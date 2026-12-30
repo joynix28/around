@@ -129,15 +129,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     }
 
     /** Les marches se recalent sur les véhicules qui les entourent. */
-    fun settle(j: Journey): Journey {
-        val legs = j.legs.toMutableList()
-        for (i in legs.indices) if (!legs[i].ride) {
-            val w = legs[i]; val long = w.end - w.start; val before = legs.getOrNull(i - 1); val after = legs.getOrNull(i + 1)
-            val s = if (before != null) before.end else if (after != null) after.start - long else w.start
-            legs[i] = w.copy(start = s, end = s + long)
-        }
-        return j.copy(legs = legs)
-    }
+    fun settle(j: Journey): Journey = j.settled()
 
     /** Ce véhicule-là, dans la liste des passages : même ligne, même heure prévue, même mission ou même direction. */
     fun match(l: Leg, all: List<Departure>): Departure? {
@@ -196,10 +188,10 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     suspend fun run(p: Place, d: Departure): Prim.Run? {
         if (d.line.id.startsWith("C") && prim.ready) attempt { runs(d.line.id) }.getOrNull()?.let { l -> (l.firstOrNull { it.id == d.trip } ?: l.filter { r -> r.calls.any { it.zone == p.zone && abs((it.dep ?: it.arr ?: 0) - d.time) < 90_000 } }.maxByOrNull { Words.alike(it.toward, d.toward) })?.let { return it } }
         if (nav.isTrip(d.trip)) (if (d.line.id.startsWith("C")) nav else sncf).let { s -> if (s.ready) attempt { s.run(d.trip!!, d, p) }.getOrNull()?.let { return it } }
-        if (Open.isTrip(d.trip)) attempt { Open.run(d.trip!!, p.pt) }.getOrNull()?.let { return it }
+        if (Open.isTrip(d.trip)) attempt { Open.run(d.trip!!, p.pt, d.plan ?: d.time) }.getOrNull()?.let { return it }
         // Aucun numéro utilisable : la même ligne, à la même minute, chez le service ouvert.
         val same = attempt { Open.departures(p, 250, d.time - 300_000) }.getOrNull().orEmpty().filter { it.line.id == d.line.id || it.line.name == d.line.name && it.line.mode == d.line.mode }.minByOrNull { minOf(abs(it.time - d.time), abs((it.plan ?: it.time) - (d.plan ?: d.time))) + if (Words.alike(it.toward, d.toward) > 0.5) 0 else 600_000 } ?: return null
-        return if (minOf(abs(same.time - d.time), abs((same.plan ?: same.time) - (d.plan ?: d.time))) > 180_000) null else attempt { Open.run(same.trip.orEmpty(), p.pt) }.getOrNull()
+        return if (minOf(abs(same.time - d.time), abs((same.plan ?: same.time) - (d.plan ?: d.time))) > 180_000) null else attempt { Open.run(same.trip.orEmpty(), p.pt, same.plan ?: same.time) }.getOrNull()
     }
 
     // --- Recherche

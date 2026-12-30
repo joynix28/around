@@ -132,6 +132,10 @@ data class Journey(val legs: List<Leg>, val source: Source, val made: Long, val 
     /** Les mêmes véhicules : la même proposition, même si ses heures ont bougé. */
     val key get() = legs.joinToString("|") { if (it.ride) "${it.line!!.id}@${it.planStart / 60_000}" else it.mode.name } + "|" + (rides.firstOrNull()?.planStart ?: (start / 60_000))
     fun alerts() = legs.flatMap { it.alerts }.distinctBy { it.title + it.text }
+    /** Les marches se recalent sur les véhicules qui les entourent. */
+    fun settled(): Journey { val l = legs.toMutableList()
+        for (i in l.indices) if (!l[i].ride) { val w = l[i]; val long = w.end - w.start; val before = l.getOrNull(i - 1); val after = l.getOrNull(i + 1); val s = if (before != null) before.end else if (after != null) after.start - long else w.start; l[i] = w.copy(start = s, end = s + long) }
+        return copy(legs = l) }
 }
 
 /** @param long rame longue ou courte, quand le réseau le dit. */

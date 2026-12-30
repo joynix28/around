@@ -11,8 +11,8 @@ fun res(n: String) = object {}.javaClass.getResourceAsStream("/$n")!!.bufferedRe
 val curl: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = { url, headers, body ->
     val p = ProcessBuilder("curl", "-s", "-m", "40", "--compressed", "-w", "\n%{http_code}", "-K", "-").redirectErrorStream(false).start()
     fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
-    p.outputStream.bufferedWriter().use { w -> w.write("url = \"${esc(url)}\"\n"); headers.forEach { (k, v) -> w.write("header = \"${esc("$k: $v")}\"\n") }; if (body != null) { w.write("header = \"Content-Type: application/json\"\n"); w.write("data-binary = \"${esc(body)}\"\n") } }
-    val out = p.inputStream.bufferedReader().readText(); p.waitFor(); val i = out.lastIndexOf('\n'); (out.substring(i + 1).trim().toIntOrNull() ?: 0) to out.substring(0, i.coerceAtLeast(0))
+    p.outputStream.bufferedWriter().use { w -> w.write("url = \"${esc(url)}\"\n"); headers.forEach { (k, v) -> w.write("header = \"${esc("$k: $v")}\"\n") }; if (headers.keys.none { it == "User-Agent" }) w.write("user-agent = \"Idfmium/essais (+https://github.com/joynix28/idfmium)\"\n"); if (body != null) { if ("Content-Type" !in headers) w.write("header = \"Content-Type: application/json\"\n"); w.write("data-binary = \"${esc(body)}\"\n") } }
+    val raw = p.inputStream.readBytes(); val out = String(raw, if (Direct.table().any { url.startsWith(it.url.substringBefore("{")) && !it.kind.single }) Charsets.ISO_8859_1 else Charsets.UTF_8); p.waitFor(); val i = out.lastIndexOf('\n'); (out.substring(i + 1).trim().toIntOrNull() ?: 0) to out.substring(0, i.coerceAtLeast(0))
 }
 
 /** Interroge les vrais services avec les clés de PRIVE (un fichier cles.json hors du dépôt), et montre ce qui revient. */
@@ -43,6 +43,21 @@ fun main(a: Array<String>) = runBlocking {
             val s = repo.open.stops.on(l); val at = now.paris().toLocalDate().atTime(8, 30).atZone(PARIS).toInstant().toEpochMilli(); val (z, fine) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4; ms()
             val h = runCatching { Open.hops(Pt(s.minOf { it.lat }.toDouble(), s.minOf { it.lon }.toDouble()), Pt(s.maxOf { it.lat }.toDouble(), s.maxOf { it.lon }.toDouble()), z, at, fine) }.getOrElse { println("  $it"); emptyList() }; val mine = h.filter { it.line.id == l.id }; println("   véhicules à 8 h 30 en ${ms()} ms : ${mine.mapNotNull { it.at(at) }.distinctBy { it.id }.size} de la ligne, ${h.size} en tout") }
         println(repo.traffic(only = listOf(Book["C01127"]!!)).by.mapValues { it.value.map { a -> a.title.take(80) } }); return@runBlocking
+    }
+    if ("direct" in a) {
+        // Le temps réel lu chez les réseaux que Transitous ne relaie pas : combien de passages en direct, sans doublon, et des trajets.
+        val cover = Cover { n -> res("donnees/$n") }; Direct.table = { cover.direct }; Open.doubles = { cover.doubles }; Open.named = { cover.name(it) }; val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis()
+        println("${cover.direct.size} sources")
+        val all = listOf(Triple("Montpellier", Pt(43.6045, 3.8806), Pt(43.6370, 3.8490)), Triple("Clermont-Ferrand", Pt(45.7772, 3.0820), Pt(45.7790, 3.1000)), Triple("Saint-Étienne", Pt(45.4397, 4.3872), Pt(45.4433, 4.3995)), Triple("Le Mans", Pt(48.0061, 0.1996), Pt(47.9955, 0.1920)), Triple("Grenoble", Pt(45.1907, 5.7147), Pt(45.1930, 5.7680)), Triple("Bordeaux", Pt(44.8448, -0.5741), Pt(44.8257, -0.5567)), Triple("Marseille", Pt(43.2954, 5.3746), Pt(43.3026, 5.3806)), Triple("Niort", Pt(46.3230, -0.4590), Pt(46.3180, -0.4890)), Triple("Menton", Pt(43.7747, 7.4975), Pt(43.7900, 7.4900)), Triple("Auxerre", Pt(47.7980, 3.5700), Pt(47.8020, 3.5850)), Triple("Lille", Pt(50.6365, 3.0635), Pt(50.6240, 3.1290)))
+        for ((n, p, q) in all.filter { x -> a.size < 2 || a.drop(1).any { x.first.startsWith(it) } }) { val x = Place(n, "", p.lat, p.lon, Kind.ADDRESS); val t = System.nanoTime()
+            attempt { Open.departures(x, 350) }.onSuccess { d -> val road = d.filter { !it.line.mode.heavy }; println("== $n : ${d.size} passages en ${(System.nanoTime() - t) / 1_000_000} ms, ${road.count { it.live }}/${road.size} en direct (bus, trams, métros), premiers : " + road.sortedBy { it.time }.take(7).joinToString(" | ") { "${it.line.name} ${it.toward.take(18)} ${it.hm}${if (it.live) " direct ${it.late}" else ""}" })
+                val g = road.groupBy { Triple(it.line.name, it.toward, it.time / 60_000) }.count { it.value.size > 1 }; val f = road.groupBy { it.line.name }.filter { (_, v) -> v.map { it.line.id.substringBefore('_') }.distinct().size > 1 }.keys; println("     minutes en double $g, lignes de deux sources : $f")
+                road.firstOrNull { it.live && it.trip != null }?.let { v -> attempt { Open.run(v.trip!!, p, v.plan ?: v.time) }.onSuccess { r -> println("     course ${r?.line?.name} direct=${r?.live} " + r?.calls.orEmpty().drop(r?.next?.coerceAtLeast(0) ?: 0).take(4).joinToString { c -> "${c.name.take(16)} ${Times.hm(c.dep ?: c.arr ?: 0)} (prévu ${Times.hm(c.depPlan ?: c.arrPlan ?: 0)})" }) }.onFailure { println("     course ERREUR $it") } }
+            }.onFailure { println("== $n ERREUR $it") }
+            attempt { Open.plan(x, Place("but", "", q.lat, q.lon, Kind.ADDRESS), Wishes()) }.onSuccess { l -> println("     trajets : " + l.take(4).joinToString(" | ") { j -> "${Times.hm(j.start)}→${Times.hm(j.end)}${if (j.broken) " CASSÉ" else ""} " + j.rides.joinToString("+") { "${it.line!!.name}${if (it.live) "*" else ""}" } }) }.onFailure { println("     trajets ERREUR $it") }
+            attempt { Open.around(p, 400) }.onSuccess { l -> println("     autour : " + l.take(4).joinToString(" | ") { s -> "${s.place.name.take(20)} ${s.departures.count { it.live }}/${s.departures.size}" }) }.onFailure { println("     autour ERREUR $it") }
+        }
+        println("demandes : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
     if ("ailleurs" in a) {
         // Le reste de la France, sans aucune clé : chercher, voir ce qui passe, y aller, suivre un véhicule.

@@ -1,11 +1,12 @@
 name: Données ouvertes
 
 # Refait chaque lundi les arrêts, les lignes, les tracés et les sorties, à partir des données ouvertes,
-# puis vérifie, ville par ville, que des véhicules y passent encore, en France et ailleurs.
+# puis vérifie, ville par ville, que des véhicules y passent encore, en France et ailleurs, et quels réseaux sont en direct.
 # Les téléphones prennent le nouveau lot d'eux-mêmes, et la version suivante l'embarque.
 # Un jeu publié à moitié, ou un essai qui échoue, et rien ne change.
 on:
-  schedule: [{ cron: '41 3 * * 1' }]
+  # Le matin, quand les bus roulent : le temps réel ne se vérifie pas la nuit.
+  schedule: [{ cron: '41 6 * * 1' }]
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: donnees }
@@ -21,13 +22,13 @@ jobs:
       - name: Refaire les fichiers
         run: python3 tools/donnees/construire.py
       - name: Vérifier où l'application marche
-        run: python3 tools/donnees/monde.py || git checkout -- app/src/main/assets/donnees/reseaux.tsv app/src/main/assets/donnees/villes.tsv
+        run: python3 tools/donnees/monde.py || git checkout -- app/src/main/assets/donnees/{reseaux,villes,direct,doubles}.tsv docs/temps-reel.md
       - name: Les essayer
         run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest
       - name: Les publier
         run: |
           set -euo pipefail
-          git add app/src/main/assets/donnees; git diff --cached --stat
+          git add app/src/main/assets/donnees docs/temps-reel.md; git diff --cached --stat
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Données ouvertes du $(date +%F) [skip ci]"
           git pull -q --rebase; git push -q

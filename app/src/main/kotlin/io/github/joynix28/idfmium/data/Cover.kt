@@ -2,6 +2,7 @@
 package io.github.joynix28.idfmium.data
 
 import io.github.joynix28.idfmium.core.*
+import io.github.joynix28.idfmium.net.Direct
 import java.time.LocalDate
 
 /**
@@ -16,6 +17,12 @@ class Cover(read: (String) -> Sequence<String>) {
     private fun rows(n: String, f: (String) -> Sequence<String>) = f(n).filter { it.isNotEmpty() && it[0] != '#' }.map { it.split('\t') }
     val networks: List<Network> by lazy { rows("reseaux.tsv", read).filter { it.size >= 13 }.map { r -> Network(r[0], r[1].firstOrNull() ?: 'U', r[2].split(',').filter { it.isNotEmpty() }, r[3], Pt(r[4].toDouble(), r[5].toDouble()), r[6], r[7].toIntOrNull() ?: 0, r[8].toIntOrNull() ?: 0, runCatching { LocalDate.parse(r[9]) }.getOrNull(), r[10].toIntOrNull() ?: 0, r[11] == "1", r.getOrNull(13)?.split(',')?.filter { it.isNotEmpty() }?.ifEmpty { null } ?: listOf(r[12])) }.toList() }
     val cities: List<City> by lazy { rows("villes.tsv", read).filter { it.size >= 10 }.map { r -> City(r[0], r[1], r[2].split('|'), Pt(r[3].toDouble(), r[4].toDouble()), r[5].toIntOrNull() ?: 0, r[6].toIntOrNull() ?: 0, r[7], r[8] == "1", r[9].split(" · ").filter { it.isNotEmpty() }) }.toList() }
+
+    /** Les réseaux dont le temps réel se lit chez eux : flux, début de leurs numéros, genre, adresse, position. */
+    val direct: List<Direct.Source> by lazy { runCatching { rows("direct.tsv", read).filter { it.size >= 6 && it[3].startsWith("https://") }.mapNotNull { r -> Direct.Kind.entries.firstOrNull { it.name == r[2] }?.let { Direct.Source(r[0], r[1], it, r[3], Pt(r[4].toDouble(), r[5].toDouble())) } }.toList() }.getOrDefault(emptyList()) }
+
+    /** Les réseaux publiés deux fois : par eux-mêmes, et par une région dont les horaires ont vieilli. Flux de la région, début des numéros. */
+    val doubles: Map<String, List<String>> by lazy { runCatching { rows("doubles.tsv", read).filter { it.size >= 2 && it[1].isNotEmpty() }.groupBy({ it[0] }, { it[1] }) }.getOrDefault(emptyMap()) }
 
     private val feeds by lazy { networks.flatMap { n -> n.feeds.map { it to n } }.toMap() }
     /** Le réseau d'une ligne, d'après le flux qui la publie : « fr-gtfs-3_T1 » est à TLP, le réseau de Tarbes. */
