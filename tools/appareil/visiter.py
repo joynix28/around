@@ -108,7 +108,7 @@ def ailleurs():
     """Un pays voisin : ce qui passe, la carte officielle, les lignes d'ici, un trajet qui passe la frontière."""
     aller(BRUXELLES, 15); shot("bruxelles-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=10); shot("bruxelles-carte"); tap("Choisir la carte"); cartes("Plan IGN", must=False) or cartes("IGN Belgique", must=False); back(); time.sleep(8); shot("bruxelles-carte-officielle"); tap("Choisir la carte"); cartes("IDFMium", must=False); back()
     swipe(1950, 900); tap("Les lignes", must=False, wait=9); shot("bruxelles-lignes"); back(); chercher("lille flandres", "Lille", "bruxelles-lille")
-    aller(LISBONNE, 15); shot("lisbonne-accueil"); chercher("belem", "Lisboa", "lisbonne-belem"); ici(*HOUILLES); time.sleep(3)
+    aller(LISBONNE, 15); shot("lisbonne-accueil"); chercher("belem", "Belém, Portugal", "lisbonne-belem"); ici(*HOUILLES); time.sleep(3)
 FAMILLES = (("TRIP", "trajet"), ("COUNT", "compte"), ("STOP", "passages"), ("BOARD", "gare"), ("LINE", "ligne"), ("TRAFFIC", "trafic"), ("SEARCH", "recherche"), ("PLACES", "lieux"))
 def galerie(prefixe):
     for f, nom in FAMILLES: go("WIDGETS", f); time.sleep(1.5); shot(prefixe + nom)

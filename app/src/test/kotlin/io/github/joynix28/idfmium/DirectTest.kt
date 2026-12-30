@@ -97,11 +97,12 @@ class DirectTest {
         val r = Direct.stops(listOf(row("loin", "3", "B", now + 24 * m), row("pres", "3", "B", now + 4 * m), row("tard", "3", "B", now + 10 * m), row("muet", "3", "B", now + 5 * m), row("perdu", "3", "B", now + 50 * m)))
         assertEquals("dix minutes d'avance dans un quart d'heure : le conducteur attendra", 0L, late(r[0], now + 24 * m)); assertEquals("deux minutes d'avance, et il arrive", -120L, late(r[1], now + 4 * m)); assertEquals(240L, late(r[2], now + 10 * m)); assertNull("plus de nouvelles", late(r[3], now + 5 * m)); assertNull("quarante-cinq minutes d'avance : une erreur", late(r[4], now + 50 * m)) }
 
-    @Test fun in_brussels_the_next_two_take_the_place_of_the_timetable() = runBlocking { val m = 60_000L
+    @Test fun when_only_the_next_two_are_told_they_take_the_place_of_the_timetable() = runBlocking { val m = 60_000L
         assertEquals("celui de 0 est passé, celui de 10 a six minutes de retard, puis le suivant", listOf(0L, 16 * m, 23 * m, null), Direct.pair(listOf(0L, 10 * m, 20 * m, 30 * m), listOf(16 * m, 23 * m)))
         assertEquals("deux véhicules qui se suivent", listOf(10 * m, 11 * m, null), Direct.pair(listOf(5 * m, 13 * m, 21 * m), listOf(10 * m, 11 * m)))
         fun at(t: Long) = java.time.Instant.ofEpochMilli(t).atZone(PARIS).toOffsetDateTime().toString()
-        serve("""{"results":[{"pointid":"B","lineid":"3","passingtimes":"[{\"destination\":{\"fr\":\"NORD\"},\"expectedArrivalTime\":\"${at(now + 6 * m + 300)}\",\"lineId\":\"3\"},{\"destination\":{\"fr\":\"NORD\"},\"expectedArrivalTime\":\"${at(now + 14 * m)}\",\"lineId\":\"3\"}]"}]}""".toByteArray(), Direct.Kind.STIB)
+        fun next(t: Long) = """{"idarret":"B","nomcourtligne":"3","depart":"${at(t)}","destination":"NORD"}"""
+        serve("""{"results":[${next(now + 6 * m + 300)},${next(now + 14 * m)}]}""".toByteArray(), Direct.Kind.STAR)
         val r = Direct.stops(listOf(row("a", "3", "B", now - 12 * m), row("b", "3", "B", now + 3 * m), row("c", "3", "B", now + 13 * m), row("d", "3", "B", now + 23 * m), row("e", "4", "B", now + 5 * m)))
         assertEquals("celui qui est déjà passé disparaît", 4, r.size); assertEquals(now + 6 * m, time(r[0])!! / m * m); assertTrue(r[0].yes("realTime")); assertEquals(now + 14 * m, time(r[1])); assertFalse(r[2].yes("realTime")); assertFalse("une autre ligne", r[3].yes("realTime")) }
 

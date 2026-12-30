@@ -13,8 +13,8 @@ RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OU = {"kt": ["app/src/main/kotlin", "tools/apercu/src"], "py": ["tools"]}
 # En dessous, deux passages qui se ressemblent sont une coïncidence plus souvent qu'une copie.
 ASSEZ = 60
-# Celles qui restent à réunir. Ce nombre ne peut que baisser.
-ADMISES = 29
+# Celles que l'on accepte. Ce nombre ne peut que baisser.
+ADMISES = 0
 MOTS = {"kt": r'"""(?:.|\n)*?"""|"(?:\\.|\$\{(?:[^{}"]|"(?:\\.|[^"\\])*"|\{[^{}]*\})*\}|[^"\\])*"|\'(?:\\.|[^\'\\])+\'|//[^\n]*|/\*(?:.|\n)*?\*/|[A-Za-z_]\w*|\d[\w.]*|\S',
         "py": r'"""(?:.|\n)*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|#[^\n]*|[A-Za-z_]\w*|\d[\w.]*|\S'}
 

@@ -220,8 +220,6 @@ def essayer(genre, url, P, entiers=False):
             if genre == "OTP": c = {coeur(t["tripId"].partition(":")[2]) for m in r if isinstance(m, dict) for t in m.get("times", []) if t.get("realtime")}; n += sum(coeur(p[0]) in c for p in P if p[2] == a)
             else: c = {(d["route_id"], int(datetime.datetime.fromisoformat(d["AimedDepartureTime"]).timestamp()) // 60) for d in r.get("departures", []) if d.get("ExpectedDepartureTime") and d.get("AimedDepartureTime")}; n += sum((p[1], p[3] // 60) in c for p in P if p[2] == a)
         return n, ""
-    if genre == "STIB":
-        r = json.loads(lire(url.replace("{}", ",".join(f"%22{a}%22" for a in sorted({p[2] for p in P})[:40]))))["results"]; c = {(x["pointid"], x["lineid"]) for x in r}; return sum((p[2], p[6]) in c for p in P), ""
     if genre == "STAR":
         c = {(x["idarret"], x["nomcourtligne"]) for x in json.loads(lire(url.replace("{}", ",".join(f"%22{a}%22" for a in sorted({p[2].split("-")[-1] for p in P if len(p[7]) == 1})[:40]))))["results"] if x["depart"]}; return sum((p[2].split("-")[-1], p[7]) in c for p in P), ""
     if genre == "VP":
@@ -387,7 +385,6 @@ def direct(vus, D, jeux):
 # À Cordoue et à Venise, c'est le réseau lui-même.
 GO = "https://go.tmlmobilidade.pt/hub/api/v1/{}/eta/gtfs.pb"; GO_PLACE = GO.replace("eta", "vehicles/positions")
 TEC = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf"
-STIB = "https://api-management-discovery-production.azure-api.net/api/datasets/stibmivb/rt/WaitingTimes?where=pointid%20in%20({})"
 BASQUE = "https://opendata.euskadi.eus/transport/moveuskadi/{0}/gtfsrt_{0}_trip_updates.pb"
 DEHORS = [("pt-Comboios-de-Portugal(CP)", "EST", GO.format("0XJC9"), "GO Hub", [(38.744, -9.158)]), ("pt-Cascais-Próxima", "EST", GO.format("0XJC9"), "GO Hub", [(38.700, -9.418)]), ("pt-Madeira-SIGA", "EST", GO.format("CBBG5"), "GO Hub", [(32.648, -16.908)]), ("pt-Flaviamobil", "EST", GO.format("QCY2N"), "GO Hub", [(41.740, -7.470)]),
           ("pt-Fergatus", "VP", GO_PLACE.format("0XJC9"), "GO Hub", [(38.7445, -9.1485), (38.666, -9.181), (38.530, -8.885)]),
@@ -446,7 +443,7 @@ VOISINS = [("Portugal", "PT", PORTUGAL),
     ("Espagne", "ES", [("Barcelone", 41.3870, 2.1701), ("Barcelone", 41.3790, 2.1400), ("Madrid", 40.4065, -3.6895), ("Valence", 39.4699, -0.3763), ("Séville", 37.3891, -5.9845), ("Bilbao", 43.2630, -2.9350), ("Vitoria", 42.8467, -2.6727), ("Cordoue", 37.8882, -4.7794), ("Saint-Sébastien", 43.3209, -1.9841), ("Irun", 43.3390, -1.7890), ("Saragosse", 41.6488, -0.8891), ("Malaga", 36.7213, -4.4214), ("Gérone", 41.9794, 2.8214), ("Figueres", 42.2660, 2.9610), ("Pampelune", 42.8125, -1.6458), ("Palma", 39.5696, 2.6502)]),
     ("Italie", "IT", [("Turin", 45.0628, 7.6785), ("Milan", 45.4642, 9.1900), ("Gênes", 44.4168, 8.9210), ("Vintimille", 43.7920, 7.6080), ("Aoste", 45.7370, 7.3200), ("Rome", 41.9010, 12.5010), ("Florence", 43.7760, 11.2480), ("Bologne", 44.5060, 11.3420), ("Venise", 45.4820, 12.2310), ("Venise", 45.4382, 12.3185), ("Naples", 40.8530, 14.2720), ("Vérone", 45.4290, 10.9820), ("Cuneo", 44.3890, 7.5480)])]
 # Ce qui se voit de chaque réseau dont le temps réel se lit chez lui.
-CHEZ = {"STIB": "En direct, l'attente à chaque arrêt", "VP": "En direct pour les bus suivis, d'après leur position"}
+CHEZ = {"VP": "En direct pour les bus suivis, d'après leur position"}
 CHEZ_EUX = {"es-Euskotren": "En direct pour les trams de Bilbao et Vitoria ; horaires pour les trains", "pt-Fergatus": "En direct pour les trains suivis, d'après leur position", "be-sncb": "En direct pour les trains suivis"}
 
 

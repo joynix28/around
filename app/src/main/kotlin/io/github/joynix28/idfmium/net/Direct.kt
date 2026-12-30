@@ -32,10 +32,10 @@ import kotlin.math.abs
  * Sinon, la fiche horaire reste, et l'application le dit.
  */
 object Direct {
-    /** RT : GTFS-RT, tout le réseau d'un coup. EST : pareil, mais des heures calculées par une autorité pour ses réseaux, comme au Portugal. ET : SIRI, tout le réseau d'un coup. OTP et RTM : un arrêt à la fois, à Grenoble et à Marseille. VP : la place des véhicules, sans aucune heure, comme en Wallonie. STIB : l'attente à chaque arrêt de Bruxelles, sans dire quelle course arrive. PAIR : du GTFS-RT dont les numéros de course ne sont pas ceux de la fiche, comme à Valenciennes ou à Venise ; chaque véhicule se reconnaît à son arrêt et à son terminus. ETP : pareil, en SIRI, comme à Libourne. STAR : les deux prochaines rames de chaque station du métro de Rennes. */
-    enum class Kind { RT, EST, VP, PAIR, ET, ETP, OTP, RTM, STIB, STAR;
+    /** RT : GTFS-RT, tout le réseau d'un coup. EST : pareil, mais des heures calculées par une autorité pour ses réseaux, comme au Portugal. ET : SIRI, tout le réseau d'un coup. OTP et RTM : un arrêt à la fois, à Grenoble et à Marseille. VP : la place des véhicules, sans aucune heure, comme en Wallonie. PAIR : du GTFS-RT dont les numéros de course ne sont pas ceux de la fiche, comme à Valenciennes ou à Venise ; chaque véhicule se reconnaît à son arrêt et à son terminus. ETP : pareil, en SIRI, comme à Libourne. STAR : les deux prochaines rames de chaque station du métro de Rennes. */
+    enum class Kind { RT, EST, VP, PAIR, ET, ETP, OTP, RTM, STAR;
         /** On demande un arrêt à la fois. */ val single get() = this == OTP || this == RTM || waits
-        /** Il dit quand le prochain arrive, pas lequel c'est. */ val waits get() = this == STIB || this == STAR
+        /** Il dit quand le prochain arrive, pas lequel c'est. */ val waits get() = this == STAR
         /** Ses numéros de course ne sont pas ceux de la fiche. */ val paired get() = this == PAIR || this == ETP
         /** Le numéro d'un arrêt, tel que ce service l'écrit. */ fun stop(id: String) = if (paired) nu(id) else if (this == STAR) id.substringAfterLast('-') else id }
 
@@ -190,8 +190,6 @@ object Direct {
     fun marseille(r: JsonElement): Feed { val stop = r.str("stop_id").orEmpty(); return Feed(r.all("departures").mapNotNull { e -> val t = Times.iso(e.str("ExpectedDepartureTime")) ?: return@mapNotNull null; val p = Times.iso(e.str("AimedDepartureTime")) ?: return@mapNotNull null
         Trip(e.str("id").orEmpty(), e.str("route_id").orEmpty(), null, false, null) { listOf(Stop(stop, null, t, t - p)) } }) }
 
-    /** À Bruxelles : pour chaque arrêt et chaque ligne, l'heure des deux prochains. */
-    fun brussels(r: JsonElement): Feed = Feed(emptyList(), waits = r.all("results").mapNotNull { e -> val l = runCatching { parse(e.str("passingtimes") ?: "[]") as? JsonArray }.getOrNull().orEmpty().mapNotNull { x -> Wait(Times.iso(x.str("expectedArrivalTime")) ?: return@mapNotNull null, x["destination"].str("fr").orEmpty()) }.sortedBy { it.time }; if (l.isEmpty()) null else "${e.str("pointid")}|${e.str("lineid")}" to l }.toMap())
     /** Le métro de Rennes, en données ouvertes : l'heure de départ des deux prochaines rames de chaque quai. */
     fun rennes(r: JsonElement): Feed = Feed(emptyList(), waits = r.all("results").mapNotNull { e -> Times.iso(e.str("depart"))?.let { "${e.str("idarret")}|${e.str("nomcourtligne")}" to Wait(it, e.str("destination").orEmpty()) } }.groupBy({ it.first }, { it.second }))
     /**
@@ -221,7 +219,7 @@ object Direct {
                 // Un gros réseau pèse plusieurs centaines de kilo-octets : il est relu moins souvent, et moins encore en 4G.
                 fun rest(b: ByteArray) = b.also { slot.rest = (if (it.size > 300_000 && Http.metered()) 3 else 1) * when { it.size > 2_200_000 -> 120_000L; it.size > 600_000 -> 60_000L; it.size > 300_000 || s.kind == Kind.ET || s.kind == Kind.ETP -> 34_000L; else -> 22_000L } }
                 attempt { withContext(Dispatchers.Default) { when (s.kind) { Kind.RT, Kind.EST, Kind.PAIR -> gtfs(rest(Http.bytes(url)), now, s.kind == Kind.EST, s.kind == Kind.PAIR, s.cut); Kind.RTM -> marseille(parse(Http.get(url, timeout = 7_000))); Kind.ET, Kind.ETP -> siri(rest(Http.bytes(url, ask(now), mapOf("Content-Type" to "text/xml; charset=utf-8"))), s.kind == Kind.ETP); Kind.OTP -> board(parse(Http.get(url, mapOf("Origin" to Http.HOME), timeout = 7_000)))
-                    Kind.VP -> cars(Http.bytes(url).also { slot.rest = 45_000 }, now); Kind.STIB -> brussels(parse(Http.get(url, timeout = 7_000))).also { slot.rest = 45_000 }; Kind.STAR -> rennes(parse(Http.get(url, timeout = 7_000))) } } }
+                    Kind.VP -> cars(Http.bytes(url).also { slot.rest = 45_000 }, now); Kind.STAR -> rennes(parse(Http.get(url, timeout = 7_000))) } } }
                     .onSuccess { slot.feed = it; slot.good = now }.onFailure { if (now - slot.good > 90_000) slot.feed = null } }
             slot.feed } }
 

@@ -250,9 +250,9 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val t = Words.list(q); val name = Words.list(p.name); val town = Words.list(p.detail); if (t.isEmpty()) return 0f
         val hits = t.map { x -> maxOf(name.maxOfOrNull { Words.match(x, it) } ?: 0f, 0.82f * (town.maxOfOrNull { Words.match(x, it) }?.takeIf { it > 0.7f } ?: 0f), if (x == "gare" && p.modes.any { it.heavy }) 0.78f else 0f) }; if (hits.any { it == 0f }) return 0f
         var s = hits.average().toFloat() + 0.22f * name.count { n -> t.any { Words.match(it, n) > 0.7f } } / name.size.coerceAtLeast(1) + (if (p.modes.any { it.heavy }) 0.13f else if (p.modes.any { it.rail }) 0.10f else 0f)
-        // Un arrêt d'un autre pays passe après ceux d'ici, sauf s'il est nommé mieux qu'eux.
+        // Un arrêt d'un autre pays passe après ceux d'ici, sauf s'il est nommé mieux qu'eux ; à Lisbonne, Belém n'est pas au Brésil.
         if (p.land != null && (near == null || Lands.french(near))) s -= 0.16f
-        if (near != null) { val km = Geo.meters(near, p.pt) / 1000; s += when { km < 1.5 -> 0.20f; km < 6 -> 0.15f; km < 20 -> 0.08f; km < 50 -> 0.03f; else -> 0f } }
+        if (near != null) { val km = Geo.meters(near, p.pt) / 1000; s += when { km < 1.5 -> 0.20f; km < 6 -> 0.15f; km < 20 -> 0.08f; km < 50 -> 0.03f; km < 400 -> 0f; km < 1_500 -> -0.05f; else -> -0.3f } }
         return if (p.key in known) s + 0.3f else s
     }
 

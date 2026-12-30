@@ -4,6 +4,8 @@
 
 - **Bruxelles en direct, véhicule par véhicule** : métros, trams et bus de la STIB se suivent maintenant d'arrêt en arrêt, avec leur retard. Avant, l'application ne connaissait que l'attente à quelques arrêts.
 - Un bus en retard l'est aussi à son terminus. Quand le réseau n'en disait rien, l'application y gardait l'heure prévue, déjà passée.
+- Une recherche faite à Lisbonne ne propose plus des arrêts du Brésil avant ceux d'à côté.
+- Dedans, le code recopié a été réuni : 29 passages en double, plus aucun. Un contrôle automatique refuse les nouveaux, et chaque version passe ensuite une centaine d'essais, cinq Android et cinq visites d'écrans. Si l'un échoue, elle cesse d'être proposée.
 
 ## 1.6.2
 

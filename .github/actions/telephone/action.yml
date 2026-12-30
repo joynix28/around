@@ -22,4 +22,5 @@ runs:
         force-avd-creation: true
         emulator-options: -no-window -gpu swangle_indirect -no-audio -no-boot-anim -no-snapshot -camera-back none
         disable-animations: ${{ inputs.calme }}
-        script: ${{ inputs.commande }}
+        # Un veilleur du téléphone simulé survit parfois à l'extinction, et l'étape n'en finit plus.
+        script: ${{ inputs.commande }}; code=$?; killall -INT crashpad_handler 2> /dev/null; exit $code
