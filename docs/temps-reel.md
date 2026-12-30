@@ -598,6 +598,7 @@
 | Guimabus | Guimarães, Vizela | Horaires, lus par le téléphone lui-même |  |
 | Linhas do Tâmega e Sousa | Penafiel, Amarante, Paredes | Horaires, lus par le téléphone lui-même |  |
 | MobiAve | Famalicão, Santo Tirso, Trofa | Horaires, lus par le téléphone lui-même |  |
+| Mobicab | Castelo Branco | Horaires, lus par le téléphone lui-même |  |
 | Mobilis | Leiria | Horaires, lus par le téléphone lui-même |  |
 | Mov Cávado | Braga, Barcelos, Esposende, Amares, Vila Verde | Horaires, lus par le téléphone lui-même |  |
 | POMBUS | Pombal | Horaires, lus par le téléphone lui-même |  |

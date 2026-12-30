@@ -7,7 +7,7 @@ et lit lui-même (voir net/Local.kt).
     carnets.py              refait donnees/carnets/*.gz et assets/donnees/carnets.tsv
     carnets.py stcp coimbra seulement ceux dont le nom contient l'un de ces mots, sans toucher aux autres
 """
-import collections, csv, datetime, gzip, io, json, os, re, sys, unicodedata, urllib.request, zipfile, zlib
+import collections, concurrent.futures, csv, datetime, gzip, io, json, os, re, sys, unicodedata, urllib.request, zipfile, zlib
 
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 ASSETS = os.path.join(RACINE, "app", "src", "main", "assets", "donnees"); SORTIE = os.path.join(RACINE, "donnees", "carnets")
@@ -194,6 +194,27 @@ def minho(id, mot=""):
     return f
 
 
+def castelo_branco():
+    """Castelo Branco n'a pas de fichier, mais ouvre ses horaires jour par jour (CC BY, dados.gov.pt) : quatre semaines, remises
+    en forme de GTFS. Une lecture par semaine suffit : le serveur est petit."""
+    j0 = datetime.date.today(); index = os.path.join(ASSETS, "carnets.tsv"); fin = next((l.split("\t")[8] for l in open(index, encoding="utf-8") if l.startswith("castelo-branco\t")), "")
+    if fin > (j0 + datetime.timedelta(days=21)).isoformat(): raise RuntimeError("relu il y a moins d'une semaine")
+    prendre = lambda u: json.loads(lire("https://mcb.elevensystems.pt/api/" + u, 40)); L = prendre("routes"); roule = collections.defaultdict(set); S, H = {}, []
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        demandes = [(l["id"], j0 + datetime.timedelta(days=d)) for l in L for d in range(29)]
+        for (l, d), C in zip(demandes, ex.map(lambda x: prendre(f"routes/{x[0]}/journeys?day={x[1]}"), demandes)):
+            for c in C: roule[l, c["id"], c["direction"]].add(d)
+        for (l, c, _), r in zip(roule, ex.map(lambda x: prendre(f"routes/{x[0]}/journeys/{x[1]}"), list(roule))):
+            for a in r["circulations"]: e = a["stage"]; S[e["id"]] = [e["id"], e["name"], e["position"]["lat"], e["position"]["lon"]]; H.append([f"{l}-{c}", a["sequence"], e["id"]] + [f"{t // 3600}:{t // 60 % 60:02}:{t % 60:02}" for t in (a["arrivalTime"], a["departureTime"])])
+    b = io.BytesIO(); jours = sorted({frozenset(d) for d in roule.values()}, key=sorted)
+    with zipfile.ZipFile(b, "w") as z:
+        def table(nom, tete, rangs): o = io.StringIO(); csv.writer(o).writerows([tete.split()] + rangs); z.writestr(nom + ".txt", o.getvalue())
+        table("agency", "agency_id agency_name agency_url agency_timezone", [["1", "Mobicab", "https://mobicab.pt", "Europe/Lisbon"]]); table("stops", "stop_id stop_name stop_lat stop_lon", list(S.values()))
+        table("routes", "route_id route_short_name route_long_name route_type route_color", [[l["id"], l["nameShort"], l["name"], 3, l.get("color") or ""] for l in L]); table("trips", "route_id service_id trip_id direction_id", [[l, jours.index(frozenset(d)), f"{l}-{c}", sens] for (l, c, sens), d in roule.items()])
+        table("stop_times", "trip_id stop_sequence stop_id arrival_time departure_time", H); table("calendar_dates", "service_id date exception_type", [[i, f"{d:%Y%m%d}", 1] for i, J in enumerate(jours) for d in sorted(J)])
+    return b.getvalue()
+
+
 GO, CC0, CCBY = "GO Hub, TML", "CC0", "CC BY 4.0"
 SMTUC = "https://gtfs-api.smtuc.pt/api/"
 # Les bus de Porto disent où ils sont, sur la plateforme ouverte de la ville ; ceux de Coimbra, en GTFS-RT, au service public de leur réseau.
@@ -214,6 +235,7 @@ AILLEURS = {
     "leiria-region": ("Rodoviária do Lis", "PT", leiria("cimrl.zip"), f"CIM Região de Leiria, {CCBY}", False),
     "leiria-pombus": ("POMBUS", "PT", leiria("pombus.zip"), f"CIM Região de Leiria, {CCBY}", False),
     "leiria-tumg": ("TUMG", "PT", leiria("tumg.zip"), f"CIM Região de Leiria, {CCBY}", False),
+    "castelo-branco": ("Mobicab", "PT", castelo_branco, f"Município de Castelo Branco, {CCBY}", False),
     "tras-os-montes": ("CIM Terras de Trás-os-Montes", "PT", lambda: "https://transporte-regular.cim-ttm.pt/MobilityHub.Api/api/Gtfs", "CIM Terras de Trás-os-Montes, CC BY-SA 4.0", False),
     "tamega-transdev": ("Linhas do Tâmega e Sousa", "PT", go("Transdev"), f"{GO}, {CCBY}", False),
     "tamega-expressdiagram": ("Linhas do Tâmega e Sousa", "PT", go("Expressdiagram"), f"{GO}, {CCBY}", False),
