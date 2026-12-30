@@ -1,5 +1,13 @@
 # Versions
 
+## 1.6.14
+
+- « mcdo Lille » trouve aussi les McDonald's du centre : beaucoup d'enseignes sont inscrites au registre national comme de l'immobilier, et l'application les écartait.
+- Chaque magasin trouvé dans une ville donne sa rue.
+- Sous « Tarbes » ou « Rome », moins d'arrêts sans rapport : la ville, ses gares et ses rues se voient sans défiler. « Paris » donne ses grandes gares.
+- Avant un train, l'étape à pied dit combien d'avance il vous reste.
+- L'application est plus légère à télécharger.
+
 ## 1.6.13
 
 - **« Lisbonne » donne Lisbonne.** Tapez une ville : la voilà avec son pays, ses grandes gares et son aéroport, dans les sept langues de l'application. Les arrêts de bus qui portent son nom viennent après. Les 35 000 communes de France sont dans le téléphone, et se trouvent sans réseau.

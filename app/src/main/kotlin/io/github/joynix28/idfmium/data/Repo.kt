@@ -249,27 +249,29 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         /** Ce que l'on choisirait en validant sans rien toucher. */
         val first: Place? get() = if (far) towns.firstOrNull() else if (shop) places.firstOrNull() ?: stops.firstOrNull() else stops.firstOrNull() ?: towns.firstOrNull() ?: places.firstOrNull() }
 
+    private val roadless = Regex("\\d{4,5} [^,]*")
     /** Les arrêts et les villes tout de suite, sans réseau ; les adresses et les commerces dès qu'ils arrivent. */
     fun search(text: String, near: Pt?, kept: List<Place>, stopsOnly: Boolean = false): Flow<Hits> = channelFlow {
         val q = text.trim(); if (q.isEmpty()) { send(Hits(emptyList(), emptyList(), emptyList(), false)); return@channelFlow }
         Places.coordinates(q)?.let { p -> val a = attempt { Places.at(p) }.getOrNull(); send(Hits(emptyList(), emptyList(), listOf(Place(a?.name ?: "%.5f, %.5f".format(java.util.Locale.ROOT, p.lat, p.lon), a?.detail.orEmpty(), p.lat, p.lon, Kind.ADDRESS, via = a?.via.orEmpty())), false)); return@channelFlow }
         val known = kept.mapNotNullTo(HashSet()) { it.zone }
         val found = open.stops.search(q, near, 24, known); val best = found.firstOrNull()?.score ?: 0f
-        val own = found.filter { it.score >= best - 0.55f }.map { it.score to open.stops.place(it.row) } + open.stations.search(q).filter { it.second > 0.85f }.map { it.second to it.first }
+        val own = found.filter { it.score >= best - if (best > 1.2f) 0.42f else 0.55f }.map { it.score to open.stops.place(it.row) } + open.stations.search(q).filter { it.second > 0.85f }.map { it.second to it.first }
         // Une ville dite en entier, ou une ville et ce que l'on y cherche. Un arrêt d'ici qui porte exactement ce nom reste devant : Rome est aussi un métro.
         val top = own.maxByOrNull { it.first }; val sure = top != null && top.first > 1.2f && top.second.modes.any { it.rail } && Words.says(top.second.name, q)
         val cities = towns().named(q, near).filter { !sure || it.first.people >= 10_000 }
         // Un village du Doubs s'appelle Venise : s'il est loin d'ici, il laisse sa place à l'autre.
         val city = cities.firstOrNull()?.takeIf { it.second > 0.99f && (it.first.people >= 5_000 || near != null && Geo.meters(near, it.first.pt) < 50_000) }?.first; val far = city != null && !sure && (!city.french || city.people >= 100_000 || top == null || top.first < 1.1f)
         val quests = if (city != null || sure) emptyList() else towns().split(q, near)
-        fun score(p: Place) = maxOf(stopScore(q, p, near, known), quests.filter { it.near(p.pt) }.maxOfOrNull { if (it.gate) (if (p.modes.any { m -> m.heavy }) 1f else 0f) else stopScore(it.what, p, it.town.pt, known) - 0.05f } ?: 0f)
+        fun score(p: Place) = maxOf(stopScore(q, p, near, known), quests.filter { it.near(p.pt) }.maxOfOrNull { if (it.gate) (if (p.modes.any { m -> m.heavy }) 1f else 0f) else it.names.maxOf { n -> stopScore(n, p, it.town.pt, known) } - 0.05f } ?: 0f)
         fun pick(more: List<Place>) = (own + more.map { score(it) to it }).sortedByDescending { it.first }.fold(ArrayList<Place>()) { l, (s, p) -> if (s > 0.5f && l.none { o -> o.key == p.key || Geo.meters(o.pt, p.pt) < 450 && o.modes.any { it.heavy } == p.modes.any { it.heavy } && (o.uic != null || p.uic != null || o.open != null && p.open != null) && Words.alike(o.name + " " + o.detail, p.name + " " + p.detail) >= 0.5 }) l += p; l }.take(if (stopsOnly) 30 else 12)
         val mine = kept.filter { it.kind != Kind.STOP && Words.alike(q, it.name + " " + it.detail) > 0.55 }
         val lines = if (stopsOnly) emptyList() else Book.search(q).take(4); val more = q.length >= 3
         // Tout ce qui arrive se range à mesure : les gares de la ville, les arrêts, les villes, puis le reste.
         var gates = if (far && city!!.french) (big + open.stations.near(city.pt, city.reach)).filter { Geo.meters(it.pt, city.pt) < city.reach / 2 }.take(6) else emptyList(); var wing: Place? = null; val stops = ArrayList<Place>(); val there = ArrayList(cities.map { it.first.place }); val all = ArrayList(mine); val m = Mutex(); var failed: String? = null; var left = 0
         fun sum(done: List<Place>? = null): Hits { val s = pick(stops); val places = done ?: (listOfNotNull(wing) + rank(q, all, near, quests)).distinctBy { it.key }; val abroad = far || !sure && there.firstOrNull()?.land != null
-            return Hits(lines, (if (abroad) gates + s else s + gates).distinctBy { it.key }, places, left > 0, failed.takeIf { all.isEmpty() && left == 0 }, if (stopsOnly) emptyList() else there.take(3), abroad, quests.any { !it.gate } && places.isNotEmpty() && s.none { score(it) > 1.1f }) }
+            // La ville est nommée : quelques arrêts suffisent, pour que ses gares, son aéroport et ses rues se voient sans chercher.
+            val few = if (city == null && !abroad) s else s.take(if (abroad) 3 else 4); return Hits(lines, (if (abroad) gates + few else few + gates).distinctBy { it.key }, places, left > 0, failed.takeIf { all.isEmpty() && left == 0 }, if (stopsOnly) emptyList() else there.take(3), abroad, quests.any { !it.gate } && places.isNotEmpty() && s.none { score(it) > 1.1f }) }
         left = if (more) 1 else 0; send(sum(mine)); if (!more) return@channelFlow
         kotlinx.coroutines.delay(260)
         suspend fun gates(name: String, land: String, p: Pt) = Open.gates(p).map { it.copy(detail = listOf(name, Lands.name(land)).joinToString(", "), land = land) }
@@ -279,15 +281,15 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
             // Une ville lointaine que l'on ne connaissait pas : elle arrive avec les lieux, puis ses gares à leur tour.
             add { Open.search(q, near).also { l -> if (city == null && !sure && quests.isEmpty()) l.firstOrNull { it.kind == Kind.TOWN && it.land != null && Words.plain(it.name) == Words.plain(q) }?.let { t -> m.withLock { left++ }; this@channelFlow.launch { attempt { visit(t.name, t.land!!, t.pt) }; m.withLock { left--; send(sum()) } } } } }
             // Une ville est nommée : on cherche chez elle, dans les magasins d'OpenStreetMap, le registre national et les cartes de l'IGN.
-            for (x in quests) if (x.gate) { if (!x.town.french) add { gates(x.town.name, x.town.land, x.town.pt) } } else { for (w in listOfNotNull(x.what, x.tight)) add { Open.search(w, x.town.pt, true) }; if (x.town.french && !stopsOnly) { add { Places.firms(x.what, x.town.pt, x.town.let { if (it.people > 400_000) it.code.take(2) else it.code }) }; if (q.length >= 4) add { Places.sights(x.what, x.town.pt, x.town.code) } } }
-            if (!stopsOnly) { add { Places.addresses(q, near) }; if (quests.isEmpty() && city == null && !sure && q.length >= 4 && !Towns.street(q)) { add { Places.firms(q, near) }; if (near != null) add { Open.search(q, near, true) }; if (here) add { Places.sights(q, near) } } } }
+            for (x in quests) if (x.gate) { if (!x.town.french) add { gates(x.town.name, x.town.land, x.town.pt) } } else { for (w in x.names) add { Open.search(w, x.town.pt, true) }; if (x.town.french && !stopsOnly) { for (w in x.names) add { Places.firms(w, x.town.pt, x.town.let { if (it.people > 400_000) it.code.take(2) else it.code }) }; if (q.length >= 4) add { Places.sights(x.what, x.town.pt, x.town.code) } } }
+            if (!stopsOnly) { add { Places.addresses(q, near) }; if (quests.isEmpty() && city == null && !sure && q.length >= 4 && !Towns.street(q)) { add { Places.firms(q, near) }; if (near != null) for (w in Towns.names(q)) add { Open.search(w, near, true) }; if (here) add { Places.sights(q, near) } } } }
         left = asks.size
         coroutineScope { asks.forEach { f -> launch { val r = attempt { f() }; m.withLock { left--; r.onSuccess { l -> for (p in l) when (p.kind) { Kind.STOP -> if (p.zone == null && stops.none { it.key == p.key }) stops += p
             // Une ville que l'on ne connaissait pas. Celles de France sont toutes dans le téléphone ; d'ailleurs, une seule suffit, la plus connue.
             Kind.TOWN -> if (city == null && !sure && p.land != null && Words.plain(p.name) == Words.plain(q) && there.none { it.land != null }) there.add(0, p); else -> all += p } }.onFailure { failed = it.say }; send(sum()) } } } }
         // Quatre magasins du même nom dans la même ville : leur rue les distingue.
-        val done = sum(); val twins = done.places.groupBy { it.name to it.detail }.values.filter { it.size > 1 }.flatten().take(5); if (twins.isEmpty() || stopsOnly) return@channelFlow
-        val named = twins.map { p -> async { p.key to attempt { withTimeoutOrNull(2_500) { Places.at(p.pt) } }.getOrNull() } }.awaitAll().toMap(); send(sum(done.places.map { p -> named[p.key]?.let { a -> p.copy(detail = listOf(a.name, a.detail).filter { it.isNotBlank() }.joinToString(", ")) } ?: p }))
+        val done = sum(); val vague = done.places.groupBy { it.name to it.detail }.values.filter { l -> l.size > 1 || done.shop && roadless.matches(l[0].detail) }.flatten().take(6); if (vague.isEmpty() || stopsOnly) return@channelFlow
+        val named = vague.map { p -> async { p.key to attempt { withTimeoutOrNull(2_500) { Places.at(p.pt) } }.getOrNull() } }.awaitAll().toMap(); send(sum(done.places.map { p -> named[p.key]?.let { a -> p.copy(detail = listOf(a.name, a.detail).filter { it.isNotBlank() }.joinToString(", ")) } ?: p }))
     }
 
     /** Le lieu que ces mots désignent le plus sûrement : l'un des siens, un arrêt, puis une adresse. */
@@ -314,11 +316,12 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     }
 
     fun rank(q: String, all: List<Place>, near: Pt?, quests: List<Quest> = emptyList()): List<Place> {
-        val digits = q.any(Char::isDigit); val tokens = Words.list(q); val wants = quests.filter { !it.gate }.map { it to Words.list(it.what) }
+        val digits = q.any(Char::isDigit); val tokens = Words.list(q); val wants = quests.filter { !it.gate }.flatMap { x -> x.names.map { x to Words.list(it) } }; val nick = Towns.names(q).map(Words::list)
         // « Lidl Tarbes » : le nom doit dire Lidl, et l'endroit être à Tarbes.
         fun asked(p: Place): Double = wants.filter { it.first.near(p.pt) }.maxOfOrNull { (x, l) -> val name = Words.list(p.name); val hits = Words.found(l, name); if (hits.any { it < 0.5f }) 0.0 else hits.average() + 0.12 + 0.1 * (1 - Geo.meters(p.pt, x.town.pt) / x.town.reach) + (if (Words.plain(x.town.name) in Words.plain(p.detail)) 0.12 else 0.0) - name.size * 0.01 } ?: 0.0
         fun usual(p: Place): Double {
-            val name = Words.list(p.name); val rest = Words.list(p.detail); val own = Words.found(tokens, name); val hits = tokens.mapIndexed { i, t -> maxOf(own[i], 0.8f * (rest.maxOfOrNull { Words.match(t, it) } ?: 0f)) }
+            val name = Words.list(p.name); if (nick.size > 1 || nick[0] != tokens) nick.maxOf { l -> Words.found(l, name).minOrNull() ?: 0f }.takeIf { it > 0.9f }?.let { return 1.1 + (near?.let { closeness(Geo.meters(it, p.pt)) } ?: 0f) }
+            val rest = Words.list(p.detail); val own = Words.found(tokens, name); val hits = tokens.mapIndexed { i, t -> maxOf(own[i], 0.8f * (rest.maxOfOrNull { Words.match(t, it) } ?: 0f)) }
             val km = near?.let { Geo.meters(it, p.pt) / 1000 }
             return hits.average() - 0.35 * hits.count { it < 0.3f } + (if (digits && p.kind == Kind.ADDRESS) 0.25 else 0.0) + (if (!digits && p.kind == Kind.POI && name.firstOrNull() == tokens.firstOrNull()) 0.15 else 0.0) + when { km == null -> 0.0; km < 3 -> 0.22; km < 15 -> 0.14; km < 60 -> 0.05; else -> -0.05 } - (if (p.land != null && (near == null || Lands.french(near))) 0.12 else 0.0) - name.size * 0.01
         }

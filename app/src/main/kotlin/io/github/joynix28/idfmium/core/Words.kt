@@ -95,6 +95,8 @@ object Words {
     private val initials = setOf("sncf", "chu", "chru", "chr", "za", "zi", "zac", "rer", "tgv", "ter", "iut", "cfa", "cpam", "caf", "insa", "ehpad", "edf", "hlm", "rn", "rd", "ii", "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii", "xiii", "xiv", "xv", "xvi", "xx")
     private fun word(w: String, first: Boolean): String {
         if (w in initials) return w.uppercase(); if (!first && w in small) return w
+        // « s.lucia » : une abréviation collée au nom.
+        val dot = w.indexOf('.'); if (dot in 1..3 && dot < w.lastIndex) return cap(w.take(dot + 1)) + word(w.drop(dot + 1), true)
         // « l'église », « d'Orves » : la majuscule va au nom, pas à l'article.
         val i = w.indexOf('\''); if (i in 1..2 && i < w.lastIndex) return (if (first) cap(w.take(i)) else w.take(i)) + "'" + cap(w.drop(i + 1)); return cap(w)
     }

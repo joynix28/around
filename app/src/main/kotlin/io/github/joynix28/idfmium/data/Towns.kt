@@ -8,7 +8,7 @@ import kotlin.math.log10
 class Town(val name: String, val pt: Pt, val people: Int, val land: String, val code: String = "", val area: String = "") {
     val french get() = code.isNotEmpty()
     /** On vise son centre, comme sur une carte. */
-    val place get() = Place(name, if (french) area else Lands.name(land), pt.lat, pt.lon, Kind.TOWN, land = land.takeIf { !french })
+    val place get() = Place(name, area.takeIf { french && it != name } ?: Lands.name(land), pt.lat, pt.lon, Kind.TOWN, land = land.takeIf { !french })
     /** Jusqu'où l'on y est encore : une grande ville va plus loin qu'un village. */
     val reach get() = if (people > 400_000) 14_000.0 else 9_000.0
 }
@@ -17,8 +17,7 @@ class Town(val name: String, val pt: Pt, val people: Int, val land: String, val 
 class Quest(val what: String, val town: Town) {
     /** « gare de Lisbonne » : ses gares, et rien d'autre. */
     val gate get() = Words.list(what).let { l -> l.isNotEmpty() && l.all { it in gates } }
-    /** « mc do » s'écrit aussi « mcdo » : de tout petits mots se collent. */
-    val tight get() = Words.plain(what).split(' ').takeIf { l -> l.size > 1 && l.all { it.length < 4 } }?.joinToString("")
+    val names by lazy { Towns.names(what) }
     /** @return ce lieu est bien dans cette ville, ou juste à côté. */
     fun near(p: Pt) = Geo.meters(town.pt, p) < town.reach
     private companion object { val gates = setOf("gare", "gares", "train", "station", "stations", "railway", "estacion", "estacao", "stazione", "bahnhof", "hauptbahnhof", "hbf", "centrale", "principale") }
@@ -69,6 +68,10 @@ class Towns(communes: Sequence<String>, private val cities: List<Cover.City>) {
         return out.sortedByDescending { it.town.people >= 50_000 } }
 
     companion object {
+        /** Ce que l'on dit, quand l'enseigne porte un autre nom. */
+        private val nicknames = mapOf("mcdo" to listOf("McDonald's", "Mc Donald's"), "macdo" to listOf("McDonald's", "Mc Donald's"), "bk" to listOf("Burger King"), "carouf" to listOf("Carrefour"), "monop" to listOf("Monoprix"), "decat" to listOf("Decathlon"), "dekat" to listOf("Decathlon"))
+        /** Ce qu'il faut demander pour trouver ce nom : « mc do » s'écrit aussi « mcdo », et l'enseigne dit McDonald's. */
+        fun names(what: String): List<String> { val w = Words.plain(what).split(' '); val glued = w.joinToString(""); return nicknames[glued] ?: listOfNotNull(what, glued.takeIf { w.size > 1 && w.all { it.length < 4 } }) }
         /** Une adresse plutôt qu'un nom. */
         fun street(q: String) = Words.plain(q).split(' ').any { it in streets }
         val NONE by lazy { Towns(emptySequence(), emptyList()) }

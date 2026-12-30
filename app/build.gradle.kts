@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.joynix28.idfmium"
         minSdk = 26
         targetSdk = 36
-        versionCode = 274
-        versionName = "1.6.13"
+        versionCode = 275
+        versionName = "1.6.14"
         ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }
     }
 
@@ -41,7 +41,6 @@ android {
     }
 
     buildFeatures { compose = true; buildConfig = true }
-    androidResources { noCompress += "tsv" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
     // La carte pèse lourd : comprimée, l'application se télécharge deux fois plus vite.
     packaging { jniLibs.useLegacyPackaging = true; resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/INDEX.LIST", "/META-INF/DEPENDENCIES", "DebugProbesKt.bin", "kotlin-tooling-metadata.json") }

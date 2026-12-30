@@ -59,7 +59,7 @@ fun DetailHead(s: DetailState, now: Long, a: DetailActions, modifier: Modifier =
 
 /** Les étapes, de haut en bas, comme un plan de ligne accroché au mur. */
 fun LazyListScope.detailSteps(s: DetailState, now: Long, a: DetailActions) {
-    s.journey.legs.forEachIndexed { i, l -> item("etape$i") { if (l.ride) RideStep(l, i, s.others[i].orEmpty(), now, a) else WalkStep(l, i, i == 0, i == s.journey.legs.lastIndex, a) } }
+    s.journey.legs.forEachIndexed { i, l -> item("etape$i") { if (l.ride) RideStep(l, i, s.others[i].orEmpty(), now, a) else WalkStep(l, s.journey.legs.getOrNull(i + 1)?.let { Times.left(it.start, l.end) } ?: 0, i == 0, i == s.journey.legs.lastIndex) } }
     if (s.journey.legs.last().ride) item("fin") { StopLine(s.journey.legs.last().to, s.journey.legs.last().end, null, null, true) }
 }
 
@@ -108,8 +108,9 @@ private fun Small(x: Call, color: Color, now: Long, onClick: () -> Unit) = Row(M
     Txt(x.name, Modifier.weight(1f).padding(vertical = 6.dp), Ui.t.body.copy(textDecoration = if (x.skipped) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), if (gone || x.skipped) Ui.c.ink3 else Ui.c.ink)
 }
 
+/** @param spare minutes entre l'arrivée à pied et le départ du véhicule suivant. */
 @Composable
-private fun WalkStep(l: Leg, i: Int, first: Boolean, last: Boolean, a: DetailActions) {
+private fun WalkStep(l: Leg, spare: Int, first: Boolean, last: Boolean) {
     val c = Ui.c; var open by remember { mutableStateOf(false) }; val steps = l.steps.filter { it.meters > 0 && (it.street.isNotEmpty() || it.turn != Turn.STRAIGHT) }
     Column(Modifier.background(c.card).animateContentSize()) {
         if (first) StopLine(l.from, l.start, null, null)
@@ -119,7 +120,7 @@ private fun WalkStep(l: Leg, i: Int, first: Boolean, last: Boolean, a: DetailAct
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Row(Modifier.fillMaxWidth().clip(Soft).then(if (steps.isNotEmpty()) Modifier.tap(onClick = { open = !open }) else Modifier).heightIn(min = 46.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                     Box(Modifier.size(38.dp).clip(CircleShape).background(c.sunk), Alignment.Center) { Icon(if (l.mode == Mode.BIKE) Ic.Bike else Ic.Walk, null, Modifier.size(21.dp), c.ink) }
-                    Column(Modifier.weight(1f)) { Txt((if (l.mode == Mode.BIKE) tr("Roulez ", "Ride ") else tr("Marchez ", "Walk ")) + Times.span(l.minutes.coerceAtLeast(1)), style = Ui.t.strong); Txt(if (l.meters > 0) Geo.words(l.meters) + (if (l.to.name.isNotEmpty()) tr(" jusqu'à ", " to ") + l.to.name else "") else l.to.name, style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = c.ink3, lines = 2) }
+                    Column(Modifier.weight(1f)) { Txt((if (l.mode == Mode.BIKE) tr("Roulez ", "Ride ") else tr("Marchez ", "Walk ")) + Times.span(l.minutes.coerceAtLeast(1)), style = Ui.t.strong); Txt(if (l.meters > 0) Geo.words(l.meters) + (if (l.to.name.isNotEmpty()) tr(" jusqu'à ", " to ") + l.to.name else "") + (if (spare >= 5) tr(" · ${Times.span(spare)} d'avance", " · ${Times.span(spare)} early") else "") else l.to.name, style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = c.ink3, lines = 2) }
                     if (steps.isNotEmpty()) Icon(Ic.Down, tr("Voir les rues", "Show the streets"), Modifier.size(16.dp).rotate(if (open) 180f else 0f), c.ink3)
                 }
                 if (open) steps.forEach { x -> Row(Modifier.padding(start = 9.dp, top = 8.dp), Arrangement.spacedBy(19.dp), Alignment.CenterVertically) { Icon(x.turn.icon(), null, Modifier.size(20.dp), c.ink2); Txt(if (x.turn == Turn.STRAIGHT) x.street.ifEmpty { Guidance.verb(x.turn) } else Guidance.verb(x.turn) + if (x.street.isEmpty()) "" else ", " + x.street, Modifier.weight(1f), Ui.t.label); Txt(Geo.words(x.meters), style = Ui.t.label, color = c.ink3) } }
