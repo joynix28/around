@@ -1,5 +1,11 @@
 # Versions
 
+## 1.6.1
+
+- **Où monter : dans les grands terminus aussi, même sans connaître la voie.** Montparnasse, gare du Nord, Austerlitz, Saint-Lazare, et ceux d'une quinzaine de grandes villes, jusqu'à Lisbonne, Zurich et Milan.
+- Quand la bonne porte tombe à coup sûr dans une moitié du train, l'application le dit : « montez dans la moitié avant ». Avant, elle se taisait.
+- Une voie de garage près d'un quai ne fait plus passer une gare pour un terminus.
+
 ## 1.6.0
 
 - **Où monter, dans bien plus de trains.** L'avant, le milieu ou l'arrière, pour descendre devant la bonne sortie ou la bonne correspondance. La RATP le publie pour le métro et les RER A et B. Pour les RER C, D et E, les Transilien, et les trains autour de Lille, Lyon, Marseille, Rennes et Toulouse, l'application le trouve elle-même, d'après les quais et les escaliers dessinés dans OpenStreetMap. Comparée aux réponses de la RATP, elle a raison 97 fois sur 100. Dans le doute, elle ne dit rien.

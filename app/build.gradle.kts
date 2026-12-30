@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.joynix28.idfmium"
         minSdk = 26
         targetSdk = 36
-        versionCode = 261
-        versionName = "1.6.0"
+        versionCode = 262
+        versionName = "1.6.1"
         ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }
     }
 

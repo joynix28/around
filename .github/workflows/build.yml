@@ -1,13 +1,14 @@
 name: Compilation
 
-# Ce que fait chaque envoi, dans l'ordre, et seulement si le changement le demande :
-#   tri       ce qui a changé : le code, les données, le robot, ou rien qu'un texte
-#   qualite   une minute : pas de code recopié, pas de phrase sans traduction, des tables et des outils en bon état
-#   apk       les essais de calcul, puis l'application, sans aucune clé d'accès
+# Ce que fait chaque envoi. L'APK d'abord, pour pouvoir l'essayer tout de suite ; tout le reste la vérifie pendant ce temps :
+#   tri       ce qui a changé : l'application, ou rien qu'un texte
+#   apk       l'application, compilée et sans aucune clé d'accès
 #   publier   sur « main », quand versionName change dans app/build.gradle.kts
+#   essais    les calculs : guidage, horaires, classement des trajets, conseils, chaque fiche du dépôt
+#   qualite   pas de code recopié, pas de phrase sans traduction, des tables et des outils en bon état
 #   ouverture l'APK installée et ouverte sur cinq versions d'Android
 #   visite    chaque écran touché et photographié, en cinq visites simultanées : à chaque version, ou avec [photos] dans le message
-#   retirer   une version publiée qui s'arrête toute seule cesse aussitôt d'être « la dernière » : personne d'autre ne la reçoit
+#   retirer   une version dont un essai échoue cesse aussitôt d'être « la dernière » : personne d'autre ne la reçoit
 on:
   push: { branches: ['**'] }
   pull_request:
@@ -46,6 +47,21 @@ jobs:
         run: python3 tools/qualite/langues.py
       - name: Tables et outils
         run: python3 tools/qualite/tables.py
+
+  essais:
+    needs: tri
+    if: needs.tri.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: essais, path: app/build/reports/tests/, if-no-files-found: ignore }
 
   apk:
     needs: tri
@@ -89,10 +105,10 @@ jobs:
           fi
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$file" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
 
-      - name: Tester et compiler
+      - name: Compiler
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest :app:assembleRelease --stacktrace
+          ./gradlew :app:assembleRelease --stacktrace
 
       - name: Garder la clé de signature
         if: github.event_name != 'pull_request' && github.ref_name == 'main' && steps.found.outputs.cache-hit != 'true'
@@ -155,9 +171,9 @@ jobs:
         if: always()
         with: { name: "photos-${{ matrix.quoi }}", path: "${{ matrix.quoi }}/", if-no-files-found: ignore }
 
-  # La version sort dès qu'elle est essayée, compilée et vérifiée sans clé ; les téléphones simulés suivent.
+  # La version sort dès qu'elle est compilée et vérifiée sans clé. Les essais suivent, et « retirer » la reprend s'il le faut.
   publier:
-    needs: [apk, qualite]
+    needs: apk
     if: github.event_name == 'push' && github.ref_name == 'main' && needs.apk.outputs.new == 'true'
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -177,20 +193,21 @@ jobs:
             dist/idfmium-${{ needs.apk.outputs.version }}.apk
             dist/sha256.txt
 
-  # Une version qui s'arrête toute seule ne reste pas « la dernière » : la précédente reprend sa place, et les téléphones ne la voient plus.
+  # Une version dont un essai de calcul échoue, ou qui s'arrête toute seule, ne reste pas « la dernière » : la précédente reprend sa place.
   # Un téléphone simulé qui n'a pas démarré n'est pas une preuve : il faut le journal d'un vrai arrêt.
   retirer:
-    needs: [apk, publier, ouverture, visite]
+    needs: [apk, publier, essais, ouverture, visite]
     if: always() && needs.publier.result == 'success'
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: '{ouverture,photos}-*', path: preuves }
-      - env: { GH_TOKEN: "${{ github.token }}", VERSION: "v${{ needs.apk.outputs.version }}" }
+      - env: { GH_TOKEN: "${{ github.token }}", VERSION: "v${{ needs.apk.outputs.version }}", ESSAIS: "${{ needs.essais.result }}" }
         run: |
           # Aux ouvertures, arrets.txt vaut « aucun » ; aux visites, problemes.txt dit « application arrêtée » ou « fermeture ».
-          arrets="$( { find preuves -name arrets.txt -size +0 -exec grep -L '^aucun' {} + ; find preuves -name problemes.txt -exec grep -lE 'application arrêtée|fermeture\(s\)' {} + ; } || true)"
-          if [ -z "$arrets" ]; then echo "$VERSION s'ouvre partout où elle a été essayée." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          echo "$arrets"; gh release edit "$VERSION" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false
-          echo "**$VERSION s'est arrêtée : elle n'est plus proposée.** Journaux : $arrets" >> "$GITHUB_STEP_SUMMARY"; exit 1
+          raisons="$( { find preuves -name arrets.txt -size +0 -exec grep -L '^aucun' {} + ; find preuves -name problemes.txt -exec grep -lE 'application arrêtée|fermeture\(s\)' {} + ; } || true)"
+          if [ "$ESSAIS" = failure ]; then raisons="les essais de calcul $raisons"; fi
+          if [ -z "$raisons" ]; then echo "$VERSION : tous les essais passent." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          gh release edit "$VERSION" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false
+          echo "**$VERSION n'est plus proposée.** À cause de : $raisons" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1
