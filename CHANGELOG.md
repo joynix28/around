@@ -1,9 +1,12 @@
 # Versions
 
+## 1.6.11
+
+- Pendant un trajet, l'alerte « Votre trajet change » reste tant qu'elle dit vrai : jusqu'à l'étape suivante, ou jusqu'à ce que le problème soit réglé. Elle traînait un quart d'heure, même après l'arrivée.
+
 ## 1.6.10
 
 - **« 18:28, +11 min » ne se lit plus de travers.** Un train en retard montre sa vraie heure et, barrée à côté, celle qui était prévue : à l'arrêt, sur l'écran de gare, dans les résultats, le trajet et le widget. L'écran de gare donnait encore l'heure prévue quand les autres donnaient la vraie ; tous disent maintenant la même chose, et ses trains se suivent dans l'ordre.
-- Pendant un trajet, l'alerte « Votre trajet change » s'en va dès que le problème est réglé ou que vous arrêtez. Elle restait un quart d'heure.
 - Les pages s'effacent en passant sous l'heure du téléphone, qui reste lisible.
 - Le choix de la carte s'ouvre sur celle que vous utilisez.
 - Les annonces des réseaux perdent les petits dessins qu'ils y collent.

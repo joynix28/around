@@ -51,7 +51,7 @@ object Guide {
     private var g: Guidance? = null; private var job: Job? = null; private var goal: Place? = null; private var wishes = Wishes()
     private var checked = 0L; private var others = emptyList<Departure>(); private var vehicles = emptyList<Vehicle>(); private var news: String? = null; private var newsAt = 0L; private var trouble: String? = null
     private var doneAt = 0L; private var fix: Fix? = null; private var said = HashSet<String>(); private var routed = 0L; private var walked = HashSet<Int>(); private var better: Better? = null; private var sought = 0L; private var off = false; private var offAt = 0L
-    private var routes = emptyList<Prim.Run>(); private var coming: Coming? = null; private var changed: Changed? = null; /** On est revenu à ce trajet-là exprès : il ne change plus tout seul. */ private var stuck: Guidance? = null; /** Les trajets plus rapides déjà proposés. */ private var offered = HashSet<String>(); private var warned = false
+    private var routes = emptyList<Prim.Run>(); private var coming: Coming? = null; private var changed: Changed? = null; /** On est revenu à ce trajet-là exprès : il ne change plus tout seul. */ private var stuck: Guidance? = null; /** Les trajets plus rapides déjà proposés. */ private var offered = HashSet<String>(); /** Tant que la dernière notification dit encore vrai. */ private var warned: (() -> Boolean)? = null
     /** L'écran montre le guidage : la carte demande alors les véhicules. */
     @Volatile var watched = false
     private val talk by lazy { Talk(Graph.app) }
@@ -125,9 +125,11 @@ object Guide {
         coming = if (x.aboard) null else mine?.second; routes = all + listOfNotNull(mine?.first?.takeIf { m -> m.live && all.none { it.id == m.id } }); place() }
     private suspend fun place() { val l = routes; val now = System.currentTimeMillis(); val v = withContext(Dispatchers.Default) { Graph.repo.place(l, now) }; if (l === routes) { vehicles = v; tick() } }
 
-    /** Le dit aussi dans une notification, qui part dès que cela ne compte plus. */
-    private fun warn(text: String) { warned = true; Notices.news(Graph.app, text) }
-    private fun announce(text: String) { news = text; newsAt = System.currentTimeMillis(); warn(text); if (prefs.voice) talk.say(text); if (prefs.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }
+    /** Le dit aussi dans une notification, qui part dès que [still] cesse d'être vrai. */
+    private fun warn(text: String, still: () -> Boolean) { warned = still; Notices.news(Graph.app, text) }
+    private fun step() = g?.let { it.leg to it.aboard }
+    /** Une heure ou une voie qui change : cela compte jusqu'à l'étape suivante, à pied, sur le quai ou à bord. */
+    private fun announce(text: String) { val at = step(); news = text; newsAt = System.currentTimeMillis(); warn(text) { step() == at }; if (prefs.voice) talk.say(text); if (prefs.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }
 
     private fun gps(now: Long): Gps { val f = fix; if (now - offAt > 5_000) { off = Graph.where.off; offAt = now }; return when { !Graph.where.allowed -> Gps.DENIED; off -> Gps.OFF; f == null || now - f.at > 20_000 -> Gps.LOST; f.accuracy > 40 -> Gps.WEAK; else -> Gps.GOOD } }
 
@@ -137,13 +139,13 @@ object Guide {
             if (x !== g) return@launch
             if (l != null && dead && prefs.auto && x !== stuck) { changed = Changed(why, x, System.currentTimeMillis()); swap(begin(l)); announce("$why. " + tr("Nouveau trajet : ", "New trip: ") + (l.rides.drop(l.kept).firstOrNull()?.let { it.line!!.words() + tr(" à ", " at ") + it.leaves } ?: tr("à pied", "on foot")) + tr(", arrivée à ${l.reaches}.", ", arriving at ${l.reaches}.")); return@launch }
             val before = better?.journey; better = Better(why, l, false)
-            if (l != null && before?.key != l.key) { val t = tr("$why. Un autre trajet arrive à ${l.reaches}.", "$why. Another trip arrives at ${l.reaches}."); if (!force) warn(t); if (prefs.voice) talk.say(t); if (prefs.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }; tick() } }
+            if (l != null && before?.key != l.key) { val t = tr("$why. Un autre trajet arrive à ${l.reaches}.", "$why. Another trip arrives at ${l.reaches}."); if (!force) warn(t) { better != null }; if (prefs.voice) talk.say(t); if (prefs.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }; tick() } }
 
     /** Tout va bien, mais une autre ligne ou un départ plus tôt ferait gagner quatre minutes ou plus : on le propose, une seule fois. */
     private suspend fun quicker() { val x = g ?: return; val s = state_.value ?: return; if (better != null || changed != null || s.cue.phase != Phase.WALK && s.cue.phase != Phase.WAIT || scarce("prim:stop-monitoring")) return; val now = System.currentTimeMillis()
         val l = attempt { replan() }.getOrDefault(emptyList()).flatMap { it.journeys }.filter { !it.cancelled && !it.broken && it.start > now - 30_000 && it.end <= x.journey.end - 240_000 }.minByOrNull { Rank.cost(it, wishes, now) } ?: return
         if (x !== g || better != null || Rank.cost(l, wishes, now) >= Rank.cost(x.journey, wishes, now) || !offered.add(l.key)) return; sought = System.currentTimeMillis(); better = Better(tr("Un trajet plus rapide", "A faster trip"), l, false, true)
-        val t = tr("Un trajet plus rapide arrive à ${l.reaches}, au lieu de ${x.journey.reaches}.", "A faster trip arrives at ${l.reaches}, not ${x.journey.reaches}."); if (!watched) warn(t); if (prefs.voice) talk.say(t); tick() }
+        val t = tr("Un trajet plus rapide arrive à ${l.reaches}, au lieu de ${x.journey.reaches}.", "A faster trip arrives at ${l.reaches}, not ${x.journey.reaches}."); if (!watched) warn(t) { better != null }; if (prefs.voice) talk.say(t); tick() }
 
     private fun walk(x: Guidance, again: Boolean) { val now = System.currentTimeMillis(); val l = x.journey.legs.getOrNull(x.leg) ?: return; walked += x.leg; routed = now; val leg = x.leg; val from = fix?.takeIf { it.accuracy < 60 && now - it.at < 30_000 && Geo.meters(it.pt, l.from.pt) < 1_500 }?.pt ?: l.from.pt
         Graph.scope.launch { attempt { Places.walk(from, l.to.pt, l.to.name, wishes.pace, System.currentTimeMillis()) }.onSuccess { w -> if (x === g && x.leg == leg) { x.reroute(if (again) w else w.copy(start = l.start, end = l.end)); if (again) { said.clear(); if (prefs.voice) talk.say(tr("Nouveau chemin.", "New route.")) }; tick() } } } }
@@ -152,7 +154,7 @@ object Guide {
         val x = g ?: return; val now = System.currentTimeMillis(); val q = x.tick(now); if (now - newsAt > 90_000) news = null; if (changed?.let { now - it.at > 240_000 } == true) changed = null
         val w = x.trouble(q); if (w != null) seek(x, w, dead = x.dead(q, now)) else better?.let { b -> if (b.quick) { if (b.journey!!.start < now - 60_000 || now - sought > 300_000) better = null } else if (!b.busy && now - sought > 20_000) better = null }
         if (x !== g) return
-        if (warned && news == null && better == null && changed == null) { warned = false; Notices.clearNews(Graph.app) }
+        if (warned?.invoke() == false) { warned = null; Notices.clearNews(Graph.app) }
         state_.value = State(x.journey, q, checked, x.missed, others, vehicles, news, trouble, fix, gps(now), better, coming, changed)
         if (q.say != null && said.add(q.key)) { if (prefs.voice) talk.say(q.say); if (prefs.buzz) Buzz.play(Graph.app, when { q.phase == Phase.DONE -> Buzz.Kind.GOOD; q.phase == Phase.RIDE && q.hops <= 1 -> Buzz.Kind.OFF; q.turn == Turn.LEFT || q.turn == Turn.SLIGHT_LEFT -> Buzz.Kind.LEFT; q.turn == Turn.RIGHT || q.turn == Turn.SLIGHT_RIGHT -> Buzz.Kind.RIGHT; else -> Buzz.Kind.TICK }) }
         // Un vrai chemin, rue par rue, pour chaque marche ; et un nouveau dès que l'on s'écarte.
