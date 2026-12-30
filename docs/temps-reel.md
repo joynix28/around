@@ -1,63 +1,63 @@
 # Le temps réel, réseau par réseau
 
-Écrit par [`monde.py`](../tools/donnees/monde.py), chaque semaine, d'après ce qui passe vraiment autour de 391 villes. Dernier passage : 30/12/2026 à 07 h UTC.
+Écrit par [`monde.py`](../tools/donnees/monde.py), chaque semaine, d'après ce qui passe vraiment autour de 391 villes. Dernier passage : 30/12/2026 à 10 h UTC.
 
-**189 réseaux en direct**, 264 avec leurs seuls horaires, 6 pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.
+**192 réseaux en direct**, 236 avec leurs seuls horaires, 3 pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.
 
 ## Auvergne-Rhône-Alpes
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| TCL | Villefranche Beaujolais Saône, l'Ouest Rhodanien, Beaujolais Pierres Dorées | En direct, 75 % des passages | Transitous |
+| TCL | Lyon, Villefranche Beaujolais Saône, Beaujolais Pierres Dorées | En direct, 74 % des passages | Transitous |
 | TAG | Grenoble-Alpes-Métropole | En direct | réseau |
-| Citéa | Valence Romans Agglo | En direct, 97 % des passages | Transitous |
-| STAS | Saint-Étienne Métropole | En direct, 83 % des passages | réseau |
-| T2C | Clermont Auvergne Métropole | En direct, 77 % des passages | réseau |
+| Citéa | Valence Romans Agglo | En direct, 99 % des passages | Transitous |
+| STAS | Saint-Étienne Métropole | En direct, 82 % des passages | réseau |
+| T2C | Clermont Auvergne Métropole | En direct, 75 % des passages | réseau |
 | Sibra | Grand Annecy | Horaires. Le réseau ne publie pas de temps réel |  |
 | Tougo | Le Grésivaudan | Horaires. Le réseau ne publie pas de temps réel |  |
-| Ondéa | Grand Lac | En direct, 89 % des passages | réseau |
-| Synchro Bus | Grand Chambéry | En direct, 100 % des passages | Transitous |
-| Rubis | Bassin de Bourg-en-Bresse | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Ondéa | Grand Lac | En direct, 93 % des passages | réseau |
+| Synchro Bus | Grand Chambéry | En direct, 99 % des passages | réseau |
+| Rubis | Bassin de Bourg-en-Bresse | En direct, 44 % des passages | réseau |
 | Transports du Pays Voironnais | Pays Voironnais | Horaires. Le réseau ne publie pas de temps réel |  |
 | SMTUT | Thiers Dore et Montagne | Horaires. Le réseau ne publie pas de temps réel |  |
-| Ruban | Porte de l'Isère (CAPI) | En direct, 70 % des passages | réseau |
-| L'va | Vienne Condrieu | En direct, 64 % des passages | Transitous |
-| EVA'D | Pays d'Evian Vallée d'Abondance | En direct, 46 % des passages | Transitous |
-| Maelis | Montluçon Communauté | En direct, 92 % des passages | réseau |
+| Ruban | Porte de l'Isère (CAPI) | En direct, 37 % des passages | Transitous |
+| L'va | Vienne Condrieu | En direct, 71 % des passages | réseau |
+| EVA'D | Pays d'Evian Vallée d'Abondance | En direct, 27 % des passages | Transitous |
+| Maelis | Montluçon Communauté | En direct, 94 % des passages | réseau |
 | Trans'Cab | Bassin d'Aurillac | Horaires. Le réseau ne publie pas de temps réel |  |
 | Mobilité en Velay | Puy-en-Velay | Horaires. Le réseau ne publie pas de temps réel |  |
 | Star | Roannais Agglomération | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | T'CAP | Privas Centre Ardèche | Horaires. Le réseau ne publie pas de temps réel |  |
 | Pays de Gex | Pays de Gex | Horaires. Le réseau ne publie pas de temps réel |  |
 | STAR'T | Thonon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Chamonix | la Vallée de Chamonix-Mont-Blanc | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Montelibus | Montélimar Agglomération | En direct, 93 % des passages | Transitous |
-| Aléo | Moulins Communauté | En direct, 71 % des passages | Transitous |
+| Chamonix | la Vallée de Chamonix-Mont-Blanc | En direct, 31 % des passages | réseau |
+| Montelibus | Montélimar Agglomération | En direct, 85 % des passages | Transitous |
+| Aléo | Moulins Communauté | En direct, 64 % des passages | réseau |
 | TRA Mobilité | Arlysère | Horaires. Le réseau ne publie pas de temps réel |  |
 | RLV Mobilités | Riom Limagne et Volcans | En direct, 100 % des passages | Transitous |
 | TAC Mobilité | Annemasse-Les Voirons-Agglomération | En direct, 100 % des passages | Transitous |
 | Mobivie | Vichy Communauté | En direct, 100 % des passages | Transitous |
-| Tout'enbus | Bassin d'Aubenas | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Tout'enbus | Bassin d'Aubenas | En direct, 24 % des passages | réseau |
 | CoqueliGO | Annonay Rhône Agglo | Horaires. Le réseau ne publie pas de temps réel |  |
-| Jybus | Rumilly Terre de Savoie | En direct, 67 % des passages | Transitous |
-| ARVI | Cluses-Arve et Montagnes | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Jybus | Rumilly Terre de Savoie | En direct, 61 % des passages | réseau |
+| ARVI | Cluses-Arve et Montagnes | Horaires. Le réseau ne publie pas de temps réel |  |
 | Duobus | Haut-Bugey Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | 3CMA | Coeur de Maurienne Arvan | Horaires. Le réseau ne publie pas de temps réel |  |
 | Navette de Montbrison et de Saint Just Saint Rambert | Montbrison, Saint-Just-Saint-Rambert | Horaires. Le réseau ne publie pas de temps réel |  |
 | Mobi'Vals | Valserhône | Horaires. Le réseau ne publie pas de temps réel |  |
 | Arche Agglo | Arche Agglo | Horaires. Le réseau ne publie pas de temps réel |  |
-| Lignes de covoiturage M covoit' Lignes+ | Pays Voironnais, Le Grésivaudan, Grenoble-Alpes-Métropole | Horaires. Le réseau ne publie pas de temps réel |  |
+| Lignes de covoiturage M covoit' Lignes+ | Grenoble-Alpes-Métropole, Le Grésivaudan, Pays Voironnais | Horaires. Le réseau ne publie pas de temps réel |  |
 | TAD réseau CoqueliGO | Annonay Rhône Agglo | Horaires. Le réseau ne publie pas de temps réel |  |
 | Colibri | Miribel et du Plateau | En direct, 74 % des passages | réseau |
 | TAD réseau Mobilité en Velay | Puy-en-Velay | Horaires. Le réseau ne publie pas de temps réel |  |
 | Tam | la Plaine de l'Ain | Horaires. Le réseau ne publie pas de temps réel |  |
 | Saônibus | Dombes Saône Vallée | En direct | Transitous |
 | Le 37 | Entre Bièvre et Rhône | Horaires. Le réseau ne publie pas de temps réel |  |
-| Cherpa | Agglo Pays d'Issoire | En direct, 4 % des passages | Transitous |
+| Cherpa | Agglo Pays d'Issoire | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Ticobus | la Côtière à Montluel | Horaires, lus par le téléphone lui-même |  |
 | Mont'bus | Coeur de Savoie | Horaires, lus par le téléphone lui-même |  |
 | Navettes Nav'esapce | Coeur de Savoie | Horaires, lus par le téléphone lui-même |  |
-| Cars Isère (38) | Isère | En direct, 60 % des passages | Transitous |
+| Cars Isère (38) | Isère | En direct, 59 % des passages | réseau |
 | Cars Ardèche (07) | Ardèche | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Loire (42) | Loire | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Puy-de-Dôme (63) | Puy-de-Dôme | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -80,9 +80,9 @@
 | Navettes hivernales Skibus Courchevel | Courchevel | Horaires, lus par le téléphone lui-même |  |
 | Navettes saisonnières Valmobus | Les Avanchers-Valmorel | Horaires, lus par le téléphone lui-même |  |
 | Navettes saisonnières Transaltitude - Isère | Isère | En direct | Transitous |
-| Navettes du Giffre | Châtillon-sur-Cluses, La Rivière-Enverse, Morillon | Horaires. Le réseau ne publie pas de temps réel |  |
+| Navettes du Giffre | Samoëns, Châtillon-sur-Cluses, Verchaix | Horaires. Le réseau ne publie pas de temps réel |  |
 | Navettes hivernales de l'Alpe d'Huez | Huez | Horaires, lus par le téléphone lui-même |  |
-| Navettes saisonnières Val d'Isère | Val-d'Isère | En direct, 20 % des passages | Transitous |
+| Navettes saisonnières Val d'Isère | Val-d'Isère | En direct, 27 % des passages | réseau |
 | Navettes saisonnières Tignes | Tignes | En direct | Transitous |
 | Transport par câble - Courchevel | Courchevel | Horaires, lus par le téléphone lui-même |  |
 | Funiculaire des Arcs | Bourg-Saint-Maurice | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -98,13 +98,13 @@
 | DiviaMobilités | Dijon Métropole | En direct, 100 % des passages | Transitous |
 | Zoom | Le Grand Chalon | Horaires. Le réseau ne publie pas de temps réel |  |
 | TréMA | Mâconnais Beaujolais Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Léo | l'Auxerrois | En direct, 41 % des passages | réseau |
+| Léo | l'Auxerrois | En direct, 38 % des passages | réseau |
 | Tanéo | Nevers | Horaires. Le réseau ne publie pas de temps réel |  |
 | Intercom | Grand Sénonais | Horaires. Le réseau ne publie pas de temps réel |  |
-| Grandole Mobilités | Grand Dole | En direct, 66 % des passages | Transitous |
-| moova | Vesoul | En direct, 97 % des passages | Transitous |
+| Grandole Mobilités | Grand Dole | En direct, 55 % des passages | Transitous |
+| moova | Vesoul | En direct, 88 % des passages | Transitous |
 | MonRéZO | Le Creusot Montceau-les-Mines | Horaires. Le réseau ne publie pas de temps réel |  |
-| Côte&Bus | Beaune, Côte et Sud - Communauté Beaune-Chagny-Nolay | En direct, 39 % des passages | Transitous |
+| Côte&Bus | Beaune, Côte et Sud - Communauté Beaune-Chagny-Nolay | En direct, 64 % des passages | Transitous |
 | ECLA Mobilité | ECLA (Espace Communautaire Lons Agglomération) | Horaires. Le réseau ne publie pas de temps réel |  |
 | Papillon | Coeur de Loire | En direct | Transitous |
 | PLM | Le Grand Charolais | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -116,55 +116,55 @@
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
 | TUB | Saint-Brieuc Armor Agglomération | Horaires. Temps réel ouvert sur demande au réseau |  |
-| Kicéo | Golfe du Morbihan - Vannes Agglomération | En direct, 67 % des passages | Transitous |
-| Izilo | Lorient Agglomération | En direct, 99 % des passages | réseau |
-| STAR | Rennes Métropole | En direct, 74 % des passages | Transitous |
-| Qub | Quimper Bretagne Occidentale | En direct, 95 % des passages | Transitous |
-| MAT | Pays de Saint Malo Agglomération | En direct, 44 % des passages | Transitous |
+| Kicéo | Golfe du Morbihan - Vannes Agglomération | En direct, 59 % des passages | Transitous |
+| Izilo | Lorient Agglomération | En direct, 97 % des passages | Transitous |
+| STAR | Rennes Métropole | En direct, 77 % des passages | Transitous |
+| Qub | Quimper Bretagne Occidentale | En direct, 89 % des passages | Transitous |
+| MAT | Pays de Saint Malo Agglomération | En direct, 35 % des passages | Transitous |
 | Bibus | Brest Métropole | En direct, 97 % des passages | Transitous |
 | Vitobus | Vitré Communauté | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | TBK | Quimperlé Communauté | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Coralie | Concarneau Cornouaille Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Linéotim | Morlaix Communauté | Horaires, lus par le téléphone lui-même |  |
 | Dinamo | Dinan Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Tilt | Lannion-Trégor Communauté | En direct, 69 % des passages | réseau |
+| Tilt | Lannion-Trégor Communauté | En direct, 55 % des passages | réseau |
 | SURF | Fougères Agglomération | En direct, 100 % des passages | Transitous |
-| Glazgo | Auray Quiberon Terre Atlantique | En direct, 66 % des passages | Transitous |
-| Distribus | Lamballe Terre et Mer | En direct, 62 % des passages | Transitous |
-| PondiBUS | Pontivy Communauté | En direct, 23 % des passages | Transitous |
-| Ar bus | Pays de Landerneau-Daoulas | En direct, 43 % des passages | Transitous |
-| Guingamp-Paimpol Mobilité | Guingamp-Paimpol Agglomération de l'Armor à l'Argoat | En direct, 83 % des passages | Transitous |
+| Glazgo | Auray Quiberon Terre Atlantique | En direct, 47 % des passages | Transitous |
+| Distribus | Lamballe Terre et Mer | En direct, 52 % des passages | Transitous |
+| PondiBUS | Pontivy Communauté | En direct, 33 % des passages | Transitous |
+| Ar bus | Pays de Landerneau-Daoulas | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Guingamp-Paimpol Mobilité | Guingamp-Paimpol Agglomération de l'Armor à l'Argoat | En direct, 50 % des passages | réseau |
 | RED | Redon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Tudbus | Douarnenez Communauté | Horaires. Le réseau ne publie pas de temps réel |  |
 | Mobilifées | Roche aux Fées Communauté | Horaires, lus par le téléphone lui-même |  |
-| Couesnon Connexion | Couesnon Marches de Bretagne | Pas encore dans l'application |  |
+| Couesnon Connexion | Couesnon Marches de Bretagne | Horaires, lus par le téléphone lui-même |  |
 | OBC | l'Oust à Brocéliande | Horaires. Le réseau ne publie pas de temps réel |  |
 | REDON Agglomération | Redon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | BreizhGo Car | Bretagne | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | BreizhGo Car 35 (expérimentation) | Ille-et-Vilaine | Horaires. Le réseau ne publie pas de temps réel |  |
-| BreizhGo TER | Bretagne | En direct, 100 % des passages | Transitous |
-| BreizhGo Bateaux | Belle Ile en Mer, Groix, Hœdic | Horaires. Le réseau ne publie pas de temps réel |  |
+| BreizhGo TER | Bretagne | En direct, 58 % des passages | Transitous |
+| BreizhGo Bateaux | Belle Ile en Mer, Groix, Ouessant | Horaires. Le réseau ne publie pas de temps réel |  |
 
 ## Centre-Val de Loire
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Fil Bleu | Tours Métropole Val de Loire | En direct, 48 % des passages | Transitous |
+| Fil Bleu | Tours Métropole Val de Loire | En direct, 59 % des passages | Transitous |
 | TAO | Orléans Métropole | En direct, 100 % des passages | réseau |
-| Filibus | Chartres Métropole | En direct, 99 % des passages | réseau |
-| Linead | Agglo du Pays de Dreux | En direct, 59 % des passages | Transitous |
-| AggloBus | Bourges Plus, Fussy, Pigny | En direct, 95 % des passages | Transitous |
+| Filibus | Chartres Métropole | En direct, 98 % des passages | réseau |
+| Linead | Agglo du Pays de Dreux | En direct, 46 % des passages | Transitous |
+| AggloBus | Bourges Plus, Saint-Florent-sur-Cher, Fussy | En direct, 99 % des passages | réseau |
 | Azalys | Blois ''Agglopolys'' | En direct | Transitous |
 | Amelys | Montargoise et Rives du Loing (AME) | Horaires. Le réseau ne publie pas de temps réel |  |
 | Horizon | Châteauroux Métropole | Horaires. Le réseau ne publie pas de temps réel |  |
-| Le Vib' | Vierzon-Sologne-Berry | En direct, 45 % des passages | réseau |
-| Move | Territoires Vendômois | En direct, 80 % des passages | Transitous |
+| Le Vib' | Vierzon-Sologne-Berry | En direct, 70 % des passages | Transitous |
+| Move | Territoires Vendômois | En direct, 38 % des passages | Transitous |
 | TIG | Pays d'Issoudun | Horaires. Le réseau ne publie pas de temps réel |  |
-| Nosbus | Nogent-le-Rotrou | En direct, 40 % des passages | Transitous |
-| CVL Mobilité | Chinon, Vienne et Loire | En direct, 100 % des passages | Transitous |
+| Nosbus | Nogent-le-Rotrou | En direct, 65 % des passages | Transitous |
+| CVL Mobilité | Chinon, Vienne et Loire | En direct, 67 % des passages | Transitous |
 | Le Bus de la Ville d’Amboise | Amboise | Horaires. Le réseau ne publie pas de temps réel |  |
 | Parc d'Activités du Val Drouette | Portes Euréliennes d'Ile de France | Horaires. Le réseau ne publie pas de temps réel |  |
-| Rémi | Centre-Val de Loire | En direct, 57 % des passages | Transitous |
+| Rémi | Centre-Val de Loire | En direct, 34 % des passages | Transitous |
 
 ## Corse
 
@@ -175,7 +175,7 @@
 | A Balanina | l'Ile-Rousse - Balagne | Horaires. Le réseau ne publie pas de temps réel |  |
 | A Berlina | Corse-du-Sud | Horaires. Le réseau ne publie pas de temps réel |  |
 | U Vagabondu | Spelunca-Liamone | En direct | Transitous |
-| A Citadina | Sud Corse | En direct, 24 % des passages | réseau |
+| A Citadina | Sud Corse | En direct, 47 % des passages | réseau |
 | Cars de Corse | Corse | En direct | Transitous |
 | Corsica Ferries | Corse | Horaires. Le réseau ne publie pas de temps réel |  |
 | Corsica Linea | Corse | Horaires, lus par le téléphone lui-même |  |
@@ -184,46 +184,46 @@
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Imagine | Epinal | En direct, 97 % des passages | réseau |
-| TCAT | Troyes Champagne Métropole | En direct, 65 % des passages | Transitous |
-| Le Met' | Metz Métropole | En direct, 99 % des passages | réseau |
-| TeMo'b | Portes de France-Thionville, Val de Fensch, Rives de Moselle | En direct, 26 % des passages | Transitous |
+| Imagine | Epinal | En direct, 94 % des passages | réseau |
+| TCAT | Troyes Champagne Métropole | En direct, 54 % des passages | Transitous |
+| Le Met' | Metz Métropole | En direct, 97 % des passages | réseau |
+| TeMo'b | Rives de Moselle, l'Arc Mosellan, Pays Haut Val d'Alzette | En direct, 31 % des passages | Transitous |
 | Solea | Mulhouse Alsace Agglomération | En direct, 100 % des passages | Transitous |
-| Stan | Grand Nancy | En direct, 99 % des passages | réseau |
+| Stan | Grand Nancy | En direct, 100 % des passages | Transitous |
 | CTS | Eurométropole de Strasbourg | En direct, 89 % des passages | Transitous |
-| Grand Reims Mobilités | Grand Reims | En direct, 100 % des passages | Transitous |
-| Sylvia | Saint-Dié-des-Vosges | En direct, 40 % des passages | Transitous |
-| TAC | Ardenne Métropole | En direct, 100 % des passages | Transitous |
-| Forbus | Forbach Porte de France | En direct, 49 % des passages | Transitous |
-| TGL | Grand Longwy Agglomération | En direct, 100 % des passages | Transitous |
+| Grand Reims Mobilités | Grand Reims | En direct, 99 % des passages | réseau |
+| Sylvia | Saint-Dié-des-Vosges | En direct, 26 % des passages | Transitous |
+| TAC | Ardenne Métropole | En direct, 88 % des passages | Transitous |
+| Forbus | Forbach Porte de France | En direct, 30 % des passages | Transitous |
+| TGL | Grand Longwy Agglomération | En direct, 92 % des passages | Transitous |
 | SITAC | Châlons-en-Champagne | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Distribus | Saint-Louis Agglomération | En direct, 76 % des passages | Transitous |
-| SUB - Nancy | Moselle et Madon, Pays du Sel et du Vermois, Bassin de Pompey | En direct, 100 % des passages | Transitous |
+| Distribus | Saint-Louis Agglomération | En direct, 70 % des passages | Transitous |
+| SUB - Nancy | Grand Nancy, Bassin de Pompey, Pays du Sel et du Vermois | En direct, 100 % des passages | Transitous |
 | CABUS | Sarreguemines Confluences | Horaires. Le réseau ne publie pas de temps réel |  |
-| Ritmo | Haguenau | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Ritmo | Haguenau | Horaires. Le réseau ne publie pas de temps réel |  |
 | TRACE | Colmar Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Colibri | Terres Touloises | En direct, 18 % des passages | réseau |
-| TUB | Bar-le-Duc - Sud Meuse | En direct, 18 % des passages | Transitous |
-| Le Fil | Coeur du Pays Haut, Orne Lorraine Confluences | Horaires. Le réseau ne publie pas de temps réel |  |
-| Rezo | Grand Verdun | En direct, 23 % des passages | Transitous |
+| Colibri | Terres Touloises | En direct, 38 % des passages | réseau |
+| TUB | Bar-le-Duc - Sud Meuse | En direct, 44 % des passages | Transitous |
+| Le Fil | Orne Lorraine Confluences, Coeur du Pays Haut | Horaires. Le réseau ne publie pas de temps réel |  |
+| Rezo | Grand Verdun | En direct, 22 % des passages | Transitous |
 | Le SIT | Bassin de Pompey | Horaires. Le réseau ne publie pas de temps réel |  |
-| Mouvéo | Epernay, Coteaux et Plaine de Champagne | En direct, 89 % des passages | réseau |
+| Mouvéo | Epernay, Coteaux et Plaine de Champagne | En direct, 83 % des passages | Transitous |
 | T'MM | Moselle et Madon | Horaires. Le réseau ne publie pas de temps réel |  |
-| Le Bus | Bassin de Pont-à-Mousson | En direct, 43 % des passages | Transitous |
+| Le Bus | Bassin de Pont-à-Mousson | En direct, 51 % des passages | Transitous |
 | Ticéa | Grand Saint-Dizier Der et Vallées | Horaires. Le réseau ne publie pas de temps réel |  |
-| Cmonbus | Chaumont | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| ELSA | Sélestat | En direct, 76 % des passages | Transitous |
+| Cmonbus | Chaumont | Horaires. Le réseau ne publie pas de temps réel |  |
+| ELSA | Sélestat | En direct, 94 % des passages | Transitous |
 | Isibus | Sarrebourg Moselle Sud | Horaires. Le réseau ne publie pas de temps réel |  |
 | Pass'O | Pays de Sainte-Odile | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Riv'Connect | Rives de Moselle | En direct, 100 % des passages | Transitous |
-| Navette de la CC Sel et Vermois | Pays du Sel et du Vermois | En direct, 61 % des passages | Transitous |
-| Lunéo | Territoire de Lunéville à Baccarat | En direct, 44 % des passages | Transitous |
-| Linggo En Ville | Auberive Vingeanne et Montsaugeonnais, Savoir-Faire, Grand Langres | Horaires. Le réseau ne publie pas de temps réel |  |
-| TUM | l'Argonne Champenoise | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Navette de la CC Sel et Vermois | Pays du Sel et du Vermois | En direct, 23 % des passages | Transitous |
+| Lunéo | Territoire de Lunéville à Baccarat | En direct, 54 % des passages | réseau |
+| Linggo En Ville | Grand Langres, Savoir-Faire, Auberive Vingeanne et Montsaugeonnais | Horaires. Le réseau ne publie pas de temps réel |  |
+| TUM | l'Argonne Champenoise | Horaires. Le réseau ne publie pas de temps réel |  |
 | Neobus | l'Ouest Vosgien | Horaires. Le réseau ne publie pas de temps réel |  |
 | Fluo Grand-Est | Grand Est | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Fluo Grand-Est - Moselle (57) | Moselle | Horaires. Le réseau ne publie pas de temps réel |  |
-| Cars Fluo Grand-Est - Haut-Rhin (68) | Haut-Rhin | En direct, 60 % des passages | Transitous |
+| Cars Fluo Grand-Est - Haut-Rhin (68) | Haut-Rhin | En direct, 18 % des passages | Transitous |
 | Cars Fluo Grand-Est - Vosges (88) | Vosges | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Fluo Grand-Est - Meurthe-et-Moselle (54) | Meurthe-et-Moselle | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Fluo Grand-Est - Meuse (55) | Meuse | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -253,16 +253,16 @@
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| TADAO | Lens - Liévin | En direct, 94 % des passages | réseau |
-| ilévia | Européenne de Lille | En direct, 65 % des passages | réseau |
-| Transvilles | Valenciennes Métropole, la Porte du Hainaut | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Ametis | Amiens Métropole | En direct, 56 % des passages | Transitous |
+| TADAO | Lens - Liévin | En direct, 91 % des passages | réseau |
+| ilévia | Européenne de Lille | En direct, 67 % des passages | réseau |
+| Transvilles | Valenciennes Métropole, la Porte du Hainaut | En direct, 39 % des passages | réseau |
+| Ametis | Amiens Métropole | En direct, 50 % des passages | Transitous |
 | Eveole | Douaisis Agglo | Horaires. Le réseau ne publie pas de temps réel |  |
 | STIBUS | Maubeuge Val de Sambre | Horaires. Le réseau ne publie pas de temps réel |  |
-| Artis | Arras | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| SITAC | Grand Calais Terres et Mers, Guînes | En direct, 49 % des passages | Transitous |
-| DK'BUS | Dunkerque | En direct, 96 % des passages | réseau |
-| Marinéo | Boulonnais | En direct, 99 % des passages | réseau |
+| Artis | Arras | En direct, 6 % des passages | réseau |
+| SITAC | Grand Calais Terres et Mers, Guînes | En direct, 59 % des passages | réseau |
+| DK'BUS | Dunkerque | En direct, 96 % des passages | Transitous |
+| Marinéo | Boulonnais | En direct, 100 % des passages | Transitous |
 | TUS | GrandSoissons Agglomération, Retz en Valois | Horaires. Le réseau ne publie pas de temps réel |  |
 | CA2BM | Deux Baies en Montreuillois | Horaires. Le réseau ne publie pas de temps réel |  |
 | Arc-en-ciel - Périmètre Caudrésis-Catésis | Caudrésis et du Catésis | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -270,21 +270,21 @@
 | Lyneo | Chauny Tergnier La Fère | Horaires. Le réseau ne publie pas de temps réel |  |
 | BAAG | la Baie de Somme | Horaires. Le réseau ne publie pas de temps réel |  |
 | Transport à la demande FLEXI'TUS | GrandSoissons Agglomération | Pas encore dans l'application |  |
-| Hop Bus | Coeur de Flandre | En direct, 45 % des passages | Transitous |
+| Hop Bus | Coeur de Flandre | En direct, 49 % des passages | réseau |
 | Pastel | Saint-Quentinois | Horaires. Le réseau ne publie pas de temps réel |  |
-| Mouvéo | Pays de Saint-Omer | En direct, 100 % des passages | Transitous |
+| Mouvéo | Pays de Saint-Omer | En direct, 98 % des passages | réseau |
 | AXO | Creil Sud Oise | En direct, 88 % des passages | Transitous |
-| TIC | la Région de Compiègne et de la Basse Automne | En direct, 73 % des passages | Transitous |
-| Corolis | Beauvaisis | En direct, 94 % des passages | réseau |
+| TIC | la Région de Compiègne et de la Basse Automne | En direct, 78 % des passages | Transitous |
+| Corolis | Beauvaisis | En direct, 88 % des passages | réseau |
 | Corolis | Beauvaisis | En direct, 100 % des passages | Transitous |
-| PassThelle Bus | Thelloise | En direct, 1 % des passages | Transitous |
+| PassThelle Bus | Thelloise | Horaires. Le réseau ne publie pas de temps réel |  |
 | Fablio | la Région de Château-Thierry | Horaires. Le réseau ne publie pas de temps réel |  |
 | TUL | Pays de Laon | Horaires. Le réseau ne publie pas de temps réel |  |
-| TOHM | Pays d'Oise et d'Halatte | En direct, 76 % des passages | Transitous |
-| Sablons Bus | Sablons | En direct, 100 % des passages | Transitous |
-| Hoplà | la Plaine d'Estrées | En direct, 100 % des passages | Transitous |
+| TOHM | Pays d'Oise et d'Halatte | En direct, 69 % des passages | Transitous |
+| Sablons Bus | Sablons | En direct, 70 % des passages | Transitous |
+| Hoplà | la Plaine d'Estrées | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | TAD réseau AlloTIC | la Région de Compiègne et de la Basse Automne | Horaires. Le réseau ne publie pas de temps réel |  |
-| Le Bus | Clermontois | En direct, 100 % des passages | Transitous |
+| Le Bus | Clermontois | En direct, 60 % des passages | Transitous |
 | Villéo Retzéo | Retz en Valois | Horaires. Le réseau ne publie pas de temps réel |  |
 | Mobi | Pays de Valois | En direct, 100 % des passages | Transitous |
 | Lib'Bus | Pays Noyonnais | En direct, 63 % des passages | Transitous |
@@ -297,7 +297,7 @@
 | Cars Aisne (02) | Aisne | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Oise (60) | Oise | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Somme (80) | Somme | Horaires. Le réseau ne publie pas de temps réel |  |
-| Hauts-de-France mobilités | Hauts-de-France | En direct, 100 % des passages | Transitous |
+| Hauts-de-France mobilités | Hauts-de-France | En direct, 97 % des passages | Transitous |
 | Transport scolaire SCOL'TUS | GrandSoissons Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | TIC | la Région de Compiègne et de la Basse Automne | En direct, 100 % des passages | Transitous |
 | Aire’MOB | l'Aire Cantilienne | En direct, 100 % des passages | Transitous |
@@ -307,12 +307,12 @@
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Alternéo | CIVIS (Communauté Intercommunale des Villes Solidaires) | En direct, 97 % des passages | réseau |
+| Alternéo | CIVIS (Communauté Intercommunale des Villes Solidaires) | En direct, 91 % des passages | Transitous |
 | Kar'Ouest | Territoire de la Côte Ouest (TCO) | Horaires. Le réseau ne publie pas de temps réel |  |
-| CarSud | Sud | En direct, 27 % des passages | Transitous |
+| CarSud | Sud | En direct, 11 % des passages | Transitous |
 | CITALIS | Intercommunale du Nord de la Réunion (CINOR) | Horaires. Le réseau ne publie pas de temps réel |  |
 | Estival | Intercommunale de la Réunion Est (CIREST) | Horaires. Le réseau ne publie pas de temps réel |  |
-| Car Jaune | La Réunion | En direct, 86 % des passages | Transitous |
+| Car Jaune | La Réunion | En direct, 82 % des passages | Transitous |
 | Téléphérique Papang | Intercommunale du Nord de la Réunion (CINOR) | Horaires. Le réseau ne publie pas de temps réel |  |
 
 ## Martinique
@@ -320,8 +320,8 @@
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
 | Zone Nord (CAP NORD) | Pays Nord Martinique | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Zone Centre (CACEM) | Centre de la Martinique | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Zone Sud (CAESM) | l'Espace Sud de la Martinique | En direct, 1 % des passages | Transitous |
+| Zone Centre (CACEM) | Centre de la Martinique | En direct, 35 % des passages | Transitous |
+| Zone Sud (CAESM) | l'Espace Sud de la Martinique | En direct, 74 % des passages | Transitous |
 | Bateaux de Martinique | Martinique | Horaires. Le réseau ne publie pas de temps réel |  |
 
 ## Mayotte
@@ -334,48 +334,48 @@
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Astuce | Rouen Normandie | En direct, 92 % des passages | réseau |
-| Twisto | Caen la Mer | En direct, 58 % des passages | Transitous |
-| LiA | Le Havre Seine Métropole | En direct, 100 % des passages | réseau |
-| Astrobus | Lisieux Normandie | En direct, 55 % des passages | réseau |
-| Cap Cotentin | Cotentin | En direct, 61 % des passages | Transitous |
-| SEMO | Seine-Eure | En direct, 78 % des passages | réseau |
-| Transurbain | Evreux Portes de Normandie | En direct, 100 % des passages | Transitous |
-| DeepMob | la Région Dieppoise | En direct, 98 % des passages | Transitous |
-| SNgo! | Seine Normandie Agglomération | En direct, 19 % des passages | réseau |
-| REZO'BUS | Caux Seine Agglo | En direct, 16 % des passages | Transitous |
-| Néva | Granville, Terre et Mer | En direct, 37 % des passages | Transitous |
-| Nemus | Flers Agglo | En direct, 33 % des passages | Transitous |
+| Astuce | Rouen Normandie | En direct, 91 % des passages | réseau |
+| Twisto | Caen la Mer | En direct, 55 % des passages | Transitous |
+| LiA | Le Havre Seine Métropole | En direct, 100 % des passages | Transitous |
+| Astrobus | Lisieux Normandie | En direct, 23 % des passages | Transitous |
+| Cap Cotentin | Cotentin | En direct, 52 % des passages | Transitous |
+| SEMO | Seine-Eure | En direct, 90 % des passages | réseau |
+| Transurbain | Evreux Portes de Normandie | En direct, 98 % des passages | Transitous |
+| DeepMob | la Région Dieppoise | En direct, 100 % des passages | Transitous |
+| SNgo! | Seine Normandie Agglomération | En direct, 1 % des passages | Transitous |
+| REZO'BUS | Caux Seine Agglo | En direct, 17 % des passages | Transitous |
+| Néva | Granville, Terre et Mer | En direct, 32 % des passages | Transitous |
+| Nemus | Flers Agglo | En direct, 32 % des passages | Transitous |
 | Argentan Bus | Terres d'Argentan Interco | Horaires. Le réseau ne publie pas de temps réel |  |
-| Ficibus | Fécamp Caux Littoral Agglomération | En direct, 59 % des passages | Transitous |
+| Ficibus | Fécamp Caux Littoral Agglomération | En direct, 17 % des passages | Transitous |
 | l'Bus | Intercom Bernay Terres de Normandie | En direct | Transitous |
 | Hobus | Pays de Honfleur-Beuzeville | En direct | Transitous |
-| Vikibus | Yvetot Normandie | En direct, 83 % des passages | Transitous |
-| MOCA | Caux - Austreberthe | En direct, 13 % des passages | réseau |
+| Vikibus | Yvetot Normandie | En direct, 16 % des passages | Transitous |
+| MOCA | Caux - Austreberthe | En direct, 43 % des passages | réseau |
 | TIVA | Intercom de la Vire au Noireau | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cosibus | Coutances Mer et Bocage | Horaires. Le réseau ne publie pas de temps réel |  |
 | Le Bus | Pont-Audemer / Val de Risle | Horaires, lus par le téléphone lui-même |  |
 | TAD réseau Tiva | Intercom de la Vire au Noireau | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navette Pontorson – Le Mont-Saint-Michel | Beauvoir, Le Mont-Saint-Michel, Pontorson | Horaires. Le réseau ne publie pas de temps réel |  |
+| Navette Pontorson – Le Mont-Saint-Michel | Pontorson, Beauvoir, Le Mont-Saint-Michel | Horaires. Le réseau ne publie pas de temps réel |  |
 | Nomad Car | Normandie | Horaires. Le réseau ne publie pas de temps réel |  |
 | SLAM | Saint-Lô Agglo | Horaires. Le réseau ne publie pas de temps réel |  |
 | Flers | Flers Agglo | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Tiva | Intercom de la Vire au Noireau | Horaires. Le réseau ne publie pas de temps réel |  |
 | Bacs de Seine | Seine-Maritime | Horaires. Le réseau ne publie pas de temps réel |  |
-| Brittany Ferries | Caen, Cherbourg-en-Cotentin, Le Havre | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navette estivale SNGO! Giverny Vernon - Gare SNCF | Giverny, Vernon | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Brittany Ferries | Le Havre, Caen, Cherbourg-en-Cotentin | Horaires. Le réseau ne publie pas de temps réel |  |
+| Navette estivale SNGO! Giverny Vernon - Gare SNCF | Vernon, Giverny | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Transmanche Ferries | Dieppe | Horaires. Le réseau ne publie pas de temps réel |  |
 
 ## Nouvelle-Aquitaine
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| TBM | Bordeaux Métropole | En direct, 97 % des passages | réseau |
-| Vitalis | Grand Poitiers | En direct, 96 % des passages | réseau |
-| Möbius | Grand Angoulême | En direct, 70 % des passages | réseau |
-| TCL | Limoges Métropole | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| TBM | Bordeaux Métropole | En direct, 96 % des passages | réseau |
+| Vitalis | Grand Poitiers | En direct, 93 % des passages | Transitous |
+| Möbius | Grand Angoulême | En direct, 71 % des passages | Transitous |
+| TCL | Limoges Métropole | Horaires. Le réseau ne publie pas de temps réel |  |
 | Yélo | La Rochelle | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Tempo Bus | Agglomération d'Agen | En direct, 46 % des passages | Transitous |
+| Tempo Bus | Agglomération d'Agen | En direct, 44 % des passages | Transitous |
 | Péribus | Le Grand Périgueux | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cara'bus | Royan Atlantique | Horaires. Le réseau ne publie pas de temps réel |  |
 | TAC | Grand Châtellerault | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
@@ -387,28 +387,28 @@
 | Calibus | Libournais | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Alégo | Bassin d'Arcachon Nord (COBAN) | Horaires. Le réseau ne publie pas de temps réel |  |
 | Libéo | Bassin de Brive | Horaires. Le réseau ne publie pas de temps réel |  |
-| Buss | "Saintes - Grandes Rives - L'Agglo" | En direct, 27 % des passages | Transitous |
+| Buss | "Saintes - Grandes Rives - L'Agglo" | En direct, 31 % des passages | Transitous |
 | R'Bus | Rochefort Océan | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Couralin | Grand Dax | Horaires. Le réseau ne publie pas de temps réel |  |
 | Movima | Mont de Marsan Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Yégo | Maremne Adour Côte Sud | Horaires. Le réseau ne publie pas de temps réel |  |
 | CC Sud Gironde Mobilités | Sud Gironde | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Evalys | Val de Garonne Agglomération | En direct, 40 % des passages | réseau |
-| TuT | Tulle Agglo | En direct, 68 % des passages | réseau |
+| Evalys | Val de Garonne Agglomération | En direct, 50 % des passages | réseau |
+| TuT | Tulle Agglo | En direct, 53 % des passages | réseau |
 | Elios | Grand Villeneuvois | Horaires. Le réseau ne publie pas de temps réel |  |
 | CC Jalle Eau Bourde | Jalle-Eau-Bourde | Horaires. Le réseau ne publie pas de temps réel |  |
 | TUB | Bergeracoise | Horaires. Temps réel ouvert sur demande au réseau |  |
-| La Navette Oloron Sainte-Marie | Oloron-Sainte-Marie | En direct, 19 % des passages | Transitous |
+| La Navette Oloron Sainte-Marie | Oloron-Sainte-Marie | En direct, 56 % des passages | Transitous |
 | agglo'Bus | Grand Guéret | Horaires. Le réseau ne publie pas de temps réel |  |
-| Sarlat Bus | Sarlat-la-Canéda | En direct, 29 % des passages | réseau |
+| Sarlat Bus | Sarlat-la-Canéda | En direct, 1 % des passages | Transitous |
 | CC Montesquieu | Montesquieu | Horaires. Le réseau ne publie pas de temps réel |  |
 | Pybus | Parthenay | Horaires. Le réseau ne publie pas de temps réel |  |
-| T'Bus | Thouarsais | En direct, 80 % des passages | réseau |
+| T'Bus | Thouarsais | En direct, 97 % des passages | réseau |
 | Navette Ariane | Aunis Atlantique | Horaires. Le réseau ne publie pas de temps réel |  |
 | Fil Bus | Haut Val de Sèvre | Horaires, lus par le téléphone lui-même |  |
-| RespiRé | l'Ile de Ré | En direct, 1 % des passages | Transitous |
+| RespiRé | l'Ile de Ré | En direct, 45 % des passages | Transitous |
 | Cars Gironde (33) | Gironde | Horaires. Le réseau ne publie pas de temps réel |  |
-| TXIK TXAK | Pays Basque, Ondres, Saint-Martin-de-Seignanx | En direct, 90 % des passages | réseau |
+| TXIK TXAK | Pays Basque, Tarnos, Ondres | En direct, 90 % des passages | réseau |
 | Cars Haute-Vienne (87) | Haute-Vienne | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Vienne (86) | Vienne | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Charente (16) | Charente | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -417,80 +417,80 @@
 | Cars Pyrénées-Atlantiques (64) | Pyrénées-Atlantiques | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Corrèze (19) | Corrèze | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Charente-Maritime (17) | Charente-Maritime | Horaires. Le réseau ne publie pas de temps réel |  |
-| Cars Deux-Sèvres (79) | Deux-Sèvres | En direct, 100 % des passages | Transitous |
+| Cars Deux-Sèvres (79) | Deux-Sèvres | En direct, 22 % des passages | Transitous |
 | Cars Creuse (23) | Creuse | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Lot-et-Garonne (47) | Lot-et-Garonne | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Landes (40) | Landes | Horaires. Le réseau ne publie pas de temps réel |  |
 | estival Biscabus | Biscarrosse | Horaires. Le réseau ne publie pas de temps réel |  |
 | Gironde (33) | Gironde | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navettes maritimes - UBA | Andernos-les-Bains, Arcachon, La Teste-de-Buch | Horaires. Le réseau ne publie pas de temps réel |  |
+| Navettes maritimes - UBA | La Teste-de-Buch, Andernos-les-Bains, Arcachon | Horaires. Le réseau ne publie pas de temps réel |  |
 | Navette Aéroport de Bordeaux | Bordeaux, Mérignac | En direct | Transitous |
 
 ## Occitanie
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Tisséo | Le Muretain Agglo, Sicoval, Le Grand Ouest Toulousain | En direct, 66 % des passages | Transitous |
-| Alesy | Alès Agglomération, Allègre-les-Fumades, Bessèges | En direct, 94 % des passages | Transitous |
-| Sankéo | Perpignan Méditerranée Métropole | En direct, 99 % des passages | Transitous |
-| TaM | Montpellier Méditerranée Métropole | En direct, 85 % des passages | réseau |
+| Tisséo | Toulouse Métropole, Le Muretain Agglo, Sicoval | En direct, 68 % des passages | Transitous |
+| Alesy | Alès Agglomération, Saint-Ambroix, Bessèges | En direct, 92 % des passages | réseau |
+| Sankéo | Perpignan Méditerranée Métropole | En direct, 100 % des passages | Transitous |
+| TaM | Montpellier Méditerranée Métropole | En direct, 87 % des passages | réseau |
 | Tango | Nîmes Métropole | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| TLP | Tarbes-Lourdes-Pyrénées | En direct, 15 % des passages | Transitous |
-| RTCA | Carcassonne Agglo | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| UGGO | Gard Rhodanien | En direct, 26 % des passages | Transitous |
+| TLP | Tarbes-Lourdes-Pyrénées | En direct, 22 % des passages | Transitous |
+| RTCA | Carcassonne Agglo | En direct, 71 % des passages | réseau |
+| UGGO | Gard Rhodanien | En direct, 5 % des passages | Transitous |
 | Transports Montalbanais | Grand Montauban | Horaires. Le réseau ne publie pas de temps réel |  |
-| Citibus | Le Grand Narbonne | En direct, 51 % des passages | Transitous |
+| Citibus | Le Grand Narbonne | En direct, 42 % des passages | Transitous |
 | Grand Albigeois | l'Albigeois (C2A) | Horaires. Le réseau ne publie pas de temps réel |  |
 | beeMob | Béziers-Méditerranée | En direct, 96 % des passages | Transitous |
 | Sète Agglopole Mobilité | Sète Agglopôle Méditerranée | En direct, 99 % des passages | Transitous |
-| Agglobus | Rodez Agglomération | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Agglobus | Rodez Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Libellus | Castres Mazamet | Horaires. Le réseau ne publie pas de temps réel |  |
-| Transp’Or | Pays de l'Or | En direct, 36 % des passages | Transitous |
-| Alliance | Grand Auch Coeur de Gascogne | En direct, 30 % des passages | Transitous |
-| Cap’Bus | Hérault-Méditerranée | En direct, 47 % des passages | réseau |
+| Transp’Or | Pays de l'Or | En direct, 50 % des passages | Transitous |
+| Alliance | Grand Auch Coeur de Gascogne | En direct, 33 % des passages | réseau |
+| Cap’Bus | Hérault-Méditerranée | En direct, 36 % des passages | réseau |
 | TUB | Decazeville Communauté | Horaires. Temps réel ouvert sur demande au réseau |  |
 | La Navette (Gaillac) | Gaillac | Horaires. Le réseau ne publie pas de temps réel |  |
-| Olé | Lunel Agglo | En direct, 21 % des passages | Transitous |
+| Olé | Lunel Agglo | En direct, 29 % des passages | Transitous |
 | l'agglobus | L'Agglo Foix-Varilhes | Horaires. Le réseau ne publie pas de temps réel |  |
 | Evidence | Grand Cahors | Horaires, lus par le téléphone lui-même |  |
-| Figeac - Le Bus | Figeac | En direct, 12 % des passages | Transitous |
+| Figeac - Le Bus | Figeac | En direct, 40 % des passages | Transitous |
 | Mio | Millau Grands Causses | Horaires. Le réseau ne publie pas de temps réel |  |
-| TUM | Mende | En direct, 41 % des passages | Transitous |
+| TUM | Mende | En direct, 22 % des passages | Transitous |
 | La Navette (Graulhet) | Graulhet | Horaires. Le réseau ne publie pas de temps réel |  |
 | Bastibus | Villefranche-de-Rouergue | Horaires. Le réseau ne publie pas de temps réel |  |
-| LISATIS | Lavaur | En direct, 42 % des passages | Transitous |
+| LISATIS | Lavaur | En direct, 50 % des passages | Transitous |
 | ST SULPICE LA POINTE | Saint-Sulpice-la-Pointe | En direct | Transitous |
 | Lislenbus | Lisle-sur-Tarn | Horaires. Le réseau ne publie pas de temps réel |  |
 | Le Passe Pont | Gaillac-Graulhet | Horaires. Le réseau ne publie pas de temps réel |  |
-| liO Occitanie | Occitanie | En direct, 52 % des passages | Transitous |
-| Navettes Bagnères-de-Bigorre - La Mongie | Bagnères-de-Bigorre, Barèges, Campan | En direct | Transitous |
-| TOTOOM | Hérault-Méditerranée, Sète Agglopôle Méditerranée, Pays de l'Or | Horaires, lus par le téléphone lui-même |  |
+| liO Occitanie | Occitanie | En direct, 31 % des passages | Transitous |
+| Navettes Bagnères-de-Bigorre - La Mongie | Bagnères-de-Bigorre, Campan, Barèges | En direct | Transitous |
+| TOTOOM | Montpellier Méditerranée Métropole, Sète Agglopôle Méditerranée, Hérault-Méditerranée | Horaires, lus par le téléphone lui-même |  |
 
 ## Pays de la Loire
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
 | Naolib | Nantes Métropole | En direct, 96 % des passages | réseau |
-| Ycéo | la Région Nazairienne et de l'Estuaire (CARENE) | En direct, 2 % des passages | Transitous |
-| TAD zonal réseau Aléop - Pays de la Loire | Clisson Sèvre et Maine Agglo, Pornic Agglo Pays de Retz, Châteaubriant-Derval | Horaires. Le réseau ne publie pas de temps réel |  |
-| Lila | la Presqu'île de Guérande Atlantique (Cap Atlantique) | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Irigo | Angers Loire Métropole | En direct, 98 % des passages | réseau |
+| Ycéo | la Région Nazairienne et de l'Estuaire (CARENE) | En direct, 5 % des passages | Transitous |
+| TAD zonal réseau Aléop - Pays de la Loire | Pornic Agglo Pays de Retz, Pays d'Ancenis, Erdre et Gesvres | Horaires. Le réseau ne publie pas de temps réel |  |
+| Lila | la Presqu'île de Guérande Atlantique (Cap Atlantique) | En direct, 65 % des passages | réseau |
+| Irigo | Angers Loire Métropole | En direct, 97 % des passages | réseau |
 | SETRAM | Le Mans Métropole | En direct, 83 % des passages | réseau |
 | TUL | Laval Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Choletbus | Cholet Agglomération | En direct, 89 % des passages | réseau |
 | Oléane | Les Sables d'Olonne Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Impulsyon | La Roche-sur-Yon - Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Illygo | Le Gesnois Bilurien, Maine Coeur de Sarthe, Orée de Bercé - Belinois | En direct | Transitous |
-| Brévibus | Sud Estuaire | En direct, 83 % des passages | Transitous |
+| Illygo | Val de Sarthe, Le Gesnois Bilurien, Maine Coeur de Sarthe | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Brévibus | Sud Estuaire | En direct, 42 % des passages | Transitous |
 | Hilagobus et Gillobus | Pays de Saint-Gilles-Croix-de-Vie | Horaires. Le réseau ne publie pas de temps réel |  |
 | Transport urbain C'Bus | Châteaubriant-Derval | Horaires. Le réseau ne publie pas de temps réel |  |
-| Réso | Pays Sabolien | En direct, 4 % des passages | Transitous |
+| Réso | Pays Sabolien | En direct, 91 % des passages | Transitous |
 | Yolé | Challans-Gois Communauté | Horaires, lus par le téléphone lui-même |  |
 | May'bus | Mayenne | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Navettes Pornic | Pornic Agglo Pays de Retz | Horaires, lus par le téléphone lui-même |  |
-| Aléop - Pays de la Loire | Pays de la Loire | En direct, 38 % des passages | réseau |
-| Bacs Ecouflant/Cantenay-Epinard et Pruillé | Cantenay-Épinard, Longuenée-en-Anjou, Écouflant | Pas encore dans l'application |  |
-| Bacs de Loire en Loire-Atlantique (44) | Couëron, Indre, Le Pellerin | Horaires. Le réseau ne publie pas de temps réel |  |
+| Aléop - Pays de la Loire | Pays de la Loire | En direct, 14 % des passages | réseau |
+| Bacs Ecouflant/Cantenay-Epinard et Pruillé | Longuenée-en-Anjou, Écouflant, Cantenay-Épinard | Pas encore dans l'application |  |
+| Bacs de Loire en Loire-Atlantique (44) | Couëron, Le Pellerin, Indre | Horaires. Le réseau ne publie pas de temps réel |  |
 | Yeu-Continent | L'Île-d'Yeu | Horaires. Le réseau ne publie pas de temps réel |  |
 
 ## Provence-Alpes-Côte d'Azur
@@ -498,60 +498,60 @@
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
 | Métropole Aix-Marseille-Provence | Aix-Marseille-Provence | En direct à Marseille (RTM) ; horaires à Aix, Aubagne, Martigues et Istres | réseau |
-| Lignes d'Azur | Nice Côte d'Azur | En direct, 88 % des passages | réseau |
-| Mistral | Toulon-Provence-Méditerranée | En direct, 99 % des passages | Transitous |
-| Palmbus | Cannes Pays de Lérins | En direct, 98 % des passages | Transitous |
+| Lignes d'Azur | Nice Côte d'Azur | En direct, 90 % des passages | réseau |
+| Mistral | Toulon-Provence-Méditerranée | En direct, 100 % des passages | réseau |
+| Palmbus | Cannes Pays de Lérins | En direct, 97 % des passages | Transitous |
 | Sillages | Pays de Grasse | Horaires. Le réseau ne publie pas de temps réel |  |
 | Mouv'enbus | la Provence Verte | Horaires. Le réseau ne publie pas de temps réel |  |
-| Le Bus | Estérel Côte d'Azur Agglomération | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Le Bus | Estérel Côte d'Azur Agglomération | En direct, 27 % des passages | réseau |
 | Orizo | Grand Avignon (COGA) | En direct, 87 % des passages | Transitous |
-| Envia | Arles-Crau-Camargue-Montagnette | En direct, 84 % des passages | Transitous |
+| Envia | Arles-Crau-Camargue-Montagnette | En direct, 95 % des passages | réseau |
 | Trans'CoVe | Ventoux-Comtat-Venaissin (COVE) | Horaires. Le réseau ne publie pas de temps réel |  |
-| ENVIBUS | Sophia Antipolis | Pas encore dans l'application |  |
-| Zest | la Riviera Française | En direct, 70 % des passages | réseau |
+| ENVIBUS | Sophia Antipolis | Horaires, lus par le téléphone lui-même |  |
+| Zest | la Riviera Française | En direct, 63 % des passages | réseau |
 | Sud Sainte Baume | Sud Sainte Baume | Horaires. Le réseau ne publie pas de temps réel |  |
-| TEDbus | Dracénie Provence Verdon Agglomération | En direct, 65 % des passages | Transitous |
-| L'Agglo en Bus | Gap-Tallard-Durance | En direct, 22 % des passages | Transitous |
+| TEDbus | Dracénie Provence Verdon Agglomération | En direct, 59 % des passages | Transitous |
+| L'Agglo en Bus | Gap-Tallard-Durance | En direct, 44 % des passages | Transitous |
 | TUD | Provence-Alpes-Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Cmonbus | Luberon Monts de Vaucluse | En direct, 22 % des passages | Transitous |
+| Cmonbus | Luberon Monts de Vaucluse | En direct, 42 % des passages | Transitous |
 | ToPAz | Terre de Provence | Horaires. Le réseau ne publie pas de temps réel |  |
 | Sorg'en Bus | Sorgues du Comtat | Horaires. Le réseau ne publie pas de temps réel |  |
-| TCVO | Pays d'Orange en Provence | En direct, 29 % des passages | réseau |
+| TCVO | Pays d'Orange en Provence | En direct, 35 % des passages | réseau |
 | Compagnie d'Autobus de Monaco | Monaco | Horaires. Le réseau ne publie pas de temps réel |  |
 | Mont'en Bus | Sorgues du Comtat | Horaires. Le réseau ne publie pas de temps réel |  |
 | Vaï Embrun | Serre-Ponçon | Horaires. Le réseau ne publie pas de temps réel |  |
 | Pays des Ecrins | Pays des Ecrins | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Le TACO | Coeur du Var | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | OZ'CAR | Coeur du Var | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Bus Proximité ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 88 % des passages | réseau |
-| Express ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 99 % des passages | réseau |
-| TEDbus | Dracénie Provence Verdon Agglomération | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 100 % des passages | Transitous |
+| ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | Horaires. Le réseau ne publie pas de temps réel |  |
+| Bus Proximité ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 85 % des passages | réseau |
+| Express ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 91 % des passages | réseau |
+| TEDbus | Dracénie Provence Verdon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
+| ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 98 % des passages | Transitous |
 | Altigo | Briançonnais | Horaires. Le réseau ne publie pas de temps réel |  |
 | Trans'Agglo | Durance-Lubéron-Verdon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Navettes saisonnières de la CC du Guillestrois et du Queyras | Guillestrois et du Queyras | Horaires, lus par le téléphone lui-même |  |
 | Navettes hivernales réseau Vaï | Serre-Ponçon | Horaires, lus par le téléphone lui-même |  |
-| ZOU ! - Transdev Rail Sud Intermétropole | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 71 % des passages | Transitous |
+| ZOU ! - Transdev Rail Sud Intermétropole | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 86 % des passages | Transitous |
 | Téléphérique du Mont Faron | Toulon | Horaires. Le réseau ne publie pas de temps réel |  |
 
 ## Toute la France
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| SNCF TGV, Intercités et TER | France | En direct, 95 % des passages | Transitous |
+| SNCF TGV, Intercités et TER | France | En direct, 94 % des passages | Transitous |
 | FlixBus et FlixTrain | France | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | BlaBlaCar Bus | France | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Eurostar | France | En direct, 50 % des passages | Transitous |
+| Eurostar | France | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | PACO | France | Horaires, lus par le téléphone lui-même |  |
-| Trenitalia France | France | En direct, 100 % des passages | Transitous |
+| Trenitalia France | France | En direct | Transitous |
 | AVE Renfe | France | En direct | Transitous |
 
 ## Toute la France
 
 | Réseau | Territoire | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Tanéo | Dumbéa, Le Mont-Dore, Nouméa | Horaires. Le réseau ne publie pas de temps réel |  |
+| Tanéo | Nouméa, Dumbéa, Païta | Horaires. Le réseau ne publie pas de temps réel |  |
 
 ## Île-de-France
 
@@ -559,32 +559,32 @@
 |---|---|---|---|
 | CDG Express - données non définitives | Île-de-France | Pas encore dans l'application |  |
 | Titus | Rosny-sous-Bois | En direct | Transitous |
-| Île-de-France Mobilités (IDFM) | Île-de-France | En direct, 79 % des passages | Transitous |
+| Île-de-France Mobilités (IDFM) | Île-de-France | En direct, 82 % des passages | Transitous |
 | SNCF Transilien | Île-de-France | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navettes Aéroport Paris Beauvais | Beauvais, Paris | Pas encore dans l'application |  |
+| Navettes Aéroport Paris Beauvais | Paris, Beauvais | Horaires, avec ceux d'Île-de-France Mobilités |  |
 
 ## Portugal
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Carris | Lisbonne | En direct, 50 % des passages | Transitous |
-| Carris Metropolitana | Lisbonne, Cascais, Sintra, Setúbal, Almada | En direct, 47 % des passages | Transitous |
+| Carris | Lisbonne | En direct, 47 % des passages | Transitous |
+| Carris Metropolitana | Lisbonne, Cascais, Sintra, Setúbal, Almada | En direct, 43 % des passages | Transitous |
 | Transportes Urbanos de Braga | Braga | Horaires. Pas de temps réel pour l'instant |  |
+| UNIR | Porto, Matosinhos, Gaia, Aveiro | En direct, 10 % des passages | Transitous |
 | HF | Funchal | En direct pour les véhicules suivis | GO Hub |
-| UNIR | Porto, Matosinhos, Gaia, Aveiro | En direct, 13 % des passages | Transitous |
 | Metro do Porto | Porto, Matosinhos, Gaia | Horaires. Pas de temps réel pour l'instant |  |
 | CP - Comboios de Portugal | Lisbonne, Cascais, Sintra, Setúbal, Barreiro | En direct pour les véhicules suivis | GO Hub |
-| Metropolitano de Lisboa, E.P.E. | Lisbonne | Horaires. Pas de temps réel pour l'instant |  |
 | RMTejo II | Leiria, Tomar | Horaires. Pas de temps réel pour l'instant |  |
-| Companhia de Autocarros da Madeira (CAM), S.A. | Funchal, Machico | En direct pour les véhicules suivis | GO Hub |
-| Cascais Próxima | Cascais | En direct pour les véhicules suivis | GO Hub |
-| Transportes Colectivos do Barreiro | Barreiro | Horaires. Pas de temps réel pour l'instant |  |
+| Metropolitano de Lisboa, E.P.E. | Lisbonne | Horaires. Pas de temps réel pour l'instant |  |
 | Vai e Vem - Circuito Urbano | Portimão | Horaires. Pas de temps réel pour l'instant |  |
+| Transportes Colectivos do Barreiro | Barreiro | Horaires. Pas de temps réel pour l'instant |  |
+| Cascais Próxima | Cascais | En direct pour les véhicules suivis | GO Hub |
+| Companhia de Autocarros da Madeira (CAM), S.A. | Funchal, Machico | En direct pour les véhicules suivis | GO Hub |
 | Metro Mondego | Coimbra | Horaires. Pas de temps réel pour l'instant |  |
-| GIRO - Transportes Urbanos | Albufeira | Horaires. Pas de temps réel pour l'instant |  |
 | A Onda - Mobilidade Urbana | Lagos | Horaires. Pas de temps réel pour l'instant |  |
-| Flaviamobil | Chaves | En direct pour les véhicules suivis | GO Hub |
 | CUBO | Olhão | Horaires. Pas de temps réel pour l'instant |  |
+| GIRO - Transportes Urbanos | Albufeira | Horaires. Pas de temps réel pour l'instant |  |
+| Flaviamobil | Chaves | En direct pour les véhicules suivis | GO Hub |
 | Próximo - Transportes Urbanos de Faro | Faro | Horaires. Pas de temps réel pour l'instant |  |
 | Sobe e Desce - Transportes Urbanos de Tavira | Tavira | Horaires. Pas de temps réel pour l'instant |  |
 | Vamus Algarve | Faro, Portimão, Lagos, Albufeira, Tavira | Horaires. Pas de temps réel pour l'instant |  |
@@ -602,10 +602,10 @@
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| De Lijn | Bruxelles, Liège, Courtrai, Gand, Bruges | En direct, 7 % des passages | Transitous |
+| De Lijn | Bruxelles, Liège, Courtrai, Gand, Bruges | En direct, 8 % des passages | Transitous |
 | LETEC | Bruxelles, Liège, Charleroi, Namur, Mons | En direct pour les bus suivis, d'après leur position | Belgian Mobility |
 | STIB | Bruxelles | En direct, l'attente à chaque arrêt | Belgian Mobility |
-| NMBS/SNCB | Bruxelles, Liège, Charleroi, Namur, Mons | En direct, 18 % des passages | Transitous |
+| NMBS/SNCB | Bruxelles, Liège, Charleroi, Namur, Mons | En direct, 19 % des passages | Transitous |
 
 ## Luxembourg
 
@@ -622,57 +622,56 @@
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Verkehrsbetriebe Zürich | Zurich | En direct, 93 % des passages | Transitous |
-| Transports Publics Genevois | Genève | En direct, 96 % des passages | Transitous |
+| Verkehrsbetriebe Zürich | Zurich | En direct, 94 % des passages | Transitous |
+| Transports Publics Genevois | Genève | En direct, 97 % des passages | Transitous |
 | Transports Publics de la Région Lausannoise sa | Lausanne | En direct, 83 % des passages | Transitous |
 | Basler Verkehrsbetriebe | Bâle | En direct, 100 % des passages | Transitous |
-| Städtische Verkehrsbetriebe Bern | Berne | En direct, 90 % des passages | Transitous |
-| Trasporti Pubblici Luganesi SA | Lugano | En direct, 94 % des passages | Transitous |
+| Städtische Verkehrsbetriebe Bern | Berne | En direct, 89 % des passages | Transitous |
+| Trasporti Pubblici Luganesi SA | Lugano | En direct, 96 % des passages | Transitous |
 | Transports Publics Neuchâtelois SA (tn) | Neuchâtel | En direct, 100 % des passages | Transitous |
-| PostAuto AG | Berne, Zurich, Neuchâtel, Delémont, Lugano | En direct, 43 % des passages | Transitous |
-| Baselland Transport | Bâle | En direct, 99 % des passages | Transitous |
-| Schweizerische Bundesbahnen SBB | Genève, Lausanne, Bâle, Berne, Zurich | En direct, 98 % des passages | Transitous |
-| Autolinee Regionali Luganesi | Lugano | En direct, 89 % des passages | Transitous |
+| PostAuto AG | Berne, Zurich, Neuchâtel, Delémont, Lugano | En direct, 56 % des passages | Transitous |
+| Baselland Transport | Bâle | En direct, 100 % des passages | Transitous |
+| Schweizerische Bundesbahnen SBB | Genève, Lausanne, Bâle, Berne, Zurich | En direct, 96 % des passages | Transitous |
+| Autolinee Regionali Luganesi | Lugano | En direct, 100 % des passages | Transitous |
 | BLS AG (bls) | Bâle, Berne, Neuchâtel, Delémont | En direct, 100 % des passages | Transitous |
-| Autobusbetrieb RBS | Berne | En direct, 95 % des passages | Transitous |
+| Transports Publics Neuchâtelois SA | Neuchâtel | Horaires. Pas de temps réel pour l'instant |  |
+| Autobusbetrieb RBS | Berne | En direct, 91 % des passages | Transitous |
+| Regionalverkehr Bern-Solothurn | Berne | En direct, 100 % des passages | Transitous |
 | Lugano-Ponte Tresa | Lugano | En direct, 100 % des passages | Transitous |
 | Sihltal-Zürich-Uetliberg-Bahn | Zurich | En direct, 100 % des passages | Transitous |
-| Transports Publics Neuchâtelois SA | Neuchâtel | Horaires. Pas de temps réel pour l'instant |  |
-| Regionalverkehr Bern-Solothurn | Berne | En direct, 100 % des passages | Transitous |
 | Mouettes genevoises SA | Genève | En direct, 100 % des passages | Transitous |
 | Funiculaire Neuchâtel-Université - Neuchâtel-Gare | Neuchâtel | Horaires. Pas de temps réel pour l'instant |  |
 | Poly-Bahn Zürich | Zurich | Horaires. Pas de temps réel pour l'instant |  |
-| Lausanne-Echallens-Bercher | Lausanne | Horaires. Pas de temps réel pour l'instant |  |
 
 ## Allemagne
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Aachener Straßenbahn- und Energieversorgungs-AG | Aix-la-Chapelle | En direct, 80 % des passages | Transitous |
+| Aachener Straßenbahn- und Energieversorgungs-AG | Aix-la-Chapelle | En direct, 83 % des passages | Transitous |
 | Stadtwerke Verkehrsgesellschaft Frankfurt | Francfort | En direct, 100 % des passages | Transitous |
-| Berliner Verkehrsbetriebe | Berlin | En direct, 62 % des passages | Transitous |
-| Saarbahn GmbH | Sarrebruck | En direct, 83 % des passages | Transitous |
+| Berliner Verkehrsbetriebe | Berlin | En direct, 61 % des passages | Transitous |
+| Saarbahn GmbH | Sarrebruck | En direct, 84 % des passages | Transitous |
+| Stadtwerke Trier | Trèves | En direct, 89 % des passages | Transitous |
 | Stadtbahn | Stuttgart | En direct, 100 % des passages | Transitous |
-| Stadtwerke Trier | Trèves | En direct, 94 % des passages | Transitous |
-| Kölner VB | Cologne | En direct, 84 % des passages | Transitous |
-| Straßenbahn München | Munich | En direct, 93 % des passages | Transitous |
-| Verkehrsbetriebe Karlsruhe GmbH | Karlsruhe | En direct, 100 % des passages | Transitous |
+| Kölner VB | Cologne | En direct, 87 % des passages | Transitous |
+| Straßenbahn München | Munich | En direct, 89 % des passages | Transitous |
+| Verkehrsbetriebe Karlsruhe GmbH | Karlsruhe | En direct, 99 % des passages | Transitous |
 | VAG - Stadtbahn | Fribourg-en-Brisgau | En direct, 100 % des passages | Transitous |
-| Bus (SSB) | Stuttgart | En direct, 100 % des passages | Transitous |
+| Bus (SSB) | Stuttgart | En direct, 98 % des passages | Transitous |
 | U-Bahn München | Munich | En direct, 100 % des passages | Transitous |
-| Lörrach | Lörrach | En direct, 73 % des passages | Transitous |
+| Lörrach | Lörrach | En direct, 79 % des passages | Transitous |
 | Bus München | Munich | En direct, 89 % des passages | Transitous |
-| In-der-City-Bus | Francfort | En direct, 88 % des passages | Transitous |
-| DB Regio AG S-Bahn München | Munich | En direct, 97 % des passages | Transitous |
+| In-der-City-Bus | Francfort | En direct, 90 % des passages | Transitous |
+| DB Regio AG S-Bahn München | Munich | En direct, 92 % des passages | Transitous |
 | S-Bahn Berlin GmbH | Berlin | En direct, 100 % des passages | Transitous |
-| Albtal-Verkehrs-Gesellschaft mbH | Karlsruhe | En direct, 93 % des passages | Transitous |
-| DB Regio AG S-Bahn Rhein-Main | Francfort | En direct, 99 % des passages | Transitous |
-| DB Regio AG NRW | Aix-la-Chapelle, Cologne | En direct, 95 % des passages | Transitous |
-| VAG - BUS | Fribourg-en-Brisgau | En direct, 99 % des passages | Transitous |
+| Albtal-Verkehrs-Gesellschaft mbH | Karlsruhe | En direct, 96 % des passages | Transitous |
+| DB Regio AG S-Bahn Rhein-Main | Francfort | En direct, 93 % des passages | Transitous |
+| DB Regio AG NRW | Aix-la-Chapelle, Cologne | En direct, 89 % des passages | Transitous |
 | DB Regio AG S-Bahn Stuttgart | Stuttgart | En direct, 100 % des passages | Transitous |
-| Offenburg | Kehl | En direct, 22 % des passages | Transitous |
-| Saar-Mobil GmbH | Sarrebruck | En direct, 65 % des passages | Transitous |
-| DB Fernverkehr AG | Sarrebruck, Fribourg-en-Brisgau, Cologne, Francfort, Berlin | En direct, 90 % des passages | Transitous |
+| VAG - BUS | Fribourg-en-Brisgau | En direct, 100 % des passages | Transitous |
+| Offenburg | Kehl | En direct, 15 % des passages | Transitous |
+| Saar-Mobil GmbH | Sarrebruck | En direct, 70 % des passages | Transitous |
+| DB Fernverkehr AG | Fribourg-en-Brisgau, Aix-la-Chapelle, Cologne, Francfort, Berlin | En direct, 84 % des passages | Transitous |
 | Jozi-Reisen | Trèves | En direct, 100 % des passages | Transitous |
 
 ## Espagne
@@ -683,54 +682,55 @@
 | EMT Valencia | Valence | Horaires. Pas de temps réel pour l'instant |  |
 | Transportes Urbanos de Sevilla S.A.M. | Séville | Horaires. Pas de temps réel pour l'instant |  |
 | Bilbobus | Bilbao | Horaires. Pas de temps réel pour l'instant |  |
-| EMTMALAGA | Malaga | En direct, 89 % des passages | Transitous |
+| EMTMALAGA | Malaga | En direct, 91 % des passages | Transitous |
 | TCC Pamplona | Pampelune | Horaires. Pas de temps réel pour l'instant |  |
+| AUCORSA | Cordoue | En direct pour les véhicules suivis | AUCORSA |
 | Empresa Municipal de Transports Urbans de Palma de Mallorca | Palma | Horaires. Pas de temps réel pour l'instant |  |
-| Dbus | Saint-Sébastien | En direct, 33 % des passages | Transitous |
-| Renfe Cercanias | Barcelone, Madrid, Valence, Séville, Bilbao | En direct, 41 % des passages | Transitous |
+| Dbus | Saint-Sébastien | En direct, 27 % des passages | Transitous |
+| Tuvisa | Vitoria | En direct pour les véhicules suivis | Open Data Euskadi |
+| Renfe Cercanias | Barcelone, Madrid, Valence, Séville, Bilbao | En direct, 42 % des passages | Transitous |
 | Transports Municipals del Girones | Gérone | Horaires. Pas de temps réel pour l'instant |  |
-| Bizkaibus | Bilbao | En direct, 39 % des passages | Transitous |
 | Transports Elèctrics Interurbans, SA -TEISA- | Barcelone, Gérone, Figueres | Horaires. Pas de temps réel pour l'instant |  |
-| Avanza | Barcelone | En direct, 90 % des passages | Transitous |
+| Bizkaibus | Bilbao | En direct, 38 % des passages | Transitous |
+| Avanza | Barcelone | En direct, 79 % des passages | Transitous |
 | Metro Valencia | Valence | Horaires. Pas de temps réel pour l'instant |  |
 | Urbano De Irun | Irun | Horaires. Pas de temps réel pour l'instant |  |
-| Metro Bilbao | Bilbao | Horaires. Pas de temps réel pour l'instant |  |
+| Metro Bilbao | Bilbao | En direct pour les véhicules suivis | Open Data Euskadi |
 | Lur-e-01_ekialdebus Garraio Taldea Sl | Saint-Sébastien, Irun | Horaires. Pas de temps réel pour l'instant |  |
-| RENFE OPERADORA | Barcelone, Madrid, Valence, Séville, Saint-Sébastien | En direct, 5 % des passages | Transitous |
-| Monbus i Julià | Barcelone | En direct, 89 % des passages | Transitous |
+| RENFE OPERADORA | Barcelone, Madrid, Valence, Séville, Bilbao | En direct, 5 % des passages | Transitous |
+| Monbus i Julià | Barcelone | En direct, 84 % des passages | Transitous |
+| DIREXIS TUSGSAL | Barcelone | En direct, 62 % des passages | Transitous |
 | SARBUS | Barcelone | Horaires. Pas de temps réel pour l'instant |  |
-| DIREXIS TUSGSAL | Barcelone | En direct, 76 % des passages | Transitous |
-| Moventis (Hospitalet) | Barcelone | En direct, 63 % des passages | Transitous |
-| Euskotren Tranbia Bilbao | Bilbao | Horaires. Pas de temps réel pour l'instant |  |
-| Monbus (Aerobús) | Barcelone | En direct, 61 % des passages | Transitous |
-| FGC | Barcelone | En direct, 31 % des passages | Transitous |
-| Euskotren Trena | Bilbao, Saint-Sébastien, Irun | Horaires. Pas de temps réel pour l'instant |  |
+| Euskotren Tranbia Bilbao | Bilbao | En direct pour les trams de Bilbao et Vitoria ; horaires pour les trains | Open Data Euskadi |
+| Euskotren Tranbia Vitoria-Gasteiz | Vitoria | En direct pour les trams de Bilbao et Vitoria ; horaires pour les trains | Open Data Euskadi |
+| Moventis (Hospitalet) | Barcelone | En direct, 62 % des passages | Transitous |
 
 ## Italie
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Atac | Rome | En direct, 45 % des passages | Transitous |
-| at - Firenze urbano | Florence | En direct, 29 % des passages | Transitous |
-| GTT Servizio Urbano | Turin | En direct, 79 % des passages | Transitous |
-| TPER · Bologna | Bologne | En direct, 51 % des passages | Transitous |
+| Atac | Rome | En direct, 49 % des passages | Transitous |
+| at - Firenze urbano | Florence | En direct, 3 % des passages | Transitous |
+| GTT Servizio Urbano | Turin | En direct, 76 % des passages | Transitous |
+| TPER · Bologna | Bologne | En direct, 52 % des passages | Transitous |
 | AMT Genova | Gênes | Horaires. Pas de temps réel pour l'instant |  |
+| ACTVs.p.a | Venise | En direct, 14 % des passages | Transitous |
 | Azienda Napoletana Mobilità | Naples | Horaires. Pas de temps réel pour l'instant |  |
-| ACTVs.p.a | Venise | Horaires. Pas de temps réel pour l'instant |  |
-| ATV · Azienda Trasporti Verona | Vérone | En direct, 86 % des passages | Transitous |
+| ATV · Azienda Trasporti Verona | Vérone | En direct, 77 % des passages | Transitous |
 | ATM | Milan | Horaires. Pas de temps réel pour l'instant |  |
-| SVAP · Società Valdostana Autoservizi Pubblici | Aoste | En direct, 70 % des passages | Transitous |
+| SVAP · Società Valdostana Autoservizi Pubblici | Aoste | En direct, 82 % des passages | Transitous |
 | GEST S.p.A. | Florence | Horaires. Pas de temps réel pour l'instant |  |
-| TRENITALIA | Turin, Gênes, Vintimille, Aoste, Rome | En direct, 27 % des passages | Transitous |
-| Consorzio GrandaBus | Cuneo | En direct, 42 % des passages | Transitous |
+| TRENITALIA | Turin, Gênes, Vintimille, Aoste, Rome | En direct, 29 % des passages | Transitous |
+| Consorzio GrandaBus | Cuneo | En direct, 32 % des passages | Transitous |
 | Eav srl - Divisione Autolinea | Naples | Horaires. Pas de temps réel pour l'instant |  |
-| Arriva Italia | Turin, Vérone | En direct, 28 % des passages | Transitous |
-| Autolinee Nuova Benese S.r.l. | Cuneo | En direct, 77 % des passages | Transitous |
-| Arriva Italia · Valle d’Aosta | Aoste | En direct, 52 % des passages | Transitous |
-| Italo | Rome, Florence, Bologne, Venise, Naples | En direct, 4 % des passages | Transitous |
-| at - Firenze extraurbano | Florence | En direct, 27 % des passages | Transitous |
-| Bus Company | Cuneo | En direct, 68 % des passages | Transitous |
-| Cavourese | Turin | En direct, 15 % des passages | Transitous |
-| Eav srl - Divisione Ferrovia | Naples | Horaires. Pas de temps réel pour l'instant |  |
+| Bus Company | Cuneo | En direct, 57 % des passages | Transitous |
+| Arriva Italia | Turin, Vérone | En direct, 50 % des passages | Transitous |
+| at - Firenze extraurbano | Florence | En direct, 7 % des passages | Transitous |
+| Autolinee Nuova Benese S.r.l. | Cuneo | En direct, 47 % des passages | Transitous |
+| Italo | Turin, Rome, Florence, Bologne, Venise | En direct, 7 % des passages | Transitous |
 | Autolinee Valle Pesio S.r.l. | Cuneo | Horaires. Pas de temps réel pour l'instant |  |
-| SAV Autolinee S.r.l. | Cuneo | En direct, 30 % des passages | Transitous |
+| Eav srl - Divisione Ferrovia | Naples | Horaires. Pas de temps réel pour l'instant |  |
+| at - Regionali | Florence | En direct, 50 % des passages | Transitous |
+| Arriva Italia · Valle d’Aosta | Aoste | Horaires. Pas de temps réel pour l'instant |  |
+| GTT Servizio Extraurbano | Turin | Horaires. Pas de temps réel pour l'instant |  |
+| GUNETTO Autolinee S.r.l. | Cuneo | En direct, 33 % des passages | Transitous |

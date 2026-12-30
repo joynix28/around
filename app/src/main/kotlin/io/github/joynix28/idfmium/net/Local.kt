@@ -113,7 +113,7 @@ object Local {
         /** Selon la fiche, il devrait déjà rouler ; or on suit cette ligne, et on ne le voit pas : il n'existe pas. */
         fun ghost(t: Booked, pos: Int) = t.spot == null && t.way.route.id in other && t.plan(pos) < good / 1000 + t.run.time.off[pos]
         // Un jour où la fiche n'est pas la bonne est le plus souvent un jour calme : les bus vont d'abord un peu plus vite qu'elle.
-        var spentReal = 540.0; var spentPlan = 600.0; val pace get() = (spentReal / spentPlan).coerceIn(0.7, 1.3); val before = HashMap<String, Pair<Int, Long>>()
+        var spentReal = 600.0; var spentPlan = 600.0; val pace get() = (spentReal / spentPlan).coerceIn(0.7, 1.3); val before = HashMap<String, Pair<Int, Long>>()
         fun forget() { moving = emptyMap(); spots = emptyMap(); other = emptySet() }
 
         /** Minuit moins une heure les jours où l'heure change : les fiches comptent depuis midi moins douze heures. */
@@ -187,8 +187,8 @@ object Local {
         fun since(o: IntArray) = (o[i] + (o[i + 1] - o[i]) * share).toInt()
         // Le temps que ce parcours demande à cette heure-ci, un jour semblable si l'on en trouve un.
         val all = w.times.flatMap { t -> t.runs.map { r -> Triple(t, r, r.start.minOf { abs(clock - it - since(t.off)) }) } }; val o = (all.filter { on(it.second, d) }.ifEmpty { all }).minByOrNull { it.third }?.first?.off ?: return null
-        // Le même véhicule, une minute plus tard : le chemin qu'il a fait dit à quelle allure la ville roule.
-        val now = since(o); before.put(id, now to sec)?.let { (s, t) -> val gone = sec - t; val made = now - s; if (gone in 40..400 && made in 15..900) { spentReal = spentReal * 0.998 + gone; spentPlan = spentPlan * 0.998 + made } }; if (before.size > 2_000) before.clear()
+        // Le même véhicule, une minute plus tard : le chemin qu'il a fait dit à quelle allure la ville roule. Ceux qui n'ont pas bougé comptent aussi.
+        val now = since(o); before.put(id, now to sec)?.let { (s, t) -> val gone = sec - t; val made = now - s; if (gone in 40..400 && made in -30..900) { spentReal = spentReal * 0.998 + gone; spentPlan = spentPlan * 0.998 + made } }; if (before.size > 2_000) before.clear()
         return Free(id, d, w, o, a, if (a > rule[i] + 40) i + 1 else i, now, sec, pace) }
     /** Un de ces réseaux passe-t-il par ici ? */
     fun near(p: Pt) = table().any { live(it) && it.has(p) }

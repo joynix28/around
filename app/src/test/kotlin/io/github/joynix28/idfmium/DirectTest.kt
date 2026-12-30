@@ -108,4 +108,66 @@ class DirectTest {
         assertEquals("au terminus, il attend son heure", 0L, Direct.follow(car("S0", 0, p(0)), plan.map { Direct.Planned(it.id, it.pt, it.arr!! + 20 * m, it.dep!! + 20 * m) })!!.stops[0].late); assertEquals("un arrêt renuméroté se retrouve à son rang", "S1", Direct.follow(car("ailleurs", 1, p(1)), plan)!!.stops[0].id); assertEquals("douze minutes d'avance : il attend l'heure de sa prochaine course", listOf(0L, 0L), Direct.follow(car("S3", 3, p(3)), plan.map { Direct.Planned(it.id, it.pt, it.arr!! + 12 * m, it.dep!! + 12 * m) })!!.stops.take(2).map { it.late })
         assertNull("un véhicule qui n'est pas sur sa route", Direct.follow(car("ailleurs", 1, Geo.move(a, 0.0, 9_000.0)), plan))
         assertEquals("annoncé vers le second arrêt, il attend encore au terminus", listOf("S0", 0L), Direct.follow(car("S1", 1, Geo.move(a, 90.0, 30.0)), plan.map { Direct.Planned(it.id, it.pt, it.arr!! + 13 * m, it.dep!! + 13 * m) })!!.stops[0].let { listOf(it.id, it.late) }) }
+
+    @Test fun a_bus_is_known_by_its_stop_and_its_terminus_when_its_number_says_nothing() = runBlocking { val m = 60_000L
+        assertEquals("0355", Direct.nu("NAVINEO:StopPoint:BP:0355:LOC")); assertEquals("53152", Direct.nu("FR:01344:ZE:53152:RUBIS")); assertEquals("arrgark", Direct.nu("arrgark")); assertTrue(Direct.alike("NAVINEO:Line::197:LOC", "197-28453")); assertTrue(Direct.alike("46", "EXT46")); assertTrue(Direct.alike("4", "04")); assertTrue(Direct.alike("T1_UM", "T1")); assertFalse("la 7 n'est pas la 197", Direct.alike("7", "197")); assertFalse(Direct.alike("97", "197"))
+        fun to(e: kotlinx.serialization.json.JsonElement, end: String, way: String = "0") = kotlinx.serialization.json.JsonObject((e as kotlinx.serialization.json.JsonObject) + mapOf("tripTo" to parse("""{"stopId":"fr-ville_$end"}"""), "directionId" to kotlinx.serialization.json.JsonPrimitive(way)))
+        fun s(id: String, t: Long) = stop("NAV:StopPoint:BP:$id:LOC", t, null)
+        serve(feed(now, trip("NAV:VehicleJourney::1:LOC", "NAV:Line::197:LOC", s("0300", now - 2 * m), s("0355", now + 6 * m), s("0999", now + 20 * m)), trip("NAV:VehicleJourney::2:LOC", "NAV:Line::8:LOC", s("0355", now + 9 * m), s("0777", now + 15 * m))), Direct.Kind.PAIR)
+        val l = listOf(to(row("a", "197-28", "0355", now + 4 * m), "0999"), to(row("b", "197-28", "0355", now + 34 * m), "0999"), to(row("c", "3-28", "0355", now + 5 * m), "0111"), to(row("d", "8-28", "0355", now + 8 * m), "0666")); val r = Direct.stops(l)
+        assertEquals(now + 6 * m, time(r[0])); assertTrue(r[0].yes("realTime")); assertNotNull("un seul départ possible : son retard est sûr", r[0]["place"].str("scheduledDeparture")); assertFalse("le suivant n'est pas suivi, et reste prévu", r[1].yes("realTime")); assertFalse("un autre terminus", r[2].yes("realTime"))
+        assertEquals("un terminus déplacé : la ligne suffit, elle ne va que dans un sens ici", now + 9 * m, time(r[3])); assertTrue(r[3].yes("realTime"))
+        // Toutes les six minutes, on ne sait plus lequel c'est : l'heure est juste, le retard ne se dit pas.
+        val q = Direct.stops(listOf(to(row("e", "197-28", "0355", now + 3 * m), "0999"), to(row("f", "197-28", "0355", now + 9 * m), "0999"))); val live = q.single { it.yes("realTime") }; assertEquals(now + 6 * m, time(live)); assertNull(live["place"].str("scheduledDeparture")) }
+
+    /** Le réseau, et la fiche de chaque course chez Transitous. */
+    private fun both(b: ByteArray, sheets: Map<String, String>, kind: Direct.Kind = Direct.Kind.RT, cut: String = "") { val source = listOf(Direct.Source("ville", "", kind, "https://exemple.test/${System.nanoTime()}", Pt(43.6, 3.88), cut)); Direct.table = { source }
+        Http.carrier = { url, _, _ -> if ("/trip" in url) (sheets.entries.firstOrNull { it.key in java.net.URLDecoder.decode(url, "UTF-8") }?.let { 200 to it.value } ?: (404 to "")) else 200 to String(b, Charsets.ISO_8859_1) } }
+    private fun sheet(full: String, vararg stops: Pair<String, Long>): String { fun c(p: Pair<String, Long>) = """{"name":"${p.first}","stopId":"fr-ville_${p.first}","lat":43.6,"lon":3.88,"scheduledArrival":"${Times.toIso(p.second)}","scheduledDeparture":"${Times.toIso(p.second)}"}"""
+        return """{"legs":[{"mode":"BUS","tripId":"$full","from":${c(stops.first())},"to":${c(stops.last())},"intermediateStops":[${stops.drop(1).dropLast(1).joinToString(",") { c(it) }}]}]}""" }
+    private fun ranked(rank: Int, time: Long) = W().n(1, rank.toLong()).b(3, event(time, null)).out
+
+    @Test fun the_sheet_gives_what_the_network_leaves_out() = runBlocking { val m = 60_000L; val full = "${day}_08:00_fr-ville_"
+        val plan = arrayOf("A" to now - 6 * m, "B" to now - 2 * m, "C" to now + 4 * m, "D" to now + 9 * m)
+        // Cordoue : le rang des arrêts, sans leur numéro. Une autre course, à son départ, montre que le premier est le un.
+        val other = trip("T0", "9", ranked(1, now + 20 * m), ranked(7, now + 40 * m))
+        both(feed(now, trip("T1", "3", ranked(2, now + m), ranked(4, now + 13 * m)), other), mapOf(full + "T1" to sheet(full + "T1", *plan)))
+        val a = Direct.stops(listOf(row("T1", "3", "C", now + 4 * m))).single(); assertTrue(a.yes("realTime")); assertEquals("trois minutes de retard au deuxième arrêt, encore trois au suivant", now + 7 * m, time(a)); Http.forget()
+        assertEquals("et quatre au terminus", now + 13 * m, time(Direct.stops(listOf(row("T1", "3", "D", now + 9 * m))).single()))
+        // Alternéo : le prochain arrêt seulement, et rien de son retard.
+        both(feed(now, trip("T2", "3", stop("B", now + 3 * m, null))), mapOf(full + "T2" to sheet(full + "T2", *plan))); val b = Direct.stops(listOf(row("T2", "3", "D", now + 9 * m))).single(); assertTrue(b.yes("realTime")); assertEquals(now + 14 * m, time(b))
+        // Un ou zéro, on ne sait pas : un rang qui pourrait tomber à côté ne sert pas. Ni celui qui dépasse la fiche.
+        both(feed(now, trip("T3", "3", ranked(2, now + m), ranked(3, now + 5 * m))), mapOf(full + "T3" to sheet(full + "T3", *plan))); assertFalse(Direct.stops(listOf(row("T3", "3", "D", now + 9 * m))).single().yes("realTime"))
+        both(feed(now, trip("T4", "3", ranked(2, now + m), ranked(5, now + 5 * m)), other), mapOf(full + "T4" to sheet(full + "T4", *plan))); assertFalse(Direct.stops(listOf(row("T4", "3", "D", now + 9 * m))).single().yes("realTime")) }
+
+    @Test fun a_copied_timetable_is_not_live() = runBlocking { val m = 60_000L
+        serve(feed(now, trip("copie", "3", stop("B", now + 7 * m, null)), trip("suivi", "3", stop("B", now + 9 * m, 0)), trip("retard", "3", stop("B", now + 12 * m + 20_000, null))))
+        val r = Direct.stops(listOf(row("copie", "3", "B", now + 7 * m), row("suivi", "3", "B", now + 9 * m), row("retard", "3", "B", now + 11 * m)))
+        assertFalse("l'heure prévue, recopiée à la seconde", r[0].yes("realTime")); assertTrue("à l'heure, et le réseau le dit", r[1].yes("realTime")); assertTrue(r[2].yes("realTime")); assertEquals(now + 12 * m + 20_000, time(r[2])) }
+
+    @Test fun a_number_is_compared_by_its_end_when_the_rest_changes() = runBlocking { val m = 60_000L; val f = feed(now, trip("LMMJV VAC RENTREE 2025C213656", "1", stop("B", now + 9 * m, 120)), trip("LMMJV VAC RENTREE 2025C213657", "1", stop("B", now + 19 * m, 60)))
+        assertEquals("64036", Direct.core("64036{3_48}-Sept 2026", "debut")); assertEquals("sans chiffres au bout, le numéro entier", "V1-T", Direct.core("V1:T", "fin"))
+        serve(f); assertFalse(Direct.stops(listOf(row("213656", "53", "B", now + 7 * m))).single().yes("realTime")); both(f, emptyMap(), cut = "fin"); val r = Direct.stops(listOf(row("213656", "53", "B", now + 7 * m), row("213658", "53", "B", now + 7 * m))); assertEquals(now + 9 * m, time(r[0])); assertTrue(r[0].yes("realTime")); assertFalse(r[1].yes("realTime")) }
+
+    @Test fun a_metro_that_only_announces_departures_is_known_by_the_stop_before_its_terminus() = runBlocking { val m = 60_000L; val full = "${day}_08:00_fr-ville_"
+        fun to(e: kotlinx.serialization.json.JsonElement, end: String, way: String) = kotlinx.serialization.json.JsonObject((e as kotlinx.serialization.json.JsonObject) + mapOf("tripTo" to parse("""{"stopId":"fr-ville_$end"}"""), "directionId" to kotlinx.serialization.json.JsonPrimitive(way)))
+        both(feed(now, trip("1", "M", stop("8.0", now + 5 * m + 20_000, null), stop("41.0", now + 20 * m, null)), trip("2", "M", stop("8.0", now + 7 * m + 10_000, null), stop("1.0", now + 18 * m, null))),
+            mapOf(full + "m1" to sheet(full + "m1", "9.0" to now, "8.0" to now + 4 * m, "41.0" to now + 19 * m, "42.0" to now + 21 * m), full + "m2" to sheet(full + "m2", "7.0" to now, "8.0" to now + 6 * m, "1.0" to now + 17 * m, "51.0" to now + 19 * m)), Direct.Kind.PAIR)
+        val r = Direct.stops(listOf(to(row("m1", "M", "8.0", now + 4 * m), "42.0", "0"), to(row("m2", "M", "8.0", now + 6 * m), "51.0", "1"))); assertEquals(now + 5 * m + 20_000, time(r[0])); assertEquals(now + 7 * m + 10_000, time(r[1])); assertTrue(r.all { it.yes("realTime") }) }
+
+    @Test fun a_trip_never_takes_the_next_bus_for_its_own() = runBlocking { val m = 60_000L; val full = "${day}_08:00_fr-ville_"
+        fun call(id: String, t: Long) = """{"name":"$id","stopId":"fr-ville_$id","lat":43.6,"lon":3.88,"arrival":"${Times.toIso(t)}","departure":"${Times.toIso(t)}","scheduledArrival":"${Times.toIso(t)}","scheduledDeparture":"${Times.toIso(t)}"}"""
+        fun leg(t: String, a: Long) = parse("""{"mode":"BUS","from":${call("P", a)},"to":${call("R", a + 12 * m)},"startTime":"${Times.toIso(a)}","endTime":"${Times.toIso(a + 12 * m)}","scheduledStartTime":"${Times.toIso(a)}","realTime":false,"routeId":"fr-ville_7","tripId":"$full$t","routeShortName":"7","headsign":"X","directionId":"0","tripTo":{"stopId":"fr-ville_R"},"intermediateStops":[${call("Q", a + 5 * m)}]}""")
+        fun board(vararg l: Pair<String, Long>) = """{"stopTimes":[${l.joinToString(",") { (t, a) -> """{"place":${call("P", a)},"mode":"BUS","realTime":false,"headsign":"X","routeId":"fr-ville_7","tripId":"$full$t","routeShortName":"7","directionId":"0","tripTo":{"stopId":"fr-ville_R"}}""" }}]}"""
+        fun serve(b: ByteArray, stops: String) { val source = listOf(Direct.Source("ville", "", Direct.Kind.PAIR, "https://exemple.test/${System.nanoTime()}", Pt(43.6, 3.88))); Direct.table = { source }; Http.forget(); Http.carrier = { url, _, _ -> if ("/stoptimes" in url) 200 to stops else if ("/trip" in url) 404 to "" else 200 to String(b, Charsets.ISO_8859_1) } }
+        val all = board("p1" to now + 2 * m, "p2" to now + 22 * m, "p3" to now + 42 * m)
+        // Celui de dans deux minutes est déjà passé ; le suivant, annoncé dans vingt-trois, n'est pas « le nôtre, avec vingt et une minutes de retard ».
+        serve(feed(now, trip("v2", "7", stop("P", now + 23 * m, null), stop("R", now + 35 * m, null))), all); val late = Direct.legs(listOf(leg("p1", now + 2 * m), leg("p2", now + 22 * m)), now, plan = true)
+        assertFalse(late[0].yes("realTime")); assertTrue(late[1].yes("realTime")); assertEquals(now + 23 * m, Times.iso(late[1].str("startTime")))
+        // Reconnu une fois, il se suit jusqu'au bout, même s'il a quitté l'arrêt où on l'a vu.
+        serve(feed(now, trip("v2", "7", stop("Q", now + 31 * m, null), stop("R", now + 38 * m, null))), all); val on = Direct.legs(listOf(leg("p2", now + 22 * m)), now).single(); assertTrue(on.yes("realTime")); assertEquals(now + 38 * m, Times.iso(on["to"].str("arrival")))
+        // En avance, il a déjà quitté un arrêt dont l'heure n'est pas venue : le suivant est le bon.
+        serve(feed(now, trip("v2", "7", stop("R", now + 3 * m, null))), all); val early = Direct.legs(listOf(leg("p2", now - 3 * m)), now).single(); assertTrue(early.yes("realTime")); assertTrue("il est passé là", Times.iso(early.all("intermediateStops")[0].str("departure"))!! < System.currentTimeMillis()); assertEquals(now + 3 * m, Times.iso(early["to"].str("arrival")))
+        // Sans la liste des autres départs, on ne reconnaît personne.
+        serve(feed(now, trip("v9", "7", stop("P", now + 47 * m, null), stop("R", now + 59 * m, null))), "{}"); assertFalse(Direct.legs(listOf(leg("p3", now + 42 * m)), now, plan = true).single().yes("realTime")) }
 }

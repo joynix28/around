@@ -10,11 +10,11 @@ SNCF TGV, Intercités et TER	T		France	44.877	2.491	BRT	673	8610	2027-06-30	2	1	
 TBM	U	75	Bordeaux Métropole	44.849	-0.606	BFT	202	7433	2027-07-02	2	1	offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite	offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite
 SNCF Transilien	T	11	Île-de-France	48.836	2.356	BR	35	6946	2027-01-28	0	1	horaires-des-lignes-transilien-1	
 Pas-de-Calais (62)	K	32	Pas-de-Calais	50.535	2.423	B	212	6881	2027-08-31	0	1	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-62-pas-de-calais	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-62-pas-de-calais
-TCL	U	84	Villefranche Beaujolais Saône, l'Ouest Rhodanien, Beaujolais Pierres Dorées	45.777	4.812	BGMT	467	6752	2022-07-12	2	1	cars-faure-tcl	cars-faure-tcl,lyon-tcl,transports-faure-28bi
+TCL	U	84	Lyon, Villefranche Beaujolais Saône, Beaujolais Pierres Dorées	45.777	4.812	BGMT	467	6752	2022-07-12	2	1	cars-faure-tcl	cars-faure-tcl,lyon-tcl,transports-faure-28bi
 Bus Proximité ZOU !	I	93	Région Sud — Provence-Alpes-Côte d’Azur	43.556	5.905	B	135	6381	2027-06-27	2	1	lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-proximite-3-3	lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-proximite-3-3
 Cars Gironde (33)	I	75	Gironde	44.840	-0.579	B	93	6045	2030-12-25	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-gir-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-gir-nva-m-1
 Rémi	I	24	Centre-Val de Loire	47.639	1.569	B	180	5924	2027-09-01	2	1	remi-offre-theorique-mobilite-reseau-interurbain-regional	remi-offre-theorique-mobilite-reseau-interurbain-regional
-Tisséo	U	76	Le Muretain Agglo, Sicoval, Le Grand Ouest Toulousain	43.589	1.407	BGMT	123	5754	2027-01-27	2	1	tisseo-reseau-transport-urbain-toulousain	tisseo-reseau-transport-urbain-toulousain
+Tisséo	U	76	Toulouse Métropole, Le Muretain Agglo, Sicoval	43.589	1.407	BGMT	123	5754	2027-01-27	2	1	tisseo-reseau-transport-urbain-toulousain	tisseo-reseau-transport-urbain-toulousain
 Lignes d'Azur	U	93	Nice Côte d'Azur	43.718	7.233	BRT	129	5440	2027-12-31	2	1	donnees-statiques-et-dynamiques-du-reseau-de-transport-lignes-dazur	donnees-statiques-et-dynamiques-du-reseau-de-transport-lignes-dazur
 TADAO	D	32	Lens - Liévin	50.436	2.813	B	336	5279	2027-01-04	2	1	gtfs-tadao	gtfs-tadao
 ilévia	U	32	Européenne de Lille	50.657	3.082	BMT	157	4922	2027-08-29	2	1	ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs	ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs
@@ -33,7 +33,7 @@ TAG	U	84	Grenoble-Alpes-Métropole	45.171	5.720	BT	131	3230	2027-04-18	2	1	horai
 Zone Nord (CAP NORD)	U	02	Pays Nord Martinique	14.738	-61.030	B	56	3210	2026-12-31	1	1	gtfs-urbain-de-la-zone-nord-cap-nord	gtfs-urbain-de-la-zone-nord-cap-nord
 Cars Puy-de-Dôme (63)	I	84	Puy-de-Dôme	45.772	3.174	BC	584	3129	2027-08-31	0	1	reseau-interurbain-cars-region-puy-de-dome-63	reseau-interurbain-cars-region-puy-de-dome-63
 Cars Fluo Grand-Est - Haut-Rhin (68)	I	44	Haut-Rhin	47.839	7.320	BC	360	2784	2027-06-30	2	1	offre-de-transport-du-reseau-fluo-grand-est-haut-rhin-68	offre-de-transport-du-reseau-fluo-grand-est-haut-rhin-68
-TXIK TXAK	I	75	Pays Basque, Ondres, Saint-Martin-de-Seignanx	43.421	-1.457	B	45	2777	2027-07-04	2	1	offre-transport-du-reseau-txik-txak	offre-transport-du-reseau-txik-txak
+TXIK TXAK	I	75	Pays Basque, Tarnos, Ondres	43.421	-1.457	B	45	2777	2027-07-04	2	1	offre-transport-du-reseau-txik-txak	offre-transport-du-reseau-txik-txak
 Cars Fluo Grand-Est - Vosges (88)	I	44	Vosges	48.188	6.518	BC	327	2751	2027-06-30	0	1	offre-de-transport-du-reseau-fluo-grand-est-vosges-88	offre-de-transport-du-reseau-fluo-grand-est-vosges-88
 Cars Fluo Grand-Est - Meurthe-et-Moselle (54)	I	44	Meurthe-et-Moselle	48.840	6.112	BC	223	2712	2027-06-30	0	1	offre-de-transport-du-reseau-fluo-grand-est-meurthe-et-moselle-54	offre-de-transport-du-reseau-fluo-grand-est-meurthe-et-moselle-54
 Citéa	U	84	Valence Romans Agglo	44.967	4.980	B	334	2696	2027-06-27	2	1	ce-jeu-de-donnees-contient-la-liste-des-arrets-des-horaires-et-des-parcours-theoriques-du-reseau-de-transport-urbain-et-interurbain-de-vrm	ce-jeu-de-donnees-contient-la-liste-des-arrets-des-horaires-et-des-parcours-theoriques-du-reseau-de-transport-urbain-et-interurbain-de-vrm
@@ -41,26 +41,26 @@ Vitalis	U	75	Grand Poitiers	46.585	0.372	B	235	2667	2027-03-07	2	1	mobilite-offr
 TUB	U	53	Saint-Brieuc Armor Agglomération	48.502	-2.786	B	92	2606	2027-06-30	1	1	gtfs-du-reseau-de-transports-publics-de-saint-brieuc-armor-agglomeration	gtfs-du-reseau-de-transports-publics-de-saint-brieuc-armor-agglomeration
 Kicéo	U	53	Golfe du Morbihan - Vannes Agglomération	47.659	-2.750	B	199	2590	2027-07-02	2	1	reseau-urbain-kiceo	reseau-urbain-kiceo
 Cars Nord (59)	I	32	Nord	50.555	3.140	B	54	2504	2027-08-31	0	1	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
-Alesy	U	76	Alès Agglomération, Allègre-les-Fumades, Bessèges	44.136	4.092	B	123	2494	2028-12-31	2	1	horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs	horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs
+Alesy	U	76	Alès Agglomération, Saint-Ambroix, Bessèges	44.136	4.092	B	123	2494	2028-12-31	2	1	horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs	horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs
 Cars Drôme (26)	I	84	Drôme	44.823	4.948	BC	147	2396	2027-08-31	0	1	reseau-interurbain-et-scolaire-cars-region-drome-26	reseau-interurbain-et-scolaire-cars-region-drome-26
 Ycéo	U	52	la Région Nazairienne et de l'Estuaire (CARENE)	47.299	-2.229	BR	135	2334	2027-07-02	2	1	yceo-arrets-horaires-et-lignes-urbaines-et-scolaires-gtfs-1	yceo-arrets-horaires-et-lignes-urbaines-et-scolaires-gtfs-1
 Fil Bleu	U	24	Tours Métropole Val de Loire	47.385	0.678	BT	50	2290	2027-06-28	2	1	fil-bleu-syndicat-des-mobilites-gtfs-gtfs-rt	fil-bleu-syndicat-des-mobilites-gtfs-gtfs-rt
 Kar'Ouest	U	04	Territoire de la Côte Ouest (TCO)	-21.042	55.344	B	76	2283	2026-12-31	0	1	reseau-karouest	reseau-karouest
 STAS	U	84	Saint-Étienne Métropole	45.451	4.400	BT	83	2269	2027-02-28	2	1	horaires-du-reseau-stas	horaires-du-reseau-stas
-Zone Centre (CACEM)	U	02	Centre de la Martinique	14.646	-61.050	B	60	2255	2027-02-28	1	1	gtfs-urbain-de-la-zone-centre	gtfs-urbain-de-la-zone-centre
+Zone Centre (CACEM)	U	02	Centre de la Martinique	14.646	-61.050	B	60	2255	2027-02-28	2	1	gtfs-urbain-de-la-zone-centre	gtfs-urbain-de-la-zone-centre
 Cars Aisne (02)	I	32	Aisne	49.572	3.458	B	73	2248	2027-08-31	0	1	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-interurbain-02-aisne	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-interurbain-02-aisne
 FlixBus et FlixTrain	E		France	44.877	2.491	BR	1300	2245	2027-06-27	1	1	flixbus-horaires-theoriques-du-reseau-europeen-1	
 Twisto	U	28	Caen la Mer	49.191	-0.358	BT	67	2172	2027-07-04	2	1	caen-la-mer-reseau-twisto-gtfs-siri-3	caen-la-mer-reseau-twisto-gtfs-siri-3
 CarSud	U	04	Sud	-21.247	55.594	B	43	2139	2027-12-01	2	1	referentiel-topologique-reseau-carsud	referentiel-topologique-reseau-carsud
 Möbius	U	75	Grand Angoulême	45.650	0.160	B	67	2117	2027-08-31	2	1	horaires-theoriques-et-temps-reel-reseau-mobius	horaires-theoriques-et-temps-reel-reseau-mobius
-TAD zonal réseau Aléop - Pays de la Loire	D	52	Clisson Sèvre et Maine Agglo, Pornic Agglo Pays de Retz, Châteaubriant-Derval	47.524	-1.290	B	65	2087	2027-01-18	0	1	transports-a-la-demande-en-pays-de-la-loire-gtfs-flex-aleop	transports-a-la-demande-en-pays-de-la-loire-gtfs-flex-aleop
+TAD zonal réseau Aléop - Pays de la Loire	D	52	Pornic Agglo Pays de Retz, Pays d'Ancenis, Erdre et Gesvres	47.524	-1.290	B	65	2087	2027-01-18	0	1	transports-a-la-demande-en-pays-de-la-loire-gtfs-flex-aleop	transports-a-la-demande-en-pays-de-la-loire-gtfs-flex-aleop
 Cars Oise (60)	I	32	Oise	49.359	2.462	B	133	2082	2027-09-01	0	1	arrets-horaires-et-parcours-theoriques-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-60-oise-1	arrets-horaires-et-parcours-theoriques-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-60-oise-1
 Izilo	U	53	Lorient Agglomération	47.779	-3.356	BF	132	2080	2027-06-27	2	1	horaires-theoriques-du-reseau-izilo-format-gtfs-de-lorient-agglomeration	horaires-theoriques-du-reseau-izilo-format-gtfs-de-lorient-agglomeration
 Ginko	U	27	Grand Besançon Métropole	47.253	6.002	BT	181	2038	2027-07-04	1	1	gtfs-et-siri-du-reseau-ginko-besancon-lignes-urbaines-et-periurbaines	gtfs-et-siri-du-reseau-ginko-besancon-lignes-urbaines-et-periurbaines
 T2C	U	84	Clermont Auvergne Métropole	45.779	3.119	BT	50	2029	2027-02-14	2	1	réseau-urbain-T2C	réseau-urbain-T2C
 Mistral	U	93	Toulon-Provence-Méditerranée	43.122	5.970	BFG	97	2013	2027-09-04	2	1	reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee	reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee
-Transvilles	U	32	Valenciennes Métropole, la Porte du Hainaut	50.373	3.483	BT	118	1912	2027-08-31	1	1	simouv-horaires-theoriques-format-gtfs-et-temps-reel-format-siri-transvilles-valenciennes	simouv-horaires-theoriques-format-gtfs-et-temps-reel-format-siri-transvilles-valenciennes
-Lila	U	52	la Presqu'île de Guérande Atlantique (Cap Atlantique)	47.353	-2.406	B	117	1881	2027-07-02	1	1	reseau-urbain-scolaire-lila-presquile	reseau-urbain-scolaire-lila-presquile
+Transvilles	U	32	Valenciennes Métropole, la Porte du Hainaut	50.373	3.483	BT	118	1912	2027-08-31	2	1	simouv-horaires-theoriques-format-gtfs-et-temps-reel-format-siri-transvilles-valenciennes	simouv-horaires-theoriques-format-gtfs-et-temps-reel-format-siri-transvilles-valenciennes
+Lila	U	52	la Presqu'île de Guérande Atlantique (Cap Atlantique)	47.353	-2.406	B	117	1881	2027-07-02	2	1	reseau-urbain-scolaire-lila-presquile	reseau-urbain-scolaire-lila-presquile
 Estival	S	04	Intercommunale de la Réunion Est (CIREST)	-21.030	55.633	BT	37	1869	2026-12-31	0	1	jeu-de-donnee-spl-estival-2025	jeu-de-donnee-spl-estival-2025
 Sibra	U	84	Grand Annecy	45.901	6.125	B	31	1865	2027-02-07	0	1	offre-de-transports-sibra-a-annecy-gtfs	offre-de-transports-sibra-a-annecy-gtfs
 REDON Agglomération	K	53,52	Redon Agglomération	47.670	-2.026	B	77	1821	2027-07-02	0	1	transport-scolaire-redon-agglomeration-format-gtfs	transport-scolaire-redon-agglomeration-format-gtfs
@@ -72,7 +72,7 @@ TCAT	U	44	Troyes Champagne Métropole	48.287	4.066	B	61	1749	2027-03-07	2	1	donn
 Cars Fluo Grand-Est - Meuse (55)	I	44	Meuse	48.974	5.363	BC	296	1677	2027-06-30	0	1	offre-de-transport-du-reseau-fluo-grand-est-meuse-55	offre-de-transport-du-reseau-fluo-grand-est-meuse-55
 Le Met'	U	44	Metz Métropole	49.107	6.172	BF	79	1662	2027-01-28	2	1	fichiers-gtfs-eurometropole-de-metz	fichiers-gtfs-eurometropole-de-metz
 TCL	U	75	Limoges Métropole	45.852	1.239	B	47	1649	2027-06-13	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-lim-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-lim-nva-m-1
-TeMo'b	U	44	Portes de France-Thionville, Val de Fensch, Rives de Moselle	49.336	6.147	B	54	1649	2027-08-29	2	1	offre-de-transport-du-reseau-temob-syndicat-mixte-des-transports-urbains-thionville-fensch	offre-de-transport-du-reseau-temob-syndicat-mixte-des-transports-urbains-thionville-fensch
+TeMo'b	U	44	Rives de Moselle, l'Arc Mosellan, Pays Haut Val d'Alzette	49.336	6.147	B	54	1649	2027-08-29	2	1	offre-de-transport-du-reseau-temob-syndicat-mixte-des-transports-urbains-thionville-fensch	offre-de-transport-du-reseau-temob-syndicat-mixte-des-transports-urbains-thionville-fensch
 Cars Haute-Savoie (74)	I	84	Haute-Savoie	46.065	6.297	C	24	1644	2027-08-31	0	1	reseau-interurbain-cars-region-haute-savoie-74	reseau-interurbain-cars-region-haute-savoie-74
 CA du Puy-en-Velay	K	84	Puy-en-Velay	45.077	3.879	B	60	1620	2027-08-31	0	1	fichier-gtfs-des-transports-scolaires-de-la-communaute-dagglomeration-du-puy-en-velay	fichier-gtfs-des-transports-scolaires-de-la-communaute-dagglomeration-du-puy-en-velay
 CITALIS	U	04	Intercommunale du Nord de la Réunion (CINOR)	-20.945	55.475	B	71	1618	2027-07-04	0	1	horaire-du-reseau-citalis	horaire-du-reseau-citalis
@@ -100,11 +100,11 @@ Péribus	U	75	Le Grand Périgueux	45.172	0.730	B	78	1303	2027-07-03	0	1	arrets-h
 Filibus	U	24	Chartres Métropole	48.446	1.493	B	84	1294	2027-07-02	2	1	filibus-urbain	filibus-urbain
 Linead	U	24	Agglo du Pays de Dreux	48.743	1.347	B	118	1291	2027-07-04	2	1	dreux-offre-theorique-mobilite-reseau-urbain	dreux-offre-theorique-mobilite-reseau-urbain
 Ondéa	U	84	Grand Lac	45.708	5.904	B	64	1287	2027-03-31	2	1	ctlb-donnees-theoriques-et-rt-aix-les-bains-lac-du-bourget	ctlb-donnees-theoriques-et-rt-aix-les-bains-lac-du-bourget
-AggloBus	U	24	Bourges Plus, Fussy, Pigny	47.077	2.374	B	101	1270	2027-12-24	2	1	agglobus-offre-theorique-mobilite-reseau-urbain-de-bourges	agglobus-offre-theorique-mobilite-reseau-urbain-de-bourges
+AggloBus	U	24	Bourges Plus, Saint-Florent-sur-Cher, Fussy	47.077	2.374	B	101	1270	2027-12-24	2	1	agglobus-offre-theorique-mobilite-reseau-urbain-de-bourges	agglobus-offre-theorique-mobilite-reseau-urbain-de-bourges
 Synchro Bus	U	84	Grand Chambéry	45.580	5.927	B	26	1257	2027-02-14	2	1	arrets-et-horaires-theoriques-bus-temps-reel	arrets-et-horaires-theoriques-bus-temps-reel
 STIBUS	U	32	Maubeuge Val de Sambre	50.262	3.960	B	115	1218	2027-08-31	0	1	lot-gtfs-stibus	lot-gtfs-stibus
-Rubis	U	84	Bassin de Bourg-en-Bresse	46.236	5.231	B	120	1216	2027-12-31	1	1	rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel	rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel
-Artis	U	32	Arras	50.290	2.773	B	53	1205	2027-08-29	1	1	reseau-de-transport-artis	reseau-de-transport-artis
+Rubis	U	84	Bassin de Bourg-en-Bresse	46.236	5.231	B	120	1216	2027-12-31	2	1	rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel	rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel
+Artis	U	32	Arras	50.290	2.773	B	53	1205	2027-08-29	2	1	reseau-de-transport-artis	reseau-de-transport-artis
 Sillages	U	93	Pays de Grasse	43.644	6.916	B	36	1201	2027-08-31	0	1	lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire	lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire
 Transports du Pays Voironnais	U	84	Pays Voironnais	45.364	5.576	B	86	1191	2027-08-31	0	1	horaires-theoriques-du-reseau-transport-du-pays-voironnais	horaires-theoriques-du-reseau-transport-du-pays-voironnais
 Cara'bus	U	75	Royan Atlantique	45.651	-1.003	B	76	1189	2027-01-03	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-car-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-car-nva-m-1
@@ -125,12 +125,12 @@ Ruban	U	84	Porte de l'Isère (CAPI)	45.607	5.228	B	36	1055	2027-08-28	2	1	reseau
 Mouv'enbus	U	93	la Provence Verte	43.402	5.978	B	31	1043	2027-08-31	0	1	reseau-transport-mouv-enbus-agglomeration-provence-verte	reseau-transport-mouv-enbus-agglomeration-provence-verte
 L'va	U	84	Vienne Condrieu	45.526	4.871	B	49	1037	2027-06-30	2	1	reseau-lva	reseau-lva
 Sylvia	U	44	Saint-Dié-des-Vosges	48.294	6.944	BC	88	1030	2027-09-02	2	1	fr-200052264-t0016-0000-1	fr-200052264-t0016-0000-1
-Le Bus	U	93	Estérel Côte d'Azur Agglomération	43.456	6.781	B	69	1017	2027-03-07	1	1	reseau-transport-urbain-le-bus	reseau-transport-urbain-le-bus
+Le Bus	U	93	Estérel Côte d'Azur Agglomération	43.456	6.781	B	69	1017	2027-03-07	2	1	reseau-transport-urbain-le-bus	reseau-transport-urbain-le-bus
 TAC	U	75	Grand Châtellerault	46.815	0.546	B	18	1015	2026-07-05	1	1	donnees-tac-reseau-de-transport-de-grand-chatellerault-2025	
 Cars Somme (80)	I	32	Somme	49.941	2.264	B	59	1012	2027-08-31	0	1	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-interurbain-80-somme	arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-interurbain-80-somme
 Tréma	U	75	Bocage Bressuirais	46.853	-0.566	B	105	996	2027-07-03	1	1	offre-de-transport-ca-du-bocage-bressuirais-1	offre-de-transport-ca-du-bocage-bressuirais-1
 Orizo	U	93,76	Grand Avignon (COGA)	43.956	4.841	BT	67	971	2027-02-07	2	1	reseau-orizo-grand-avignon	reseau-orizo-grand-avignon
-RTCA	U	76	Carcassonne Agglo	43.222	2.384	BT	54	956	2027-01-03	1	1	reseau-rtca	reseau-rtca
+RTCA	U	76	Carcassonne Agglo	43.222	2.384	BT	54	956	2027-01-03	2	1	reseau-rtca	reseau-rtca
 Cars Charente (16)	I	75	Charente	45.691	0.117	B	21	938	2030-12-25	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cha-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cha-nva-m-1
 Hauts-de-France mobilités	T	32	Hauts-de-France	50.241	2.817	BCR	72	933	2027-06-30	2	1	horaires-theoriques-de-loffre-du-reseau-ferre-regional-de-transport	horaires-theoriques-de-loffre-du-reseau-ferre-regional-de-transport
 UGGO	U	76	Gard Rhodanien	44.158	4.622	B	43	932	2026-12-31	2	1	donnees-transport-2024	donnees-transport-2024
@@ -140,7 +140,7 @@ Tanlib	U	75	Niortais	46.310	-0.471	B	23	902	2027-09-01	1	1	arrets-horaires-et-pa
 TAC	U	44	Ardenne Métropole	49.752	4.802	B	26	890	2027-07-11	2	1	fr-200052264-t0002-0000-1	fr-200052264-t0002-0000-1
 Forbus	U	44	Forbach Porte de France	49.178	6.913	B	32	888	2027-12-31	2	1	fr-200052264-t0007-0000-1	fr-200052264-t0007-0000-1
 Transcom	U	75	Grand Cognac	45.675	-0.250	B	52	840	2027-08-29	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cog-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cog-nva-m-1
-Tanéo	U	988	Dumbéa, Le Mont-Dore, Nouméa	-22.279	166.457	B	13	831	2027-02-06	0	1	reseau-taneo-1	reseau-taneo-1
+Tanéo	U	988	Nouméa, Dumbéa, Païta	-22.279	166.457	B	13	831	2027-02-06	0	1	reseau-taneo-1	reseau-taneo-1
 Idelis	U	75	Pau Béarn Pyrénées	43.311	-0.370	B	26	823	2027-07-04	1	1	fichier-des-donnees-theoriques-du-reseau-idelis-au-format-gtfs	fichier-des-donnees-theoriques-du-reseau-idelis-au-format-gtfs
 Amelys	U	24	Montargoise et Rives du Loing (AME)	48.002	2.732	B	26	806	2027-07-04	0	1	offre-de-transports-urbain-du-reseau-amelys-gtfs	offre-de-transports-urbain-du-reseau-amelys-gtfs
 SITAC	U	32	Grand Calais Terres et Mers, Guînes	50.940	1.871	B	60	800	2027-06-27	2	1	horaires-theoriques-et-temps-reel-aux-formats-gtfs-et-gtfs-rt-du-reseau-sitac	horaires-theoriques-et-temps-reel-aux-formats-gtfs-et-gtfs-rt-du-reseau-sitac
@@ -188,7 +188,7 @@ Pays de Gex	U	84	Pays de Gex	46.281	6.046	B	9	603	2026-12-12	0	1	transports-publ
 TUS	U	32	GrandSoissons Agglomération, Retz en Valois	49.343	3.260	B	13	593	2027-01-31	0	1	transports-urbains-soissonnais-tus	transports-urbains-soissonnais-tus
 Libéo	U	75	Bassin de Brive	45.174	1.492	B	12	583	2027-06-28	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-bri-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-bri-nva-m-1
 CA2BM	U	32	Deux Baies en Montreuillois	50.467	1.646	B	10	575	2027-07-04	0	1	reseau-ca2bm-a-compter-du-1er-juin-2025	reseau-ca2bm-a-compter-du-1er-juin-2025
-SUB - Nancy	U	44	Moselle et Madon, Pays du Sel et du Vermois, Bassin de Pompey	48.679	6.180	B	10	572	2027-06-30	2	1	fr-200052264-t0039-0000-1	fr-200052264-t0039-0000-1
+SUB - Nancy	U	44	Grand Nancy, Bassin de Pompey, Pays du Sel et du Vermois	48.679	6.180	B	10	572	2027-06-30	2	1	fr-200052264-t0039-0000-1	fr-200052264-t0039-0000-1
 CABUS	U	44	Sarreguemines Confluences	49.080	7.037	B	43	564	2027-12-31	0	1	fr-200052264-t0001-0000-1	fr-200052264-t0001-0000-1
 Cars Haute-Loire (43)	I	84	Haute-Loire	45.162	3.923	C	20	564	2027-08-31	0	1	reseau-interurbain-cars-region-haute-loire-43	reseau-interurbain-cars-region-haute-loire-43
 Cars Charente-Maritime (17)	B	75	Charente-Maritime	45.904	-0.891	BF	23	560	2030-12-25	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cma-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cma-nva-m-1
@@ -203,7 +203,7 @@ ZOU !	T	93	Région Sud — Provence-Alpes-Côte d’Azur	43.556	5.905	BCR	36	545
 Cars Deux-Sèvres (79)	I	75	Deux-Sèvres	46.528	-0.374	B	15	544	2030-12-25	2	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-dse-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-dse-nva-m-1
 Tanéo	U	27	Nevers	47.003	3.147	B	40	544	2026-12-31	0	1	versions-des-horaires-theoriques-des-lignes-du-reseau-de-bus-au-format-gtfs	versions-des-horaires-theoriques-des-lignes-du-reseau-de-bus-au-format-gtfs
 TUC	U	32	Cambrai	50.168	3.235	B	40	541	2027-07-03	0	1	donnees-gtfs-reseau-tuc-communaute-dagglomeration-de-cambrai	donnees-gtfs-reseau-tuc-communaute-dagglomeration-de-cambrai
-Chamonix	U	84	la Vallée de Chamonix-Mont-Blanc	45.925	6.883	B	29	538	2027-04-18	1	1	gtfs-reseau-chamonix-mobilite	gtfs-reseau-chamonix-mobilite
+Chamonix	U	84	la Vallée de Chamonix-Mont-Blanc	45.925	6.883	B	29	538	2027-04-18	2	1	gtfs-reseau-chamonix-mobilite	gtfs-reseau-chamonix-mobilite
 R'Bus	U	75	Rochefort Océan	45.942	-0.965	B	14	536	2026-12-31	1	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-roc-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-roc-nva-m-1
 Ritmo	U	44	Haguenau	48.800	7.778	B	10	533	2027-08-31	0	1	fr-200052264-t0008-0000-1	fr-200052264-t0008-0000-1
 Lyneo	U	32	Chauny Tergnier La Fère	49.637	3.282	B	50	529	2029-12-31	0	1	gtfs-du-reseau-lyneo	gtfs-du-reseau-lyneo
@@ -238,7 +238,7 @@ Cars Cantal (15)	I	84	Cantal	45.007	2.570	C	21	380	2027-08-31	0	1	reseau-interur
 Transport scolaire SCOL'TUS	K	32	GrandSoissons Agglomération	49.376	3.331	B	54	379	2027-01-31	0	1	transport-scolaire-scoltus	transport-scolaire-scoltus
 Movima	U	75	Mont de Marsan Agglomération	43.890	-0.507	B	12	369	2026-12-31	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-mdm-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-mdm-nva-m-1
 Transurbain	U	28	Evreux Portes de Normandie	48.984	1.184	B	10	357	2027-07-04	2	1	transurbain-evreux-portes-de-normandie	transurbain-evreux-portes-de-normandie
-Le Fil	U	44	Coeur du Pays Haut, Orne Lorraine Confluences	49.250	5.907	B	9	349	2027-07-31	0	1	fr-200052264-t0038-0000-1	fr-200052264-t0038-0000-1
+Le Fil	U	44	Orne Lorraine Confluences, Coeur du Pays Haut	49.250	5.907	B	9	349	2027-07-31	0	1	fr-200052264-t0038-0000-1	fr-200052264-t0038-0000-1
 Transp’Or	U	76	Pays de l'Or	43.595	4.020	B	6	349	2030-01-31	2	1	offre-transport-en-commun-du-reseau-transpor-gtfs	offre-transport-en-commun-du-reseau-transpor-gtfs
 Cars Lot-et-Garonne (47)	I	75	Lot-et-Garonne	44.345	0.520	B	6	348	2030-12-25	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-lga-nva-m-1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-lga-nva-m-1
 L'Agglo en Bus	U	93	Gap-Tallard-Durance	44.558	6.053	B	14	346	2027-12-31	2	1	horaires-theoriques-et-temps-reels-du-reseau-de-transports-lagglo-en-bus-communaute-dagglomeration-gap-tallard-durance	horaires-theoriques-et-temps-reels-du-reseau-de-transports-lagglo-en-bus-communaute-dagglomeration-gap-tallard-durance
@@ -269,7 +269,7 @@ Cap’Bus	U	76	Hérault-Méditerranée	43.374	3.448	B	6	258	2027-07-02	2	1	gtfs-
 Côte&Bus	U	27	Beaune, Côte et Sud - Communauté Beaune-Chagny-Nolay	46.997	4.817	B	18	258	2026-12-31	2	1	offre-de-transport-de-la-c-a-beaune-cote-sud-gtfs	offre-de-transport-de-la-c-a-beaune-cote-sud-gtfs
 Corolis	U	32	Beauvaisis	49.443	2.104	B	10	249	2027-07-04	2	1	donnees-theoriques-et-temps-reel-du-reseau-corolis-urbain-communaute-dagglomeration-du-beauvaisis	donnees-theoriques-et-temps-reel-du-reseau-corolis-urbain-communaute-dagglomeration-du-beauvaisis
 Corolis	D	32	Beauvaisis	49.443	2.104	B	27	248	2027-12-29	2	1	reseau-interurbain-corolis	reseau-interurbain-corolis
-Tout'enbus	U	84	Bassin d'Aubenas	44.622	4.385	B	21	245	2027-08-29	1	1	donnees-theoriques-et-temps-reel	donnees-theoriques-et-temps-reel
+Tout'enbus	U	84	Bassin d'Aubenas	44.622	4.385	B	21	245	2027-08-29	2	1	donnees-theoriques-et-temps-reel	donnees-theoriques-et-temps-reel
 TUB	U	76	Decazeville Communauté	44.561	2.263	B	2	242	2026-12-31	0	1	transport-urbain-du-bassin	transport-urbain-du-bassin
 SURF	U	53	Fougères Agglomération	48.364	-1.206	B	8	240	2027-08-31	2	1	reseau-urbain-surf	reseau-urbain-surf
 DeepMob	U	28	la Région Dieppoise	49.907	1.085	B	13	226	2027-12-31	2	1	deepmob-dieppe-maritime	deepmob-dieppe-maritime
@@ -291,7 +291,7 @@ Cmonbus	U	93	Luberon Monts de Vaucluse	43.833	5.112	B	12	190	2027-08-31	2	1	gtfs
 Flers	K	28	Flers Agglo	48.722	-0.512	B	34	190	2027-07-02	1	1	reseau-nemus	reseau-nemus
 REZO'BUS	U	28	Caux Seine Agglo	49.546	0.563	B	23	185	2027-08-31	2	1	reseau-urbain-caux-seine-mobilite-rezobus	reseau-urbain-caux-seine-mobilite-rezobus
 Olé	U	76	Lunel Agglo	43.683	4.118	B	7	184	2027-08-28	2	1	offre-de-transport-du-reseau-ole-lunel-agglo-gtfs-et-gtfs-rt	offre-de-transport-du-reseau-ole-lunel-agglo-gtfs-et-gtfs-rt
-PassThelle Bus	U	32	Thelloise	49.251	2.269	B	28	184	2028-01-04	2	1	reseau-urbain-PassThelle-Bus	reseau-urbain-PassThelle-Bus
+PassThelle Bus	U	32	Thelloise	49.251	2.269	B	28	184	2028-01-04	1	1	reseau-urbain-PassThelle-Bus	reseau-urbain-PassThelle-Bus
 Cars Fluo Grand-Est - Marne (51)	I	44	Marne	49.101	4.127	BC	10	183	2027-06-30	0	1	offre-de-transport-du-reseau-fluo-grand-est-marne-51	offre-de-transport-du-reseau-fluo-grand-est-marne-51
 ELSA	U	44	Sélestat	48.263	7.452	B	5	183	2026-12-31	2	1	offre-de-transport-du-reseau-elsa-petr-selestat-alsace-centrale	offre-de-transport-du-reseau-elsa-petr-selestat-alsace-centrale
 l'agglobus	U	76	L'Agglo Foix-Varilhes	42.993	1.614	B	5	182	2027-05-31	0	1	reseau-lagglo-bus-de-lagglo-foix-varilhes	reseau-lagglo-bus-de-lagglo-foix-varilhes
@@ -301,14 +301,14 @@ Elios	U	75	Grand Villeneuvois	44.399	0.699	B	5	175	2026-12-31	0	1	elios-transpor
 Navettes Skibus Vallée des Belleville	S	84	Les Belleville	45.363	6.506	B	9	175	2027-05-02	0	0	skibus-vallee-des-belleville	
 Figeac - Le Bus	U	76	Figeac	44.607	2.023	B	13	174	2027-06-30	2	1	horaires-theoriques-du-reseau-figeac-le-bus-gtfs	horaires-theoriques-du-reseau-figeac-le-bus-gtfs
 ARVI	U	84	Cluses-Arve et Montagnes	46.055	6.563	B	7	173	2027-04-18	1	1	gtfs-periodes-scolaires	gtfs-periodes-scolaires
-Eurostar	E		France	44.877	2.491	R	27	173	2027-03-29	2	1	eurostar-gtfs-plan-de-transport-et-temps-reel	eurostar-gtfs-plan-de-transport-et-temps-reel
+Eurostar	E		France	44.877	2.491	R	27	173	2027-03-29	1	1	eurostar-gtfs-plan-de-transport-et-temps-reel	eurostar-gtfs-plan-de-transport-et-temps-reel
 Move	U	24	Territoires Vendômois	47.790	0.994	B	11	166	2033-08-31	2	1	gtfs-move-vendome	gtfs-move-vendome
 Cars Fluo Grand-Est - Aube (10)	I	44	Aube	48.314	4.065	BC	12	165	2027-06-30	0	1	offre-de-transport-du-reseau-fluo-grand-est-aube-10	offre-de-transport-du-reseau-fluo-grand-est-aube-10
 Fablio	U	32	la Région de Château-Thierry	49.077	3.423	B	10	164	2026-12-31	0	1	gtfs-reseau-fablio-lignes-regulieres	gtfs-reseau-fablio-lignes-regulieres
 ToPAz	U	93	Terre de Provence	43.857	4.866	B	14	164	2027-07-31	0	1	donnees-gtfs-reseau-topaz	donnees-gtfs-reseau-topaz
 Glazgo	U	53	Auray Quiberon Terre Atlantique	47.672	-3.042	B	3	161	2027-07-02	2	1	reseau-urbain-glazgo	reseau-urbain-glazgo
 CC Jalle Eau Bourde	U	75	Jalle-Eau-Bourde	44.754	-0.745	B	1	159	2027-07-03	0	1	offre-de-transport-cc-jalles-eau-bourde	offre-de-transport-cc-jalles-eau-bourde
-Illygo	U	52	Le Gesnois Bilurien, Maine Coeur de Sarthe, Orée de Bercé - Belinois	47.992	0.210	B	9	157	2027-06-20	2	1	reseau-urbain-illygo	reseau-urbain-illygo
+Illygo	U	52	Val de Sarthe, Le Gesnois Bilurien, Maine Coeur de Sarthe	47.992	0.210	B	9	157	2027-06-20	1	1	reseau-urbain-illygo	reseau-urbain-illygo
 Distribus	U	53	Lamballe Terre et Mer	48.463	-2.502	B	5	155	2027-07-02	2	1	reseau-urbain-distribus	reseau-urbain-distribus
 Duobus	U	84	Haut-Bugey Agglomération	46.197	5.620	B	8	145	2027-12-31	0	1	duobus-horaires-du-reseau-doyonnax-01	duobus-horaires-du-reseau-doyonnax-01
 3CMA	U	84	Coeur de Maurienne Arvan	45.268	6.347	B	8	144	2027-06-21	0	1	transport-urbain-3cma-bus	transport-urbain-3cma-bus
@@ -322,7 +322,7 @@ Navettes saisonnières de la CC du Guillestrois et du Queyras	S	93	Guillestrois 
 TUL	U	32	Pays de Laon	49.566	3.617	B	7	136	2027-07-04	0	1	horaires-theoriques-du-reseau-urbain-de-laon-tul-gtfs	horaires-theoriques-du-reseau-urbain-de-laon-tul-gtfs
 Navette saisonnière Méribus	S	84	Les Allues	45.364	6.593	B	6	130	2027-04-18	0	0	meribus-ete	
 PondiBUS	U	53	Pontivy Communauté	48.067	-2.921	B	5	127	2027-07-02	2	1	reseau-urbain-pondibus	reseau-urbain-pondibus
-Ar bus	U	53	Pays de Landerneau-Daoulas	48.421	-4.255	B	6	125	2027-07-03	2	1	ar-bus-landerneau-daoulas-transport	ar-bus-landerneau-daoulas-transport
+Ar bus	U	53	Pays de Landerneau-Daoulas	48.421	-4.255	B	6	125	2027-07-03	1	1	ar-bus-landerneau-daoulas-transport	ar-bus-landerneau-daoulas-transport
 Isibus	U	44	Sarrebourg Moselle Sud	48.718	7.046	B	3	124	2026-12-31	0	1	fr-200052264-t0026-0000-1	fr-200052264-t0026-0000-1
 Brévibus	U	52	Sud Estuaire	47.250	-2.085	B	3	123	2027-07-02	2	1	reseau-urbain-brevibus	reseau-urbain-brevibus
 TUM	U	76	Mende	44.535	3.491	B	6	123	2027-08-28	2	1	horaires-theoriques-et-temps-reel-du-reseau-transports-urbains-mendois-mende-gtfs-gtfs-rt	horaires-theoriques-et-temps-reel-du-reseau-transports-urbains-mendois-mende-gtfs-gtfs-rt
@@ -348,11 +348,11 @@ Tudbus	U	53	Douarnenez Communauté	48.076	-4.326	B	9	100	2027-07-02	0	1	tudbus-d
 Navettes hivernales des 2 Alpes	S	84	Les Deux Alpes	44.989	6.135	B	8	98	2027-05-02	0	0	gtfs-les-2alpes-saison-hiver-2026-2027	
 Lunéo	U	44	Territoire de Lunéville à Baccarat	48.552	6.581	B	3	97	2027-12-14	2	1	horaires-theoriques-et-temps-reel-du-reseau-luneo-gtfs-gtfs-rt	horaires-theoriques-et-temps-reel-du-reseau-luneo-gtfs-gtfs-rt
 Réso	U	52	Pays Sabolien	47.827	-0.313	B	3	97	2027-06-13	2	1	reseau-urbain-reso	reseau-urbain-reso
-Linggo En Ville	U	44	Auberive Vingeanne et Montsaugeonnais, Savoir-Faire, Grand Langres	47.851	5.426	B	9	96	2027-09-01	0	1	offre-de-transport-du-reseau-linggo-en-ville-petr-du-pays-de-langres	offre-de-transport-du-reseau-linggo-en-ville-petr-du-pays-de-langres
+Linggo En Ville	U	44	Grand Langres, Savoir-Faire, Auberive Vingeanne et Montsaugeonnais	47.851	5.426	B	9	96	2027-09-01	0	1	offre-de-transport-du-reseau-linggo-en-ville-petr-du-pays-de-langres	offre-de-transport-du-reseau-linggo-en-ville-petr-du-pays-de-langres
 Cars Région Loire - lignes 19 et 32	I	84	Loire Forez Agglomération (LFA)	45.578	4.106	B	2	95	2029-08-31	1	0	flux-gtfs-realtime-des-lignes-cars-region-loire-l19-et-l32-fournis-par-pysae	
 Compagnie d'Autobus de Monaco	U	93	Monaco	43.738	7.424	B	13	95	2027-02-19	0	1	gtfs-au-10-decembre-2025	gtfs-au-10-decembre-2025
 CVL Mobilité	U	24	Chinon, Vienne et Loire	47.187	0.209	B	1	92	2028-08-31	2	1	reseau-cvlmobilite-plan-de-transport-theorique-ligne-a-format-gtfs	reseau-cvlmobilite-plan-de-transport-theorique-ligne-a-format-gtfs
-Lignes de covoiturage M covoit' Lignes+	U	84	Pays Voironnais, Le Grésivaudan, Grenoble-Alpes-Métropole	45.220	5.731	B	4	92	2027-05-31	0	1	horaires-theoriques-des-lignes-m-covoit-ligne-plus	horaires-theoriques-des-lignes-m-covoit-ligne-plus
+Lignes de covoiturage M covoit' Lignes+	U	84	Grenoble-Alpes-Métropole, Le Grésivaudan, Pays Voironnais	45.220	5.731	B	4	92	2027-05-31	0	1	horaires-theoriques-des-lignes-m-covoit-ligne-plus	horaires-theoriques-des-lignes-m-covoit-ligne-plus
 Bastibus	U	76	Villefranche-de-Rouergue	44.347	2.030	B	3	88	2027-12-31	0	1	reseau-urbain-villefranche-de-rouergue	reseau-urbain-villefranche-de-rouergue
 Navettes hivernales Skibus Courchevel	S	84	Courchevel	45.389	6.627	B	15	88	2027-06-30	0	0	skibus-courchevel-hiver	
 Argentan Bus	U	28	Terres d'Argentan Interco	48.743	-0.025	B	2	87	2027-08-31	0	1	argentanbus-argentan-intercom	argentanbus-argentan-intercom
@@ -366,8 +366,8 @@ Navettes saisonnières Transaltitude - Isère	S	84	Isère	45.348	5.492	C	13	81	2
 Yolé	U	52	Challans-Gois Communauté	46.870	-1.881	B	4	81	2027-08-31	1	0	reseau-transport-urbain-yole-bus-gtfs-1	
 La Navette Oloron Sainte-Marie	U	75	Oloron-Sainte-Marie	43.168	-0.595	B	7	80	2027-12-31	2	1	horaires-theoriques-et-temps-reel-du-reseau-oloron-sainte-marie-la-navette-gtfs-gtfs-rt	horaires-theoriques-et-temps-reel-du-reseau-oloron-sainte-marie-la-navette-gtfs-gtfs-rt
 l'Bus	U	28	Intercom Bernay Terres de Normandie	49.093	0.671	B	1	76	2027-07-03	2	1	reseau-transport-urbain-de-bernay	reseau-transport-urbain-de-bernay
-Hoplà	U	32	la Plaine d'Estrées	49.396	2.664	B	37	75	2027-12-29	2	1	donnees-theoriques-du-reseau-hopla-communaute-de-communes-de-la-plaine-destrees	donnees-theoriques-du-reseau-hopla-communaute-de-communes-de-la-plaine-destrees
-Navettes du Giffre	S	84	Châtillon-sur-Cluses, La Rivière-Enverse, Morillon	46.081	6.699	B	10	75	5202-04-30	0	1	les-navettes-du-giffre-horaires-hiver-2023-2024	les-navettes-du-giffre-horaires-hiver-2023-2024
+Hoplà	U	32	la Plaine d'Estrées	49.396	2.664	B	37	75	2027-12-29	1	1	donnees-theoriques-du-reseau-hopla-communaute-de-communes-de-la-plaine-destrees	donnees-theoriques-du-reseau-hopla-communaute-de-communes-de-la-plaine-destrees
+Navettes du Giffre	S	84	Samoëns, Châtillon-sur-Cluses, Verchaix	46.081	6.699	B	10	75	5202-04-30	0	1	les-navettes-du-giffre-horaires-hiver-2023-2024	les-navettes-du-giffre-horaires-hiver-2023-2024
 TAD réseau AlloTIC	D	32	la Région de Compiègne et de la Basse Automne	49.390	2.826	B	7	75	2027-12-31	0	1	donnees-theoriques-du-reseau-de-transport-a-la-demande-allotic-communaute-dagglomeration-de-la-region-de-compiegne-et-de-la-basse-automne	donnees-theoriques-du-reseau-de-transport-a-la-demande-allotic-communaute-dagglomeration-de-la-region-de-compiegne-et-de-la-basse-automne
 Le Bus	U	32	Clermontois	49.367	2.401	B	5	74	2027-12-29	2	1	donnees-theoriques-et-temps-reel-du-reseau-le-bus-communaute-de-communes-du-clermontois	donnees-theoriques-et-temps-reel-du-reseau-le-bus-communaute-de-communes-du-clermontois
 Villéo Retzéo	U	32	Retz en Valois	49.283	3.134	B	4	74	2026-12-31	0	1	donnees-de-mobilite	donnees-de-mobilite
@@ -399,7 +399,7 @@ Saônibus	U	84	Dombes Saône Vallée	45.961	4.814	B	2	50	2027-08-31	2	1	saonibus
 TUM	U	44	l'Argonne Champenoise	49.076	4.881	B	1	49	2027-07-02	0	1	fr-200052264-t0030-0000-1	fr-200052264-t0030-0000-1
 Le 37	U	84	Entre Bièvre et Rhône	45.381	4.859	B	4	48	2027-12-31	0	1	le-37-horaires-theoriques-du-reseau-de-transport-urbain-de-la-communaute-de-communes-entre-bievre-et-rhone	le-37-horaires-theoriques-du-reseau-de-transport-urbain-de-la-communaute-de-communes-entre-bievre-et-rhone
 Navettes saisonnières Val d'Isère	S	84	Val-d'Isère	45.423	7.015	B	5	48	2027-05-02	2	1	navettes-val-disere	navettes-val-disere
-Cherpa	U	84	Agglo Pays d'Issoire	45.522	3.248	B	1	47	2026-12-31	2	1	cherpa-horaires-lignes-regulieres	cherpa-horaires-lignes-regulieres
+Cherpa	U	84	Agglo Pays d'Issoire	45.522	3.248	B	1	47	2026-12-31	1	1	cherpa-horaires-lignes-regulieres	cherpa-horaires-lignes-regulieres
 Le Bus de la Ville d’Amboise	U	24	Amboise	47.397	0.999	B	1	47	2026-12-31	0	1	ville-damboise-offre-theorique-mobilite-reseau-urbain	ville-damboise-offre-theorique-mobilite-reseau-urbain
 Ticobus	U	84	la Côtière à Montluel	45.861	5.066	B	1	44	2028-07-01	0	0	tico-bus-horaires-theoriques-du-reseau-de-transport-urbain-tico	
 Lib'Bus	U	32	Pays Noyonnais	49.589	3.021	B	9	43	2027-09-04	2	1	donnees-theoriques-et-temps-reel-du-reseau-libbus-communaute-de-communes-du-pays-noyonnais	donnees-theoriques-et-temps-reel-du-reseau-libbus-communaute-de-communes-du-pays-noyonnais
@@ -417,7 +417,7 @@ PLM	U	27	Le Grand Charolais	46.466	4.126	B	13	35	2032-06-30	0	1	bus-plm	bus-plm
 T'Bus	U	75	Thouarsais	46.976	-0.227	B	2	33	2027-09-01	2	1	offre-de-transport-cc-du-thouarsais	offre-de-transport-cc-du-thouarsais
 TIVA	U	28	Intercom de la Vire au Noireau	48.868	-0.815	B	1	31	2029-08-31	0	1	tiva-urbain-reseau-urbain-a-vire-intercom-de-la-vire-au-noireau-2025-2026	tiva-urbain-reseau-urbain-a-vire-intercom-de-la-vire-au-noireau-2025-2026
 Cosibus	U	28	Coutances Mer et Bocage	49.031	-1.441	B	2	30	2027-05-31	0	1	cosibus-coutances-mer-et-bocage	cosibus-coutances-mer-et-bocage
-Navettes Bagnères-de-Bigorre - La Mongie	S	76	Bagnères-de-Bigorre, Barèges, Campan	42.964	0.144	B	1	28	2027-04-11	2	1	horaires-theoriques-et-temps-reel-des-navettes-de-la-ligne-bagneres-la-mongie-gtfs-gtfs-rt	horaires-theoriques-et-temps-reel-des-navettes-de-la-ligne-bagneres-la-mongie-gtfs-gtfs-rt
+Navettes Bagnères-de-Bigorre - La Mongie	S	76	Bagnères-de-Bigorre, Campan, Barèges	42.964	0.144	B	1	28	2027-04-11	2	1	horaires-theoriques-et-temps-reel-des-navettes-de-la-ligne-bagneres-la-mongie-gtfs-gtfs-rt	horaires-theoriques-et-temps-reel-des-navettes-de-la-ligne-bagneres-la-mongie-gtfs-gtfs-rt
 Le Bus	U	28	Pont-Audemer / Val de Risle	49.342	0.576	B	3	27	2027-12-31	0	0	le-bus-pont-audemer-val-de-risle	
 Neobus	U	44	l'Ouest Vosgien	48.351	5.727	B	4	26	2026-12-31	0	1	horaires-theoriques-du-reseau-neobus-communaute-de-communes-de-louest-vosgien-gtfs	horaires-theoriques-du-reseau-neobus-communaute-de-communes-de-louest-vosgien-gtfs
 Mont'bus	U	84	Coeur de Savoie	45.507	6.098	B	1	25	2026-12-31	0	0	montbus-transport-bus-montmelian	
@@ -426,30 +426,30 @@ OZ'CAR	U	93	Coeur du Var	43.350	6.266	B	2	23	2028-06-30	1	1	ozcar-navette-interc
 Tiva	K	28	Intercom de la Vire au Noireau	48.868	-0.815	B	5	23	2027-12-31	0	1	tiva-scolaire-secondaires-intravire-intercom-de-la-vire-au-noireau-2025-2026	tiva-scolaire-secondaires-intravire-intercom-de-la-vire-au-noireau-2025-2026
 Navette Ariane	U	75	Aunis Atlantique	46.255	-0.923	B	2	22	2027-09-03	0	1	offre-de-transport-cc-aunis-atlantique	offre-de-transport-cc-aunis-atlantique
 Fil Bus	U	75	Haut Val de Sèvre	46.402	-0.230	B	1	21	2026-12-31	1	0	fil-bus-saint-maixentais	
-TOTOOM	I	76	Hérault-Méditerranée, Sète Agglopôle Méditerranée, Pays de l'Or	43.556	3.803	B	5	21	2026-12-31	0	0	lignes-totoom-1	
+TOTOOM	I	76	Montpellier Méditerranée Métropole, Sète Agglopôle Méditerranée, Hérault-Méditerranée	43.556	3.803	B	5	21	2026-12-31	0	0	lignes-totoom-1	
 Corsica Ferries	B	94	Corse	42.211	9.107	F	62	18	2026-12-30	0	1	programme-des-rotations-corsica-ferries	programme-des-rotations-corsica-ferries
 Trenitalia France	E		France	44.877	2.491	R	27	17	2027-06-29	2	1	horaires-des-trains-trenitalia-france	horaires-des-trains-trenitalia-france
 AVE Renfe	E		France	44.877	2.491	R	10	16	2027-01-24	2	1	horaires-ave-espagne-france	horaires-ave-espagne-france
 Bacs de Seine	B	28	Seine-Maritime	49.547	0.839	F	8	16	2027-07-03	0	1	bacs-de-seine-departement-seine-maritime	bacs-de-seine-departement-seine-maritime
 ça roule	U	27	Grand Autunois Morvan	46.943	4.318	B	1	16	2028-08-31	0	1	arrets-lignes-regulieres-reseau-de-transport-urbain-a-autun	arrets-lignes-regulieres-reseau-de-transport-urbain-a-autun
 Téléphérique Papang	C	04	Intercommunale du Nord de la Réunion (CINOR)	-20.945	55.475	G	1	15	2028-03-01	0	1	citalis-telepherique-papang	citalis-telepherique-papang
-Brittany Ferries	B	28	Caen, Cherbourg-en-Cotentin, Le Havre	49.335	-0.595	F	26	12	2027-11-08	0	1	horaires-des-traversees-brittany-ferries	horaires-des-traversees-brittany-ferries
+Brittany Ferries	B	28	Le Havre, Caen, Cherbourg-en-Cotentin	49.335	-0.595	F	26	12	2027-11-08	0	1	horaires-des-traversees-brittany-ferries	horaires-des-traversees-brittany-ferries
 Navettes Nav'esapce	U	84	Coeur de Savoie	45.507	6.098	B	1	11	2026-12-31	0	0	navespace	
 Bateaux de Martinique	B	02	Martinique	14.635	-61.008	F	4	10	2026-12-31	0	1	gtfs-du-reseau-maritime-de-martinique	gtfs-du-reseau-maritime-de-martinique
 Corsica Linea	B	94	Corse	42.211	9.107	F	3	10	2027-10-03	0	0	programme-des-rotations-corsica-linea	
-Navette Pontorson – Le Mont-Saint-Michel	U	28	Beauvoir, Le Mont-Saint-Michel, Pontorson	48.565	-1.468	B	2	9	2027-12-31	0	1	navette-pontorson-le-mont-st-michel	navette-pontorson-le-mont-st-michel
+Navette Pontorson – Le Mont-Saint-Michel	U	28	Pontorson, Beauvoir, Le Mont-Saint-Michel	48.565	-1.468	B	2	9	2027-12-31	0	1	navette-pontorson-le-mont-st-michel	navette-pontorson-le-mont-st-michel
 RespiRé	U	75	l'Ile de Ré	46.185	-1.369	B	1	9	2027-04-02	2	1	horaires-theoriques-et-temps-reel-du-reseau-respire-ile-de-re-gtfs-gtfs-rt	horaires-theoriques-et-temps-reel-du-reseau-respire-ile-de-re-gtfs-gtfs-rt
 ZOU ! - Transdev Rail Sud Intermétropole	T	93	Région Sud — Provence-Alpes-Côte d’Azur	43.556	5.905	BR	1	9	2027-07-15	2	1	zou	zou
 Gironde (33)	B	75	Gironde	44.840	-0.579	BF	2	8	2027-03-31	0	1	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-bac-nva-m	arrets-horaires-et-parcours-theoriques-des-reseaux-naq-bac-nva-m
 Parc d'Activités du Val Drouette	U	24	Portes Euréliennes d'Ile de France	48.567	1.650	B	1	8	2027-01-31	0	1	ligne-reguliere-du-parc-dactivites-du-val-drouette-pem	ligne-reguliere-du-parc-dactivites-du-val-drouette-pem
-BreizhGo Bateaux	I	53	Belle Ile en Mer, Groix, Hœdic	47.604	-3.446	F	17	7	2027-03-31	0	1	breizhgo-bateaux	breizhgo-bateaux
+BreizhGo Bateaux	I	53	Belle Ile en Mer, Groix, Ouessant	47.604	-3.446	F	17	7	2027-03-31	0	1	breizhgo-bateaux	breizhgo-bateaux
 Transport par câble - Courchevel	C	84	Courchevel	45.389	6.627	G	3	7	2027-04-18	0	0	transport-urbain-par-cable-courchevel-hiver-2026-2027	
-Navettes maritimes - UBA	B	75	Andernos-les-Bains, Arcachon, La Teste-de-Buch	44.655	-1.157	F	18	5	2027-04-02	0	1	uba-horaires-navettes-maritimes	uba-horaires-navettes-maritimes
+Navettes maritimes - UBA	B	75	La Teste-de-Buch, Andernos-les-Bains, Arcachon	44.655	-1.157	F	18	5	2027-04-02	0	1	uba-horaires-navettes-maritimes	uba-horaires-navettes-maritimes
 OBC	U	53	l'Oust à Brocéliande	47.836	-2.271	B	1	5	2027-08-31	0	1	ligne-de-bus-obc	ligne-de-bus-obc
-Bacs Ecouflant/Cantenay-Epinard et Pruillé	B	52	Cantenay-Épinard, Longuenée-en-Anjou, Écouflant	47.540	-0.604	F	2	4		0	0	bacs-de-ecouflant-cantenay-epinard-et-pruille	
-Bacs de Loire en Loire-Atlantique (44)	B	52	Couëron, Indre, Le Pellerin	47.233	-1.752	F	2	4	2027-12-31	0	1	horaires-des-bacs-de-loire-en-loire-atlantique-gtfs	horaires-des-bacs-de-loire-en-loire-atlantique-gtfs
+Bacs Ecouflant/Cantenay-Epinard et Pruillé	B	52	Longuenée-en-Anjou, Écouflant, Cantenay-Épinard	47.540	-0.604	F	2	4		0	0	bacs-de-ecouflant-cantenay-epinard-et-pruille	
+Bacs de Loire en Loire-Atlantique (44)	B	52	Couëron, Le Pellerin, Indre	47.233	-1.752	F	2	4	2027-12-31	0	1	horaires-des-bacs-de-loire-en-loire-atlantique-gtfs	horaires-des-bacs-de-loire-en-loire-atlantique-gtfs
 Funiculaire des Arcs	C	84	Bourg-Saint-Maurice	45.664	6.761	G	1	4	2027-04-25	0	1	funiculaire	funiculaire
-Navette estivale SNGO! Giverny Vernon - Gare SNCF	S	28	Giverny, Vernon	49.092	1.484	B	1	4	2026-11-01	1	1	giverny-vernon-gare-sncf	giverny-vernon-gare-sncf
+Navette estivale SNGO! Giverny Vernon - Gare SNCF	S	28	Vernon, Giverny	49.092	1.484	B	1	4	2026-11-01	1	1	giverny-vernon-gare-sncf	giverny-vernon-gare-sncf
 Télécabine Eau d'Olle Express (Allemond - Oz)	S	84	Allemond, Oz	45.169	6.029	G	1	4	2027-04-25	0	1	telecabine-eau-dolle-express-allemond-oz	telecabine-eau-dolle-express-allemond-oz
 Téléphérique de la Bastille - Bulles de Grenoble	C	84	Grenoble	45.184	5.715	G	1	4	2027-01-03	0	1	horaires-theoriques-du-telepherique-de-la-bastille	horaires-theoriques-du-telepherique-de-la-bastille
 Navette Aéroport de Bordeaux	N	75	Bordeaux, Mérignac	44.855	-0.607	B	1	2	2027-03-29	2	1	horaires-theoriques-et-temps-reel-du-reseau-bordeaux-navettes-aeroport-30-direct-gtfs-gtfs-rt	horaires-theoriques-et-temps-reel-du-reseau-bordeaux-navettes-aeroport-30-direct-gtfs-gtfs-rt
@@ -457,4 +457,4 @@ Navettes Aéroport de Lille	N	32	Européenne de Lille	50.657	3.082	B	2	2	2026-12
 Transmanche Ferries	B	28	Dieppe	49.920	1.084	F	1	2	2027-12-31	0	1	transmanche-ferries	transmanche-ferries
 Téléphérique du Mont Faron	C	93	Toulon	43.136	5.933	G	1	2	2027-08-31	0	1	telepherique-du-mont-faron	telepherique-du-mont-faron
 Yeu-Continent	B	52	L'Île-d'Yeu	46.710	-2.341	F	1	2	2027-12-31	0	1	arrets-horaires-et-circuit-de-la-lignes-yeu-continent-gtfs	arrets-horaires-et-circuit-de-la-lignes-yeu-continent-gtfs
-Navettes Aéroport Paris Beauvais	N	11	Beauvais, Paris	48.874	2.340	B	0	0	2027-03-31	0	0	navettes-aeroport-paris-beauvais-aerobus	
+Navettes Aéroport Paris Beauvais	N	11	Paris, Beauvais	48.874	2.340	B	0	0	2027-03-31	0	0	navettes-aeroport-paris-beauvais-aerobus	

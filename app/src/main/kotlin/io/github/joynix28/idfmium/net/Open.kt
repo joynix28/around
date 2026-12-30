@@ -289,9 +289,10 @@ object Open {
     suspend fun run(id: String, near: Pt?, plan: Long? = null): Prim.Run? {
         if (!isTrip(id)) return null
         val said = if (Local.mine(id)) listOfNotNull(Local.trip(id)) else parse(Http.get("$API/trip?" + Http.q("tripId" to id, "joinInterlinedLegs" to false, "language" to Lang.code), ttl = 25_000, timeout = 15_000)).all("legs").filter { it.str("mode") != "WALK" }
+            // Le même bus enchaîne parfois plusieurs courses, toute la journée : la bonne porte ce numéro.
+            .let { l -> l.filter { it.str("tripId") == id }.ifEmpty { l } }
         val legs = Direct.legs(if (near == null || plan == null) said else said.map { moved(it, near, plan) }, here = near).map { leg(it, null, null) }
-        // Le même bus enchaîne parfois plusieurs courses, qui passent toutes ici : la bonne porte ce numéro.
-        val l = legs.firstOrNull { x -> x.trip == id && (near == null || x.calls.any { Geo.meters(it.pt, near) < 260 }) } ?: legs.firstOrNull { x -> near != null && x.calls.any { Geo.meters(it.pt, near) < 260 } } ?: legs.firstOrNull() ?: return null; val now = System.currentTimeMillis()
+        val l = legs.firstOrNull { x -> near != null && x.calls.any { Geo.meters(it.pt, near) < 260 } } ?: legs.firstOrNull() ?: return null; val now = System.currentTimeMillis()
         return Prim.Run(id, l.line ?: return null, l.toward.ifEmpty { l.to.name }, l.mission, l.mission, null, l.calls, l.calls.indexOfFirst { !it.skipped && maxOf(it.dep ?: 0, it.arr ?: 0) > now - 15_000 }, l.cancelled, l.path, l.live)
     }
 

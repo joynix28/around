@@ -194,6 +194,14 @@ AILLEURS = {
 }
 
 
+def gardee(d, r):
+    """La fiche chez son réseau ou, quand il ne répond pas, la dernière copie que le Point d'Accès National en a gardée."""
+    try: return lire(r["url"], 60)
+    except Exception as e: print("  absent chez lui :", d["title"], str(e)[:60], flush=True)
+    H = [h["payload"] for h in json.loads(lire("https://transport.data.gouv.fr/api/datasets/" + d["id"], 120)).get("history") or [] if (h.get("payload") or {}).get("format") == "GTFS" and h["payload"].get("resource_url") == r.get("original_url")]
+    return lire(max(H, key=lambda h: h["download_datetime"])["permanent_url"])
+
+
 def france():
     """Les réseaux du Point d'Accès National que le calculateur ne sert pas, d'après la dernière observation."""
     N = [l.rstrip("\n").split("\t") for l in open(os.path.join(ASSETS, "reseaux.tsv"), encoding="utf-8") if not l.startswith("#")]; veut = {n[12]: n for n in N if n[11] != "1" and n[2] != "11" and n[1] != "D"}
@@ -201,8 +209,8 @@ def france():
     for d in json.loads(lire("https://transport.data.gouv.fr/api/datasets", 240)):
         n = veut.get(d["slug"])
         if not n: continue
-        R = [r for r in d["resources"] if r.get("format") == "GTFS" and r.get("is_available", True)]
-        if R: yield simple(n[0]), (n[0], "FR", (lambda R=R: max(R, key=lambda r: r.get("updated") or "")["url"]), "transport.data.gouv.fr", False)
+        R = [r for r in d["resources"] if r.get("format") == "GTFS"]
+        if R: yield simple(n[0]), (n[0], "FR", (lambda d=d, R=R: gardee(d, max(R, key=lambda r: (r.get("is_available", True), r.get("updated") or "")))), "transport.data.gouv.fr", False)
 
 
 def tout(choix):
@@ -216,7 +224,7 @@ def tout(choix):
         if choix and not any(simple(x) in f or simple(x) in simple(nom) for x in choix):
             if f in avant: L[f] = avant[f]
             continue
-        try: r = ecrire(os.path.join(SORTIE, f + ".gz"), nom, Gtfs(lire(ou())), numeros)
+        try: r = ecrire(os.path.join(SORTIE, f + ".gz"), nom, Gtfs(b if isinstance(b := ou(), bytes) else lire(b)), numeros)
         except Exception as e: r = f"{type(e).__name__} {str(e)[:90]}"
         if isinstance(r, list): empreinte = zlib.crc32(open(os.path.join(SORTIE, f + ".gz"), "rb").read()); L[f] = [f, nom, pays] + r + [credit, f"{empreinte:08x}"] + ([VIVANTS[f]] if f in VIVANTS else [])
         else:

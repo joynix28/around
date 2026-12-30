@@ -34,11 +34,11 @@ import kotlin.math.abs
  * Sinon, la fiche horaire reste, et l'application le dit.
  */
 object Direct {
-    /** RT : GTFS-RT, tout le réseau d'un coup. EST : pareil, mais des heures calculées par une autorité pour ses réseaux, comme au Portugal. ET : SIRI, tout le réseau d'un coup. OTP et RTM : un arrêt à la fois, à Grenoble et à Marseille. VP : la place des véhicules, sans aucune heure, comme en Wallonie. STIB : l'attente à chaque arrêt de Bruxelles, sans dire quelle course arrive. */
-    enum class Kind { RT, EST, VP, ET, OTP, RTM, STIB; val single get() = this == OTP || this == RTM || this == STIB }
+    /** RT : GTFS-RT, tout le réseau d'un coup. EST : pareil, mais des heures calculées par une autorité pour ses réseaux, comme au Portugal. ET : SIRI, tout le réseau d'un coup. OTP et RTM : un arrêt à la fois, à Grenoble et à Marseille. VP : la place des véhicules, sans aucune heure, comme en Wallonie. STIB : l'attente à chaque arrêt de Bruxelles, sans dire quelle course arrive. PAIR : du GTFS-RT dont les numéros de course ne sont pas ceux de la fiche, comme à Valenciennes ou à Venise ; chaque véhicule se reconnaît à son arrêt et à son terminus. */
+    enum class Kind { RT, EST, VP, PAIR, ET, OTP, RTM, STIB; val single get() = this == OTP || this == RTM || this == STIB }
 
-    /** @param feed son nom chez Transitous. @param head le début de ses numéros de course, quand plusieurs réseaux partagent un flux. */
-    data class Source(val feed: String, val head: String, val kind: Kind, val url: String, val pt: Pt)
+    /** @param feed son nom chez Transitous. @param head le début de ses numéros de course, quand plusieurs réseaux partagent un flux. @param cut ce qui se compare de ces numéros : « debut » ou « fin », les chiffres d'un bout, quand le reste change d'un fichier à l'autre. */
+    data class Source(val feed: String, val head: String, val kind: Kind, val url: String, val pt: Pt, val cut: String = "")
 
     /** La liste, refaite et essayée chaque semaine : direct.tsv. */
     @Volatile var table: () -> List<Source> = { emptyList() }
@@ -49,9 +49,10 @@ object Direct {
 
     // --- Ce que dit un réseau
 
-    /** Un arrêt annoncé. @param late son retard, en millisecondes. @param how 1 : pas desservi, 2 : on n'en sait rien. */
-    class Stop(val id: String, val arr: Long?, val dep: Long?, val late: Long?, val how: Int = 0) { val time get() = dep ?: arr; val plan get() = late?.let { l -> time?.minus(l) } }
-    class Trip(val id: String, val line: String, val day: String?, val off: Boolean, val late: Long?, stops: () -> List<Stop>) { val stops: List<Stop> by lazy(stops) }
+    /** Un arrêt annoncé. @param late son retard, en millisecondes. @param how 1 : pas desservi, 2 : on n'en sait rien. @param rank son rang dans la course, le seul repère quand il n'a pas de numéro. */
+    class Stop(val id: String, val arr: Long?, val dep: Long?, val late: Long?, val how: Int = 0, val rank: Int = -1) { val time get() = dep ?: arr; val plan get() = late?.let { l -> time?.minus(l) } }
+    /** @param sure faux quand son heure est juste, mais que son retard ne l'est peut-être pas : un autre départ prévu lui irait presque aussi bien. */
+    class Trip(val id: String, val line: String, val day: String?, val off: Boolean, val late: Long?, val sure: Boolean = true, stops: () -> List<Stop>) { val stops: List<Stop> by lazy(stops) }
     /** Un véhicule vu sur la route. @param stop l'arrêt où il est, si [held], ou vers lequel il roule. @param rank le rang de cet arrêt dans sa course. */
     class Car(val id: String, val day: String?, val stop: String, val rank: Int, val held: Boolean, val pt: Pt, val at: Long)
     /** Les prochains d'une ligne à un arrêt, dont on sait l'heure et la destination, mais pas la course. */
@@ -62,12 +63,26 @@ object Direct {
         private val byPlan by lazy { val m = HashMap<String, Trip?>(); for (t in trips) for (s in t.stops) { val p = s.plan ?: continue; val k = "${t.line}|${s.id}|${Math.floorDiv(p, 60_000L)}"; m[k] = if (k in m && m[k] !== t) null else t }; m }
         operator fun get(id: String) = byId[id]
         fun at(line: String, stop: String, plan: Long): Trip? = byPlan["$line|$stop|${Math.floorDiv(plan, 60_000L)}"]
+        /** Le rang du premier arrêt d'une course : un, parfois zéro. Rien tant qu'aucune course à son départ ne le montre. */
+        val base: Int? by lazy { var one = false; for (t in trips) for (s in t.stops) if (s.rank == 0) return@lazy 0 else if (s.rank == 1) one = true; if (one) 1 else null }
+        /** Les arrêts où finissent les courses annoncées. */
+        val ends: Set<String> by lazy { trips.mapNotNullTo(HashSet()) { it.stops.lastOrNull()?.id } }
+        /** Les véhicules qui vont passer à un arrêt. */
+        val passing: Map<String, List<Pair<Trip, Long>>> by lazy { val m = HashMap<String, MutableList<Pair<Trip, Long>>>(); for (t in trips) if (!t.off) for ((i, s) in t.stops.withIndex()) if (i < t.stops.lastIndex && s.how == 0) s.time?.let { m.getOrPut(s.id) { ArrayList() } += t to it }; m }
     }
 
     private val wrapped = Regex("^[^:]*:(?:Service|Vehicle)Journey:(.+?)(?::LOC)?$"); private val hub = Regex("^\\[\\w+]\\[\\w+]|^op\\d_"); private val train = Regex("^(\\d{1,6})_20\\d{6}$")
     /** « CA_TULLE:VehicleJourney:155 » et « CA_TULLE:ServiceJourney:155:LOC » sont la même course. Un train portugais garde son numéro quand la date de sa fiche change. */
+    fun core(s: String, cut: String): String = when (cut) { "debut" -> s.takeWhile(Char::isDigit); "fin" -> s.takeLastWhile(Char::isDigit); else -> "" }.ifEmpty { core(s) }
     fun core(s: String): String { val t = if (s.startsWith("[") || s.startsWith("op")) hub.replaceFirst(s, "") else s; return (wrapped.find(t) ?: train.find(t))?.groupValues?.get(1).let { it ?: t }.replace(':', '-') }
     private fun bare(s: String) = s.removeSuffix(":LOC")
+    /** Ce qui reste d'un numéro d'arrêt ou de ligne une fois l'habillage ôté : « NAVINEO:StopPoint:BP:0355:LOC » et « 0355 » sont le même arrêt. */
+    fun nu(s: String): String { if (':' !in s) return s; val l = s.split(':').filter { it.isNotEmpty() && it != "LOC" }; return l.lastOrNull { x -> x.any(Char::isDigit) } ?: l.lastOrNull() ?: s }
+    /** « 187 », « 187-28453 » et « EXT187 » : la même ligne, d'une édition de la fiche à l'autre. */
+    fun alike(a: String, b: String): Boolean { val x = nu(a).substringBefore('_').lowercase(); val y = nu(b).substringBefore('_').lowercase(); if (x.isEmpty() || y.isEmpty()) return false; val c = x.substringBefore('-'); val d = y.substringBefore('-'); return c == d || c.trimStart('0') == d.trimStart('0') || c.length > 1 && d.endsWith(c) && !d[d.length - c.length - 1].isDigit() || d.length > 1 && c.endsWith(d) && !c[c.length - d.length - 1].isDigit() }
+
+    /** « 30024 » et « FR:76057:ZE:30024:ATOUMOD041 » sont le même arrêt. */
+    private fun same(a: String, b: String) = a == b || a.length > 2 && b.length > a.length && ":$a:" in ":$b:"
 
     // --- GTFS-RT, en protobuf, lu sans bibliothèque
 
@@ -83,13 +98,13 @@ object Direct {
     }
 
     /** @param now un flux arrêté depuis longtemps ne dit plus rien de vrai : il est ignoré. @param guess des heures calculées, et non mesurées : voir [wise]. */
-    fun gtfs(b: ByteArray, now: Long, guess: Boolean = false): Feed { var stamp = 0L; val out = ArrayList<Trip>()
-        Proto(b).each { f, _, m -> if (f == 1) m?.each { g, v, _ -> if (g == 3) stamp = v * 1000 } else if (f == 2) m?.each { g, _, u -> if (g == 3 && u != null) (if (guess) wise(update(u), now) else update(u))?.let { out += it } } }
+    fun gtfs(b: ByteArray, now: Long, guess: Boolean = false, plain: Boolean = false, cut: String = ""): Feed { var stamp = 0L; val out = ArrayList<Trip>()
+        Proto(b).each { f, _, m -> if (f == 1) m?.each { g, v, _ -> if (g == 3) stamp = v * 1000 } else if (f == 2) m?.each { g, _, u -> if (g == 3 && u != null) (if (guess) wise(update(u, cut), now) else update(u, cut))?.let { t -> out += if (plain) Trip(t.id, t.line, t.day, t.off, t.late) { t.stops.map { Stop(nu(it.id), it.arr, it.dep, null, it.how, it.rank) } } else t } } }
         return Feed(if (stamp > 0 && now - stamp > STALE) emptyList() else out) }
 
-    private fun update(u: Proto): Trip { var id = ""; var line = ""; var day: String? = null; var how = 0; var late: Long? = null; val at = ArrayList<Proto>()
+    private fun update(u: Proto, cut: String): Trip { var id = ""; var line = ""; var day: String? = null; var how = 0; var late: Long? = null; val at = ArrayList<Proto>()
         u.each { f, v, m -> when (f) { 1 -> m?.each { g, w, x -> when (g) { 1 -> id = x!!.text(); 3 -> day = x!!.text(); 4 -> how = w.toInt(); 5 -> line = x!!.text() } }; 2 -> at += m!!; 5 -> late = v.toInt() * 1000L } }
-        return Trip(core(id), bare(line), day?.takeIf { it.length == 8 }, how == 3 || how == 7, late) { at.mapNotNull(::stop) } }
+        return Trip(core(id, cut), bare(line), day?.takeIf { it.length == 8 }, how == 3 || how == 7, late) { at.mapNotNull(::stop) } }
 
     /**
      * Des heures calculées se trompent toujours dans le même sens : elles croient le bus plus rapide que son horaire. Or un
@@ -99,9 +114,9 @@ object Direct {
         val next = timed.firstOrNull { it.time!! > now - 90_000 } ?: return null; if (next.late!! !in -420_000L..5_400_000L || timed[0].time!! < now - 600_000 && timed.last().time!! < now) return null
         val l = t.stops.map { s -> val e = s.late; if (s.time == null || e == null || e >= -EARLY || s.time!! - now < 300_000 && e >= -300_000) s else Stop(s.id, s.arr?.minus(e), s.dep?.minus(e), 0, s.how) }; return Trip(t.id, t.line, t.day, t.off, t.late) { l } }
 
-    private fun stop(p: Proto): Stop? { var id = ""; var how = 0; val time = arrayOfNulls<Long>(2); val late = arrayOfNulls<Long>(2)
-        p.each { f, v, m -> when (f) { 2, 3 -> m?.each { g, w, _ -> if (g == 1) late[f - 2] = w.toInt() * 1000L else if (g == 2) time[f - 2] = w * 1000 }; 4 -> id = m!!.text(); 5 -> how = v.toInt() } }
-        return if (id.isEmpty()) null else Stop(id, time[0], time[1], late[1] ?: late[0], if (how == 0 && time[0] == null && time[1] == null && late[0] == null && late[1] == null) 2 else how) }
+    private fun stop(p: Proto): Stop? { var id = ""; var how = 0; var rank = -1; val time = arrayOfNulls<Long>(2); val late = arrayOfNulls<Long>(2)
+        p.each { f, v, m -> when (f) { 2, 3 -> m?.each { g, w, _ -> if (g == 1) late[f - 2] = w.toInt() * 1000L else if (g == 2) time[f - 2] = w * 1000 }; 1 -> rank = v.toInt(); 4 -> id = m!!.text(); 5 -> how = v.toInt() } }
+        return if (id.isEmpty() && rank < 0) null else Stop(id, time[0], time[1], late[1] ?: late[0], if (how == 0 && time[0] == null && time[1] == null && late[0] == null && late[1] == null) 2 else how, rank) }
 
     /** La place des véhicules, en GTFS-RT. */
     fun cars(b: ByteArray, now: Long): Feed { val out = HashMap<String, Car>(); Proto(b).each { f, _, m -> if (f == 2) m?.each { g, _, u -> if (g == 4 && u != null) { var id = ""; var day: String? = null; var la = 0f; var lo = 0f; var rank = 0; var stop = ""; var how = 2; var at = 0L
@@ -125,6 +140,17 @@ object Direct {
         // Aucun bus n'a dix minutes d'avance : celui-ci attend l'heure de sa course, tout près de son départ.
         if (late < -180_000) { i = l.indexOfFirst { (it.dep ?: it.arr ?: 0) >= c.at }; if (i < 0) return null; late = 0 }
         val stops = (i..l.lastIndex).map { k -> val p = l[k]; val t = p.dep ?: p.arr ?: return null; val x = if (late >= -EARLY || t + late - c.at < 300_000) late else 0; Stop(p.id, p.arr?.plus(x), p.dep?.plus(x), x) }; return Trip(c.id, line, c.day, false, null) { stops } }
+
+    /**
+     * Ce qu'une course annonce, posé sur sa fiche. De là viennent le retard, quand seule l'heure est donnée, et l'arrêt, quand
+     * seul son rang l'est ; le dernier retard connu vaut pour la suite. Rien si l'on n'y reconnaît pas la même course.
+     * @param base le rang du premier arrêt chez ce réseau.
+     */
+    fun fill(t: Trip, l: List<Planned>, base: Int? = null): Trip? { val out = ArrayList<Stop>(); var from = 0
+        for (s in t.stops) { val i = (from until l.size).firstOrNull { same(s.id, l[it].id) } ?: base?.takeIf { s.rank >= it }?.let { s.rank - it }?.also { if (it >= l.size) return null }?.takeIf { it >= from } ?: continue; val p = l[i]; from = i
+            val late = s.late ?: (if (s.dep != null) p.dep ?: p.arr else p.arr ?: p.dep)?.let { q -> s.time?.minus(q) }; if (late != null && late !in -2_700_000..7_200_000) return null
+            out += Stop(p.id, s.arr, s.dep, late, if (s.how == 0 && (late == null || s.late == null && late == 0L)) 2 else s.how, s.rank) }
+        return if (out.isEmpty()) null else Trip(t.id, t.line, t.day, t.off, t.late) { out } }
 
     // --- SIRI, en XML
 
@@ -167,7 +193,7 @@ object Direct {
      * Quel véhicule attendu est lequel de la fiche ? Le premier annoncé est le plus proche de son heure, le suivant vient après
      * lui. Rend pour chaque heure prévue, dans l'ordre : son heure réelle, zéro s'il ne viendra pas, rien si l'on n'en sait rien.
      */
-    fun pair(plan: List<Long>, real: List<Long>): List<Long?> { val out = arrayOfNulls<Long>(plan.size); val e = real.sorted().take(4); val cost = HashMap<Int, Double>()
+    fun pair(plan: List<Long>, real: List<Long>, most: Int = 4): List<Long?> { val out = arrayOfNulls<Long>(plan.size); val e = real.sorted().take(most); val cost = HashMap<Int, Double>()
         // On essaie toutes les façons de les faire se suivre : le plus de véhicules reconnus, puis le moins d'écart. Une avance est plus rare qu'un retard.
         fun gap(k: Int, i: Int): Double? { val d = e[k] - plan[i]; return if (d !in -180_000L..1_500_000L) null else if (d < 0) -d * 1.5 else d.toDouble() }
         fun best(k: Int, from: Int): Double = if (k == e.size) 0.0 else cost.getOrPut(k * 1_000 + from) { minOf(LOST + best(k + 1, from), (from until plan.size).minOfOrNull { i -> gap(k, i)?.let { it + best(k + 1, i + 1) } ?: Double.MAX_VALUE } ?: Double.MAX_VALUE) }
@@ -189,7 +215,7 @@ object Direct {
             if (now - slot.asked > (if (slot.feed == null) QUIET else slot.rest) && afford(url)) { slot.asked = now
                 // Un gros réseau pèse plusieurs centaines de kilo-octets : il est relu moins souvent.
                 fun rest(b: ByteArray) = b.also { slot.rest = when { it.size > 2_200_000 -> 120_000L; it.size > 600_000 -> 60_000L; it.size > 300_000 || s.kind == Kind.ET -> 34_000L; else -> 22_000L } }
-                attempt { withContext(Dispatchers.Default) { when (s.kind) { Kind.RT, Kind.EST -> gtfs(rest(Http.bytes(url)), now, s.kind == Kind.EST); Kind.RTM -> marseille(parse(Http.get(url, timeout = 7_000))); Kind.ET -> siri(rest(Http.bytes(url, ask(now), mapOf("Content-Type" to "text/xml; charset=utf-8")))); Kind.OTP -> board(parse(Http.get(url, mapOf("Origin" to Http.HOME), timeout = 7_000)))
+                attempt { withContext(Dispatchers.Default) { when (s.kind) { Kind.RT, Kind.EST, Kind.PAIR -> gtfs(rest(Http.bytes(url)), now, s.kind == Kind.EST, s.kind == Kind.PAIR, s.cut); Kind.RTM -> marseille(parse(Http.get(url, timeout = 7_000))); Kind.ET -> siri(rest(Http.bytes(url, ask(now), mapOf("Content-Type" to "text/xml; charset=utf-8")))); Kind.OTP -> board(parse(Http.get(url, mapOf("Origin" to Http.HOME), timeout = 7_000)))
                     Kind.VP -> cars(Http.bytes(url).also { slot.rest = 45_000 }, now); Kind.STIB -> brussels(parse(Http.get(url, timeout = 7_000))).also { slot.rest = 45_000 } } } }
                     .onSuccess { slot.feed = it; slot.good = now }.onFailure { if (now - slot.good > 90_000) slot.feed = null } }
             slot.feed } }
@@ -200,12 +226,19 @@ object Direct {
     // --- Le poser sur ce que dit Transitous
 
     /** @param stops les arrêts où l'on veut l'heure, avec celle qui est prévue. */
-    private class Key(val from: Source, val tag: String, val trip: String, val line: String, val day: String, val stops: List<Pair<String, Long?>>, val full: String, val name: String, val whole: List<Planned>?)
+    private class Key(val from: Source, val tag: String, val trip: String, val line: String, val day: String, val stops: List<Pair<String, Long?>>, val full: String, val name: String, val whole: List<Planned>?, /** Son terminus. */ val end: String, /** Son sens. */ val way: String?, /** L'arrêt où on le cherche. */ val spot: JsonElement?) {
+        /** Son numéro, tel qu'il se compare à ceux du réseau. */ val id = core(trip, from.cut)
+        val road get() = "${from.feed}|$line|$end"
+        /** Le véhicule déjà reconnu sans doute possible fait toujours cette course, même s'il a quitté l'arrêt où on l'a vu. */
+        fun known(feeds: Map<Pair<Source, String>, Feed>): Trip? = found[full]?.let { feeds[from to ""]?.get(it) } }
+    private val found = ConcurrentHashMap<String, String>()
     /** @param at les arrêts où l'on veut l'heure ; le premier sert à reconnaître une course sans numéro commun. */
     private fun key(e: JsonElement, at: List<JsonElement?>, whole: Boolean = false): Key? { if (e.yes("realTime") || e.yes("cancelled") || e.yes("tripCancelled")) return null
         val route = e.str("routeId") ?: return null; val tag = route.substringBefore('_'); val t = e.str("tripId") ?: return null; if (!t.startsWith(tag + "_", 15)) return null
         val trip = t.substring(16 + tag.length); val feed = tag.removePrefix("fr-").replace(suffix, "")
-        return Key(source(feed, trip) ?: return null, tag, trip, bare(route.substring(tag.length + 1)), t.substring(0, 8), at.mapNotNull { c -> c.str("stopId")?.removePrefix(tag + "_")?.let { it to planned(c) } }, t, e.str("routeShortName") ?: bare(route.substring(tag.length + 1)), if (whole) calls(e, tag) else null) }
+        val from = source(feed, trip) ?: return null; fun id(x: String) = x.removePrefix(tag + "_").let { if (from.kind == Kind.PAIR) nu(it) else it }
+        return Key(from, tag, trip, bare(route.substring(tag.length + 1)), t.substring(0, 8), at.mapNotNull { c -> c.str("stopId")?.let { id(it) to planned(c) } }, t, e.str("routeShortName") ?: bare(route.substring(tag.length + 1)), if (whole) calls(e, tag) else null,
+            id((e["tripTo"].str("stopId") ?: if (whole) e["to"].str("stopId") else null).orEmpty()), e.str("directionId"), at.firstOrNull { it.str("stopId") != null }) }
     private fun calls(e: JsonElement, tag: String) = (listOf(e["from"]) + e.all("intermediateStops") + e["to"]).map { c -> Planned(c.str("stopId").orEmpty().removePrefix(tag + "_"), Pt(c.num("lat") ?: 0.0, c.num("lon") ?: 0.0), Times.iso(c.str("scheduledArrival")), Times.iso(c.str("scheduledDeparture"))) }
     /** La fiche d'une course, qui ne change pas de la journée. Le même bus en enchaîne parfois deux : on prend la bonne. */
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default); private val asking = ConcurrentHashMap<String, Job>()
@@ -215,22 +248,33 @@ object Direct {
     private fun planned(p: JsonElement?) = Times.iso(p.str("scheduledDeparture")) ?: Times.iso(p.str("scheduledArrival"))
 
     /** Les courses de ces réseaux, retrouvées chez eux. Six secondes au plus : l'horaire prévu n'attend pas davantage. */
-    private suspend fun find(l: List<Key?>): List<List<Trip>?> { val want = l.filterNotNull(); if (want.isEmpty()) return l.map { null }
+    private suspend fun find(l: List<Key?>, alone: Boolean = false, until: Long = Long.MAX_VALUE): List<List<Trip>?> { val want = l.filterNotNull(); if (want.isEmpty()) return l.map { null }
         val feeds = HashMap<Pair<Source, String>, Feed>()
         withTimeoutOrNull(6_500) { coroutineScope { want.groupBy { it.from }.flatMap { (s, k) -> if (s.kind == Kind.STIB) listOf(s to k.flatMap { it.stops.take(1) }.map { "%22${it.first}%22" }.distinct().sorted().take(40).joinToString(",")) else if (s.kind.single) k.flatMap { it.stops }.map { it.first }.distinct().take(10).map { s to it } else listOf(s to "") }.map { (s, stop) -> async { load(s, stop)?.let { synchronized(feeds) { feeds[s to stop] = it } } } }.awaitAll() } }
-        val seen = track(want, feeds); val due = await(want, feeds)
+        val seen = track(want, feeds); val crowd = if (alone) company(want.filter { k -> k.from.kind == Kind.PAIR && k.known(feeds) == null && feeds[k.from to ""]?.trips?.isNotEmpty() == true }) else emptyMap()
+        val some = if (alone) want.filter { it.from.kind != Kind.PAIR || it in crowd || it.known(feeds) != null } + crowd.values.flatten().distinctBy { it.full } else want; ends(some, feeds); val due = await(want, feeds) + pairs(some, feeds, until)
         // Certains services numérotent leurs courses autrement, parfois pour une partie de leurs lignes : la minute prévue les reconnaît alors.
-        val same = want.filter { k -> !k.from.kind.single && feeds[k.from to ""]?.get(core(k.trip)) != null }.mapTo(HashSet()) { it.from to it.line }
-        return l.map { k -> if (k == null) null else if (k.from.kind == Kind.VP) seen[k]?.let(::listOf) else if (k.from.kind == Kind.STIB) due[k]?.let(::listOf) else k.stops.mapNotNull { (stop, plan) -> val f = feeds[k.from to if (k.from.kind.single) stop else ""] ?: return@mapNotNull null
-            f[core(k.trip)]?.takeIf { it.day == null || it.day == k.day } ?: if (plan == null || (k.from to k.line) in same) null else f.at(k.line, stop, plan) }.distinct().ifEmpty { null } } }
+        val same = want.filter { k -> !k.from.kind.single && feeds[k.from to ""]?.get(k.id) != null }.mapTo(HashSet()) { it.from to it.line }
+        return l.map { k -> if (k == null) null else if (k.from.kind == Kind.VP || k in seen) seen[k]?.let(::listOf) else if (k.from.kind == Kind.STIB || k.from.kind == Kind.PAIR) due[k]?.let(::listOf) else k.stops.mapNotNull { (stop, plan) -> val f = feeds[k.from to if (k.from.kind.single) stop else ""] ?: return@mapNotNull null
+            f[k.id]?.takeIf { it.day == null || it.day == k.day } ?: if (plan == null || (k.from to k.line) in same) null else f.at(k.line, stop, plan) }.distinct().ifEmpty { null } } }
 
-    /** Les courses dont on voit rouler le véhicule. Seize nouvelles au plus : chacune demande sa fiche, une fois dans la journée. */
-    private suspend fun track(l: List<Key>, feeds: Map<Pair<Source, String>, Feed>): Map<Key, Trip> { val out = ConcurrentHashMap<Key, Trip>(); val all = l.filter { it.from.kind == Kind.VP }.mapNotNull { k -> feeds[k.from to ""]?.cars?.get(core(k.trip))?.takeIf { it.day == null || it.day == k.day }?.let { k to it } }
+    /** Les courses qui ne se lisent qu'avec leur fiche : dont on voit seulement rouler le véhicule, ou qui taisent le retard ou le numéro de leurs arrêts. Seize nouvelles au plus : chaque fiche se demande une fois dans la journée. */
+    private suspend fun track(l: List<Key>, feeds: Map<Pair<Source, String>, Feed>): Map<Key, Trip> { val out = ConcurrentHashMap<Key, Trip>()
+            val all = l.filter { !it.from.kind.single && it.from.kind != Kind.PAIR }.mapNotNull { k -> val f = feeds[k.from to ""] ?: return@mapNotNull null
+                if (k.from.kind == Kind.VP) f.cars[k.id]?.takeIf { it.day == null || it.day == k.day }?.let { c -> k to { b: List<Planned> -> follow(c, b, k.line) } }
+                else f[k.id]?.takeIf { (it.day == null || it.day == k.day) && vague(it, k) }?.let { t -> k to { b: List<Planned> -> fill(t, b, f.base) } } }
             // Ceux qui vont passer d'abord ; ceux dont l'heure est passée, peut-être en retard, ensuite.
             .sortedBy { val t = (it.first.stops.firstOrNull()?.second ?: 0) - System.currentTimeMillis(); if (t >= -60_000) t else -t * 2 }; if (all.isEmpty()) return out
-        // On n'attend pas plus d'une seconde et demie : les fiches qui tardent serviront au prochain passage.
-        val new = all.filter { (k, _) -> k.whole == null && !books.containsKey(k.full) }.distinctBy { it.first.full }.take(16).map { (k, _) -> asking.getOrPut(k.full) { work.launch { try { book(k) } finally { asking.remove(k.full) } } } }; withTimeoutOrNull(1_500) { new.joinAll() }
-        for ((k, c) in all) (k.whole ?: books[k.full])?.let { b -> follow(c, b, k.line)?.let { out[k] = it } }; return out }
+        ask(all.map { it.first }, 16); for ((k, f) in all) (k.whole ?: books[k.full])?.let(f)?.let { out[k] = it }; return out }
+    /** On n'attend pas plus d'une seconde et demie : les fiches qui tardent serviront au prochain passage. */
+    private suspend fun ask(l: List<Key>, most: Int) { val new = l.filter { it.whole == null && !books.containsKey(it.full) }.distinctBy { it.full }.take(most).map { k -> asking.getOrPut(k.full) { work.launch { try { book(k) } finally { asking.remove(k.full) } } } }; if (new.isNotEmpty()) withTimeoutOrNull(1_500) { new.joinAll() } }
+    /** Cette course annonce des heures, mais pas de quoi dire son retard à cet arrêt. Si elle n'a pas encore quitté son départ, prévu à cette minute même, il n'y a rien à en tirer. */
+    private fun vague(t: Trip, k: Key): Boolean { val (stop, plan) = k.stops.firstOrNull() ?: return false; if (plan == null || t.off || t.late != null || t.stops.any { it.late != null || same(it.id, stop) }) return false
+        val first = t.stops.firstOrNull { it.time != null }?.time ?: return false; return first <= plan + 120_000 && Times.hm(first) != k.full.substring(9, 14) }
+    /** Certains réseaux n'annoncent que des départs : le terminus n'y est pas, et c'est l'arrêt d'avant qui dit où va le véhicule. */
+    private val tails = ConcurrentHashMap<String, String>()
+    private suspend fun ends(l: List<Key>, feeds: Map<Pair<Source, String>, Feed>) { val new = l.filter { it.from.kind == Kind.PAIR && it.end.isNotEmpty() && !tails.containsKey(it.road) && feeds[it.from to ""]?.ends?.contains(it.end) == false }.distinctBy { it.road }.take(8); if (new.isEmpty()) return
+        ask(new, 8); for (k in new) (k.whole ?: books[k.full])?.let { b -> if (b.size > 2) tails[k.road] = nu(b[b.size - 2].id) } }
     /** Les véhicules attendus à un arrêt, rendus à leur course. */
     private fun await(l: List<Key>, feeds: Map<Pair<Source, String>, Feed>): Map<Key, Trip> { val out = HashMap<Key, Trip>()
         for ((s, all) in l.filter { it.from.kind == Kind.STIB && it.stops.isNotEmpty() && it.stops[0].second != null }.groupBy { it.from }) { val f = feeds.entries.firstOrNull { it.key.first == s }?.value ?: continue
@@ -239,14 +283,36 @@ object Direct {
                     // Zéro : aucun véhicule ne correspond, il est déjà passé ou ne viendra pas.
                     out[x] = Trip(x.trip, x.line, null, false, null) { listOf(if (t == 0L) Stop("", p + 7_200_000, p + 7_200_000, 0) else Stop(stop, t, t, t - p)) } } } }
         return out }
+    /**
+     * Les autres départs prévus de l'arrêt où l'on cherche un véhicule sans numéro : sans eux, le suivant passerait pour
+     * celui-ci, très en retard. Leur liste ne change pas de la journée. Sans elle, on ne reconnaît personne.
+     */
+    private suspend fun company(l: List<Key>): Map<Key, List<Key>> { val want = l.filter { it.spot != null && it.stops.firstOrNull()?.second != null }; if (want.isEmpty()) return emptyMap()
+        return coroutineScope { want.groupBy { it.spot.str("stopId")!! to Math.floorDiv(it.stops[0].second!!, 1_200_000L) }.entries.take(8).map { (at, g) -> async {
+            val p = g[0].spot; val r = attempt { three.withPermit { parse(Http.get("${Open.API}/stoptimes?" + Http.q("stopId" to at.first, "center" to "${p.str("lat")},${p.str("lon")}", "radius" to 1, "exactRadius" to true, "n" to 1, "window" to 4_800, "time" to Times.toIso(at.second * 1_200_000 - 1_800_000), "withAlerts" to false), ttl = 900_000, timeout = 5_000)) } }.getOrNull().all("stopTimes")
+            val all = r.filter { it["place"].str("stopId") == at.first && g[0].tag !in busy(r) }.mapNotNull { key(it, listOf(it["place"])) }; if (all.isEmpty()) emptyList() else g.map { it to all } } }.awaitAll().flatten().toMap() } }
+    /** Un véhicule sans numéro connu est celui qui part de cet arrêt vers ce terminus, à l'heure la plus proche. Un terminus changé pour des travaux ? Sa ligne suffit, si elle ne va que dans un sens ici. */
+    private fun pairs(l: List<Key>, feeds: Map<Pair<Source, String>, Feed>, until: Long): Map<Key, Trip> { val out = HashMap<Key, Trip>(); if (found.size > 3_000) found.clear()
+        for ((s, all) in l.filter { it.from.kind == Kind.PAIR && it.stops.isNotEmpty() && it.stops[0].second != null }.groupBy { it.from }) { val f = feeds[s to ""] ?: continue; val taken = HashSet<String>(); fun own(l: List<Key>) = l.filter { k -> k.known(feeds)?.let { out[k] = it; taken += it.id } == null }
+            // Un véhicule reconnu à un arrêt l'est aussi aux suivants, et n'y passe plus pour un autre.
+            for ((stop, g) in own(all).groupBy { it.stops[0].first }) { val here = own(g); val passes = f.passing[stop] ?: continue; val by = LinkedHashMap<List<Key>, MutableList<Pair<Trip, Long>>>()
+                for (x in passes) { if (x.second < System.currentTimeMillis() - 900_000 || until < Long.MAX_VALUE && x.second > until + 180_000 || x.first.id in taken) continue; val end = x.first.stops.last().id; val a = here.filter { it.end == end || tails[it.road] == end }; val mine = (if (a.distinctBy { it.line }.size > 1) a.filter { alike(it.line, x.first.line) || alike(it.name, x.first.line) }.ifEmpty { a } else a).ifEmpty { here.filter { alike(it.line, x.first.line) || alike(it.name, x.first.line) }.takeIf { b -> b.distinctBy { it.way }.size == 1 && b[0].way != null }.orEmpty() }
+                    if (mine.isNotEmpty()) by.getOrPut(mine) { ArrayList() } += x }
+                for ((g, r) in by) { val plans = g.map { it.stops[0].second!! }.distinct().sorted(); val real = pair(plans, r.map { it.second }, 12)
+                    for (k in g) { val p = k.stops[0].second!!; val t = real[plans.indexOf(p)] ?: continue; if (t == 0L) continue; val x = r.firstOrNull { it.second == t }?.first ?: continue
+                        // Le retard se lit-il sans doute possible ? Non quand un autre départ prévu est presque aussi proche de cette heure, ou pourrait l'être juste après la fin du tableau.
+                        val gap = abs(t - p) + 180_000; if (plans.none { q -> q != p && abs(t - q) < gap } && until - gap >= t) { found[k.full] = x.id; out[k] = x } else out[k] = Trip(x.id, x.line, x.day, x.off, x.late, false) { x.stops } } } } }
+        return out }
     private val letter = Regex("[A-Z]\\|")
 
     private class Seen(val arr: Long?, val dep: Long?, val skip: Boolean, val gone: Boolean = false)
     /** L'heure annoncée à cet arrêt : la sienne, sinon le dernier retard connu avant lui. Rien si l'on n'en sait rien. */
     private fun seen(t: List<Trip>, stop: String, arr: Long?, dep: Long?): Seen? { val ref = dep ?: arr ?: return null; val all = t.flatMap { it.stops }
-        val s = all.filter { it.id == stop }.minByOrNull { abs((it.plan ?: it.time ?: ref) - ref) }
+        val s = (all.filter { it.id == stop }.ifEmpty { all.filter { same(it.id, stop) } }).minByOrNull { abs((it.plan ?: it.time ?: ref) - ref) }
         if (s != null) { if (s.how == 1) return Seen(null, null, true); if (s.how == 2) return null
             val shift = s.late ?: ((s.time ?: return null) - if (s.dep != null) ref else arr ?: ref); if (abs(shift) > 10_800_000) return null
+            // L'heure de la fiche, à la seconde près, sans un mot de retard : elle est recopiée, pas mesurée. Ce n'est pas du direct.
+            if (s.late == null && shift == 0L) return null
             val a = s.arr ?: arr?.plus(shift); return Seen(a, (s.dep ?: dep?.plus(shift))?.let { maxOf(it, a ?: it) }, false) }
         val before = all.filter { it.how == 0 && it.late != null && (it.plan ?: Long.MAX_VALUE) <= ref }.maxByOrNull { it.plan!! }
         // Tous les arrêts annoncés sont plus loin : le véhicule est déjà passé ici.
@@ -258,29 +324,35 @@ object Direct {
     private fun stamp(p: JsonElement?, x: Seen): JsonObject = JsonObject((p as JsonObject) + listOfNotNull(x.arr?.let { "arrival" to iso(it) }, x.dep?.let { "departure" to iso(it) }, if (x.skip) "cancelled" to YES else null))
 
     /** Les passages d'un arrêt. Un véhicule déjà passé disparaît ; un arrêt sauté est barré. */
-    suspend fun stops(l: List<JsonElement>): List<JsonElement> { val keys = l.map { key(it, listOf(it["place"])) }; val found = find(keys)
+    suspend fun stops(l: List<JsonElement>): List<JsonElement> { val busy = busy(l); val keys = l.map { e -> key(e, listOf(e["place"]))?.takeIf { it.from.kind != Kind.PAIR || it.tag !in busy } }; val found = find(keys, until = l.mapNotNull { planned(it["place"]) }.maxOrNull() ?: 0)
         return l.mapIndexedNotNull { i, e -> val k = keys[i] ?: return@mapIndexedNotNull e; val t = found[i] ?: return@mapIndexedNotNull e; val p = e["place"]
             if (t.any { it.off }) return@mapIndexedNotNull JsonObject((e as JsonObject) + mapOf("cancelled" to YES, "realTime" to YES))
             val x = seen(t, k.stops.firstOrNull()?.first.orEmpty(), Times.iso(p.str("scheduledArrival")), Times.iso(p.str("scheduledDeparture"))) ?: return@mapIndexedNotNull e
-            if (x.gone) null else JsonObject((e as JsonObject) + mapOf("place" to stamp(p, x).let { y -> if (k.from.kind == Kind.STIB) JsonObject(y - PLAN) else y }, "realTime" to YES)) } }
-    /** À Bruxelles on sait quand le prochain arrive, pas lequel c'est : son retard serait inventé. */
-    private val PLAN = setOf("scheduledArrival", "scheduledDeparture")
+            if (x.gone) null else JsonObject((e as JsonObject) + mapOf("place" to stamp(p, x).let { y -> if (k.from.kind == Kind.STIB || t.any { !it.sure }) JsonObject(y - PLAN) else y }, "realTime" to YES)) } }
+    /** Les réseaux que Transitous suit déjà : leurs véhicules sont pris, et ceux qu'il ne suit pas n'en ont pas. Aucun ne se cherche plus à son terminus. */
+    private fun busy(l: List<JsonElement>): Set<String> = l.groupBy { it.str("routeId").orEmpty().substringBefore('_') }.filterValues { g -> g.count { it.yes("realTime") } * 20 > g.size }.keys
+    /** On sait quand le prochain arrive, pas toujours lequel c'est : son retard serait inventé. */
+    private val PLAN = setOf("scheduledArrival", "scheduledDeparture", "scheduledStartTime", "scheduledEndTime")
 
     /** Les étapes d'un trajet, ou la course entière d'un véhicule. @param plan un trajet proposé, qu'il faut encore pouvoir prendre. @param here l'arrêt d'où l'on suit cette course : on sait déjà qu'elle y est annoncée. */
     suspend fun legs(l: List<JsonElement>, now: Long = System.currentTimeMillis(), plan: Boolean = false, here: Pt? = null): List<JsonElement> {
-        val keys = l.map { e -> val mid = e.all("intermediateStops"); key(e, if (mid.size < 2) listOf(e["from"], e["to"]) else (listOf(e["from"]) + mid + e["to"]).let { c -> listOfNotNull(here?.let { h -> c.minByOrNull { Geo.meters(Pt(it.num("lat") ?: 0.0, it.num("lon") ?: 0.0), h) } }, e["from"], c.firstOrNull { (planned(it) ?: 0) > now - 240_000 }, c.firstOrNull { (planned(it) ?: 0) > now + 60_000 }, e["to"]).distinct() }, !plan) }; val found = find(keys)
-        return l.mapIndexed { i, e -> val k = keys[i]; val t = found[i]; if (k == null || t == null) e else ride(e as JsonObject, k.tag, t, if (plan) now else null) } }
+        val keys = l.map { e -> val mid = e.all("intermediateStops"); key(e, if (mid.size < 2) listOf(e["from"], e["to"]) else (listOf(e["from"]) + mid + e["to"]).let { c -> listOfNotNull(c.firstOrNull { (planned(it) ?: 0) > now + 60_000 }, here?.let { h -> c.minByOrNull { Geo.meters(Pt(it.num("lat") ?: 0.0, it.num("lon") ?: 0.0), h) } }, e["from"], c.firstOrNull { (planned(it) ?: 0) > now - 240_000 }, e["to"]).distinct() }, !plan) }; val found = find(keys, true)
+        return l.mapIndexed { i, e -> val k = keys[i]; val t = found[i]; if (k == null || t == null) e else ride(e as JsonObject, k.tag, t, if (plan) now else null, k.from.kind == Kind.PAIR).let { x -> if (t.all { it.sure } || !x.yes("realTime")) x else JsonObject((x - PLAN).mapValues { (n, v) -> if (n == "from" || n == "to") JsonObject((v as JsonObject) - PLAN) else if (n == "intermediateStops") JsonArray((v as JsonArray).map { JsonObject((it as JsonObject) - PLAN) }) else v }) } } }
 
-    private fun ride(e: JsonObject, tag: String, t: List<Trip>, now: Long?): JsonObject { if (t.any { it.off }) return JsonObject(e + mapOf("cancelled" to YES, "realTime" to YES))
+    private fun ride(e: JsonObject, tag: String, t: List<Trip>, now: Long?, plain: Boolean): JsonObject { fun id(c: JsonElement?) = c.str("stopId")?.removePrefix(tag + "_").orEmpty().let { if (plain) nu(it) else it }
+         if (t.any { it.off }) return JsonObject(e + mapOf("cancelled" to YES, "realTime" to YES))
+        // Un réseau annonce les arrêts qui restent : ceux d'avant le premier sont passés, même si leur heure n'est pas venue.
+        val all = listOf(e["from"]) + e.all("intermediateStops") + e["to"]; val told = t.flatMap { it.stops }.filter { it.how == 0 }.mapTo(HashSet()) { it.id }; val first = all.indexOfFirst { id(it) in told }; val past = System.currentTimeMillis() - 30_000
         // Il est déjà passé à l'arrêt où il fallait le prendre : ce départ est du passé, il ne sera plus proposé.
-        if (now != null) { val d = Times.iso(e["from"].str("scheduledDeparture")); if (d != null && seen(t, e["from"].str("stopId")?.removePrefix(tag + "_").orEmpty(), null, d)?.gone == true) minOf(d, now - 120_000).let { g -> return JsonObject(e + mapOf("startTime" to iso(g), "from" to JsonObject((e["from"] as JsonObject) + ("departure" to iso(g))), "realTime" to YES)) } }
+        if (now != null) { val d = Times.iso(e["from"].str("scheduledDeparture")); if (d != null && (first > 0 || seen(t, id(e["from"]), null, d)?.gone == true)) minOf(d, now - 120_000).let { g -> return JsonObject(e + mapOf("startTime" to iso(g), "from" to JsonObject((e["from"] as JsonObject) + ("departure" to iso(g))), "realTime" to YES)) } }
         var shift: Long? = null; var last = 0L; var any = false; var skip = false
-        fun fix(c: JsonElement?): JsonElement { val a = Times.iso(c.str("scheduledArrival")); val d = Times.iso(c.str("scheduledDeparture")); val x = seen(t, c.str("stopId")?.removePrefix(tag + "_").orEmpty(), a, d)
+        fun fix(k: Int): JsonElement { val c = all[k]; val a = Times.iso(c.str("scheduledArrival")); val d = Times.iso(c.str("scheduledDeparture")); val x = seen(t, id(c), a, d)
+            if (k < first || x?.gone == true) return stamp(c, Seen(a?.let { minOf(it, past) }, d?.let { minOf(it, past) }, false))
             // Entre deux arrêts annoncés, le retard du dernier se garde.
-            val y = when { x == null -> shift?.let { s -> Seen(a?.plus(s), d?.plus(s), false) }; x.gone -> null; else -> x } ?: return c!!
+            val y = x ?: shift?.let { s -> Seen(a?.plus(s), d?.plus(s), false) } ?: return c!!
             if (y.skip) { skip = true; return stamp(c, y) }; (y.dep ?: y.arr)?.let { n -> (d ?: a)?.let { shift = n - it } }; any = true
             val z = Seen(y.arr?.let { maxOf(it, last) }, y.dep?.let { maxOf(it, y.arr ?: it, last) }, false); last = z.dep ?: z.arr ?: last; return stamp(c, z) }
-        val from = fix(e["from"]); val off = skip; val mid = e.all("intermediateStops").map(::fix); skip = false; val to = fix(e["to"]); if (!any && !off && !skip) return e
+        val from = fix(0); val off = skip; val mid = (1 until all.lastIndex).map(::fix); skip = false; val to = fix(all.lastIndex); if (!any && !off && !skip) return e
         return JsonObject(e + mapOf("from" to from, "to" to to, "realTime" to YES) + listOfNotNull(if (mid.isEmpty()) null else "intermediateStops" to JsonArray(mid), from.str("departure")?.let { "startTime" to JsonPrimitive(it) }, to.str("arrival")?.let { "endTime" to JsonPrimitive(it) }, if (off || skip) "cancelled" to YES else null)) }
 
     /** Les trajets proposés : chaque véhicule de ces réseaux prend son heure annoncée. */

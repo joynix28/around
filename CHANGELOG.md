@@ -1,5 +1,18 @@
 # Versions
 
+## 1.5.6
+
+- Valenciennes et ses trams, Arras, Fréjus et Saint-Raphaël, Chamonix, Vitré, La Baule et Aubenas en direct. Ces réseaux suivent leurs véhicules sous d'autres numéros que ceux de leur fiche : l'application les reconnaît à leur arrêt et à leur terminus, en regardant tous les départs prévus autour.
+- Davantage de bus en direct à Calais, Reims, Hazebrouck, Arles, Alès, Bourges, Moulins, Auch, Bourg-en-Bresse et Carcassonne, lus chez le réseau lui-même.
+- Antibes arrive : les 26 lignes d'Envibus, avec leurs horaires, leurs trajets et leur carte.
+- Hors de France, en direct : Vitoria, Cordoue, le métro et le tram de Bilbao, les bus de Venise.
+- Quand deux départs conviennent presque aussi bien au même bus, son heure s'affiche, mais aucun retard : il serait inventé.
+- Une heure que le réseau recopie de sa fiche, sans suivre le véhicule, ne passe plus pour du direct.
+- Un véhicule en avance n'est plus attendu à un arrêt qu'il a déjà quitté.
+- À Porto, les heures tombent plus juste : sur une centaine de bus suivis pendant neuf minutes, l'écart médian est passé de 55 à moins de 10 secondes.
+- La fiche horaire d'une gare ne propose plus deux fois la même ligne.
+- Quand un trajet prend beaucoup de véhicules, le nom de chaque ligne reste lisible et ne recouvre plus ses voisins, dans l'application comme dans les widgets.
+
 ## 1.5.5
 
 - La Belgique en direct. À Bruxelles, l'attente réelle à chaque arrêt de métro, de tram et de bus (STIB). En Wallonie, les bus du TEC suivis par leur position : Liège, Charleroi, Namur, Mons, Tournai, Mouscron, Arlon.

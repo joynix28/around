@@ -69,7 +69,7 @@ Ces chiffres sont vérifiés, pas promis. Chaque semaine, un robot regarde ce qu
 | Provence-Alpes-Côte d'Azur | Marseille et Aix, Lignes d'Azur à Nice, Mistral à Toulon, Orizo à Avignon, ZOU! |
 | Outre-mer | Guadeloupe, Guyane, La Réunion, Martinique, Mayotte, Nouvelle-Calédonie |
 
-Et les trains de la SNCF, Eurostar, FlixBus et BlaBlaCar Bus. Il manque surtout Antibes (Envibus), les bus de ville de Cahors et de Saumur, les trains de Corse et quelques navettes de ski : leurs horaires ne sont pas encore repris par le service ouvert qu'utilise Idfmium.
+Et les trains de la SNCF, Eurostar, FlixBus et BlaBlaCar Bus. De tous les réseaux français dont les horaires sont publiés et à jour, il ne manque que deux bacs et un service à la demande. Les bus de Saumur n'en publient pas, et la dernière fiche des trains de Corse s'arrête en mars.
 
 </details>
 
@@ -78,7 +78,7 @@ Et les trains de la SNCF, Eurostar, FlixBus et BlaBlaCar Bus. Il manque surtout 
 
 Allemagne, Andorre, Australie, Autriche, Belgique, Brésil, Bulgarie, Canada, Croatie, Danemark, Espagne, Estonie, États-Unis, Finlande, Grèce, Hongrie, Irlande, Islande, Italie, Japon, Lettonie, Lituanie, Luxembourg, Monaco, Norvège, Nouvelle-Zélande, Pays-Bas, Pologne, Portugal, Roumanie, Royaume-Uni, Serbie, Slovaquie, Slovénie, Suède, Suisse, Tchéquie.
 
-La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. Le Portugal l'est aussi, avec les trains, Lisbonne et Porto en direct. En Espagne et en Italie, il manque encore des réseaux de ville, comme le métro de Madrid. [Ce qui est en direct, réseau par réseau](docs/temps-reel.md#portugal).
+La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. Le Portugal l'est aussi, avec les trains, Lisbonne et Porto en direct. En Espagne et en Italie, bien des villes sont en direct, comme Bilbao, Vitoria, Cordoue, Malaga, Venise ou Vérone ; d'autres n'ont que leurs horaires, et quelques réseaux manquent encore, comme le métro de Madrid. [Ce qui est en direct, réseau par réseau](docs/temps-reel.md#portugal).
 
 La carte officielle du pays s'affiche en Suisse, en Allemagne, en Belgique, aux Pays-Bas, en Espagne et en Autriche ; en France, celle de l'IGN, avec les photos aériennes d'aujourd'hui et de 1950.
 
@@ -157,7 +157,7 @@ Collez un message ou un fichier qui contient toutes vos clés : l'application le
 - **La place des véhicules est estimée** d'après leurs horaires en direct, quand le réseau ne publie pas leur position.
 - **La voiture où monter** est connue pour le métro parisien et une partie du RER. Ailleurs, notez-la d'un geste en descendant : elle est rappelée la fois suivante.
 - **Hors d'Île-de-France**, le temps réel vient de Transitous, ou du réseau lui-même quand Transitous ne l'a pas. Certains réseaux n'en publient aucun : [la liste, réseau par réseau](docs/temps-reel.md).
-- **Quand Transitous n'a pas un réseau**, le téléphone lit lui-même sa fiche horaire officielle, et calcule les passages et les trajets tout seul : navettes de Courchevel, des 2 Alpes ou de l'Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… Ces fiches sont relues chaque matin.
+- **Quand Transitous n'a pas un réseau**, le téléphone lit lui-même sa fiche horaire officielle, et calcule les passages et les trajets tout seul : Antibes, navettes de Courchevel, des 2 Alpes ou de l'Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… Ces fiches sont relues chaque matin.
 - **Les fiches horaires d'Île-de-France** ont été comparées minute par minute aux fichiers officiels : 462 couples arrêt-ligne sur 469 sont identiques. Le téléphérique C1, le funiculaire de Montmartre et quelques lignes du soir ou à la demande sont incomplets.
 - **Une clé permet 1 000 demandes par jour** à chacun des services d'Île-de-France Mobilités. L'application compte et ralentit d'elle-même quand il en reste peu.
 
@@ -175,7 +175,7 @@ Pas de compte, pas de publicité, pas de mesure d'audience, pas de serveur Idfmi
 
 ## Et ensuite
 
-- Compléter les réseaux qui manquent encore, à commencer par Antibes.
+- Obtenir le temps réel là où il n'est pas encore public : Annecy, Limoges, Besançon, Pau, Colmar, Douai…
 - Un trajet qui se calcule sans réseau, au moins dans sa ville.
 - La même application sur iPhone et sur ordinateur. Tous les écrans se dessinent déjà hors d'Android : c'est ainsi que les images de cette page ont été faites.
 

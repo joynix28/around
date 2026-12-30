@@ -23,7 +23,7 @@ class Cover(read: (String) -> Sequence<String>) {
     val cities: List<City> by lazy { rows("villes.tsv", read).filter { it.size >= 10 }.map { r -> City(r[0], r[1], r[2].split('|'), Pt(r[3].toDouble(), r[4].toDouble()), r[5].toIntOrNull() ?: 0, r[6].toIntOrNull() ?: 0, r[7], r[8] == "1", r[9].split(" · ").filter { it.isNotEmpty() }) }.toList() }
 
     /** Les réseaux dont le temps réel se lit chez eux : flux, début de leurs numéros, genre, adresse, position. */
-    val direct: List<Direct.Source> by lazy { runCatching { rows("direct.tsv", read).filter { it.size >= 6 && it[3].startsWith("https://") }.mapNotNull { r -> Direct.Kind.entries.firstOrNull { it.name == r[2] }?.let { Direct.Source(r[0], r[1], it, r[3], Pt(r[4].toDouble(), r[5].toDouble())) } }.toList() }.getOrDefault(emptyList()) }
+    val direct: List<Direct.Source> by lazy { runCatching { rows("direct.tsv", read).filter { it.size >= 6 && it[3].startsWith("https://") }.mapNotNull { r -> Direct.Kind.entries.firstOrNull { it.name == r[2] }?.let { Direct.Source(r[0], r[1], it, r[3], Pt(r[4].toDouble(), r[5].toDouble()), r.getOrNull(7).orEmpty()) } }.toList() }.getOrDefault(emptyList()) }
 
     /** Les réseaux publiés deux fois : par eux-mêmes, et par une région dont les horaires ont vieilli. Flux de la région, début des numéros. */
     val doubles: Map<String, List<String>> by lazy { runCatching { rows("doubles.tsv", read).filter { it.size >= 2 && it[1].isNotEmpty() }.groupBy({ it[0] }, { it[1] }) }.getOrDefault(emptyMap()) }

@@ -1,13 +1,14 @@
-# Temps réel lu chez le réseau : flux de Transitous, début des numéros de course, genre, adresse, latitude, longitude, vérifié le.
-angers-loire-metropole-reseau-irigo-gtfs-gtfs-rt-siri		RT	https://ara-api.enroute.mobi/irigo/gtfs/trip-updates	47.472	-0.554	2026-12-30
-arrets-et-horaires-theoriques-bus-temps-reel		RT	https://mwe.mecatran.com/utw/ws/gtfsfeed/realtime/chambery?apiKey=223f2f102c1242570d3f0231326a271940774f72	45.568	5.922	2026-12-30
-arrets-horaires-et-circuits-des-lignes-de-transports-aleop-1		RT	https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update	47.033	-1.290	2026-12-30
-arrets-horaires-et-parcours-theoriques-des-reseaux-naq-tut-nva-m-1	CA_TULLE:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_TULLE	45.265	1.767	2026-12-30
-arrets-horaires-et-parcours-theoriques-des-reseaux-naq-vdg-nva-m-1	CA_VAL_DE_GARONNE:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_VAL_DE_GARONNE	44.503	0.168	2026-12-30
+# Temps réel lu chez le réseau : flux de Transitous, début des numéros de course, genre, adresse, latitude, longitude, vérifié le, bout du numéro qui se compare.
+agglobus-offre-theorique-mobilite-reseau-urbain-de-bourges		RT	https://proxy.transport.data.gouv.fr/resource/agglobus-bourges-gtfs-rt-trip-update	47.077	2.399	2026-12-30
+angers-loire-metropole-reseau-irigo-gtfs-gtfs-rt-siri		RT	https://ara-api.enroute.mobi/irigo/gtfs/trip-updates	47.470	-0.551	2026-12-30
+arrets-et-horaires-theoriques-bus-temps-reel		RT	https://mwe.mecatran.com/utw/ws/gtfsfeed/realtime/chambery?apiKey=223f2f102c1242570d3f0231326a271940774f72	45.567	5.921	2026-12-30
+arrets-horaires-et-circuits-des-lignes-de-transports-aleop-1		RT	https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update	47.445	-0.986	2026-12-30
+arrets-horaires-et-parcours-theoriques-des-reseaux-naq-tut-nva-m-1	CA_TULLE:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_TULLE	45.264	1.767	2026-12-30
+arrets-horaires-et-parcours-theoriques-des-reseaux-naq-vdg-nva-m-1	CA_VAL_DE_GARONNE:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_VAL_DE_GARONNE	44.504	0.167	2026-12-30
 arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1	CA_DU_NIORTAIS:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_DU_NIORTAIS	46.322	-0.466	2026-12-30
-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1	CA_ROCHEFORT_OCEAN:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_ROCHEFORT_OCEAN	45.942	-0.968	2026-12-30
+arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1	CA_ROCHEFORT_OCEAN:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_ROCHEFORT_OCEAN	45.943	-0.968	2026-12-30
 astrobus-lisieux-normandie		RT	https://proxy.transport.data.gouv.fr/resource/astrobus-lisieux-gtfs-rt-trip-update	49.147	0.234	2026-12-30
-base-de-donnees-multimodale-des-reseaux-de-transport-public-normands		RT	https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update	48.769	-0.440	2026-12-30
+base-de-donnees-multimodale-des-reseaux-de-transport-public-normands		RT	https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update	48.680	-0.306	2026-12-30
 be-stib		STIB	https://api-management-discovery-production.azure-api.net/api/datasets/stibmivb/rt/WaitingTimes?where=pointid%20in%20({})	50.847	4.353	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	49.683	5.817	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.000	5.715	2026-12-30
@@ -21,72 +22,98 @@ be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/fee
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.633	5.567	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.669	4.613	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.745	3.219	2026-12-30
-colibri-horaires-theoriques-et-temps-reel-du-reseau-de-transport-urbain-de-la-ccmp		RT	https://api.oura3.cityway.fr/dataflow/realtime/stop-monitoring?Provider=COLIBRI&DataFormat=GTFS-RT	45.827	4.961	2026-12-30
-ctlb-donnees-theoriques-et-rt-aix-les-bains-lac-du-bourget		RT	https://proxy.transport.data.gouv.fr/resource/ondea-aix-les-bains-gtfs-rt-trip-update	45.695	5.904	2026-12-30
+colibri-horaires-theoriques-et-temps-reel-du-reseau-de-transport-urbain-de-la-ccmp		RT	https://api.oura3.cityway.fr/dataflow/realtime/stop-monitoring?Provider=COLIBRI&DataFormat=GTFS-RT	45.828	4.972	2026-12-30
+ctlb-donnees-theoriques-et-rt-aix-les-bains-lac-du-bourget		RT	https://proxy.transport.data.gouv.fr/resource/ondea-aix-les-bains-gtfs-rt-trip-update	45.686	5.910	2026-12-30
 donnees-du-reseau-alterneo		RT	https://proxy.transport.data.gouv.fr/resource/alterneo-civis-gtfs-rt-trip-update	-21.291	55.438	2026-12-30
-donnees-statiques-et-dynamiques-du-reseau-de-transport-lignes-dazur		RT	https://ara-api.enroute.mobi/rla/gtfs/trip-updates	43.699	7.256	2026-12-30
-donnees-statiques-et-temps-reel-du-reseau-astuce-metropole-rouen-normandie		RT	https://gtfs.bus-tracker.fr/gtfs-rt/tcar/?tcar=1&tae=1&tni=1	49.437	1.092	2026-12-30
-donnees-theoriques-et-temps-reel-du-reseau-corolis-urbain-communaute-dagglomeration-du-beauvaisis		RT	https://api.oisemob.cityway.fr/dataflow/horaire-tc-tr/download?provider=COROLIS_URB&dataFormat=gtfs-rt	49.431	2.084	2026-12-30
+donnees-du-reseau-de-transport-aleo		RT	https://api.pysae.com/api/v4/groups/moulins/gtfs-rt	46.564	3.336	2026-12-30
+donnees-statiques-et-dynamiques-du-reseau-de-transport-lignes-dazur		RT	https://ara-api.enroute.mobi/rla/gtfs/trip-updates	43.701	7.262	2026-12-30
+donnees-statiques-et-temps-reel-du-reseau-astuce-metropole-rouen-normandie		RT	https://api.mrn.cityway.fr/dataflow/horaire-tc-tr/download?provider=TCAR&dataFormat=gtfs-rt	49.440	1.098	2026-12-30
+donnees-statiques-et-temps-reels-reseau-envia		RT	https://accm.plateforme-2cloud.com/api/gtfsrt/2.0/tripupdates/ACCM-RSUD-4552-8552-5459/bin	43.678	4.623	2026-12-30
+donnees-theoriques-et-temps-reel		PAIR	https://gtfs-rt.infra-hubup.fr/toutenbus/realtime	44.617	4.394	2026-12-30
+donnees-theoriques-et-temps-reel-du-reseau-corolis-urbain-communaute-dagglomeration-du-beauvaisis		RT	https://api.oisemob.cityway.fr/dataflow/horaire-tc-tr/download?provider=COROLIS_URB&dataFormat=gtfs-rt	49.428	2.083	2026-12-30
 donnees-theoriques-et-temps-reel-du-reseau-sablons-bus-communaute-de-communes-des-sablons		RT	https://api.oisemob.cityway.fr/dataflow/horaire-tc-tr/download?provider=SABLONS&dataFormat=gtfs-rt	49.229	2.133	2026-12-30
 dreux-offre-theorique-mobilite-reseau-urbain		RT	https://gtfs.bus-tracker.fr/gtfs-rt/dreux/	48.732	1.365	2026-12-30
-fichiers-gtfs-eurometropole-de-metz		RT	https://proxy.transport.data.gouv.fr/resource/lemet-metz-gtfs-rt-trip-update	49.115	6.179	2026-12-30
-filibus-urbain		RT	https://gtfs.bus-tracker.fr/gtfs-rt/chartres	48.445	1.486	2026-12-30
-fr-200052264-t0009-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-imagine-epinal-gtfs-rt-trip-update	48.177	6.446	2026-12-30
-fr-200052264-t0012-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-mouveo-eprenay-gtfs-rt-trip-update	49.041	3.967	2026-12-30
+es-Autobús-urbano-de-Córdoba		RT	https://api.aucorsa.es/GTFSRTapi/api/tripupdate	37.888	-4.779	2026-12-30
+es-Euskotren		RT	https://opendata.euskadi.eus/transport/moveuskadi/euskotren/gtfsrt_euskotren_trip_updates.pb	42.847	-2.673	2026-12-30
+es-Euskotren		RT	https://opendata.euskadi.eus/transport/moveuskadi/euskotren/gtfsrt_euskotren_trip_updates.pb	43.263	-2.935	2026-12-30
+es-Metro-Bilbao		PAIR	https://opendata.euskadi.eus/transport/moveuskadi/metro_bilbao/gtfsrt_metro_bilbao_trip_updates.pb	43.263	-2.935	2026-12-30
+es-Transportes-Urbanos-de-Vitoria-(TUVISA)		RT	https://opendata.euskadi.eus/transport/moveuskadi/tuvisa/gtfsrt_tuvisa_trip_updates.pb	42.847	-2.673	2026-12-30
+fichiers-gtfs-eurometropole-de-metz		RT	https://proxy.transport.data.gouv.fr/resource/lemet-metz-gtfs-rt-trip-update	49.112	6.172	2026-12-30
+filibus-urbain		RT	https://gtfs.bus-tracker.fr/gtfs-rt/chartres	48.445	1.489	2026-12-30
+fr-200052264-t0009-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-imagine-epinal-gtfs-rt-trip-update	48.176	6.450	2026-12-30
+fr-200052264-t0015-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-transavold-saint-avold-gtfs-rt	49.101	6.713	2026-12-30
 fr-200052264-t0023-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-lebus-pontamousson-gtfs-rt	48.900	6.050	2026-12-30
-fr-200052264-t0027-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-colibri-terres-touloises-gtfs-rt-trip-update	48.681	5.890	2026-12-30
+fr-200052264-t0027-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-colibri-terres-touloises-gtfs-rt-trip-update	48.681	5.891	2026-12-30
 fr-200052264-t0034-0000-1		RT	https://proxy.transport.data.gouv.fr/resource/fluo-stan-nancy-gtfs-rt-trip-update	48.692	6.176	2026-12-30
-gtfs-capbus		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=agdecapbus68429531	43.308	3.478	2026-12-30
-gtfs-du-reseau-des-transports-bus-et-tramway-setram-circulant-sur-le-territoire-le-mans-metropole		RT	https://eur.mecatran.com/utw/ws/gtfsfeed/realtime/lemans?apiKey=73334a124f3a1654141d6979113106450f291d15	48.000	0.203	2026-12-30
+gtfs-capbus		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=agdecapbus68429531	43.306	3.480	2026-12-30
+gtfs-du-reseau-des-transports-bus-et-tramway-setram-circulant-sur-le-territoire-le-mans-metropole		RT	https://eur.mecatran.com/utw/ws/gtfsfeed/realtime/lemans?apiKey=73334a124f3a1654141d6979113106450f291d15	48.006	0.199	2026-12-30
 gtfs-move-vendome		RT	https://pysae.com/api/v2/groups/vendome/gtfs-rt	47.797	1.062	2026-12-30
-gtfs-netex-et-gtfs-rt-reseau-tao-orleans-metropole		RT	https://ara-api.enroute.mobi/tao/gtfs/trip-updates	47.915	1.911	2026-12-30
-gtfs-tadao		RT	https://ara-api.enroute.mobi/tadao_production/gtfs	50.446	2.827	2026-12-30
+gtfs-netex-et-gtfs-rt-reseau-tao-orleans-metropole		RT	https://ara-api.enroute.mobi/tao/gtfs/trip-updates	47.913	1.910	2026-12-30
+gtfs-reseau-alliance-bus-grand-auch		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=auch-alliance	43.647	0.591	2026-12-30
+gtfs-reseau-chamonix-mobilite		PAIR	https://api.pysae.com/api/v4/groups/chamonix-bus/gtfs-rt	45.927	6.874	2026-12-30
+gtfs-tadao		RT	https://ara-api.enroute.mobi/tadao_production/gtfs	50.458	2.796	2026-12-30
 gtfs-urbain-de-la-zone-sud		RT	https://api.pysae.com/api/v4/groups/sud_lib/gtfs-rt	14.575	-60.971	2026-12-30
+hop-bus-le-reseau-100-gratuit-du-coeur-de-flandre		RT	https://gtfs-rt.infra-hubup.fr/hopbus/realtime	50.719	2.538	2026-12-30
 horaires-du-reseau-stas		RT	https://bus-prod.saint-etienne-metropole.fr/Public/stas/api/horraires_tc/GTFS-RT.pb	45.439	4.392	2026-12-30
-horaires-reseau-zest		RT	https://proxy.transport.data.gouv.fr/resource/zest-menton-riviera-gtfs-rt-trip-update	43.777	7.497	2026-12-30
+horaires-reseau-zest		RT	https://proxy.transport.data.gouv.fr/resource/zest-menton-riviera-gtfs-rt-trip-update	43.777	7.496	2026-12-30
+horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs		RT	https://alesy.plateforme-2cloud.com/api/gtfsrt/2.0/tripupdates/ALESY-6574-4401-7572/bin	44.126	4.083	2026-12-30
 horaires-theoriques-du-reseau-izilo-format-gtfs-de-lorient-agglomeration		RT	https://feed-rdla-lorient.ratpdev.com/GTFS-RT	47.751	-3.366	2026-12-30
 horaires-theoriques-du-reseau-tag		OTP	https://data.mobilites-m.fr/api/routers/default/index/stops/SEM:{}/stoptimes	45.185	5.734	2026-12-30
-horaires-theoriques-et-reel-du-reseau-maelis-montlucon-communaute-gtfs		RT	https://proxy.transport.data.gouv.fr/resource/maelis-montlucon-gtfs-rt-trip-update	46.335	2.605	2026-12-30
+horaires-theoriques-et-reel-du-reseau-maelis-montlucon-communaute-gtfs		RT	https://proxy.transport.data.gouv.fr/resource/maelis-montlucon-gtfs-rt-trip-update	46.335	2.608	2026-12-30
+horaires-theoriques-et-temps-reel-aux-formats-gtfs-et-gtfs-rt-du-reseau-sitac		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=sitac-calais-rt&src=true	50.951	1.855	2026-12-30
 horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole		RT	https://proxy.transport.data.gouv.fr/resource/bibus-brest-gtfs-rt-trip-update	48.388	-4.483	2026-12-30
 horaires-theoriques-et-temps-reel-du-reseau-de-transport-marineo		RT	https://proxy.transport.data.gouv.fr/resource/marineo-boulonnais-gtfs-rt-trip-update	50.718	1.594	2026-12-30
-horaires-theoriques-et-temps-reel-du-reseau-luneo-gtfs-gtfs-rt		RT	https://pysae.com/api/v2/groups/luneo/gtfs-rt	48.596	6.493	2026-12-30
+horaires-theoriques-et-temps-reel-du-reseau-luneo-gtfs-gtfs-rt		RT	https://pysae.com/api/v2/groups/luneo/gtfs-rt	48.591	6.497	2026-12-30
 horaires-theoriques-et-temps-reel-du-reseau-respire-ile-de-re-gtfs-gtfs-rt		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=iledere75923021	46.200	-1.362	2026-12-30
 horaires-theoriques-et-temps-reel-du-reseau-sarlatbus-gtfs-gtfs-rt		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=Sarlat	44.898	1.214	2026-12-30
 horaires-theoriques-et-temps-reel-du-reseau-transports-urbains-mendois-mende-gtfs-gtfs-rt		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=MAX	44.521	3.497	2026-12-30
 horaires-theoriques-et-temps-reel-reseau-mobius		RT	https://proxy.transport.data.gouv.fr/resource/mobius-angouleme	45.649	0.157	2026-12-30
-horaires-theoriques-reseau-choletbus		RT	https://app.mecatran.com/utw/ws/gtfsfeed/realtime/choletbus?apiKey=0b0f0b6035007b7f1243311973401c294e6a0143	47.055	-0.881	2026-12-30
-ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs		RT	https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt	50.669	3.131	2026-12-30
-lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3		RT	https://proxy-data.zou.maregionsud.fr/GTFS-RT/GTFS-RT_trips_ZOU_express.pb	43.905	7.113	2026-12-30
-lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-proximite-3-3		RT	https://proxy-data.zou.maregionsud.fr/GTFS-RT/GTFS-RT_trips_ZOU_proximite.pb	43.674	6.357	2026-12-30
+horaires-theoriques-reseau-choletbus		RT	https://app.mecatran.com/utw/ws/gtfsfeed/realtime/choletbus?apiKey=0b0f0b6035007b7f1243311973401c294e6a0143	47.055	-0.880	2026-12-30
+ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs		RT	https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt	50.668	3.129	2026-12-30
+it-Veneto-Venezia-Bus		PAIR	https://tpl.actv.it/aut/GTFSRT/tripUpdates	45.438	12.319	2026-12-30
+it-Veneto-Venezia-Bus		PAIR	https://tpl.actv.it/aut/GTFSRT/tripUpdates	45.482	12.231	2026-12-30
+lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3		RT	https://proxy-data.zou.maregionsud.fr/GTFS-RT/GTFS-RT_trips_ZOU_express.pb	43.756	6.849	2026-12-30
+lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-proximite-3-3		RT	https://proxy-data.zou.maregionsud.fr/GTFS-RT/GTFS-RT_trips_ZOU_proximite.pb	43.696	6.526	2026-12-30
 mobilite-offre-de-transport-du-reseau-bus-gtfs-gtfs-rt		RT	https://data.grandpoitiers.fr/data-fair/api/v1/datasets/offre-de-transport-du-reseau-vitalis/metadata-attachments/poitiers.pbf	46.578	0.354	2026-12-30
-moca-communaute-de-communes-caux-austreberthe		RT	https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt	49.544	0.951	2026-12-30
-navettes-val-disere		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=valdisere	45.460	6.966	2026-12-30
+moca-communaute-de-communes-caux-austreberthe		RT	https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt	49.547	0.952	2026-12-30
+mova-ensemble-de-loffre-de-transport-collectif		PAIR	https://gtfs.bus-tracker.fr/gtfs-rt/vitre/	48.120	-1.208	2026-12-30
+navettes-val-disere		RT	https://zenbus.net/gtfs/rt/poll.proto?dataset=valdisere	45.458	6.968	2026-12-30
 offre-de-transport-cc-du-thouarsais	CC_DU_THOUARSAIS:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CC_DU_THOUARSAIS	46.983	-0.213	2026-12-30
+offre-de-transport-du-reseau-grand-reims-mobilites-communaute-urbaine-du-grand-reims		RT	https://proxy.transport.data.gouv.fr/resource/fluo-citura-reims-gtfs-rt	49.249	4.044	2026-12-30
 offre-de-transport-tam-en-temps-reel-gtfs-rt-urbain-et-suburbain		RT	https://gtfsproxy.e-tam.fr/COMMON/TripUpdate.pb	43.605	3.890	2026-12-30
+offre-de-transports-jybus-a-rumilly		RT	https://proxy.transport.data.gouv.fr/resource/jybus-rumilly-gtfs-rt-trip-update	45.863	5.945	2026-12-30
 offre-de-transports-reseau-dk-bus-de-la-communaute-urbaine-de-dunkerque-gtfs		RT	https://gtfs.bus-tracker.fr/gtfs-rt/dunkerque/	51.034	2.383	2026-12-30
-offre-transport-du-reseau-txik-txak		RT	https://app.mecatran.com/utw/ws/gtfsfeed/realtime/txiktxak?apiKey=0f64273f070b7d4621002040646e180d374e5373	43.494	-1.482	2026-12-30
-offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite		RT	https://bdx.mecatran.com/utw/ws/gtfsfeed/realtime/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt	44.829	-0.603	2026-12-30
+offre-transport-du-reseau-txik-txak		RT	https://app.mecatran.com/utw/ws/gtfsfeed/realtime/txiktxak?apiKey=0f64273f070b7d4621002040646e180d374e5373	43.496	-1.482	2026-12-30
+offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite		RT	https://bdx.mecatran.com/utw/ws/gtfsfeed/realtime/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt	44.828	-0.601	2026-12-30
 pt-Cascais-Próxima		EST	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/eta/gtfs.pb	38.700	-9.418	2026-12-30
 pt-Comboios-de-Portugal(CP)		EST	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/eta/gtfs.pb	38.744	-9.158	2026-12-30
 pt-Flaviamobil		EST	https://go.tmlmobilidade.pt/hub/api/v1/QCY2N/eta/gtfs.pb	41.740	-7.470	2026-12-30
 pt-Madeira-SIGA		EST	https://go.tmlmobilidade.pt/hub/api/v1/CBBG5/eta/gtfs.pb	32.648	-16.908	2026-12-30
-reseau-a-citadina-porto-vecchio-horaires-theoriques-et-temps-reel		RT	https://pysae.com/api/v2/groups/porto-vecchio/gtfs-rt	41.591	9.277	2026-12-30
+reseau-a-citadina-porto-vecchio-horaires-theoriques-et-temps-reel		RT	https://pysae.com/api/v2/groups/porto-vecchio/gtfs-rt	41.592	9.277	2026-12-30
+reseau-cars-region-isere-38		RT	https://api.oura3.cityway.fr/dataflow/horaire-tr/download?provider=ISERE&dataFormat=GTFS-RT&dataProfil=OPENDATA	45.505	5.220	2026-12-30
+reseau-de-transport-artis		PAIR	https://api.pysae.com/api/v4/groups/keolis-arras-8H8k/gtfs-rt	50.291	2.777	2026-12-30
 reseau-de-transport-en-commun-lia-gtfs-siri		RT	https://gtfs.bus-tracker.fr/gtfs-rt/lia/trip-updates	49.495	0.116	2026-12-30
-reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee		RT	https://feed-rdtpm-toulon.ratpdev.com/TripUpdate/GTFS-RT	43.116	5.957	2026-12-30
-reseau-de-transports-collectifs-naolib		RT	https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-trip-update	47.201	-1.565	2026-12-30
+reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee		RT	https://feed-rdtpm-toulon.ratpdev.com/TripUpdate/GTFS-RT	43.117	5.940	2026-12-30
+reseau-de-transports-collectifs-naolib		RT	https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-trip-update	47.207	-1.561	2026-12-30
 reseau-de-transports-en-commun-de-la-communaute-dagglomeration-de-lauxerrois		RT	https://leo.plateforme-2cloud.com/api/gtfsrt/2.0/tripUpdates/LEO-6547-2543-6895?&format=bin&network=AURMLEBUS	47.799	3.570	2026-12-30
+reseau-lva		RT	https://proxy.transport.data.gouv.fr/resource/lva-vienne-gtfs-rt	45.528	4.875	2026-12-30
+reseau-rtca		RT	https://proxy.transport.data.gouv.fr/resource/rtca-carcassonne-gtfs-rt-trip-update	43.216	2.349	2026-12-30	fin
 reseau-ruban		RT	https://app.pysae.com/api/v2/groups/keolis-9cc4/gtfs-rt	45.594	5.273	2026-12-30
+reseau-transport-urbain-le-bus		PAIR	https://api.pysae.com/api/v4/groups/agglobus-cavem/gtfs-rt	43.433	6.745	2026-12-30
 reseau-urbain-caux-seine-mobilite-rezobus		RT	https://app.pysae.com/api/v4/groups/caux-seine-agglo/gtfs-rt	49.575	0.476	2026-12-30
 reseau-urbain-kiceo		RT	https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt	47.658	-2.761	2026-12-30
 reseau-urbain-le-vib		RT	https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-trip-update	47.228	2.074	2026-12-30
 reseau-urbain-pondibus		RT	https://pysae.com/api/v2/groups/pondibus/gtfs-rt	48.065	-2.959	2026-12-30
 reseau-urbain-reso		RT	https://gtfs-rt.infra-hubup.fr/reso/realtime	47.838	-0.329	2026-12-30
-reseau-urbain-scolaire-guingamp-paimpol-mobilite		RT	https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-trip-update	48.770	-3.031	2026-12-30
+reseau-urbain-scolaire-guingamp-paimpol-mobilite		RT	https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-trip-update	48.776	-3.051	2026-12-30
+reseau-urbain-scolaire-lila-presquile		PAIR	https://proxy.transport.data.gouv.fr/resource/lila-presquile-cap-atlantique-gtfs-rt	47.286	-2.388	2026-12-30
 reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone	RTM-	RTM	https://api-mobilite.rbgl.fr/api/v1/RTM/getStopMonitoring?stop_id={}	43.297	5.377	2026-12-30
-réseau-urbain-T2C		RT	https://proxy.transport.data.gouv.fr/resource/t2c-clermont-gtfs-rt-trip-update	45.777	3.087	2026-12-30
-semo-val-de-reuil-louviers-seine-eure-agglo		RT	https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-trip-update	49.217	1.170	2026-12-30
+rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel		RT	https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-trip-update	46.202	5.225	2026-12-30	debut
+réseau-urbain-T2C		RT	https://proxy.transport.data.gouv.fr/resource/t2c-clermont-gtfs-rt-trip-update	45.777	3.088	2026-12-30
+semo-val-de-reuil-louviers-seine-eure-agglo		RT	https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-trip-update	49.216	1.167	2026-12-30
+simouv-horaires-theoriques-format-gtfs-et-temps-reel-format-siri-transvilles-valenciennes		PAIR	https://ara-api.enroute.mobi/transvilles/gtfs	50.353	3.494	2026-12-30
 sngo-vernon-les-andelys-seine-normandie-agglo		RT	https://proxy.transport.data.gouv.fr/resource/sngo-vernon-gtfs-rt-trip-update	49.091	1.481	2026-12-30
-tilt-lannion-tregor-communaute		RT	https://www.korrigo.bzh/ftp/OPENDATA/gtfsrt/TILT.GtfsRt.pb	48.738	-3.462	2026-12-30
-transport-en-commun-de-la-ville-dorange-ccpop-1		RT	https://tcvo.2cloud.app/api/gtfsrt/2.0/tripupdates/TCVO-8420-1937-5506/bin	44.134	4.812	2026-12-30
-transports-en-commun-audomarois-1		RT	https://proxy.transport.data.gouv.fr/resource/mouveo-saint-omer-gtfs-rt-trip-update	50.751	2.255	2026-12-30
+tilt-lannion-tregor-communaute		RT	https://www.korrigo.bzh/ftp/OPENDATA/gtfsrt/TILT.GtfsRt.pb	48.741	-3.465	2026-12-30
+transport-en-commun-de-la-ville-dorange-ccpop-1		RT	https://tcvo.2cloud.app/api/gtfsrt/2.0/tripupdates/TCVO-8420-1937-5506/bin	44.135	4.814	2026-12-30
+transports-en-commun-audomarois-1		RT	https://proxy.transport.data.gouv.fr/resource/mouveo-saint-omer-gtfs-rt-trip-update	50.753	2.254	2026-12-30
 vikibus-yvetot-normandie		RT	https://proxy.transport.data.gouv.fr/resource/vikibus-yvetot-gtfs-rt-trip-update	49.615	0.746	2026-12-30

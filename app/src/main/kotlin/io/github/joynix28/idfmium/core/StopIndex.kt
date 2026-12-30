@@ -46,7 +46,8 @@ class StopIndex(tsv: Sequence<String>) {
     fun quays(r: Row): List<String> { val i = byZone[r.zone] ?: return emptyList(); return alias.entries.filter { it.value == i }.map { "${it.key}" } }
 
     fun place(r: Row) = Place(r.name, if (Words.plain(r.town) == Words.plain(r.name)) "" else r.town, r.lat.toDouble(), r.lon.toDouble(), Kind.STOP, "IDFM:" + r.zone, lines(r).map { it.id }, modes(r), "IDFM")
-    fun lines(r: Row): List<Line> = r.lines.map { "$it" }.mapNotNull { Book[it] }.filter { Book.open(it) }.sortedWith(Book.order)
+    /** Un car de remplacement porte le nom du train qu'il remplace, et ne fait pas une ligne de plus. */
+    fun lines(r: Row): List<Line> = r.lines.map { "$it" }.mapNotNull { Book[it] }.filter { Book.open(it) }.let { l -> l.filterNot { b -> b.mode == Mode.BUS && l.any { it.mode.rail && it.name == b.name && it.network == b.network } } }.sortedWith(Book.order)
     fun modes(r: Row): List<Mode> = Mode.entries.filter { r.modes and (1 shl it.ordinal) != 0 }
 
     private val rail = listOf(Mode.METRO, Mode.RER, Mode.TRAIN, Mode.TGV, Mode.TRAM).sumOf { 1 shl it.ordinal }

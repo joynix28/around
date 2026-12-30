@@ -74,7 +74,7 @@ class LocalTest {
         val h = Open.hops(far(-100.0, -300.0), far(3_100.0, 300.0), 14.0, now * 1000).single(); assertEquals("sur la carte, il est là où il a été vu", 500.0, Geo.meters(a, h.at(now * 1000 + 1_000)!!.pt), 40.0) }
 
     @Test fun a_bus_missing_from_the_sheet_replaces_the_one_that_does_not_exist() = runBlocking { city("X_0_1|355|D6|T9|N3", 500.0)
-        val l = leaving(1); assertEquals(l.joinToString { it.hm + it.live }, 2, l.size); assertTrue(l[0].live); assertNull("aucune heure prévue : on n'invente pas de retard", l[0].plan); assertEquals("un jour calme, un peu plus vite que la fiche", (now + 180).toDouble(), l[0].time / 1000.0, 8.0); assertFalse(l[1].live)
+        val l = leaving(1); assertEquals(l.joinToString { it.hm + it.live }, 2, l.size); assertTrue(l[0].live); assertNull("aucune heure prévue : on n'invente pas de retard", l[0].plan); assertEquals("au rythme de la fiche, tant que rien n'est mesuré", (now + 200).toDouble(), l[0].time / 1000.0, 8.0); assertFalse(l[1].live)
         assertEquals("ce réseau roule sur d'autres horaires, et le dit", 1, Local.strange(spots[1].second, 200).size)
         val r = Open.run(l[0].trip!!, a)!!; assertTrue(r.live); assertEquals(1, r.next); assertEquals(3, r.calls.size) }
 

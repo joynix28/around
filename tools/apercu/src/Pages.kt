@@ -36,6 +36,17 @@ val pages: List<Pair<String, (String) -> Unit>> = listOf(
         fun call(m: Int) = Call("", 48.9, 2.2, arrPlan = t + m * 60_000L, depPlan = t + m * 60_000L)
         fun leg(m: Mode, from: Int, to: Int, l: Line? = null) = Leg(m, call(from), call(to), t + from * 60_000L, t + to * 60_000L, line = l, calls = if (l == null) emptyList() else listOf(call(from), call(to)))
         picture(n, 292, 64) { Box(Modifier.fillMaxSize().background(Ui.c.card)) { Strip(Journey(listOf(leg(Mode.WALK, 0, 4), leg(Mode.RER, 6, 30, Book["C01742"]!!), leg(Mode.WALK, 30, 33)), Source.PRIM, t), art = 26.dp) } } },
+    // Beaucoup de véhicules, des noms longs : chacun garde sa place.
+    "rubans" to { n -> val t = Real.then
+        fun call(m: Int) = Call("", 48.9, 2.2, arrPlan = t + m * 60_000L, depPlan = t + m * 60_000L)
+        fun leg(m: Mode, from: Int, to: Int, l: Line? = null) = Leg(m, call(from), call(to), t + from * 60_000L, t + to * 60_000L, line = l, calls = if (l == null) emptyList() else listOf(call(from), call(to)))
+        fun line(name: String, m: Mode, c: Long) = Line("x_$name", name, m, c.toInt(), -1)
+        val a = Book["C01742"]!!; val b = Book["C01743"]!!; val nine = Book["C01379"]!!; val j = Book["C01739"]!!
+        val all = listOf(listOf(leg(Mode.WALK, 0, 4), leg(Mode.RER, 6, 30, a), leg(Mode.WALK, 30, 33)), listOf(leg(Mode.WALK, 0, 4), leg(Mode.TRAIN, 6, 20, j), leg(Mode.WALK, 20, 24), leg(Mode.METRO, 25, 46, nine), leg(Mode.WALK, 46, 49)),
+            listOf(leg(Mode.WALK, 0, 5), leg(Mode.TRAIN, 8, 14, line("IC", Mode.TRAIN, 0xFF1E2D50)), leg(Mode.WALK, 14, 40), leg(Mode.TGV, 44, 126, line("Eurostar", Mode.TGV, 0xFFB5123E)), leg(Mode.WALK, 126, 128), leg(Mode.RER, 131, 138, b), leg(Mode.WALK, 138, 140), leg(Mode.RER, 141, 148, a), leg(Mode.WALK, 148, 151)),
+            listOf(leg(Mode.WALK, 0, 3), leg(Mode.BUS, 4, 14, line("Navette Gare", Mode.BUS, 0xFF00795C)), leg(Mode.WALK, 14, 17), leg(Mode.TRAIN, 20, 80, line("Intercités", Mode.TRAIN, 0xFF1E2D50)), leg(Mode.WALK, 80, 84), leg(Mode.METRO, 86, 96, nine)),
+            listOf(leg(Mode.BUS, 0, 10, line("6404", Mode.BUS, 0xFF0B52C4)), leg(Mode.TRAIN, 14, 30, j), leg(Mode.WALK, 30, 34), leg(Mode.METRO, 35, 40, nine), leg(Mode.WALK, 40, 42), leg(Mode.TRAM, 44, 60, line("T3a", Mode.TRAM, 0xFFF08A3C)), leg(Mode.BUS, 64, 70, line("91.06", Mode.BUS, 0xFFC0392B)), leg(Mode.WALK, 70, 72)))
+        picture(n, 292, 372) { Column(Modifier.fillMaxSize().background(Ui.c.card).padding(8.dp), Arrangement.spacedBy(12.dp)) { all.forEach { Strip(Journey(it, Source.PRIM, t), art = 26.dp) } } } },
     "attente" to { n -> val colors = listOf("C01739", "C01742", "C01384", "C01743", "C01371").map { Color(Book[it]!!.color) }; val q = "Je dois être à Nation demain à 9 h, sans bus"
         fun s(k: Int) = WaitState(q, listOf(Stage("a", "Je comprends votre demande", Ic.Spark, if (k > 0) true else null), Stage("x", "Google Gemini : saturé, je passe au suivant", Ic.Warn, false), Stage("b", "Je cherche les trajets vers Nation", Ic.Route, if (k > 1) true else null), Stage("c", "Je prépare la réponse", Ic.Spark)).take(if (k == 0) 1 else k + 2), "Groq", colors)
         picture("$n-1") { WaitView(s(0), bars, 0.7f) {} }; picture("$n-2") { WaitView(s(1), bars, 2.35f) {} }; picture("$n-3") { WaitView(s(2), bars, 4.1f) {} } },

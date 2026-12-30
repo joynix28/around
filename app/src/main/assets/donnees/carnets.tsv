@@ -5,6 +5,8 @@ cars-region-loire-lignes-19-et-32	Cars Région Loire - lignes 19 et 32	FR	45.425
 coimbra-sit	SIT Região de Coimbra	PT	39.862	-8.899	40.643	-7.704	2026-12-01	2027-07-31	443853	Europe/Lisbon	GO Hub, TML, CC BY 4.0	d7f45dc9
 coimbra-smtuc	SMTUC	PT	40.108	-8.551	40.349	-8.354	2026-12-01	2026-12-30	110634	Europe/Lisbon	SMTUC, dados.gov.pt	9161ffdc
 corsica-linea	Corsica Linea	FR	36.752	3.062	43.404	10.297	2026-12-29	2027-10-03	6639	Europe/Paris	transport.data.gouv.fr	d63b9e15
+couesnon-connexion	Couesnon Connexion	FR	48.353	-1.728	48.459	-1.200	2026-12-01	2027-08-31	5177	Europe/Paris	transport.data.gouv.fr	51926fdc
+envibus	ENVIBUS	FR	43.547	6.972	43.703	7.148	2026-12-21	2027-02-21	72890	Europe/Paris	transport.data.gouv.fr	a002580c
 evidence	Evidence	FR	44.413	1.370	44.497	1.516	2026-12-01	2027-12-31	14006	Europe/Paris	transport.data.gouv.fr	fa6e1ad0
 fil-bus	Fil Bus	FR	46.403	-0.223	46.421	-0.197	2026-12-01	2026-12-31	1870	Europe/Paris	transport.data.gouv.fr	1c6f1dcc
 kar-iles-cote-sous-le-vent	Kar'Îles - Côte Sous Le Vent	FR	15.992	-61.802	16.304	-61.539	2026-12-01	2027-12-31	6211	Europe/Paris	transport.data.gouv.fr	28aef057

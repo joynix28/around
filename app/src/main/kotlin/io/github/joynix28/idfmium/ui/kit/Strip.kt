@@ -52,26 +52,30 @@ fun stripHeight(art: Dp, t: Type, labels: Boolean = true): Dp = art + 11.dp + if
 /** Le même ruban, à l'écran comme dans un widget. @param draw de 0 à 1, ce qui en est déjà dessiné. */
 fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp, at: Float = -1f, labels: Boolean = true, draw: Float = 1f) {
     val legs = j.legs.filterIndexed { i, l -> l.ride || l.minutes >= 2 || j.legs.size == 1 || (l.minutes >= 1 && (i == 0 || i == j.legs.lastIndex) && j.legs.size < 6) }; if (legs.isEmpty()) return
-    val rides = legs.count { it.ride }; val gap = 5.dp.toPx(); val room = size.width - gap * (legs.size - 1)
-    // Les véhicules rapetissent plutôt que de se marcher dessus.
-    val walks = legs.size - rides; val slot = if (rides == 0) 0f else (room - walks * 30.dp.toPx()) / rides
-    var k = art.toPx() / 40f; val widest = legs.filter { it.ride }.maxOfOrNull { Drawings.of(it.mode).width } ?: 0f; if (rides > 0) k = minOf(k, (slot - 6.dp.toPx()) / widest).coerceAtLeast(15.dp.toPx() / 40f)
-    val bits = legs.map { l -> Bit(l, if (l.ride) Drawings.of(l.mode).width * k + 6.dp.toPx() else 26.dp.toPx(), (l.end - l.start).toFloat().coerceAtLeast(60_000f)) }
+    val rides = legs.count { it.ride }; val walks = legs.size - rides; val widest = legs.filter { it.ride }.maxOfOrNull { Drawings.of(it.mode).width } ?: 0f
+    // Le nom d'une ligne tient sous son véhicule. Quand il y en a beaucoup, tout se resserre : les marches d'abord, puis les véhicules, plutôt que de se marcher dessus.
+    val names = if (!labels) emptyMap() else legs.filter { it.ride }.associateWith { name(it.line!!, measure, t).second + 3.dp.toPx() }
+    val tight = legs.sumOf { l -> (if (l.ride) maxOf(widest * 15.dp.toPx() / 40f + 6.dp.toPx(), names[l] ?: 0f) else 26.dp.toPx()).toDouble() } + 5.dp.toPx() * (legs.size - 1) > size.width
+    val gap = (if (tight) 3 else 5).dp.toPx(); val step = (if (tight) 15 else 26).dp.toPx(); val room = size.width - gap * (legs.size - 1); val slot = if (rides == 0) 0f else (room - walks * step - 4.dp.toPx() * walks) / rides
+    var k = art.toPx() / 40f; if (rides > 0) k = minOf(k, (slot - 6.dp.toPx()) / widest).coerceAtLeast((if (tight) 11 else 15).dp.toPx() / 40f)
+    val bits = legs.map { l -> Bit(l, if (l.ride) maxOf(Drawings.of(l.mode).width * k + 6.dp.toPx(), names[l] ?: 0f) else step, (l.end - l.start).toFloat().coerceAtLeast(60_000f)) }
     val need = bits.sumOf { it.min.toDouble() }.toFloat(); val spare = (room - need).coerceAtLeast(0f); val total = bits.sumOf { it.weight.toDouble() }.toFloat(); val squeeze = if (need > room) room / need else 1f
     val y = art.toPx(); val h = 7.dp.toPx(); var x = 0f; val whole = (j.end - j.start).coerceAtLeast(1); var mark: Offset? = null
     val seen = (size.width + 40.dp.toPx()) * draw; val late = (1 - draw) * 30.dp.toPx()
-    for (b in bits) {
+    // Les noms des lignes se placent d'abord ; les minutes de marche prennent ce qui reste entre eux.
+    val wide = bits.map { it.min * squeeze + spare * it.weight / total }; val signs = HashMap<Int, Sign>(); if (labels) { var p = 0f; for ((i, b) in bits.withIndex()) { if (b.leg.ride) signs[i] = sign(b.leg.line!!, "${b.leg.minutes} min", p, wide[i], measure, t, c); p += wide[i] + gap } }
+    for ((i, b) in bits.withIndex()) {
         if (x > seen) break
-        val w = b.min * squeeze + spare * b.weight / total; val l = b.leg; val mid = x + w / 2
+        val w = wide[i]; val l = b.leg; val mid = x + w / 2
         if (l.ride) {
             val color = c.line(l.line!!.color); val part = minOf(w, seen - x); val shown = (part / w).coerceIn(0f, 1f); drawRoundRect(color.color(), Offset(x, y), Size(part.coerceAtLeast(h), h), CornerRadius(h / 2))
             for (e in listOf(x + h / 2, x + part.coerceAtLeast(h) - h / 2)) drawCircle(Color.White, h * 0.27f, Offset(e, y + h / 2))
             val d = Drawings.of(l.mode); vehicle(d, color, c.dark, mid - d.width * k / 2 - late, y - 39.6f * k, k, (if (l.cancelled) 0.35f else 1f) * shown)
-            if (labels) label(l.line, "${l.minutes} min", x, w, y + h + 7.dp.toPx(), measure, t, c)
+            signs[i]?.let { label(l.line, it, y + h + 7.dp.toPx(), t) }
         } else {
             val n = (w / 7.dp.toPx()).toInt().coerceIn(2, 40); for (i in 0 until n) drawCircle(c.walk, 1.7.dp.toPx(), Offset(x + w * (i + 0.5f) / n, y + h / 2))
-            val s = 21.dp.toPx(); glyph(if (l.mode == Mode.BIKE) Ic.Bike else Ic.WalkFill, mid - s / 2, y - s - 1.dp.toPx(), s, c.ink2)
-            if (labels) { val r = measure.measure("${l.minutes}", t.label.copy(color = c.ink)); val u = measure.measure(" min", t.small.copy(color = c.ink3)); val full = r.size.width + u.size.width; val both = full <= w + gap * 1.6f; val left = (mid - (if (both) full else r.size.width) / 2).coerceIn(0f, (size.width - if (both) full else r.size.width).coerceAtLeast(0f)); drawText(r, topLeft = Offset(left, y + h + 8.dp.toPx())); if (both) drawText(u, topLeft = Offset(left + r.size.width, y + h + 8.dp.toPx() + r.firstBaseline - u.firstBaseline)) }
+            val s = (if (tight) 16 else 21).dp.toPx(); glyph(if (l.mode == Mode.BIKE) Ic.Bike else Ic.WalkFill, mid - s / 2, y - s - 1.dp.toPx(), s, c.ink2)
+            if (labels) { val r = measure.measure("${l.minutes}", t.label.copy(color = c.ink)); val u = measure.measure(" min", t.small.copy(color = c.ink3)); val full = r.size.width + u.size.width; val from = signs[i - 1]?.let { it.left + it.width + 4.dp.toPx() } ?: 0f; val to = signs[i + 1]?.let { it.left - 4.dp.toPx() } ?: size.width; val both = !tight && full <= to - from; val mine = if (both) full else r.size.width; val left = (mid - mine / 2).coerceIn(from, (to - mine).coerceAtLeast(from)); drawText(r, topLeft = Offset(left, y + h + 8.dp.toPx())); if (both) drawText(u, topLeft = Offset(left + r.size.width, y + h + 8.dp.toPx() + r.firstBaseline - u.firstBaseline)) }
         }
         if (at >= 0f) { val a = (l.start - j.start).toFloat() / whole; val z = (l.end - j.start).toFloat() / whole; if (at >= a && z > a) mark = Offset(x + w * ((at - a) / (z - a)).coerceAtMost(1f), y + h / 2) }
         x += w + gap
@@ -87,14 +91,22 @@ fun DrawScope.plate(l: Line, x: Float, y: Float, h: Float, t: Type, m: TextMeasu
     drawText(r, topLeft = Offset(x + (w - r.size.width) / 2, y + (h - r.size.height) / 2)); return w
 }
 
-private fun DrawScope.label(l: Line, minutes: String, x: Float, w: Float, y: Float, m: TextMeasurer, t: Type, c: Skin) {
-    val h = 19.dp.toPx() * (1 + (t.big - 1) * 0.6f); val round = l.round; val size = if (round && l.name.length > 2) 8.5f else if (round && l.name.length == 2) 11f else 12.5f
-    val r = m.measure(l.name, t.badge.copy(fontSize = (size * (1 + (t.big - 1) * 0.6f)).sp / fontScale, color = l.ink.color()), maxLines = 1); val bw = if (round) h else maxOf(r.size.width + (if (l.mode == Mode.METRO) 14 else 10).dp.toPx(), if (l.mode.heavy) h else h * 1.3f)
-    val u: TextLayoutResult = m.measure(minutes, t.small.copy(color = c.ink2), maxLines = 1); val both = bw + 5.dp.toPx() + u.size.width + 9.dp.toPx() <= w
-    val left = x + (w - bw - if (both) 5.dp.toPx() + u.size.width else 0f) / 2
-    if (round) drawCircle(l.color.color(), h / 2, Offset(left + h / 2, y + h / 2)) else drawRoundRect(l.color.color(), Offset(left, y), Size(bw, h), CornerRadius(h * if (l.mode == Mode.METRO) 0.5f else if (l.mode.heavy) 0.27f else 0.22f))
-    drawText(r, topLeft = Offset(left + (bw - r.size.width) / 2, y + (h - r.size.height) / 2))
-    if (both) drawText(u, topLeft = Offset(left + bw + 5.dp.toPx(), y + (h - u.size.height) / 2))
+/** Le nom d'une ligne et la largeur de sa plaque. @param most au-delà, il rapetisse un peu, puis il est coupé. */
+private fun DrawScope.name(l: Line, m: TextMeasurer, t: Type, most: Float = Float.MAX_VALUE): Pair<TextLayoutResult, Float> { val h = 19.dp.toPx() * (1 + (t.big - 1) * 0.6f); val round = l.round; val size = if (round && l.name.length > 2) 8.5f else if (round && l.name.length == 2) 11f else 12.5f; val side = (if (l.mode == Mode.METRO) 14 else 10).dp.toPx()
+    fun style(k: Float) = t.badge.copy(fontSize = (size * k * (1 + (t.big - 1) * 0.6f)).sp / fontScale, color = l.ink.color())
+    val r = m.measure(l.name, style(1f), maxLines = 1); val k = ((most - side) / r.size.width).coerceIn(0.74f, 1f)
+    val s = if (round || k == 1f) r else m.measure(l.name, style(k), androidx.compose.ui.text.style.TextOverflow.Ellipsis, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (most - side).toInt().coerceAtLeast(1)))
+    return s to if (round) h else maxOf(s.size.width + side, if (l.mode.heavy) h else h * 1.3f) }
+
+/** Ce qui s'écrit sous un véhicule : la plaque de sa ligne et, s'il reste de la place, sa durée. */
+private class Sign(val name: TextLayoutResult, val plate: Float, val time: TextLayoutResult?, val left: Float, val width: Float)
+private fun DrawScope.sign(l: Line, minutes: String, x: Float, w: Float, m: TextMeasurer, t: Type, c: Skin): Sign { val (r, bw) = name(l, m, t, w + 3.dp.toPx())
+    val u = m.measure(minutes, t.small.copy(color = c.ink2), maxLines = 1); val both = bw + 5.dp.toPx() + u.size.width + 9.dp.toPx() <= w; val all = bw + if (both) 5.dp.toPx() + u.size.width else 0f
+    return Sign(r, bw, u.takeIf { both }, x + (w - all) / 2, all) }
+private fun DrawScope.label(l: Line, s: Sign, y: Float, t: Type) { val h = 19.dp.toPx() * (1 + (t.big - 1) * 0.6f)
+    if (l.round) drawCircle(l.color.color(), h / 2, Offset(s.left + h / 2, y + h / 2)) else drawRoundRect(l.color.color(), Offset(s.left, y), Size(s.plate, h), CornerRadius(h * if (l.mode == Mode.METRO) 0.5f else if (l.mode.heavy) 0.27f else 0.22f))
+    drawText(s.name, topLeft = Offset(s.left + (s.plate - s.name.size.width) / 2, y + (h - s.name.size.height) / 2))
+    s.time?.let { drawText(it, topLeft = Offset(s.left + s.plate + 5.dp.toPx(), y + (h - it.size.height) / 2)) }
 }
 
 /** Le trajet en une phrase, pour qui l'écoute. */

@@ -69,7 +69,7 @@ These figures are checked, not promised. Every week, a robot looks at what reall
 | Provence-Alpes-Côte d'Azur | Marseille and Aix, Lignes d'Azur in Nice, Mistral in Toulon, Orizo in Avignon, ZOU! |
 | Overseas | Guadeloupe, French Guiana, La Réunion, Martinique, Mayotte, New Caledonia |
 
-And the trains of SNCF, Eurostar, FlixBus and BlaBlaCar Bus. Still missing, mainly: Antibes (Envibus), the city buses of Cahors and Saumur, the trains of Corsica and a few ski shuttles. The open service that Idfmium uses does not carry their times yet.
+And the trains of SNCF, Eurostar, FlixBus and BlaBlaCar Bus. Of all the French networks that publish an up-to-date timetable, only two river ferries and one on-demand service are missing. The buses of Saumur publish none, and the last timetable of the trains of Corsica ended in March.
 
 </details>
 
@@ -78,7 +78,7 @@ And the trains of SNCF, Eurostar, FlixBus and BlaBlaCar Bus. Still missing, main
 
 Andorra, Australia, Austria, Belgium, Brazil, Bulgaria, Canada, Croatia, Czechia, Denmark, Estonia, Finland, Germany, Greece, Hungary, Iceland, Ireland, Italy, Japan, Latvia, Lithuania, Luxembourg, Monaco, the Netherlands, New Zealand, Norway, Poland, Portugal, Romania, Serbia, Slovakia, Slovenia, Spain, Sweden, Switzerland, the United Kingdom, the United States.
 
-Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. So is Portugal, with trains, Lisbon and Porto live. In Spain and Italy, some city networks are still missing, such as the Madrid metro. [What is live, network by network](docs/temps-reel.md#portugal), in French.
+Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. So is Portugal, with trains, Lisbon and Porto live. In Spain and Italy, many cities are live, such as Bilbao, Vitoria, Córdoba, Málaga, Venice or Verona; others only have their timetables, and a few networks are still missing, such as the Madrid metro. [What is live, network by network](docs/temps-reel.md#portugal), in French.
 
 The country's official map is shown in Switzerland, Germany, Belgium, the Netherlands, Spain and Austria; in France, the IGN one, with aerial photos of today and of 1950.
 
@@ -157,7 +157,7 @@ Paste a message or a file that holds all your keys: the app recognises, files an
 - **Vehicle positions are estimated** from their live times when the network does not publish them.
 - **The car to board** is known for the Paris metro and part of the RER. Elsewhere, note it with one touch as you get off: it is remembered next time.
 - **Outside Île-de-France**, live times come from Transitous, or from the network itself when Transitous does not have them. Some networks publish none: [the list, network by network](docs/temps-reel.md) (in French).
-- **When Transitous does not have a network**, the phone reads its official timetable itself and works out departures and trips on its own: the shuttles of Courchevel, Les 2 Alpes or Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… These timetables are read again every morning.
+- **When Transitous does not have a network**, the phone reads its official timetable itself and works out departures and trips on its own: Antibes, the shuttles of Courchevel, Les 2 Alpes or Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… These timetables are read again every morning.
 - **Timetables in Île-de-France** were compared minute by minute with the official files: 462 of 469 stop and line pairs are identical. The C1 cable car, the Montmartre funicular and a few evening or on-demand lines are incomplete.
 - **A key allows 1,000 requests a day** to each Île-de-France Mobilités service. The app counts them and slows down by itself when few are left.
 
@@ -175,7 +175,7 @@ No account, no ads, no tracking, no Idfmium server. Your places, trips and setti
 
 ## What comes next
 
-- Complete the networks that are still missing, starting with Antibes.
+- Get live times where they are not public yet: Annecy, Limoges, Besançon, Pau, Colmar, Douai…
 - Trips computed offline, at least within your town.
 - The same app on iPhone and on computers. Every screen can already be drawn outside Android: that is how the pictures on this page were made.
 
