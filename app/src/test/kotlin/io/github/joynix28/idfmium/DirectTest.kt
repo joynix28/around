@@ -78,4 +78,15 @@ class DirectTest {
         val a = Tint.fallback(Mode.BUS); fun d(feed: String, l: String, min: Int, live: Boolean = false, to: String = "Gare") = Departure(Line("fr-${feed}_$l", l, Mode.BUS, a, -1, "TBM"), to, now + min * 60_000L + if (live) 60_000 else 0, now + min * 60_000L, live)
         val r = Open.single(listOf(d("ville", "4", 2, true), d("region", "4", 2), d("ville", "4", 12, true), d("region", "4", 12), d("region", "9", 5), d("ville", "4", 7, to = "Lac")))
         assertEquals(listOf("fr-ville_4", "fr-ville_4", "fr-region_9", "fr-ville_4"), r.map { it.line.id }) }
+
+    @Test fun a_portuguese_train_keeps_its_number_when_its_timetable_changes() = runBlocking { assertEquals("18818", Direct.core("[76XA2][N18KL]18818_20260516")); assertEquals("18818", Direct.core("18818_20261213")); assertEquals("002_0_1_0800_0829_1_UNE_046", Direct.core("op1_002_0_1_0800_0829_1_UNE_046")); assertEquals("M04-1-018-A-U-08h15-Cascais", Direct.core("[KASW2][HF16N]M04-1-018-A-U-08h15-Cascais"))
+        // Le chemin de fer ne donne que le retard du train, sans heure, avec d'autres numéros d'arrêt.
+        serve(feed(now, trip("[76XA2][N18KL]18818_20260516", "", stop("234295", null, 240), stop("519110", null, 240))), Direct.Kind.EST)
+        val r = Direct.stops(listOf(row("18818_20261213", "s", "94-61093", now + 480_000))).single(); assertTrue(r.yes("realTime")); assertEquals(now + 720_000, time(r)) }
+
+    @Test fun a_guess_far_too_early_is_not_believed() = runBlocking { val m = 60_000L
+        serve(feed(now, trip("loin", "", stop("Y", now + 2 * m, -90), stop("Z", now + 14 * m, -600)), trip("pres", "", stop("Z", now + 2 * m, -120)), trip("tard", "", stop("Y", now + m, 200), stop("Z", now + 14 * m, 240)), trip("muet", "", stop("Y", now - 25 * m, 60), stop("Z", now - 12 * m, 60)), trip("perdu", "", stop("Z", now + 5 * m, -2700))), Direct.Kind.EST)
+        fun late(e: kotlinx.serialization.json.JsonElement, plan: Long) = if (e.yes("realTime")) (time(e)!! - plan) / 1000 else null
+        val r = Direct.stops(listOf(row("loin", "3", "B", now + 24 * m), row("pres", "3", "B", now + 4 * m), row("tard", "3", "B", now + 10 * m), row("muet", "3", "B", now + 5 * m), row("perdu", "3", "B", now + 50 * m)))
+        assertEquals("dix minutes d'avance dans un quart d'heure : le conducteur attendra", 0L, late(r[0], now + 24 * m)); assertEquals("deux minutes d'avance, et il arrive", -120L, late(r[1], now + 4 * m)); assertEquals(240L, late(r[2], now + 10 * m)); assertNull("plus de nouvelles", late(r[3], now + 5 * m)); assertNull("quarante-cinq minutes d'avance : une erreur", late(r[4], now + 50 * m)) }
 }

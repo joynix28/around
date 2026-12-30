@@ -28,8 +28,8 @@ import kotlin.math.abs
  * Sinon, la fiche horaire reste, et l'application le dit.
  */
 object Direct {
-    /** RT : GTFS-RT, tout le réseau d'un coup. ET : SIRI, tout le réseau d'un coup. OTP et RTM : un arrêt à la fois, à Grenoble et à Marseille. */
-    enum class Kind { RT, ET, OTP, RTM; val single get() = this == OTP || this == RTM }
+    /** RT : GTFS-RT, tout le réseau d'un coup. EST : pareil, mais des heures calculées par une autorité pour ses réseaux, comme au Portugal. ET : SIRI, tout le réseau d'un coup. OTP et RTM : un arrêt à la fois, à Grenoble et à Marseille. */
+    enum class Kind { RT, EST, ET, OTP, RTM; val single get() = this == OTP || this == RTM }
 
     /** @param feed son nom chez Transitous. @param head le début de ses numéros de course, quand plusieurs réseaux partagent un flux. */
     class Source(val feed: String, val head: String, val kind: Kind, val url: String, val pt: Pt)
@@ -54,9 +54,9 @@ object Direct {
         fun at(line: String, stop: String, plan: Long): Trip? = byPlan["$line|$stop|${Math.floorDiv(plan, 60_000L)}"]
     }
 
-    private val wrapped = Regex("^[^:]*:(?:Service|Vehicle)Journey:(.+?)(?::LOC)?$")
-    /** « CA_TULLE:VehicleJourney:155 » et « CA_TULLE:ServiceJourney:155:LOC » sont la même course. */
-    fun core(s: String): String = (wrapped.find(s)?.groupValues?.get(1) ?: s).replace(':', '-')
+    private val wrapped = Regex("^[^:]*:(?:Service|Vehicle)Journey:(.+?)(?::LOC)?$"); private val hub = Regex("^\\[\\w+]\\[\\w+]|^op\\d_"); private val train = Regex("^(\\d{1,6})_20\\d{6}$")
+    /** « CA_TULLE:VehicleJourney:155 » et « CA_TULLE:ServiceJourney:155:LOC » sont la même course. Un train portugais garde son numéro quand la date de sa fiche change. */
+    fun core(s: String): String { val t = if (s.startsWith("[") || s.startsWith("op")) hub.replaceFirst(s, "") else s; return (wrapped.find(t) ?: train.find(t))?.groupValues?.get(1).let { it ?: t }.replace(':', '-') }
     private fun bare(s: String) = s.removeSuffix(":LOC")
 
     // --- GTFS-RT, en protobuf, lu sans bibliothèque
@@ -70,14 +70,22 @@ object Direct {
         fun text() = String(b, i, end - i, Charsets.UTF_8)
     }
 
-    /** @param now un flux arrêté depuis longtemps ne dit plus rien de vrai : il est ignoré. */
-    fun gtfs(b: ByteArray, now: Long): Feed { var stamp = 0L; val out = ArrayList<Trip>()
-        Proto(b).each { f, _, m -> if (f == 1) m?.each { g, v, _ -> if (g == 3) stamp = v * 1000 } else if (f == 2) m?.each { g, _, u -> if (g == 3 && u != null) out += update(u) } }
+    /** @param now un flux arrêté depuis longtemps ne dit plus rien de vrai : il est ignoré. @param guess des heures calculées, et non mesurées : voir [wise]. */
+    fun gtfs(b: ByteArray, now: Long, guess: Boolean = false): Feed { var stamp = 0L; val out = ArrayList<Trip>()
+        Proto(b).each { f, _, m -> if (f == 1) m?.each { g, v, _ -> if (g == 3) stamp = v * 1000 } else if (f == 2) m?.each { g, _, u -> if (g == 3 && u != null) (if (guess) wise(update(u), now) else update(u))?.let { out += it } } }
         return Feed(if (stamp > 0 && now - stamp > STALE) emptyList() else out) }
 
     private fun update(u: Proto): Trip { var id = ""; var line = ""; var day: String? = null; var how = 0; var late: Long? = null; val at = ArrayList<Proto>()
         u.each { f, v, m -> when (f) { 1 -> m?.each { g, w, x -> when (g) { 1 -> id = x!!.text(); 3 -> day = x!!.text(); 4 -> how = w.toInt(); 5 -> line = x!!.text() } }; 2 -> at += m!!; 5 -> late = v.toInt() * 1000L } }
         return Trip(core(id), bare(line), day?.takeIf { it.length == 8 }, how == 3 || how == 7, late) { at.mapNotNull(::stop) } }
+
+    /**
+     * Des heures calculées se trompent toujours dans le même sens : elles croient le bus plus rapide que son horaire. Or un
+     * conducteur en avance attend. Une avance n'est donc crue que tout près de l'arrêt, et le bus muet depuis dix minutes est oublié.
+     */
+    private fun wise(t: Trip, now: Long): Trip? { val timed = t.stops.filter { it.time != null && it.late != null }; if (timed.isEmpty()) return t
+        val next = timed.firstOrNull { it.time!! > now - 90_000 } ?: return null; if (next.late!! !in -420_000L..5_400_000L || timed[0].time!! < now - 600_000 && timed.last().time!! < now) return null
+        val l = t.stops.map { s -> val e = s.late; if (s.time == null || e == null || e >= -EARLY || s.time!! - now < 300_000 && e >= -300_000) s else Stop(s.id, s.arr?.minus(e), s.dep?.minus(e), 0, s.how) }; return Trip(t.id, t.line, t.day, t.off, t.late) { l } }
 
     private fun stop(p: Proto): Stop? { var id = ""; var how = 0; val time = arrayOfNulls<Long>(2); val late = arrayOfNulls<Long>(2)
         p.each { f, v, m -> when (f) { 2, 3 -> m?.each { g, w, _ -> if (g == 1) late[f - 2] = w.toInt() * 1000L else if (g == 2) time[f - 2] = w * 1000 }; 4 -> id = m!!.text(); 5 -> how = v.toInt() } }
@@ -120,7 +128,7 @@ object Direct {
 
     // --- Le garder un instant, ne pas insister quand il ne répond pas
 
-    private const val STALE = 300_000L; private const val QUIET = 60_000L
+    private const val STALE = 300_000L; private const val EARLY = 60_000L; private const val QUIET = 60_000L
     private class Slot { val gate = Mutex(); var asked = 0L; var good = 0L; var feed: Feed? = null; var rest = 22_000L }
     private val slots = ConcurrentHashMap<String, Slot>()
 
@@ -129,8 +137,8 @@ object Direct {
         return slot.gate.withLock { val now = System.currentTimeMillis()
             if (now - slot.asked > if (slot.feed == null) QUIET else slot.rest) { slot.asked = now
                 // Un gros réseau pèse plusieurs centaines de kilo-octets : il est relu moins souvent.
-                fun rest(b: ByteArray) = b.also { slot.rest = when { it.size > 2_200_000 -> 120_000L; it.size > 1_000_000 -> 60_000L; it.size > 300_000 || s.kind == Kind.ET -> 34_000L; else -> 22_000L } }
-                attempt { withContext(Dispatchers.Default) { when (s.kind) { Kind.RT -> gtfs(rest(Http.bytes(url)), now); Kind.RTM -> marseille(parse(Http.get(url, timeout = 7_000))); Kind.ET -> siri(rest(Http.bytes(url, ask(now), mapOf("Content-Type" to "text/xml; charset=utf-8")))); Kind.OTP -> board(parse(Http.get(url, mapOf("Origin" to Http.HOME), timeout = 7_000))) } } }
+                fun rest(b: ByteArray) = b.also { slot.rest = when { it.size > 2_200_000 -> 120_000L; it.size > 600_000 -> 60_000L; it.size > 300_000 || s.kind == Kind.ET -> 34_000L; else -> 22_000L } }
+                attempt { withContext(Dispatchers.Default) { when (s.kind) { Kind.RT, Kind.EST -> gtfs(rest(Http.bytes(url)), now, s.kind == Kind.EST); Kind.RTM -> marseille(parse(Http.get(url, timeout = 7_000))); Kind.ET -> siri(rest(Http.bytes(url, ask(now), mapOf("Content-Type" to "text/xml; charset=utf-8")))); Kind.OTP -> board(parse(Http.get(url, mapOf("Origin" to Http.HOME), timeout = 7_000))) } } }
                     .onSuccess { slot.feed = it; slot.good = now }.onFailure { if (now - slot.good > 90_000) slot.feed = null } }
             slot.feed } }
 
@@ -168,7 +176,8 @@ object Direct {
         val before = all.filter { it.how == 0 && it.late != null && (it.plan ?: Long.MAX_VALUE) <= ref }.maxByOrNull { it.plan!! }
         // Tous les arrêts annoncés sont plus loin : le véhicule est déjà passé ici.
         if (before == null && all.isNotEmpty() && all.all { (it.plan ?: it.time ?: 0) > ref + 60_000 }) return Seen(null, null, false, true)
-        val late = before?.late ?: t.firstNotNullOfOrNull { it.late } ?: return null; return if (abs(late) > 10_800_000) null else Seen(arr?.plus(late), dep?.plus(late), false) }
+        // Certains ne donnent qu'un retard, le même pour toute la course, sans une seule heure.
+        val late = before?.late ?: t.firstNotNullOfOrNull { it.late } ?: all.firstOrNull { it.how == 0 }?.late?.takeIf { x -> all.all { it.time == null && (it.late == x || it.how != 0) } } ?: return null; return if (abs(late) > 10_800_000) null else Seen(arr?.plus(late), dep?.plus(late), false) }
 
     private fun iso(t: Long) = JsonPrimitive(Times.toIso(t)); private val YES = JsonPrimitive(true)
     private fun stamp(p: JsonElement?, x: Seen): JsonObject = JsonObject((p as JsonObject) + listOfNotNull(x.arr?.let { "arrival" to iso(it) }, x.dep?.let { "departure" to iso(it) }, if (x.skip) "cancelled" to YES else null))

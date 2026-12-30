@@ -132,7 +132,7 @@ VRAI = re.compile(r"^[^:]*:(?:Service|Vehicle)Journey:(.+?)(?::LOC)?$")
 
 def coeur(t):
     """« CA_TULLE:VehicleJourney:155 » et « CA_TULLE:ServiceJourney:155:LOC » sont la même course. Comme Direct.core, dans l'application."""
-    m = VRAI.match(t); return (m.group(1) if m else t).replace(":", "-")
+    t = re.sub(r"^\[\w+\]\[\w+\]|^op\d_", "", t); m = VRAI.match(t) or re.match(r"(\d{1,6})_20\d{6}$", t); return (m.group(1) if m else t).replace(":", "-")
 
 
 def flux_de(route): return re.sub(r"--\d+$", "", (route or "").split("_")[0].partition("-")[2])
@@ -295,11 +295,30 @@ def direct(vus, D, jeux):
         print(f"  {f[:58]:58} {tete[:22]:22} {genre} {n:5} passages reconnus sur {len(P)}", flush=True)
         # Un réseau déjà relayé n'est relu que si cela change vraiment quelque chose.
         if n >= max(3, (0.01 if vus[f]["direct"] < 0.04 * len(vus[f]["passages"]) else 0.3) * len(P)): faits.add((f, tete)); gagne[f] += n; la, lo = (sum(p[i] for p in P) / len(P) for i in (4, 5)); L.append([f, tete, genre, u, f"{la:.3f}", f"{lo:.3f}", jour.isoformat()])
+    ailleurs(L, avant, jour); faits |= {(l[0], l[1]) for l in L}
     # Un réseau muet ce matin, mais reconnu il y a peu, garde sa place : une panne passe.
     for k, c in avant.items():
         if k not in faits and (jour - datetime.date.fromisoformat(c[6])).days < 45: L.append(c)
     ecrire(DIRECT, "Temps réel lu chez le réseau : flux de Transitous, début des numéros de course, genre, adresse, latitude, longitude, vérifié le.", sorted(L), False)
     return {l[0]: gagne[l[0]] for l in L}
+
+
+# Au Portugal, l'autorité des transports de Lisbonne rassemble le temps réel de bien des réseaux (GO Hub, CC BY 4.0).
+GO = "https://go.tmlmobilidade.pt/hub/api/v1/{}/eta/gtfs.pb"
+AILLEURS = [("pt-Comboios-de-Portugal(CP)", GO.format("0XJC9"), 38.744, -9.158), ("pt-Cascais-Próxima", GO.format("0XJC9"), 38.700, -9.418), ("pt-Madeira-SIGA", GO.format("CBBG5"), 32.648, -16.908), ("pt-Flaviamobil", GO.format("QCY2N"), 41.740, -7.470)]
+
+
+def ailleurs(L, avant, jour):
+    """Le temps réel des réseaux d'autres pays, lu chez eux. Essayé comme ceux de France : il doit retrouver de vraies courses."""
+    for f, u, la, lo in AILLEURS:
+        try:
+            S = json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode({"center": f"{la},{lo}", "radius": 1500, "exactRadius": "true", "n": 250, "window": 2400, "withAlerts": "false"}), attente=60))["stopTimes"]
+            P = [(s["tripId"][16 + len(f):], s["routeId"][len(f) + 1:], s["place"].get("stopId", "")[len(f) + 1:], 0, la, lo, False) for s in S if s.get("routeId", "").startswith(f + "_") and not s.get("realTime")]
+            n = essayer("EST", u, P)
+        except Exception as e: print("  temps réel illisible :", f, str(e)[:90]); n = 0
+        else: print(f"  {f:40} EST {n:5} passages reconnus sur {len(P)}", flush=True)
+        if n >= 3: L.append([f, "", "EST", u, f"{la:.3f}", f"{lo:.3f}", jour.isoformat()])
+        elif (f, "") in avant and (jour - datetime.date.fromisoformat(avant[f, ""][6])).days < 45: L.append(avant[f, ""])
 
 
 # Ceux-là publient leur temps réel, mais ne l'ouvrent qu'à qui le demande.

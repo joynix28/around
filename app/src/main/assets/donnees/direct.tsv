@@ -53,6 +53,10 @@ offre-de-transport-tam-en-temps-reel-gtfs-rt-urbain-et-suburbain		RT	https://gtf
 offre-de-transports-reseau-dk-bus-de-la-communaute-urbaine-de-dunkerque-gtfs		RT	https://gtfs.bus-tracker.fr/gtfs-rt/dunkerque/	51.034	2.383	2026-12-30
 offre-transport-du-reseau-txik-txak		RT	https://app.mecatran.com/utw/ws/gtfsfeed/realtime/txiktxak?apiKey=0f64273f070b7d4621002040646e180d374e5373	43.494	-1.482	2026-12-30
 offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite		RT	https://bdx.mecatran.com/utw/ws/gtfsfeed/realtime/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt	44.829	-0.603	2026-12-30
+pt-Cascais-Próxima		EST	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/eta/gtfs.pb	38.700	-9.418	2026-12-30
+pt-Comboios-de-Portugal(CP)		EST	https://go.tmlmobilidade.pt/hub/api/v1/0XJC9/eta/gtfs.pb	38.744	-9.158	2026-12-30
+pt-Flaviamobil		EST	https://go.tmlmobilidade.pt/hub/api/v1/QCY2N/eta/gtfs.pb	41.740	-7.470	2026-12-30
+pt-Madeira-SIGA		EST	https://go.tmlmobilidade.pt/hub/api/v1/CBBG5/eta/gtfs.pb	32.648	-16.908	2026-12-30
 reseau-a-citadina-porto-vecchio-horaires-theoriques-et-temps-reel		RT	https://pysae.com/api/v2/groups/porto-vecchio/gtfs-rt	41.591	9.277	2026-12-30
 reseau-de-transport-en-commun-lia-gtfs-siri		RT	https://gtfs.bus-tracker.fr/gtfs-rt/lia/trip-updates	49.495	0.116	2026-12-30
 reseau-de-transport-urbain-de-la-metropole-toulon-provence-mediterranee		RT	https://feed-rdtpm-toulon.ratpdev.com/TripUpdate/GTFS-RT	43.116	5.957	2026-12-30
