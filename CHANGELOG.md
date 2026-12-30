@@ -1,5 +1,12 @@
 # Versions
 
+## 1.5.10
+
+- L'animation d'ouverture se joue toujours en entier. Quand le téléphone était occupé à préparer l'accueil et la carte, le train passait trop vite pour être vu : l'écran de démarrage attend maintenant que tout soit prêt.
+- En 4G, les réseaux dont le flux en direct est lourd sont relus moins souvent, pour ménager le forfait.
+- Pendant le guidage, quand un train change d'heure, la voix dit aussi pourquoi.
+- Les passages gardés pour lire un arrêt sans réseau ont une limite, comme la mémoire de la carte.
+
 ## 1.5.9
 
 - **La voix du guidage se choisit** : Plus, Guidage, La voix. Toutes celles de votre téléphone, dans la langue de l'application, à écouter d'un geste, et trois allures. Sans choix, l'application prend la plus naturelle de celles qui marchent sans réseau. Une voix en ligne qui perd Internet sous terre laisse la place à une autre au lieu de se taire.

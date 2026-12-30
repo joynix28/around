@@ -219,8 +219,8 @@ object Direct {
     private suspend fun load(s: Source, stop: String): Feed? { if (slots.size > 300) slots.clear(); val url = s.url.replace("{}", stop); val slot = slots.getOrPut(url) { Slot() }
         return slot.gate.withLock { val now = System.currentTimeMillis()
             if (now - slot.asked > (if (slot.feed == null) QUIET else slot.rest) && afford(url)) { slot.asked = now
-                // Un gros réseau pèse plusieurs centaines de kilo-octets : il est relu moins souvent.
-                fun rest(b: ByteArray) = b.also { slot.rest = when { it.size > 2_200_000 -> 120_000L; it.size > 600_000 -> 60_000L; it.size > 300_000 || s.kind == Kind.ET || s.kind == Kind.ETP -> 34_000L; else -> 22_000L } }
+                // Un gros réseau pèse plusieurs centaines de kilo-octets : il est relu moins souvent, et moins encore en 4G.
+                fun rest(b: ByteArray) = b.also { slot.rest = (if (it.size > 300_000 && Http.metered()) 3 else 1) * when { it.size > 2_200_000 -> 120_000L; it.size > 600_000 -> 60_000L; it.size > 300_000 || s.kind == Kind.ET || s.kind == Kind.ETP -> 34_000L; else -> 22_000L } }
                 attempt { withContext(Dispatchers.Default) { when (s.kind) { Kind.RT, Kind.EST, Kind.PAIR -> gtfs(rest(Http.bytes(url)), now, s.kind == Kind.EST, s.kind == Kind.PAIR, s.cut); Kind.RTM -> marseille(parse(Http.get(url, timeout = 7_000))); Kind.ET, Kind.ETP -> siri(rest(Http.bytes(url, ask(now), mapOf("Content-Type" to "text/xml; charset=utf-8"))), s.kind == Kind.ETP); Kind.OTP -> board(parse(Http.get(url, mapOf("Origin" to Http.HOME), timeout = 7_000)))
                     Kind.VP -> cars(Http.bytes(url).also { slot.rest = 45_000 }, now); Kind.STIB -> brussels(parse(Http.get(url, timeout = 7_000))).also { slot.rest = 45_000 }; Kind.STAR -> rennes(parse(Http.get(url, timeout = 7_000))) } } }
                     .onSuccess { slot.feed = it; slot.good = now }.onFailure { if (now - slot.good > 90_000) slot.feed = null } }

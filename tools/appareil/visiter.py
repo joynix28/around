@@ -32,8 +32,8 @@ def ouverture():
 def carte():
     swipe(1150, 1950); time.sleep(6); shot("carte"); tap("Choisir la carte"); shot("carte-choix")
     for nom, photo in (("Carto", "carto"), ("Plan IGN", "ign"), ("Vue du ciel", "ciel"), ("En 1950", "1950")):
-        tap(nom, exact=True, must=photo != "1950") or (sh("input swipe 900 1500 300 1500 250"), time.sleep(1), tap(nom, exact=True)); time.sleep(1); back(); time.sleep(9); shot("carte-" + photo); tap("Choisir la carte")
-    sh("input swipe 300 1500 900 1500 250"); time.sleep(1); tap("IDFMium", exact=True); back(); time.sleep(3)
+        tap(nom, exact=True, must=False, tries=1) or (sh("input swipe 900 1320 300 1320 250"), time.sleep(1), tap(nom, exact=True)); time.sleep(1); back(); time.sleep(9); shot("carte-" + photo); tap("Choisir la carte")
+    sh("input swipe 300 1320 900 1320 250"); time.sleep(1); tap("IDFMium", exact=True); back(); time.sleep(3)
     for _ in range(2): sh("input swipe 700 700 380 900 250"); time.sleep(.6)
     time.sleep(6); shot("carte-ailleurs"); swipe(1950, 900); time.sleep(1); swipe(1950, 700); shot("accueil-ouvert"); swipe(700, 1900); swipe(300, 1300)
 def trajet():
@@ -69,7 +69,7 @@ def partout():
     go("TRAFFIC"); tap("Plus", exact=True, low=True, wait=2); tap("Où ça marche", wait=6); shot("partout"); tap("France", exact=True, must=False, wait=4); shot("partout-france"); swipe(); shot("partout-regions"); tap("Occitanie", must=False, wait=4); shot("partout-region"); swipe(700, 1900); tap("Belgique", exact=True, must=False, wait=4); shot("partout-belgique"); back()
 def ailleurs():
     """Un pays voisin : ce qui passe, la carte officielle, les lignes d'ici, un trajet qui passe la frontière."""
-    adb("emu", "geo", "fix", "4.3570", "50.8455"); fermer(); time.sleep(15); shot("bruxelles-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=10); shot("bruxelles-carte"); tap("Choisir la carte"); tap("Plan IGN", must=False, wait=1) or tap("IGN Belgique", must=False, wait=1); back(); time.sleep(8); shot("bruxelles-carte-officielle"); tap("Choisir la carte"); sh("input swipe 300 1500 900 1500 250"); time.sleep(1); tap("IDFMium", exact=True, must=False); back()
+    adb("emu", "geo", "fix", "4.3570", "50.8455"); fermer(); time.sleep(15); shot("bruxelles-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=10); shot("bruxelles-carte"); tap("Choisir la carte"); tap("Plan IGN", must=False, wait=1) or tap("IGN Belgique", must=False, wait=1); back(); time.sleep(8); shot("bruxelles-carte-officielle"); tap("Choisir la carte"); sh("input swipe 300 1320 900 1320 250"); time.sleep(1); tap("IDFMium", exact=True, must=False); back()
     swipe(1950, 900); tap("Les lignes", must=False, wait=9); shot("bruxelles-lignes"); back(); go("NEW"); text("lille flandres"); time.sleep(5); tap("Lille", must=False, wait=3); wait("Partez", 40); time.sleep(2); shot("bruxelles-lille")
     adb("emu", "geo", "fix", "2.1856", "48.9197"); time.sleep(3)
 def langues():

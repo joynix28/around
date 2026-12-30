@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: MIT
 package io.github.joynix28.idfmium.ui.view
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -42,7 +43,6 @@ import io.github.joynix28.idfmium.ui.kit.Txt
 import io.github.joynix28.idfmium.ui.kit.Ui
 import io.github.joynix28.idfmium.ui.kit.line
 import io.github.joynix28.idfmium.ui.kit.vehicle
-import kotlinx.coroutines.launch
 
 /** Le nom de l'application en deux couleurs : IDFM à l'encre, ium dans le bleu des plaques. */
 private fun name(a: Color, b: Color): AnnotatedString = buildAnnotatedString { withStyle(SpanStyle(a)) { append("IDFM") }; withStyle(SpanStyle(b)) { append("ium") } }
@@ -54,13 +54,18 @@ fun Wordmark(modifier: Modifier = Modifier, style: TextStyle = Ui.t.hero) = Txt(
 /**
  * L'ouverture : un véhicule traverse l'écran sur sa ligne, le nom apparaît derrière lui, et la ligne change de couleur
  * à la station du milieu. Un peu plus d'une seconde, pendant que l'accueil se remplit dessous. Un doigt posé la passe.
- * @param who le véhicule qui passe : jamais le même d'une fois sur l'autre.
+ * @param who le véhicule qui passe : jamais le même d'une fois sur l'autre. @param onReady tout est prêt : l'écran de démarrage peut partir.
  */
 @Composable
-fun Opening(who: Line, onEnd: () -> Unit) { val t = remember { Animatable(0f) }; val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { t.animateTo(1f, tween(TIME, easing = LinearEasing)); onEnd() }
-    OpeningFrame(t.value, who, Modifier.pointerInput(Unit) { detectTapGestures(onPress = { scope.launch { t.animateTo(1f, tween(140, easing = LinearEasing)); onEnd() } }) }) }
-private const val TIME = 1_400
+fun Opening(who: Line, onReady: () -> Unit, onEnd: () -> Unit) { var t by remember { mutableFloatStateOf(0f) }; var hurry by remember { mutableStateOf(false) }
+    // L'accueil et la carte se préparent d'abord, derrière l'écran de démarrage : le véhicule ne part que quand plus rien
+    // ne l'arrête. Et une image en retard le ralentit, au lieu de le faire sauter.
+    LaunchedEffect(Unit) { var last = withFrameNanos { it }; val first = last; var calm = 0
+        while (calm < 3 && last - first < 1_300_000_000L) { val n = withFrameNanos { it }; calm = if (n - last < 45_000_000L) calm + 1 else 0; last = n }
+        onReady(); val start = last; while (t < 1f) { val n = withFrameNanos { it }; val slow = n - start > 3_200_000_000L; t = (t + minOf(n - last, 34_000_000L) / 1e6f / if (hurry || slow) 170f else TIME).coerceAtMost(1f); last = n }
+        onEnd() }
+    OpeningFrame(t, who, Modifier.pointerInput(Unit) { detectTapGestures(onPress = { hurry = true }) }) }
+private const val TIME = 1_400f
 
 /** Celui qui passe cette fois : métro, RER, train, TGV, tram ou bus, à la couleur d'une vraie ligne. */
 fun passerby(turn: Int): Line { val kinds = listOf(Mode.METRO, Mode.RER, Mode.BUS, Mode.TRAM, Mode.TGV, Mode.TRAIN); val m = kinds[Math.floorMod(turn, kinds.size)]

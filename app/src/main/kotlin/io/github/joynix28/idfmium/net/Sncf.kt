@@ -28,7 +28,7 @@ object Sncf {
 
     /** Les messages du moment, train par train, relus toutes les trois minutes tant qu'un train français est à l'écran. On ne les attend pas plus de [wait] millisecondes : ils serviront au passage suivant. */
     suspend fun load(wait: Long = 1_500): Map<String, List<Note>> { val now = System.currentTimeMillis()
-        if (now - asked > 180_000) { asked = now; job = work.launch { attempt { read(Http.bytes(URL, timeout = 15_000), Lang.code) }.onSuccess { l -> kept = HashMap<String, MutableList<Note>>().also { m -> for (n in l) for (t in n.trains) m.getOrPut(t) { ArrayList(1) } += n }; good = System.currentTimeMillis() } } }
+        if (now - asked > if (Http.metered()) 420_000 else 180_000) { asked = now; job = work.launch { attempt { read(Http.bytes(URL, timeout = 15_000), Lang.code) }.onSuccess { l -> kept = HashMap<String, MutableList<Note>>().also { m -> for (n in l) for (t in n.trains) m.getOrPut(t) { ArrayList(1) } += n }; good = System.currentTimeMillis() } } }
         job?.let { withTimeoutOrNull(wait) { it.join() } }; return if (now - good > 1_800_000 && good > 0) emptyMap() else kept }
 
     fun read(b: ByteArray, lang: String): List<Note> { val out = ArrayList<Note>()

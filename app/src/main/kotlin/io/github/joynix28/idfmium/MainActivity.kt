@@ -29,11 +29,14 @@ class MainActivity : ComponentActivity() {
         if (Graph.store.ongoing() != null) Guide.resume()
         // Ouverte par son icône, une seule fois : un widget, une notification ou un guidage en cours vont droit au but.
         if (s == null && !opened && intent.action == Intent.ACTION_MAIN && Graph.store.ongoing() == null) Nav.opening = io.github.joynix28.idfmium.ui.view.passerby((System.currentTimeMillis() / 1_000).toInt()); opened = true
-        setContent { Root() }; Planner.set(this)
+        setContent { Root() }; Planner.set(this); if (Nav.opening != null) hold()
         // Le téléphone sait à chaque étape ce que doit faire la petite fenêtre si l'on part maintenant.
         lifecycleScope.launch { combine(Guide.state.map { it?.cue?.phase }.distinctUntilChanged(), Graph.store.prefs.map { it.small to it.voice }.distinctUntilChanged()) { a, b -> a to b }.collect { Small.set(this@MainActivity) } }
     }
     private companion object { var opened = false }
+    /** L'écran de démarrage du téléphone reste tant que l'accueil se prépare, une seconde et demie au plus : l'animation part ensuite d'un trait. */
+    private fun hold() { val v = findViewById<android.view.View>(android.R.id.content); val end = android.os.SystemClock.uptimeMillis() + 1_500
+        v.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener { override fun onPreDraw(): Boolean { val go = Nav.ready || android.os.SystemClock.uptimeMillis() > end; if (go) v.viewTreeObserver.removeOnPreDrawListener(this); return go } }) }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); Nav.follow(i) }
     override fun onResume() { super.onResume(); Phone.turn++ }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); Small.leaving(this) }

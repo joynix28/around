@@ -53,6 +53,7 @@ object Graph {
         if (started) return
         app = c.applicationContext; shelf = Shelf(File(app.filesDir, "garde")); store = Store(app); vault = Vault(app); Lang.forced = store.prefs.value.language
         Lang.read = { c -> app.assets.open("langues/$c.tsv").bufferedReader().use { it.readLines() }.asSequence() }
+        val net = app.getSystemService(android.net.ConnectivityManager::class.java); Http.metered = { runCatching { net.isActiveNetworkMetered }.getOrDefault(false) }
         Http.version = BuildConfig.VERSION_NAME; Http.restore(store.uses()); Http.onUse = { store.keepUses(it) }
         fun shipped(name: String): Sequence<String> = sequence { app.assets.open("donnees/$name").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } }
         fresh = Fresh(File(app.filesDir, "donnees").apply { mkdirs() }, ::shipped) { v -> val old = store.flag("lot-essai"); if (v != null) store.flag("lot-essai", v); old }

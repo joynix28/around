@@ -39,7 +39,7 @@ object Nav {
     val chart = Chart(); val home by lazy { HomePage() }; val times by lazy { TimesPage() }; val traffic by lazy { TrafficPage() }; val more by lazy { MorePage() }
     val stack = mutableStateListOf<Page>()
     val top: Page get() = stack.lastOrNull() ?: home
-    /** L'application vient de s'ouvrir par son icône : celui qui passe sur l'écran d'ouverture. */ var opening by mutableStateOf<Line?>(null)
+    /** L'application vient de s'ouvrir par son icône : celui qui passe sur l'écran d'ouverture. */ var opening by mutableStateOf<Line?>(null); /** L'écran de démarrage peut s'effacer. */ @Volatile var ready = false
     /** Le sens de la dernière navigation, pour l'animation. */ var forward by mutableStateOf(true); private set
     var sheet by mutableStateOf<(@Composable () -> Unit)?>(null)
     var note by mutableStateOf<Note?>(null); private set

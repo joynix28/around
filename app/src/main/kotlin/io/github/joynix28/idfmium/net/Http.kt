@@ -54,6 +54,7 @@ object Http {
     fun forget() = synchronized(kept) { kept.clear() }
 
     /** Remplace la vraie connexion pendant les essais. Rend le code et le texte de la réponse. */
+    /** Sur les données mobiles, dont le forfait se compte. */ @Volatile var metered: () -> Boolean = { false }
     @Volatile var carrier: (suspend (url: String, headers: Map<String, String>, body: String?) -> Pair<Int, String>)? = null
 
     /** @param limit et [left] : ce que le service dit lui-même du quota. */
