@@ -1,5 +1,15 @@
 # Versions
 
+## 1.6.0
+
+- **Où monter, dans bien plus de trains.** L'avant, le milieu ou l'arrière, pour descendre devant la bonne sortie ou la bonne correspondance. La RATP le publie pour le métro et les RER A et B. Pour les RER C, D et E, les Transilien, et les trains autour de Lille, Lyon, Marseille, Rennes et Toulouse, l'application le trouve elle-même, d'après les quais et les escaliers dessinés dans OpenStreetMap. Comparée aux réponses de la RATP, elle a raison 97 fois sur 100. Dans le doute, elle ne dit rien.
+- **Le Portugal, du Minho à l'Algarve.** En direct : les bus de Coimbra et les trains Fertagus, avec Lisbonne, Porto, Cascais, Madère et toute la CP. Avec leurs horaires : Guimarães, Barcelos, Famalicão, Braga et ses environs, Bragance, Leiria, Pombal, Castelo Branco.
+- **La Belgique en direct** : les trains de la SNCB, et en Flandre les bus et les trams de De Lijn. Bruxelles et la Wallonie l'étaient déjà.
+- **Madrid** : les 237 lignes de bus de l'EMT et le métro léger. Le métro manque encore : sa fiche horaire n'est plus publique.
+- Autour d'une grande ville, jusqu'à dix réseaux lus par le téléphone tiennent ensemble.
+
+Les cinq réseaux du Minho n'ont publié leurs horaires que jusqu'au 31 décembre. Ils disparaîtront de l'application le lendemain, et reviendront tout seuls dès que la suite sera parue.
+
 ## 1.5.10
 
 - L'animation d'ouverture se joue toujours en entier. Quand le téléphone était occupé à préparer l'accueil et la carte, le train passait trop vite pour être vu : l'écran de démarrage attend maintenant que tout soit prêt.

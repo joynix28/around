@@ -714,6 +714,8 @@
 | Euskotren Tranbia Bilbao | Bilbao | En direct pour les trams de Bilbao et Vitoria ; horaires pour les trains | Open Data Euskadi |
 | Euskotren Tranbia Vitoria-Gasteiz | Vitoria | En direct pour les trams de Bilbao et Vitoria ; horaires pour les trains | Open Data Euskadi |
 | Moventis (Hospitalet) | Barcelone | En direct, 62 % des passages | Transitous |
+| EMT Madrid | Madrid | Horaires, lus par le téléphone lui-même |  |
+| Metro Ligero | Madrid, Pozuelo, Boadilla, Parla | Horaires, lus par le téléphone lui-même |  |
 
 ## Italie
 
