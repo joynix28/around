@@ -35,6 +35,10 @@ data class Place(val name: String, val detail: String, val lat: Double, val lon:
     val key get() = id ?: "%.5f,%.5f".format(java.util.Locale.ROOT, lat, lon)
     /** Le numéro d'arrêt d'Île-de-France, sans son préfixe. */
     val zone get() = id?.takeIf { it.startsWith("IDFM:") }?.substring(5)
+    /** Son numéro chez Transitous, partout ailleurs en France. */
+    val open get() = id?.takeIf { it.startsWith("MOTIS:") }?.substring(6)
+    /** Le code de la gare, connu de tous les chemins de fer. */
+    val uic get() = id?.takeIf { it.startsWith("SNCF:") }?.substring(5)
 }
 
 enum class Source(val label: String) { PRIM("Île-de-France Mobilités"), SNCF("SNCF"), OPEN("Transitous") }

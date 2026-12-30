@@ -67,7 +67,21 @@ object Words {
     /** « Nation (Paris) » → « Nation », « Paris ». */
     fun town(s: String?): Pair<String, String> { val m = Regex("^(.*) \\(([^()]*)\\)$").matchEntire(s.orEmpty().trim()); return if (m == null) s.orEmpty().trim() to "" else m.groupValues[1] to m.groupValues[2] }
 
-    /** « AVENUE DE LA GARE » → « Avenue de la Gare ». */
-    fun title(s: String) = if (s.any { it.isLowerCase() }) s else s.lowercase().split(' ').mapIndexed { i, w -> if (i > 0 && w in small) w else w.split('-').joinToString("-") { p -> if (p in small && '-' in w) p else p.replaceFirstChar { it.uppercase() } } }.joinToString(" ")
+    /** Ce que le français garde en capitales. */
+    private val initials = setOf("sncf", "chu", "chru", "chr", "za", "zi", "zac", "rer", "tgv", "ter", "iut", "cfa", "cpam", "caf", "insa", "ehpad", "edf", "hlm", "rn", "rd", "ii", "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii", "xiii", "xiv", "xv", "xvi", "xx")
+    private fun word(w: String, first: Boolean): String {
+        if (w in initials) return w.uppercase(); if (!first && w in small) return w
+        // « l'église », « d'Orves » : la majuscule va au nom, pas à l'article.
+        val i = w.indexOf('\''); if (i in 1..2 && i < w.lastIndex) return (if (first) cap(w.take(i)) else w.take(i)) + "'" + cap(w.drop(i + 1)); return cap(w)
+    }
+    /** « AVENUE DE LA GARE SNCF » → « Avenue de la Gare SNCF ». */
+    fun title(s: String) = if (s.any { it.isLowerCase() }) s else s.lowercase().replace("' ", "'").split(' ').mapIndexed { i, w -> w.split('-').mapIndexed { k, p -> word(p, i == 0 && k == 0) }.joinToString("-") }.joinToString(" ")
+
+    // « Hôtel De Ville » : des réseaux mettent une majuscule partout.
+    private val linkWords = Regex("(?<=[\\p{L}\\d.] )(De|Du|Des|Et|Sur|Sous|D'|L'(?=\\p{Lu}))")
+    private fun links(s: String) = linkWords.replace(s) { m -> m.value.lowercase() }
+    private val townFirst = Regex("^([\\p{Lu}' .-]{3,}) - (?=.*\\p{Ll})(.+)$")
+    /** Le nom d'un arrêt, et sa ville quand elle est écrite avec : « TARBES - Verdun », « PISCINE (HAUTMONT) ». */
+    fun stop(raw: String): Pair<String, String> { val s = raw.trim().replace(Regex("\\s+"), " "); townFirst.matchEntire(s)?.let { return links(title(it.groupValues[2])) to title(it.groupValues[1].trim()) }; val (n, t) = town(s); return links(title(n)) to title(t) }
     fun cap(s: String) = s.replaceFirstChar { it.uppercase() }
 }

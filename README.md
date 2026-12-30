@@ -47,7 +47,7 @@ Idfmium n'a pas de serveur. Votre téléphone parle directement aux services de 
 | Clé | Ce qu'elle apporte | Prix | Où l'obtenir |
 |---|---|---|---|
 | **Île-de-France Mobilités** | Horaires en direct, itinéraires, trafic, véhicules | Gratuit | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) · **nécessaire** |
-| SNCF | Trains du reste de la France, quand le service ouvert ne trouve rien | Gratuit | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/) |
+| SNCF (facultatif) | Un calculateur de secours : les trains, leurs voies et leurs retards s'affichent déjà sans cette clé | Gratuit | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/), souvent en panne |
 | Groq | L'assistant, le plus rapide | Gratuit, limité par jour | [console.groq.com](https://console.groq.com/keys) |
 | Google Gemini | L'assistant, et la recherche avec Google Maps | Gratuit, limité par jour | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | OpenRouter | L'assistant, par les modèles gratuits de plusieurs entreprises | Gratuit, limité par jour | [openrouter.ai](https://openrouter.ai/settings/keys) |
@@ -65,7 +65,7 @@ Collez un message ou un fichier qui contient toutes vos clés : l'application le
 
 ## Installer
 
-Prenez l'APK dans [Releases](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone. Android 9 ou plus récent. Chaque version est aussi ouverte par un robot sur des téléphones simulés, d'Android 9 à Android 17.
+Prenez l'APK dans [Releases](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone. Android 8 ou plus récent. Chaque version est aussi ouverte par un robot sur des téléphones simulés, d'Android 8 à Android 17.
 
 ## Ce qu'il faut savoir
 

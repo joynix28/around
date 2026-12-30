@@ -115,5 +115,10 @@ class Stations(tsv: Sequence<String>) {
         }.sortedByDescending { it.second }.take(limit)
     }
 
+    /** Le code de la gare qui est là, s'il y en a une. */
+    fun uic(p: Pt, meters: Double = 420.0): String? = rows.asSequence().filter { Math.abs(it.lat - p.lat) < 0.006 && Math.abs(it.lon - p.lon) < 0.009 }.map { it to Geo.meters(p, Pt(it.lat, it.lon)) }.filter { it.second <= meters }.minByOrNull { it.second }?.first?.uic
+    /** Celles d'un morceau de carte. */
+    fun inside(a: Pt, b: Pt, limit: Int): List<Place> = rows.asSequence().filter { it.lat in minOf(a.lat, b.lat)..maxOf(a.lat, b.lat) && it.lon in minOf(a.lon, b.lon)..maxOf(a.lon, b.lon) }.sortedByDescending { it.big }.take(limit).map { r -> Place(r.name, "", r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") }.toList()
+
     fun near(p: Pt, meters: Double): List<Place> = rows.filter { Geo.meters(p, Pt(it.lat, it.lon)) <= meters }.sortedBy { Geo.meters(p, Pt(it.lat, it.lon)) }.map { r -> Place(r.name, tr("Gare", "Station"), r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") }
 }

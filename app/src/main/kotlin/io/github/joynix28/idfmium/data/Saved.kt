@@ -8,9 +8,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Trip(val id: String, val name: String, val from: Place?, val to: Place, val wishes: Wishes = Wishes()) { val title get() = name.ifEmpty { to.name } }
 
-/** Un arrêt suivi, avec éventuellement une seule ligne et une seule direction. */
+/** Un arrêt suivi, avec éventuellement une seule ligne, une seule direction, un seul genre de véhicule, une seule voie. */
 @Serializable
-data class Watch(val id: String, val stop: Place, val line: String? = null, val toward: String? = null)
+data class Watch(val id: String, val stop: Place, val line: String? = null, val toward: String? = null, val kind: Show? = null, val platform: String? = null)
 
 /**
  * Une surveillance : à certaines heures, certains jours, l'application cherche le trajet et prévient.
@@ -27,7 +27,7 @@ enum class MapStyle { PLAN, COLOR, SATELLITE, IGN, CARTO }
 data class Prefs(
     val look: Look = Look.AUTO, val colors: Colors = Colors.IDFMIUM, val big: Float = 1f, val strong: Boolean = false, val calm: Boolean = false, val simple: Boolean = false, val glass: Boolean = true,
     val map: MapStyle = MapStyle.PLAN, val map3d: Boolean = true, val mapLines: Boolean = true, val mapVehicles: Boolean = true,
-    val voice: Boolean = true, val buzz: Boolean = true, val wakeScreen: Boolean = true, val ai: Boolean = false, val alerts: Boolean = true, val language: String? = null, val welcomed: Boolean = false, val hinted: Int = 0,
+    val voice: Boolean = true, val buzz: Boolean = true, val wakeScreen: Boolean = true, val ai: Boolean = true, val alerts: Boolean = true, val language: String? = null, val welcomed: Boolean = false, val hinted: Int = 0,
 )
 
 /** Tout ce qui appartient à la personne. Reste sur le téléphone. */

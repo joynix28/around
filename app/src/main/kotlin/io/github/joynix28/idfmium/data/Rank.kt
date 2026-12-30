@@ -22,7 +22,8 @@ object Rank {
         // Le même véhicule annoncé par deux services n'est montré qu'une fois ; on garde le mieux renseigné.
         val unique = fresh.groupBy { j -> lines(j) + "#" + (j.rides.firstOrNull()?.planStart ?: j.start) / 120_000 }.values.map { g -> g.maxWith(compareBy({ !it.cancelled }, { it.rides.count { r -> r.live } }, { if (it.source == Source.PRIM) 1 else 0 }, { -it.minutes })) }
         val kept = unique.filter { j -> j.cancelled || unique.none { o -> o !== j && !o.cancelled && !o.broken && better(o, j) } }
-        val best = kept.filter { !it.cancelled && !it.broken }.minOfOrNull { cost(it, w, now) } ?: 0.0
+        // La nuit, marcher est plus rapide que d'attendre cinq heures : ce n'est pas une raison de cacher le premier bus.
+        val fit = kept.filter { !it.cancelled && !it.broken }; val best = fit.filter { it.rides.isNotEmpty() }.ifEmpty { fit }.minOfOrNull { cost(it, w, now) } ?: 0.0
         val limit = maxOf(45.0, (kept.filter { !it.cancelled }.minOfOrNull { it.minutes } ?: 0) * 0.6); val few = kept.filter { !it.cancelled && !it.broken }.sortedBy { cost(it, w, now) }.distinctBy(::lines).take(3).mapTo(HashSet(), ::lines)
         val groups = kept.filter { val c = cost(it, w, now); c < best + limit || it.cancelled || lines(it) in few && c < best + 120 }.groupBy(::lines).values.map { g -> Option(g.sortedBy { it.start }.let { l -> val ok = l.filter { !it.cancelled && !it.broken }; ok + (l - ok.toSet()) }) }.sortedBy { cost(it.first, w, now) }.take(9)
         val good = groups.filter { !it.first.cancelled && !it.first.broken && it.first.rides.isNotEmpty() }; if (good.size < 2) return groups

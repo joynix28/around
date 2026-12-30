@@ -1,5 +1,19 @@
 # Versions
 
+## 1.3.0
+
+- Toute la France, sans aucune clé : arrêts, passages, trajets et véhicules des réseaux de Lille, Maubeuge, Tarbes, Mont-de-Marsan, Rennes, et de centaines d'autres. Bus, cars, trams, métros, bacs et trains.
+- Les trains de la SNCF en direct, avec leur voie, leur retard et les suppressions, sans clé SNCF.
+- La nuit, le premier départ du matin s'affiche, au lieu de la seule marche à pied.
+- Un trajet entier s'écrit d'un trait : « Houilles vers Nation », « Tarbes Verdun -> Gare », « Nation demain avant 9 h ».
+- Chaque véhicule se suit : tous ses arrêts, et sa place sur la carte, dans n'importe quelle ville.
+- Sur la carte, les gares et les arrêts de toute la France se touchent. Les vélos en libre-service s'affichent dans toutes les villes qui publient les leurs.
+- L'écran de gare ne montre que des trains, dans l'application comme en widget. On peut choisir le métro, les trams, les bus, une ligne, une direction ou une voie.
+- Les widgets effacent un départ dès qu'il est passé.
+- Où monter : la rame et ses portes se voient tout de suite. Le RER A et le RER B ont maintenant leur réponse là où les données officielles sont sûres.
+- Le genre de chaque train vient du référentiel officiel, plus d'une liste écrite dans l'application.
+- Android 8 et les suivants.
+
 ## 1.2.0
 
 - Où monter : l'avant, le milieu ou l'arrière du train, pour sortir au plus court ou changer plus vite. C'est dit dès les résultats, dans le détail du trajet, et dessiné sur le quai pendant le guidage.

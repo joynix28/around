@@ -40,7 +40,7 @@ class Prim(private val keys: Ring) {
 
     // --- Véhicules d'une ligne
 
-    class Run(val id: String, val line: Line, val toward: String, val mission: String, val number: String, val long: Boolean?, val calls: List<Call>, /** Premier arrêt encore à venir. */ val next: Int, val cancelled: Boolean)
+    class Run(val id: String, val line: Line, val toward: String, val mission: String, val number: String, val long: Boolean?, val calls: List<Call>, /** Premier arrêt encore à venir. */ val next: Int, val cancelled: Boolean, /** Son tracé, quand le service le donne. */ val path: List<Pt> = emptyList(), val live: Boolean = true)
 
     suspend fun runs(line: String, stops: (String?) -> StopIndex.Row?, ttl: Long = 25_000): List<Run> = readRuns(ask("véhicules", "estimated-timetable?" + Http.q("LineRef" to "STIF:Line::$line:"), ttl, 20_000), line, stops, System.currentTimeMillis())
 

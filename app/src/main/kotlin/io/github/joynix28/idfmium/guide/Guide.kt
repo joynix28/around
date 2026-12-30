@@ -71,13 +71,13 @@ object Guide {
     private suspend fun refresh() {
         val x = g ?: return; val now = System.currentTimeMillis(); if (x.done) return
         val before = x.journey
-        val r = attempt { Graph.repo.refresh(listOf(before), now).first() }
+        val r = attempt { Graph.repo.renew(before) }
         r.onSuccess { j -> if (x !== g) return; if (j.made > before.made) { checked = now; trouble = null; Guidance.news(before, j, x.leg, now)?.let(::announce); x.update(j); Graph.store.ongoing(j) } else if (Graph.repo.prim.ready && before.rides.any { it.start in now - 120_000..now + 4_500_000 && it.from.zone != null }) trouble = tr("Horaires non vérifiés depuis ${Times.ago(checked, now)}", "Times last checked ${Times.ago(checked, now)}") }.onFailure { trouble = it.say }
         val l = x.journey.legs.drop(x.leg).firstOrNull { it.ride }
         others = if (l == null) emptyList() else attempt { Graph.repo.departures(place(l.from), 25_000).departures }.getOrNull()?.let { all -> Graph.repo.others(l, all).filter { it.time > now - 20_000 && !it.cancelled && kotlin.math.abs(it.time - l.start) > 45_000 }.take(4) } ?: others
         tick()
     }
-    fun place(c: Call) = Place(c.name, c.town, c.lat, c.lon, Kind.STOP, c.zone?.let { "IDFM:$it" })
+    fun place(c: Call) = Place(c.name, c.town, c.lat, c.lon, Kind.STOP, c.zone?.let { "IDFM:$it" } ?: c.quay?.takeIf { it.startsWith(io.github.joynix28.idfmium.net.Open.OWN) })
     private suspend fun runs() { val x = g ?: return; val l = x.journey.legs.drop(x.leg).firstOrNull { it.ride } ?: return; attempt { Graph.repo.vehicles(l.line!!.id) }.onSuccess { vehicles = it; tick() } }
 
     private fun announce(text: String) { news = text; newsAt = System.currentTimeMillis(); Notices.news(Graph.app, text); val p = Graph.store.prefs.value; if (p.voice) talk.say(text); if (p.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }

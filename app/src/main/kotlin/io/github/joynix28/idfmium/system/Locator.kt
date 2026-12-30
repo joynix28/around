@@ -36,7 +36,7 @@ class Locator(private val c: Context) {
     val precise get() = has(Manifest.permission.ACCESS_FINE_LOCATION)
     val allowed get() = precise || has(Manifest.permission.ACCESS_COARSE_LOCATION)
     /** La position est éteinte dans les réglages du téléphone. */
-    val off get() = runCatching { !m.isLocationEnabled }.getOrDefault(false)
+    val off get() = runCatching { if (Build.VERSION.SDK_INT >= 28) !m.isLocationEnabled else !m.isProviderEnabled(LocationManager.GPS_PROVIDER) && !m.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)
 
     private val here_ = MutableStateFlow<Fix?>(null); /** La dernière position sûre. */ val here: StateFlow<Fix?> = here_
     fun fresh(age: Long = 180_000): Fix? = here_.value?.takeIf { System.currentTimeMillis() - it.at < age }

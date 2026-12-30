@@ -52,6 +52,8 @@ fun ResultsView(s: ResultsState, now: Long, a: ResultsActions, pad: PaddingValue
                 item("etat") { Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { if (s.busy) Spinner(size = 13.dp) else Live(size = 12.dp); Txt(s.sources.joinToString(" + ") { it.label } + " · " + Times.ago(s.at, now), Modifier.weight(1f), Ui.t.small, Ui.c.ink3, 1) } }
                 if (s.nokey) item("cle") { Notice(Level.DISTURBED, tr("Il manque votre clé Île-de-France Mobilités", "Your Île-de-France Mobilités key is missing"), tr("Ces trajets viennent de Transitous, un service libre. Touchez pour ajouter la clé, gratuite, et avoir les heures officielles.", "These trips come from Transitous, a free service. Touch to add the key, free too, and get official times."), lines = 4, onClick = a::keys) }
                 else s.why?.let { w -> item("panne") { Notice(Level.INFO, tr("Le service officiel n'a pas répondu.", "The official service did not answer."), w) } }
+                // La nuit : le dire, plutôt que de laisser croire qu'il n'y a que la marche.
+                val first = l.map { it.first }.filter { it.rides.isNotEmpty() && !it.cancelled }.minOfOrNull { it.start }; if (s.wishes.at == null && first != null && first - now > 5_400_000) item("nuit") { Notice(Level.INFO, tr("Plus rien ne passe pour l'instant. Premier départ ", "Nothing is running right now. First departure ") + moment(first, now) + ".") }
                 itemsIndexed(l, { _, o -> o.key }) { i, o -> OptionCard(o, now, i == 0, Modifier.animateItem(), s.wishes.at != null) { a.open(o, it) } }
                 item("suite") { Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp)) { QuietButton(tr("Plus tôt", "Earlier"), Modifier.weight(1f), Ic.Up, !s.busy, a::earlier); QuietButton(tr("Plus tard", "Later"), Modifier.weight(1f), Ic.Down, !s.busy, a::later) } }
             }
@@ -100,7 +102,7 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
                         when {
                             j.cancelled -> Txt(tr("Supprimé", "Cancelled"), style = Ui.t.strong, color = c.bad)
                             j.broken -> Txt(tr("Correspondance manquée", "Connection missed"), style = Ui.t.strong, color = c.bad)
-                            planned || left > 90 -> Txt(Words.cap(Times.dayLabel(j.start, now)), style = Ui.t.strong, color = c.ink2)
+                            planned || left > 90 -> Txt(Words.cap(Times.dayLabel(j.start, now)) + if (planned) "" else tr(", dans ", ", in ") + Times.span(left), style = Ui.t.strong, color = c.ink2)
                             else -> { if (j.live) Live(size = 12.dp); Txt(if (left <= 0) tr("Partez maintenant", "Leave now") else tr("Partez dans $left min", "Leave in $left min"), style = Ui.t.strong, color = if (j.live) c.live else c.ink2) }
                         }
                     }
@@ -122,7 +124,7 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
                 }
             }
             val seats = j.rides.filter { it.board != null }
-            if (seats.isNotEmpty() && !Ui.feel.simple) FlowRow(Modifier.padding(top = 9.dp), Arrangement.spacedBy(10.dp), Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) { Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ic.Door, null, Modifier.size(15.dp), c.accent); Txt(tr("Montez", "Board"), style = Ui.t.label, color = c.ink) }; seats.take(3).forEach { l -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Badge(l.line!!, size = 18.dp); Txt(l.board!!.words(), style = Ui.t.label, color = c.ink2) } } }
+            if (seats.isNotEmpty() && !Ui.feel.simple) FlowRow(Modifier.padding(top = 9.dp), Arrangement.spacedBy(10.dp), Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) { Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ic.Door, null, Modifier.size(15.dp), c.accent); Txt(tr("Montez", "Board"), style = Ui.t.label, color = c.ink) }; seats.take(3).forEach { l -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Badge(l.line!!, size = 18.dp); MiniCars(l.board!!, l.line); Txt(l.board.words(), style = Ui.t.label, color = c.ink2) } } }
             val bad = j.alerts().filter { it.level.ordinal <= Level.WORKS.ordinal }.minByOrNull { it.level.ordinal }
             if (tags.isNotEmpty() || bad != null) FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(6.dp), Arrangement.spacedBy(6.dp)) {
                 tags.forEach { Tagged(it) }

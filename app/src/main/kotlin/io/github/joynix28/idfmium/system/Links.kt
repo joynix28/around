@@ -15,6 +15,7 @@ import io.github.joynix28.idfmium.MainActivity
 import io.github.joynix28.idfmium.R
 import io.github.joynix28.idfmium.core.Place
 import io.github.joynix28.idfmium.core.tr
+import io.github.joynix28.idfmium.data.Watch
 import io.github.joynix28.idfmium.net.Jx
 
 /** Ce que l'extérieur peut demander : un widget, une notification, un raccourci, une autre application. */
@@ -27,6 +28,8 @@ object Links {
         .setData(Uri.parse("idfmium://" + go.name.lowercase() + "/" + (arg?.hashCode() ?: 0)))
     fun pending(c: Context, go: Go, arg: String? = null): PendingIntent = PendingIntent.getActivity(c, 0, intent(c, go, arg), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     fun of(p: Place): String = Jx.encodeToString(Place.serializer(), p)
+    fun of(w: Watch): String = Jx.encodeToString(Watch.serializer(), w)
+    fun watch(s: String?): Watch? = s?.let { runCatching { Jx.decodeFromString(Watch.serializer(), it) }.getOrNull() }
     fun place(s: String?): Place? = s?.let { runCatching { Jx.decodeFromString(Place.serializer(), it) }.getOrNull() }
 
     fun web(c: Context, url: String): Boolean = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess

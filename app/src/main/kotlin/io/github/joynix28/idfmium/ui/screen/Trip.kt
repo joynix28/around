@@ -37,22 +37,26 @@ import kotlinx.coroutines.flow.collectLatest
 
 // --- Chercher
 
-class SearchPage(private val hint: String, private val stops: Boolean = false, private val here: Boolean = true, private val keep: Boolean = false, start: String = "", private val pick: (Place) -> Unit) : Page(), SearchActions {
+class SearchPage(private val hint: String, private val stops: Boolean = false, private val here: Boolean = true, private val keep: Boolean = false, start: String = "", /** On cherche où aller : un trajet entier peut être tapé d'un trait. */ private val whereTo: Boolean = false, private val pick: (Place) -> Unit) : Page(), SearchActions {
     private var text by mutableStateOf(TextFieldValue(start, TextRange(start.length))); private var hits by mutableStateOf<Repo.Hits?>(null); private var asking by mutableStateOf(false); private var found by mutableStateOf<List<Place>>(emptyList()); private var askError by mutableStateOf<String?>(null); private val focus = FocusRequester(); private var job: Job? = null
+    /** Un trajet entier écrit dans le champ : « Houilles vers Nation, demain 8 h 30 ». */ private var whole by mutableStateOf<Whole?>(null); private var reading: Job? = null
     init { if (start.isNotEmpty()) look() }
     fun set(t: String) { type(TextFieldValue(t, TextRange(t.length))) }
     private fun near() = Graph.where.fresh(1_800_000)?.pt ?: Nav.chart.seen?.takeIf { it.zoom > 9 }?.centre
-    private fun look() { job?.cancel(); job = scope.launch { Graph.repo.search(text.text, near(), Graph.store.mine.value.known.distinctBy { it.key }, stops).collectLatest { hits = it } } }
+    private fun read() { reading?.cancel(); val p = if (stops || !whereTo) null else Phrase.read(text.text, System.currentTimeMillis()); if (p == null) { whole = null; return }; whole = Whole(p.from, p.to, p.at, p.arrive, null, null, true)
+        reading = scope.launch { delay(220); val m = Graph.store.mine.value; val a = p.from?.let { Graph.repo.best(it, near(), m) }; val b = Graph.repo.best(p.to, a?.pt ?: near(), m); whole = Whole(p.from, p.to, p.at, p.arrive, a, b, false) } }
+    private fun look() { read(); job?.cancel(); job = scope.launch { Graph.repo.search(text.text, near(), Graph.store.mine.value.known.distinctBy { it.key }, stops).collectLatest { hits = it } } }
     @Composable
     override fun Show(pad: PaddingValues) {
         val mine by Graph.store.mine.collectAsState(); val prefs by Graph.store.prefs.collectAsState(); val keys = LocalSoftwareKeyboardController.current
         LaunchedEffect(Unit) { delay(80); runCatching { focus.requestFocus() }; keys?.show() }
-        Box(Modifier.fillMaxSize().imePadding()) { SearchView(SearchState(text, hint, hits, mine, here, near(), stops, prefs.ai && Graph.repo.ai.ready, asking, found, askError), this@SearchPage, pad, focus) }
+        Box(Modifier.fillMaxSize().imePadding()) { SearchView(SearchState(text, hint, hits, mine, here, near(), stops, prefs.ai && Graph.repo.ai.ready, asking, found, askError, whole, whereTo), this@SearchPage, pad, focus) }
     }
     override fun back() { Nav.back() }
     override fun type(t: TextFieldValue) { val new = t.text != text.text; text = t; if (new) { found = emptyList(); askError = null; look() } }
     override fun pick(p: Place) { if (keep) Graph.store.recent(p); pick.invoke(p) }
     override fun line(l: Line) = Nav.open(LinePage(l))
+    override fun whole() { val w = whole ?: return; val b = w.b ?: return; if (w.from != null && w.a == null) return; Nav.back(); Nav.go(b, w.a, Graph.store.mine.value.wishes.copy(at = w.at, arrive = w.arrive)) }
     override fun here() = Phone.locate { ok -> if (ok) scope.launch { val f = Graph.where.now(); if (f == null) Nav.tell(tr("Position introuvable pour l'instant.", "Location not found yet."), bad = true) else { val a = withTimeoutOrNull(2_500) { attempt { Places.at(f.pt) }.getOrNull() }; pick.invoke(Nav.here().copy(lat = f.pt.lat, lon = f.pt.lon, detail = a?.name.orEmpty())) } } }
     override fun map() = Nav.open(PickPage { p -> Nav.back(); pick.invoke(p) })
     override fun mic() = Phone.listen(::set)
@@ -140,7 +144,7 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
         } }
 
     private suspend fun fresh() { val now = System.currentTimeMillis(); if (j.end < now) return; busy = true
-        if (j.start - now < 5_400_000) attempt { Graph.repo.refresh(listOf(j), now).first() }.onSuccess { n -> if (n.made > j.made) j = n }
+        if (j.start - now < 5_400_000) attempt { Graph.repo.renew(j) }.onSuccess { n -> if (n.made > j.made) j = n }
         val soon = j.legs.withIndex().filter { it.value.ride && it.value.start - now < 7_200_000 && it.value.start > now - 300_000 }.take(3)
         others = coroutineScope { soon.map { (i, l) -> async { i to attempt { Graph.repo.departures(Guide.place(l.from), 25_000).departures }.getOrNull()?.let { all -> Graph.repo.others(l, all).filter { !it.cancelled && it.time > now && kotlin.math.abs(it.time - l.start) > 45_000 }.take(5) } } }.awaitAll() }.mapNotNull { (i, l) -> l?.takeIf { it.isNotEmpty() }?.let { i to it } }.toMap().ifEmpty { others }; busy = false }
     /** Les vrais chemins à pied, rue par rue. */

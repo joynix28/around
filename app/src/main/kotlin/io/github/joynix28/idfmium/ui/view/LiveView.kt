@@ -77,7 +77,7 @@ fun LivePanel(s: LiveState, now: Long, a: LiveActions, modifier: Modifier = Modi
     }
     Strip(s.journey, art = 24.dp, at = q.progress)
     s.news?.let { Notice(Level.DISTURBED, it, onClick = a::replan) }
-    if (s.askSeat) SeatAsk(title = tr("Où était la sortie dans la rame ? Retenu pour la prochaine fois", "Where was the exit along the train? Kept for next time"), open = true, onPick = a::seat)
+    if (s.askSeat) s.journey.legs.getOrNull(q.leg - 1)?.line?.let { SeatAsk(it, title = tr("Où était la sortie ? Touchez la voiture, c'est retenu pour la prochaine fois", "Where was the exit? Touch the car, it is kept for next time"), onPick = a::seat) }
     if (s.missed) Notice(Level.DISTURBED, tr("Ce véhicule est parti sans vous.", "This one left without you."), tr("Choisissez le suivant, ou cherchez un autre trajet.", "Pick the next one, or look for another route."), onClick = a::replan)
     val m = q.margin
     if (q.phase == Phase.WALK && m != null && m < 2) Notice(if (m < 0) Level.BLOCKED else Level.DISTURBED, if (m < 0) tr("À ce rythme, vous arrivez ${-m} min trop tard.", "At this pace you arrive ${-m} min too late.") else tr("C'est juste : pressez le pas.", "It is tight: walk faster."))

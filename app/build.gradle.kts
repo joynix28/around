@@ -15,10 +15,10 @@ android {
 
     defaultConfig {
         applicationId = "io.github.joynix28.idfmium"
-        minSdk = 28
+        minSdk = 26
         targetSdk = 36
-        versionCode = 220
-        versionName = "1.2.0"
+        versionCode = 230
+        versionName = "1.3.0"
         ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }
     }
 

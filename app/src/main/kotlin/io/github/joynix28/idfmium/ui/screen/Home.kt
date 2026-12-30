@@ -38,9 +38,12 @@ class HomePage : Page(), HomeActions {
     } } }
     private suspend fun stops() = coroutineScope {
         Graph.store.mine.value.watches.take(5).forEach { w -> launch { watches[w.id] = StopNow(watches[w.id]?.table, true); watches[w.id] = attempt { Graph.repo.departures(w.stop, 25_000) }.fold({ StopNow(it, false) }, { StopNow(watches[w.id]?.table, false, it.say) }) } }
-        around.take(if (sheet.top) 6 else 3).forEach { (p, _) -> launch { aroundNow[p.key] = StopNow(aroundNow[p.key]?.table, true); aroundNow[p.key] = attempt { Graph.repo.departures(p, 25_000) }.fold({ StopNow(it, false) }, { StopNow(aroundNow[p.key]?.table, false, it.say) }) } }
+        // Hors d'Île-de-France, une seule demande donne tous les arrêts proches et leurs passages.
+        val far = around.isNotEmpty() && around.all { it.first.zone == null }; if (far) from?.let { p -> launch { attempt { Graph.repo.nearby(p) }.onSuccess(::spots) } }
+        else around.take(if (sheet.top) 6 else 3).forEach { (p, _) -> launch { aroundNow[p.key] = StopNow(aroundNow[p.key]?.table, true); aroundNow[p.key] = attempt { Graph.repo.departures(p, 25_000) }.fold({ StopNow(it, false) }, { StopNow(aroundNow[p.key]?.table, false, it.say) }) } }
     }
-    private fun near(p: Pt) { if (from?.let { Geo.meters(it, p) < 60 } == true) return; from = p; scope.launch { around = withContext(Dispatchers.Default) { Graph.repo.around(p) }; attempt { stops() } } }
+    private fun spots(l: List<Repo.Spot>) { around = l.map { it.place to it.meters }; l.forEach { s -> s.table?.let { aroundNow[s.place.key] = StopNow(it, false) } } }
+    private fun near(p: Pt) { if (from?.let { Geo.meters(it, p) < 60 } == true) return; from = p; scope.launch { val l = attempt { withContext(Dispatchers.Default) { Graph.repo.nearby(p) } }.getOrDefault(emptyList()); spots(l); if (l.none { it.table != null }) attempt { stops() } } }
 
     @Composable
     override fun Show(pad: PaddingValues) {
@@ -55,7 +58,7 @@ class HomePage : Page(), HomeActions {
         LaunchedEffect(Unit) { update = Updates.check() }
         // Mode simple : ses trajets, ses arrêts, et les deux arrêts les plus proches. Rien d'autre.
         Vehicles(prefs.mapVehicles && !prefs.simple)
-        val s = HomeState(mine, trips, watches, if (prefs.simple) around.take(2) else around, aroundNow, going?.journey, going?.cue, from != null, prefs.ai && Graph.repo.ai.ready, !Graph.repo.prim.ready, update.takeIf { !prefs.simple }, alerts)
+        val s = HomeState(mine, trips, watches, if (prefs.simple) around.take(2) else around, aroundNow, going?.journey, going?.cue, from != null, prefs.ai && !prefs.simple, !Graph.repo.prim.ready, update.takeIf { !prefs.simple }, alerts)
         Box(Modifier.fillMaxSize()) {
             Sheet(sheet, { h -> listOf(150.dp + pad.calculateBottomPadding(), h * 0.56f, h - pad.calculateTopPadding() - 10.dp) }, onVisible = { chart.bottom = it }) {
                 Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(s.ai, this@HomePage, Modifier.padding(horizontal = 16.dp)); Shortcuts(mine, this@HomePage) }
@@ -121,7 +124,7 @@ class TimesPage : Page() {
     @Composable
     override fun Show(pad: PaddingValues) {
         val mine by Graph.store.mine.collectAsState()
-        Seen(Phone.turn) { if (Graph.where.allowed) Graph.where.now(6_000)?.let { f -> around = withContext(Dispatchers.Default) { Graph.repo.around(f.pt, 1_200.0, 10) } } }
+        Seen(Phone.turn) { if (Graph.where.allowed) Graph.where.now(6_000)?.let { f -> around = attempt { withContext(Dispatchers.Default) { Graph.repo.nearby(f.pt, 1_200.0, 10) } }.getOrDefault(emptyList()).map { it.place to it.meters } } }
         LazyColumn(Modifier.fillMaxSize().background(Ui.c.bg), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = pad.calculateTopPadding() + 12.dp, bottom = pad.calculateBottomPadding() + 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Txt(tr("Horaires", "Departures"), Modifier.padding(start = 8.dp, bottom = 4.dp), Ui.t.hero) }
             item { Row(Modifier.fillMaxWidth().clip(Round).background(Ui.c.card).tap { Nav.search(tr("Un arrêt, une gare, une ligne", "A stop, a station, a line"), stops = false, here = false) { p -> Nav.back(); if (p.kind == Kind.STOP) Nav.open(StopPage(p)) else Nav.go(p) } }.heightIn(min = 60.dp).padding(horizontal = 18.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icon(Ic.Search, null, Modifier.size(22.dp), Ui.c.accent); Txt(tr("Un arrêt, une gare, une ligne", "A stop, a station, a line"), style = Ui.t.item, color = Ui.c.ink2) } }
@@ -133,5 +136,5 @@ class TimesPage : Page() {
         }
     }
     /** Un arrêt ; la touche de droite ouvre directement son écran. */
-    @Composable private fun Lane(p: Place, mine: Mine, meters: Int?) = Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { PlaceRow(p, "", null, mine) { Nav.open(StopPage(p)) } }; if (meters != null) Txt(Geo.words(meters), Modifier.padding(end = 4.dp), Ui.t.small, Ui.c.ink3); IconButton(Ic.Screen, tr("Écran de gare", "Station screen"), Modifier.padding(end = 6.dp), tint = Ui.c.accent) { Nav.open(ScreenPage(p)) } }
+    @Composable private fun Lane(p: Place, mine: Mine, meters: Int?) = Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { PlaceRow(p, "", null, mine) { Nav.open(StopPage(p)) } }; if (meters != null) Txt(Geo.words(meters), Modifier.padding(end = 4.dp), Ui.t.small, Ui.c.ink3); IconButton(Ic.Screen, tr("Écran de gare", "Station screen"), Modifier.padding(end = 6.dp), tint = Ui.c.accent) { Nav.open(ScreenPage(Watch("", p))) } }
 }

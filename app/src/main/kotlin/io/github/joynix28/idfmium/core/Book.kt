@@ -4,21 +4,28 @@ package io.github.joynix28.idfmium.core
 /** Les lignes d'Île-de-France, telles que publiées. Sert partout où une ligne n'est connue que par son numéro. */
 object Book {
     private var all: Map<String, Line> = emptyMap()
-    private var soon: Set<String> = emptySet()
+    private var soon: Set<String> = emptySet(); private var far: Set<String> = emptySet(); private var rer: Set<String> = emptySet(); private var ease: Map<String, Ease> = emptyMap()
     val lines: Collection<Line> get() = all.values
 
     fun load(tsv: Sequence<String>) {
-        val s = HashSet<String>()
+        val s = HashSet<String>(); val f = HashSet<String>(); val e = HashMap<String, Ease>()
         all = tsv.filter { it.isNotEmpty() && it[0] != '#' }.mapNotNull { row ->
             val c = row.split('\t'); if (c.size < 6) return@mapNotNull null
             val mode = Mode.entries.firstOrNull { it.name == c[2] } ?: Mode.BUS; val color = Tint.hex(c[3]) ?: Tint.fallback(mode)
-            if (c.getOrNull(6) == "1") s += c[0]
+            if (c.getOrNull(6) == "1") s += c[0]; if (c.getOrNull(7) == "1") f += c[0]; if (c.size > 9 && (c[8].isNotEmpty() || c[9].isNotEmpty())) e[c[0]] = Ease(c[8].toIntOrNull(), c[9].toIntOrNull())
             // « 3B » s'affiche « 3bis », « T3a » reste « T3a ».
             val name = if (mode == Mode.METRO && c[1].endsWith("B")) c[1].dropLast(1) + "bis" else if (mode == Mode.FUNI) "Fun" else c[1]
             Line(c[0], name, mode, color, Tint.hex(c[4])?.takeIf { Tint.contrast(it, color) >= 2.6 } ?: Tint.inkOn(color), c[5])
         }.associateBy { it.id }
-        soon = s
+        soon = s; far = f; ease = e; rer = all.values.filter { it.mode == Mode.RER }.mapTo(HashSet()) { it.name }
     }
+
+    /** Ce que le référentiel dit du confort : 1 oui, 0 non, 2 en partie. */
+    class Ease(val cool: Int?, val wheels: Int?)
+    fun ease(l: Line): Ease? = ease[l.id]
+    /** Un train régional qui ne fait que passer en Île-de-France : il ne se dessine pas sur le plan. */
+    fun regional(l: Line) = l.id in far
+    fun isRer(name: String?) = name != null && name in rer
 
     /** Accepte « C01742 », « 1742 », « line:IDFM:C01742 », « STIF:Line::C01742: ». */
     fun id(raw: String?): String? {
@@ -30,7 +37,7 @@ object Book {
     fun open(l: Line) = l.id !in soon
 
     /** Ce que tout le monde connaît, dans l'ordre des plans. */
-    val famous: List<Line> by lazy { all.values.filter { (it.mode.rail || it.mode == Mode.CABLE || it.mode == Mode.FUNI) && it.name != "TER" && it.id !in soon }.sortedWith(order) }
+    val famous: List<Line> by lazy { all.values.filter { (it.mode.rail || it.mode == Mode.CABLE || it.mode == Mode.FUNI) && it.id !in far && it.id !in soon }.sortedWith(order) }
 
     val order = compareBy<Line>({ it.mode.ordinal }, { it.name.length > 4 }, { it.name.removePrefix("T").removePrefix("N").takeWhile(Char::isDigit).toIntOrNull() ?: 9999 }, { it.name })
 

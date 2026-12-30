@@ -47,7 +47,7 @@ Idfmium has no server. Your phone talks directly to the transport services, with
 | Key | What it brings | Price | Where |
 |---|---|---|---|
 | **Île-de-France Mobilités** | Live times, trips, traffic, vehicles | Free | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) · **required** |
-| SNCF | Trains in the rest of France, when the open service finds nothing | Free | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/) |
+| SNCF (optional) | A backup planner: trains, their platforms and delays already show without this key | Free | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/), often down |
 | Groq | The assistant, the fastest one | Free, daily limit | [console.groq.com](https://console.groq.com/keys) |
 | Google Gemini | The assistant, and search with Google Maps | Free, daily limit | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | OpenRouter | The assistant, through several companies' free models | Free, daily limit | [openrouter.ai](https://openrouter.ai/settings/keys) |
@@ -65,7 +65,7 @@ Paste a message or a file that holds all your keys: the app recognises them, fil
 
 ## Install
 
-Take the APK from [Releases](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone. Android 9 or later. A robot also opens every version on simulated phones, from Android 9 to Android 17.
+Take the APK from [Releases](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone. Android 8 or later. A robot also opens every version on simulated phones, from Android 8 to Android 17.
 
 ## Good to know
 

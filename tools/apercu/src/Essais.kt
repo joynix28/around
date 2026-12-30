@@ -34,6 +34,18 @@ fun main(a: Array<String>) = runBlocking {
         go(st("64741"), st("71673"), Wishes()); go(st("64741"), Place("12 Rue de la Paix", "Paris", 48.8692, 2.3312, Kind.ADDRESS), Wishes()); go(Place("Nantes", "", 47.2173, -1.5421, Kind.ADDRESS), st("71370"), Wishes(at = now + 40_000_000))
         println("quotas : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
+    if ("ailleurs" in a) {
+        // Le reste de la France, sans aucune clé : chercher, voir ce qui passe, y aller, suivre un véhicule.
+        val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis()
+        for ((town, q, goal) in listOf(Triple("Lille", "lille flandres", "Villeneuve d'Ascq Hôtel de Ville"), Triple("Hautmont", "gare hautmont", "Maubeuge gare"), Triple("Tarbes", "tarbes verdun", "Tarbes gare"), Triple("Mont-de-Marsan", "mont de marsan gare", "Mont-de-Marsan hopital"), Triple("Rennes", "rennes republique", "rennes villejean universite"), Triple("Guéret", "gueret gare", "gueret mairie"))) {
+            println("== $town"); suspend fun best(x: String, near: Pt?): Place? { var h: Repo.Hits? = null; repo.search(x, near, emptyList()).collect { h = it }; println("  « $x » → " + (h!!.stops.take(4) + h!!.places.take(2)).joinToString(" | ") { p -> "${p.name} (${p.detail}) ${p.modes.joinToString("/")} ${p.id?.take(26)}" }); return h!!.stops.firstOrNull() ?: h!!.places.firstOrNull() }
+            val x = best(q, null) ?: continue; val y = best(goal, x.pt)
+            attempt { repo.nearby(x.pt) }.onSuccess { l -> println("  autour : " + l.take(5).joinToString(" | ") { s -> "${s.place.name} ${s.meters} m [${s.table?.departures?.map { it.line.name }?.distinct()?.take(5)}]" }) }.onFailure { println("  autour ERREUR $it") }
+            attempt { repo.departures(x) }.onSuccess { t -> println("  passages ${t.departures.size} : " + t.departures.take(5).joinToString(" | ") { "${it.line.mode} ${it.line.name} → ${it.toward} ${Times.hm(it.time)} ${it.mission} ${if (it.live) "direct" else ""} ${it.platform ?: ""}" }); t.departures.firstOrNull()?.let { d -> attempt { repo.run(x, d) }.onSuccess { r -> println("  course : ${r?.calls?.size} arrêts, tracé ${r?.path?.size}, ${r?.calls?.firstOrNull()?.name} → ${r?.calls?.lastOrNull()?.name}") }.onFailure { println("  course ERREUR $it") } } }.onFailure { println("  passages ERREUR $it") }
+            if (y != null) for (w in listOf(Wishes(), Wishes(at = now + 36_000_000))) attempt { repo.plan(x, y, w) }.onSuccess { f -> println("  trajets vers ${y.name} (${if (w.at == null) "maintenant" else "demain"}) : " + f.options.take(5).joinToString(" | ") { o -> "${Times.hm(o.first.start)}→${Times.hm(o.first.end)} ${o.first.legs.joinToString("+") { l -> l.line?.name ?: "${l.minutes}'" }}" }); f.options.firstOrNull { it.first.rides.isNotEmpty() }?.first?.let { j -> val n = repo.renew(j); println("  renouvelé : ${Times.hm(n.start)}→${Times.hm(n.end)}, ${n.legs.size} étapes, fait ${n.made - j.made} ms après") } }.onFailure { println("  trajets ERREUR ${it.say}") }
+        }
+        println("demandes : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
+    }
     if ("positions" in a) {
         // Ce que le calculateur officiel dit de la voiture où monter, réponse brute.
         val key = Real.keys.first { it.of == "PRIM" }.secret; val base = "https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia"

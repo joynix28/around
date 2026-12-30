@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
+import io.github.joynix28.idfmium.data.Show
 import io.github.joynix28.idfmium.data.Table
 import io.github.joynix28.idfmium.ui.kit.*
 
@@ -107,17 +108,25 @@ private fun Crowd(v: IntArray, hour: Int) = Card { val c = Ui.c; val words = whe
 
 // --- Écran de gare
 
-class ScreenState(val stop: Place, val departures: List<Departure>, val at: Long, val stale: Boolean, val messages: List<String> = emptyList(), val lines: List<Line> = emptyList(), val only: String? = null)
+class ScreenState(val stop: Place, val departures: List<Departure>, val at: Long, val stale: Boolean, val messages: List<String> = emptyList(), val lines: List<Line> = emptyList(), val only: String? = null, val kinds: List<Show> = emptyList(), val kind: Show = Show.TRAINS, val platforms: List<String> = emptyList(), val platform: String? = null, val toward: String? = null, val ready: Boolean = true)
+interface ScreenActions { fun back(); fun only(id: String?); fun kind(k: Show); fun platform(v: String?); fun toward(t: String?); fun widget() }
 
 /** L'écran de la gare, chez soi : heure, destination, voie, arrêts desservis. Se lit de loin, à poser à côté de la porte. */
 @Composable
-fun ScreenView(s: ScreenState, now: Long, wide: Boolean, onBack: () -> Unit, onOnly: (String?) -> Unit, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Color(0xFF07152E)).padding(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding())) {
+fun ScreenView(s: ScreenState, now: Long, wide: Boolean, a: ScreenActions, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Color(0xFF07152E)).padding(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding())) {
     val white = Color.White; val pale = Color(0xFFA9BEE3); val amber = Color(0xFFFFD24A); val green = Color(0xFF6BF0AE)
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 18.dp, top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Close, tr("Fermer", "Close"), tint = white, onClick = onBack); Txt(s.stop.name, Modifier.weight(1f), Ui.t.title, white, 1); Txt(Times.hm(now), style = Ui.t.hero, color = amber) }
-    if (s.lines.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp)) { s.lines.forEach { l -> Box(Modifier.clip(RoundedCornerShape(11.dp)).background(if (s.only == l.id) white else Color.Transparent).tap(onClick = { onOnly(if (s.only == l.id) null else l.id) }).padding(4.dp)) { Badge(l, size = 26.dp) } } }
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 18.dp, top = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Close, tr("Fermer", "Close"), tint = white, onClick = a::back); Txt(s.stop.name, Modifier.weight(1f), Ui.t.head, white, 2); IconButton(Ic.Widgets, tr("En faire un widget", "Make a widget"), tint = pale, onClick = a::widget); Txt(Times.hm(now), style = Ui.t.hero, color = amber) }
+    // Ce que l'écran montre : un genre de véhicule, puis une ligne ou une voie si l'on veut.
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        @Composable fun Pill(t: String, on: Boolean, f: () -> Unit) = Box(Modifier.clip(RoundedCornerShape(11.dp)).background(if (on) white else Color(0xFF14305F)).tap(onClick = f).heightIn(min = 36.dp).padding(horizontal = 12.dp), Alignment.Center) { Txt(t, style = Ui.t.label, color = if (on) Color(0xFF07152E) else white, lines = 1) }
+        if (s.kinds.size > 1) s.kinds.forEach { k -> Pill(k.label(), k == s.kind) { a.kind(k) } }
+        if (s.lines.size > 1) { if (s.kinds.size > 1) Box(Modifier.width(1.dp).height(24.dp).background(Color(0xFF2B4A80))); s.lines.take(24).forEach { l -> Box(Modifier.clip(RoundedCornerShape(11.dp)).background(if (s.only == l.id) white else Color.Transparent).tap(onClick = { a.only(if (s.only == l.id) null else l.id) }).padding(4.dp)) { Badge(l, size = 26.dp) } } }
+        if (s.platforms.size > 1) { Box(Modifier.width(1.dp).height(24.dp).background(Color(0xFF2B4A80))); s.platforms.take(30).forEach { v -> Pill(tr("Voie ", "Plat. ") + v, s.platform == v) { a.platform(if (s.platform == v) null else v) } } }
+        s.toward?.let { t -> Pill("→ $t  ×", true) { a.toward(null) } }
+    }
     LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-        val l = s.departures.filter { (s.only == null || it.line.id == s.only) && (it.time > now - 30_000 || it.atStop) }.take(24)
-        if (l.isEmpty()) item { Txt(tr("Aucun départ annoncé.", "No departure announced."), Modifier.fillMaxWidth().padding(40.dp), Ui.t.head, pale, align = TextAlign.Center) }
+        val l = s.departures.take(24)
+        if (!s.ready) item { Txt(tr("Lecture du tableau", "Reading the board"), Modifier.fillMaxWidth().padding(40.dp), Ui.t.head, pale, align = TextAlign.Center) } else if (l.isEmpty()) item { Txt(tr("Aucun départ annoncé.", "No departure announced."), Modifier.fillMaxWidth().padding(40.dp), Ui.t.head, pale, align = TextAlign.Center) }
         items(l.withIndex().toList()) { (i, d) -> val m = Times.left(d.time, now)
             Column(Modifier.fillMaxWidth().background(if (i % 2 == 0) Color(0xFF0D2148) else Color(0xFF0A1A3A)).padding(horizontal = 16.dp, vertical = 11.dp).semantics(true) {}) {
                 Row(Modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {

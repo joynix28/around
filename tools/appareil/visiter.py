@@ -52,6 +52,11 @@ def widgets():
             swipe(1900, 900)
         tap(habit, exact=True, must=False, wait=9); shot("widget-reglage"); tap("Poser sur l'écran", must=False, wait=5); shot("widget-poser"); tap("Add to home screen", must=False, wait=4) or tap("Add automatically", must=False, wait=4) or tap("Ajouter à l'écran", must=False, wait=4)
     sh("input keyevent 3"); time.sleep(25); shot("widget-pose"); sh("input swipe 900 1200 150 1200 200"); time.sleep(2); shot("widget-pose-2")
+def france():
+    """Ailleurs en France, sans aucune clé : ce qui passe, la carte, un trajet écrit d'un trait."""
+    adb("emu", "geo", "fix", "3.0700", "50.6365"); fermer(); time.sleep(14); shot("lille-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=12); shot("lille-carte")
+    go("NEW"); text("tarbes verdun vers gare"); time.sleep(7); shot("a-vers-b"); tap("Gare", must=False, wait=12); shot("a-vers-b-trajets"); go("ASK"); time.sleep(2); shot("assistant"); fermer()
+    adb("emu", "geo", "fix", "2.1856", "48.9197"); time.sleep(3)
 def reglages():
     launch(); go("TRAFFIC"); tap("Plus", exact=True, low=True, wait=2); shot("plus")
     for x in ("Clés d'accès", "Guidage", "Notifications", "Affichage", "Données et vie privée", "Diagnostic", "À propos"):
@@ -67,5 +72,5 @@ def nuit():
 def grand():
     sh("settings put system font_scale 1.6"); time.sleep(2); fermer(); time.sleep(3); shot("grand-accueil"); go("NEW"); text("bastille"); time.sleep(3); shot("grand-recherche"); sh("settings put system font_scale 1.0")
 
-for f in (bienvenue, carte, trajet, horaires, trafic, widgets, reglages, nuit, grand): part(f)
+for f in (bienvenue, carte, trajet, horaires, trafic, france, widgets, reglages, nuit, grand): part(f)
 sys.exit(fin())

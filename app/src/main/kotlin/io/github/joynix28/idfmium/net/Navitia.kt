@@ -139,6 +139,19 @@ class Navitia(private val base: String, private val source: Source, private val 
     /** Les départs théoriques, quand le temps réel ne dit rien : premiers et derniers passages compris. */
     suspend fun departures(zone: String, at: Long, hours: Int = 6): List<Departure> = ask("stop_areas/stop_area:IDFM:$zone/departures?" + Http.q("from_datetime" to Times.toNavitia(at), "count" to 80, "duration" to hours * 3600, "data_freshness" to "realtime", "disable_geojson" to true), 60_000).all("departures").mapNotNull { e ->
         val t = e["stop_date_time"]; val time = Times.navitia(t.str("departure_date_time")) ?: return@mapNotNull null; val i = e["display_informations"]; val l = line(i, e["route"]["line"].str("id"))
-        Departure(l, Words.town(i.str("direction")).first, time, Times.navitia(t.str("base_departure_date_time")), t.str("data_freshness") == "realtime", mission = if (l.mode.heavy) i.str("headsign").orEmpty() else "", quay = e["stop_point"].str("id")?.substringAfterLast(':'), zone = zone)
+        Departure(l, Words.town(i.str("direction")).first, time, Times.navitia(t.str("base_departure_date_time")), t.str("data_freshness") == "realtime", mission = if (l.mode.heavy) i.str("headsign").orEmpty() else "", quay = e["stop_point"].str("id")?.substringAfterLast(':'), zone = zone, trip = e.all("links").firstOrNull { it.str("type") == "vehicle_journey" }.str("id"))
+    }
+
+    /** Un numéro de course de ce calculateur. */
+    fun isTrip(id: String?) = id != null && id.startsWith("vehicle_journey:")
+    /** La course entière d'un véhicule. Les heures y sont écrites « 083000 », sans date : celle du passage [d] la donne. */
+    suspend fun run(id: String, d: Departure, at: Place): Prim.Run? {
+        val v = ask("vehicle_journeys/" + java.net.URLEncoder.encode(id, "UTF-8") + "?" + Http.q("data_freshness" to "realtime", "disable_geojson" to true), 30_000).all("vehicle_journeys").firstOrNull() ?: return null
+        fun secs(s: String?) = s?.takeIf { it.length == 6 }?.let { it.take(2).toInt() * 3600 + it.substring(2, 4).toInt() * 60 + it.drop(4).toInt() }
+        val raw = v.all("stop_times").map { s -> Triple(call(s), secs(s.str("arrival_time")), secs(s.str("departure_time"))) }.filter { it.second != null || it.third != null }; if (raw.size < 2) return null
+        var add = 0; var last = -1; val next = raw.map { (_, a, b) -> val x = (a ?: b)!!; if (x + add < last - 3_600) add += 86_400; last = x + add; add }
+        val mine = raw.indices.minByOrNull { Geo.meters(raw[it].first.pt, at.pt) } ?: return null; val base = d.time - ((raw[mine].third ?: raw[mine].second)!! + next[mine]) * 1000L
+        val calls = raw.mapIndexed { i, (c, a, b) -> c.copy(arr = a?.let { base + (it + next[i]) * 1000L }, dep = b?.let { base + (it + next[i]) * 1000L }) }; val now = System.currentTimeMillis()
+        return Prim.Run(id, d.line, d.toward.ifEmpty { calls.last().name }, d.mission, d.mission, null, calls, calls.indexOfFirst { maxOf(it.dep ?: 0, it.arr ?: 0) > now - 15_000 }, d.cancelled, live = d.live)
     }
 }

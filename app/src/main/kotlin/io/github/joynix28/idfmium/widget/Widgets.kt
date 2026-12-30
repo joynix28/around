@@ -79,7 +79,7 @@ object Widgets {
         val dress = Dress.entries.firstOrNull { it.name == look.look } ?: Dress.AUTO; val line = look.watch?.line?.let { Book[it] } ?: look.trip?.let { s?.journeys?.firstOrNull()?.rides?.firstOrNull()?.line }
         val k = coat(c, if (f == Family.BOARD && dress == Dress.AUTO) Dress.BOARD else dress, line); val now = System.currentTimeMillis(); val root = RemoteViews(c.packageName, R.layout.w_frame)
         root.setInt(R.id.bg, "setColorFilter", k.back or 0xFF000000.toInt()); root.setInt(R.id.bg, "setImageAlpha", k.back ushr 24)
-        val title = when (f) { Family.TRIP -> look.trip?.title; Family.STOP, Family.BOARD, Family.COUNT, Family.LINE -> look.watch?.stop?.name; Family.TRAFFIC -> tr("Trafic", "Traffic"); else -> null }
+        val title = when (f) { Family.TRIP -> look.trip?.title; Family.STOP, Family.BOARD, Family.COUNT, Family.LINE -> look.watch?.let { it.stop.name + (it.platform?.takeIf { w > 230 }?.let { v -> tr(" · voie ", " · plat. ") + v } ?: "") }; Family.TRAFFIC -> tr("Trafic", "Traffic"); else -> null }
         val slim = h < 96 || w < 120; val head = title != null && !(f == Family.LINE && h < 90)
         root.setViewVisibility(R.id.head, if (head) View.VISIBLE else View.GONE); root.txt(R.id.title, title, k.ink)
         root.txt(R.id.when_, if (busy) tr("actualisation", "refreshing") else s?.let { (if (it.stale) tr("dernier connu ", "last known ") else "") + Times.hm(it.at) }?.takeIf { w > 190 }, if (s?.stale == true) k.late else k.ink2); root.icon(R.id.refresh, R.drawable.ic_refresh, k.ink2)
@@ -91,7 +91,7 @@ object Widgets {
         root.addView(R.id.content, inner)
         if (slim) root.setViewPadding(R.id.body, dp(c, 10), dp(c, 7), dp(c, 8), dp(c, 7))
         if (id > 0) {
-            root.setOnClickPendingIntent(R.id.refresh, Touch.pending(c, id, Touch.REFRESH)); val open = when { empty != null && (look.trip == null && look.watch == null) && f.needs != Family.Need.LINES -> config(c, id); s?.error != null || s == null && f.needs != Family.Need.NOTHING -> Touch.pending(c, id, Touch.REFRESH); f == Family.TRIP -> Links.pending(c, Links.Go.TRIP, Jx.encodeToString(Trip.serializer(), look.trip!!)); f == Family.BOARD -> Links.pending(c, Links.Go.SCREEN, Links.of(look.watch!!.stop)); look.watch != null -> Links.pending(c, Links.Go.STOP, Links.of(look.watch.stop)); f == Family.TRAFFIC -> Links.pending(c, Links.Go.TRAFFIC); else -> Links.pending(c, Links.Go.NEW) }
+            root.setOnClickPendingIntent(R.id.refresh, Touch.pending(c, id, Touch.REFRESH)); val open = when { empty != null && (look.trip == null && look.watch == null) && f.needs != Family.Need.LINES -> config(c, id); s?.error != null || s == null && f.needs != Family.Need.NOTHING -> Touch.pending(c, id, Touch.REFRESH); f == Family.TRIP -> Links.pending(c, Links.Go.TRIP, Jx.encodeToString(Trip.serializer(), look.trip!!)); f == Family.BOARD -> Links.pending(c, Links.Go.SCREEN, Links.of(look.watch!!)); look.watch != null -> Links.pending(c, Links.Go.STOP, Links.of(look.watch.stop)); f == Family.TRAFFIC -> Links.pending(c, Links.Go.TRAFFIC); else -> Links.pending(c, Links.Go.NEW) }
             root.setOnClickPendingIntent(R.id.root, open)
         }
         return root
@@ -113,8 +113,8 @@ object Widgets {
         }
     }
 
-    /** Les passages choisis : ligne et direction si elles le sont. */
-    private fun mine(look: Store.Look, s: Shown, now: Long) = s.departures.filter { (look.watch?.line == null || it.line.id == look.watch.line) && (look.watch?.toward == null || Words.alike(it.toward, look.watch.toward) > 0.6) && it.time > now - 20_000 }.sortedBy { it.time }
+    /** Les passages choisis. Un écran de gare suit les règles de celui de l'application : des trains, pas les bus de la place. */
+    private fun mine(look: Store.Look, s: Shown, now: Long) = Boards.pick(s.departures, look.watch, look.watch?.kind, now)
     private fun none(c: Context, k: Coat) = RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, tr("Aucun passage annoncé", "No departure announced"), k.ink2) }
 
     private fun count(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
@@ -183,11 +183,14 @@ object Widgets {
 
     private fun light(j: Journey) = j.copy(legs = j.legs.map { l -> l.copy(path = emptyList(), steps = emptyList(), calls = listOf(l.from, l.to), alerts = l.alerts.take(2).map { it.copy(text = "", periods = emptyList(), stops = emptyList()) }) })
 
+    /** Le genre de véhicules à montrer : celui qui est choisi ; sinon, pour un écran de gare, celui que l'on attend là. */
+    fun kind(f: Family, w: Watch, l: List<Departure>): Show? = w.kind ?: if (f == Family.BOARD && w.line == null) Boards.first(Boards.modes(Graph.open.stops.find(w.stop.zone)?.let(Graph.open.stops::lines).orEmpty(), l)) else null
+
     suspend fun load(look: Store.Look, f: Family): Shown? { val now = System.currentTimeMillis()
         return when (f.needs) {
             Family.Need.NOTHING -> null
             Family.Need.TRIP -> { val t = look.trip ?: return null; val from = t.from ?: Graph.where.now(5_000)?.let { io.github.joynix28.idfmium.system.Locator.place(it.pt) } ?: return Shown(now, error = tr("Position inconnue. Donnez un départ fixe à ce trajet.", "Location unknown. Give this trip a fixed start.")); attempt { Graph.repo.plan(from, t.to, t.wishes) }.fold({ r -> val o = r.options.firstOrNull(); Shown(now, ((o?.journeys.orEmpty()) + r.options.drop(1).map { it.first }.sortedBy { it.start }).take(5).map(::light)) }, { Shown(now, error = it.say) }) }
-            Family.Need.STOP, Family.Need.LINE -> { val w = look.watch ?: return null; attempt { Graph.repo.departures(w.stop) }.fold({ t -> Shown(t.at, departures = t.departures.filter { d -> (w.line == null || d.line.id == w.line) && (w.toward == null || Words.alike(d.toward, w.toward) > 0.6) }.take(40).map { it.copy(via = emptyList()) }, stale = t.stale) }, { Shown(now, error = it.say) }) }
+            Family.Need.STOP, Family.Need.LINE -> { val w = look.watch ?: return null; attempt { Graph.repo.departures(w.stop) }.fold({ t -> Shown(t.at, departures = Boards.pick(t.departures, w, kind(f, w, t.departures), now).take(40).map { it.copy(via = emptyList()) }, stale = t.stale) }, { Shown(now, error = it.say) }) }
             Family.Need.LINES -> attempt { Graph.repo.traffic() }.fold({ t -> Shown(t.at, states = t.by.mapNotNull { (k, l) -> l.filter { it.active(now) && it.level <= Level.WORKS }.minByOrNull { it.level.ordinal * 2 + if (it.whole) 0 else 1 }?.let { k to it.copy(text = "", periods = emptyList(), stops = emptyList()) } }.toMap()) }, { Shown(now, error = it.say) })
         } }
 
@@ -197,9 +200,11 @@ object Widgets {
         if (s != null) Graph.store.widgetData(id, Jx.encodeToString(Shown.serializer(), if (keep) Shown(old!!.at, old.journeys, old.departures, old.states, stale = true) else s)) }; draw(c, id) }
 
     private fun due(id: Int, now: Long): Long { val s = Graph.store.widgetData(id)?.let { runCatching { Jx.decodeFromString(Shown.serializer(), it) }.getOrNull() } ?: return now; val next = (s.departures.filter { it.time > s.at + 60_000 }.minOfOrNull { it.time } ?: s.journeys.minOfOrNull { it.start } ?: Long.MAX_VALUE) + 20_000; val calm = now.paris().hour in 1..4; return minOf(s.at + if (calm) 3_600_000 else 900_000, maxOf(next, s.at + 300_000)) }
+    /** Le prochain départ affiché qui sera passé : le widget l'efface alors, sans rien demander au réseau. */
+    private fun gone(id: Int, now: Long): Long? = Graph.store.widgetData(id)?.let { runCatching { Jx.decodeFromString(Shown.serializer(), it) }.getOrNull() }?.let { s -> (s.departures.map { it.time + 21_000 } + s.journeys.map { it.start + 61_000 }).filter { it > now }.minOrNull() }
     /** Quand revenir. Rien ne tourne entre-temps, et rien ne réveille le téléphone pour ça. */
-    fun next(c: Context, now: Long): Long? = ids(c).filter { family(c, it)?.needs != Family.Need.NOTHING && (Graph.store.widget(it) != null || family(c, it) == Family.TRAFFIC) }.minOfOrNull { due(it, now) }?.coerceAtLeast(now + 60_000)
-    suspend fun refresh(c: Context, all: Boolean) = coroutineScope { val now = System.currentTimeMillis(); ids(c).filter { all || due(it, now) <= now + 30_000 }.map { id -> async { attempt { one(c, id, false) } } }.awaitAll(); Unit }
+    fun next(c: Context, now: Long): Long? = ids(c).filter { family(c, it)?.needs != Family.Need.NOTHING && (Graph.store.widget(it) != null || family(c, it) == Family.TRAFFIC) }.flatMap { listOfNotNull(due(it, now), gone(it, now)) }.minOrNull()?.coerceAtLeast(now + 60_000)
+    suspend fun refresh(c: Context, all: Boolean) = coroutineScope { val now = System.currentTimeMillis(); val (due, rest) = ids(c).partition { all || due(it, now) <= now + 30_000 }; rest.forEach { draw(c, it) }; due.map { id -> async { attempt { one(c, id, false) } } }.awaitAll(); Unit }
 
     /** Demande au téléphone de poser ce widget sur l'écran d'accueil. */
     fun pin(c: Context, f: Family, look: Store.Look): Boolean = runCatching { val m = AppWidgetManager.getInstance(c); if (!m.isRequestPinAppWidgetSupported) return false; Graph.store.pending = look; val done = PendingIntent.getBroadcast(c, 77, Intent(c, Touch::class.java).setAction(Touch.PLACED), PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0); m.requestPinAppWidget(ComponentName(c, f.cls), null, done) }.getOrDefault(false)

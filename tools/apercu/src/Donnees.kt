@@ -23,11 +23,12 @@ object Real {
     fun stop(z: String) = open.stops.place(open.stops.find(z)!!)
     val houilles by lazy { stop("64741") }; val nation by lazy { stop("71673") }; val republique by lazy { stop("71311") }
     fun table(p: Place) = runBlocking { repo.departures(p) }
-    val traffic by lazy { runBlocking { repo.traffic() } }
+    val traffic by lazy { runBlocking { runCatching { repo.traffic() }.getOrElse { Prim.Traffic(now, emptyMap()) } } }
     val line by lazy { Book["C01739"]!! }
-    fun ways(l: String) = runBlocking { repo.nav.ways(l, now).map { it.toward to it.calls } }
-    fun runs(l: String) = runBlocking { repo.runs(l) }
-    fun vehicles(l: String) = runBlocking { repo.vehicles(l) }
+    // Sans clé officielle, ces écrans se dessinent quand même, avec ce que le service ouvert sait.
+    fun ways(l: String) = runBlocking { runCatching { repo.nav.ways(l, now).map { it.toward to it.calls } }.getOrDefault(emptyList()) }
+    fun runs(l: String) = runBlocking { runCatching { repo.runs(l) }.getOrDefault(emptyList()) }
+    fun vehicles(l: String) = runBlocking { runCatching { repo.vehicles(l) }.getOrDefault(emptyList()) }
     private fun trip(a: Place, b: Place): Found { val at = Times.day(now).plusDays(1).atTime(9, 0).atZone(PARIS).toInstant().toEpochMilli(); return runBlocking { runCatching { repo.plan(a, b, Wishes(at = at)) }.getOrElse { println(it); throw it } } }
     /** Un trajet du lendemain matin : à toute heure du jour ou de la nuit, il a des trains à montrer. */
     val found by lazy { trip(houilles, nation) }

@@ -24,6 +24,21 @@ class CoreTest {
         val s = listOf("71517", "71347", "71673").map { open.stops.find(it)!!.pt }; val p = open.rails.along("C01742", listOf(s[0], s[2]))!!
         assertTrue(p.size > 25); val m = Track(p).length; assertTrue("$m", m in 12_000.0..16_500.0); assertTrue(Geo.meters(p.first(), s[0]) < 500)
     }
+    @Test fun `un trajet ecrit d'un trait`() {
+        val now = java.time.LocalDate.of(2026, 12, 30).atTime(10, 0).atZone(PARIS).toInstant().toEpochMilli(); fun r(s: String) = Phrase.read(s, now)?.let { "${it.from ?: "ici"} > ${it.to}" + (it.at?.let { t -> " " + Times.day(t).dayOfMonth + " " + Times.hm(t) } ?: "") + if (it.arrive) " arrivée" else "" }
+        assertEquals("Houilles > Nation", r("Houilles vers Nation")); assertEquals("Tarbes Verdun > Gare", r("Tarbes Verdun -> Gare")); assertEquals("Lille > Paris Nord 31 8:30", r("de Lille à Paris Nord demain 8h30")); assertEquals("Houilles > Nation", r("Houilles → Nation"))
+        assertEquals("ici > Nation 31 9:00 arrivée", r("Nation avant 9 h")); assertEquals("ici > Nation", r("je vais à Nation")); assertEquals("ici > Opéra 30 18:00", r("Opéra à 18h")); assertEquals("ici > Nation 31 9:00 arrivée", r("je dois être à Nation demain pour 9h"))
+        for (s in listOf("houilles", "gare de lyon", "saint-lazare", "12 rue de la paix paris", "marne-la-vallée chessy", "place d'italie", "rer a", "96", "7 rue du 8 mai")) assertNull(s, r(s))
+    }
+    @Test fun `noms des autres reseaux`() {
+        assertEquals("Verdun" to "Tarbes", Words.stop("TARBES - Verdun")); assertEquals("Gare SNCF Hautmont" to "", Words.stop("GARE SNCF HAUTMONT")); assertEquals("Piscine" to "Hautmont", Words.stop("PISCINE (HAUTMONT)")); assertEquals("Villeneuve d'Ascq Hôtel de Ville", Words.stop("Villeneuve D'Ascq Hôtel De Ville").first); assertEquals("La Défense", Words.stop("La Défense").first); assertEquals("Rue d'Hautmont", Words.stop("RUE D' HAUTMONT").first)
+    }
+    @Test fun `ou monter en rer`() {
+        // Arrivée à Vincennes par l'ouest : le service ne donne que la gare, le sens du train donne le quai.
+        val zone = File(dir, "quais.tsv").readLines().first { it.startsWith("474000\t") }.split('\t'); val exits = open.exitsOf(listOf("474000")); assertTrue(exits.size >= 2)
+        val a = exits.map { open.seat(zone[1], zone[2].toDouble(), null, null, Pt(it.lat, it.lon), false)!!.first.zone }; val b = exits.map { open.seat(zone[1], zone[2].toDouble() + 180, null, null, Pt(it.lat, it.lon), false)!!.first.zone }
+        assertTrue(Board.Zone.FRONT in a && Board.Zone.BACK in a); a.zip(b).filter { it.first != Board.Zone.MIDDLE }.forEach { (x, y) -> assertNotEquals(x, y) }; assertNull(open.seat(zone[1], null, null, null, Pt(48.0, 2.0), false))
+    }
     @Test fun `fautes de frappe`() { assertEquals(1, Words.typos("nation", "natoin", 2)); assertEquals(0f, Words.match("nation", "opera")); assertTrue(Words.match("nanntere", "nanterre") > 0.5f) }
     @Test fun `texte des messages`() { assertEquals("Période : dès 23h15.\nLe trafic est interrompu.", Words.fromHtml("<p>P&#233;riode : d&egrave;s 23h15.<br>Le trafic&nbsp;est interrompu.</p>")) }
     @Test fun `noms de rue du service de l'État`() { assertEquals("Avenue du Général de Gaulle", Places.street("AV DU GAL DE GAULLE")); assertEquals("Rue Louis Bleriot", Places.street("R LOUIS BLERIOT")) }

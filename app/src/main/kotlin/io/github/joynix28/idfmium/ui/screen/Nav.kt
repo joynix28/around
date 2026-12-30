@@ -57,7 +57,7 @@ object Nav {
     fun trip(t: Trip) = open(ResultsPage(t.from ?: here(), t.to, t.wishes.copy(at = null, arrive = false)))
     fun stop(p: Place) { if (p.kind == Kind.STOP) open(StopPage(p)) else go(p) }
     fun search(hint: String = tr("Où allons-nous ?", "Where to?"), stops: Boolean = false, here: Boolean = true, keep: Boolean = false, pick: (Place) -> Unit) = open(SearchPage(hint, stops, here, keep, pick = pick))
-    fun whereTo() = search { p -> back(); go(p) }
+    fun whereTo(start: String = "") = open(SearchPage(tr("Où allons-nous ?", "Where to?"), start = start, whereTo = true) { p -> back(); go(p) })
     fun home() { val h = Graph.store.mine.value.home; if (h != null) go(h) else setHome() }
     fun work() { val h = Graph.store.mine.value.work; if (h != null) go(h) else setWork() }
     fun setHome() = search(tr("Adresse de la maison", "Home address"), here = true) { p -> Graph.store.keep { it.copy(home = fixed(p)) }; back(); tell(tr("Maison enregistrée", "Home saved")) }
@@ -68,15 +68,15 @@ object Nav {
     /** Ce que demande un widget, une notification, un raccourci ou une autre application. */
     fun follow(i: Intent) {
         if (i.action == Intent.ACTION_VIEW && i.data?.scheme == "geo") { val s = i.data!!.schemeSpecificPart; val q = Regex("q=([^&]+)").find(s)?.groupValues?.get(1)?.let { java.net.URLDecoder.decode(it, "UTF-8") }.orEmpty(); val name = Regex("\\(([^)]*)\\)").find(q)?.groupValues?.get(1); val p = Regex("(-?\\d+\\.\\d+),\\s*(-?\\d+\\.\\d+)").let { r -> r.find(q) ?: r.find(s) }?.let { Pt(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }?.takeIf { it.valid }
-            tab(0); if (p != null) go(Place(name ?: tr("Point partagé", "Shared point"), "", p.lat, p.lon, Kind.ADDRESS)) else if (q.isNotBlank()) open(SearchPage(tr("Où allons-nous ?", "Where to?"), start = q) { x -> back(); go(x) }); return }
-        if (i.action == Intent.ACTION_SEND) { val t = i.getStringExtra(Intent.EXTRA_TEXT)?.lineSequence()?.firstOrNull { it.isNotBlank() && !it.startsWith("http") }?.take(100) ?: return; tab(0); open(SearchPage(tr("Où allons-nous ?", "Where to?"), start = t) { x -> back(); go(x) }); return }
+            tab(0); if (p != null) go(Place(name ?: tr("Point partagé", "Shared point"), "", p.lat, p.lon, Kind.ADDRESS)) else if (q.isNotBlank()) whereTo(q); return }
+        if (i.action == Intent.ACTION_SEND) { val t = i.getStringExtra(Intent.EXTRA_TEXT)?.lineSequence()?.firstOrNull { it.isNotBlank() && !it.startsWith("http") }?.take(100) ?: return; tab(0); whereTo(t); return }
         if (i.action != Links.ACTION) return; val a = i.getStringExtra("arg"); val go = Links.Go.entries.firstOrNull { it.name == i.getStringExtra("go") } ?: return
         if (go == Links.Go.LIVE && top is LivePage) return
         tab(if (go == Links.Go.TRAFFIC) 2 else 0)
         when (go) {
             Links.Go.HOME -> home(); Links.Go.WORK -> work(); Links.Go.SEARCH, Links.Go.NEW -> whereTo(); Links.Go.MIC -> { whereTo(); Phone.listen { t -> (top as? SearchPage)?.set(t) } }; Links.Go.ASK -> open(AskPage()); Links.Go.TRAFFIC -> {}
             Links.Go.TRIP -> (a?.let { x -> Graph.store.mine.value.let { m -> m.trips.firstOrNull { it.id == x } ?: m.alarms.firstOrNull { it.trip.id == x }?.trip } ?: runCatching { Jx.decodeFromString(Trip.serializer(), x) }.getOrNull() })?.let(::trip)
-            Links.Go.TO -> Links.place(a)?.let { go(it) }; Links.Go.STOP -> Links.place(a)?.let { open(StopPage(it)) }; Links.Go.SCREEN -> Links.place(a)?.let { open(ScreenPage(it)) }; Links.Go.LINE -> Book[a]?.let { open(LinePage(it)) }
+            Links.Go.TO -> Links.place(a)?.let { go(it) }; Links.Go.STOP -> Links.place(a)?.let { open(StopPage(it)) }; Links.Go.SCREEN -> (Links.watch(a) ?: Links.place(a)?.let { Watch("", it) })?.let { open(ScreenPage(it)) }; Links.Go.LINE -> Book[a]?.let { open(LinePage(it)) }
             Links.Go.LIVE -> if (Guide.on || Guide.resume()) open(LivePage()); Links.Go.PLANS -> open(AlarmsPage()); Links.Go.KEYS -> open(KeysPage()); Links.Go.WIDGETS -> open(WidgetsPage()); Links.Go.PLACE_HOME -> setHome(); Links.Go.PLACE_WORK -> setWork()
         }
     }

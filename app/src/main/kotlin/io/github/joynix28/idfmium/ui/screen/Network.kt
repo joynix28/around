@@ -27,7 +27,7 @@ import kotlinx.coroutines.*
 
 class StopPage(private val p: Place) : Page(), StopActions {
     private var table by mutableStateOf<Table?>(null); private var busy by mutableStateOf(false); private var error by mutableStateOf<String?>(null); private var only by mutableStateOf<String?>(null); private var alerts by mutableStateOf<List<Pair<Line, Alert>>>(emptyList()); private var lifts by mutableStateOf<List<Alert>>(emptyList())
-    private val row = Graph.open.stops.find(p.zone); private val lines = row?.let(Graph.open.stops::lines).orEmpty().distinctBy { if (it.name == "TER") "TER" else it.id }; private var toilets by mutableStateOf<List<String>>(emptyList()); private var exits by mutableStateOf<List<Exit>>(emptyList()); private var crowd by mutableStateOf<IntArray?>(null)
+    private val row = Graph.open.stops.find(p.zone); private val lines = row?.let(Graph.open.stops::lines).orEmpty().distinctBy { if (Book.regional(it)) it.name else it.id }; private var toilets by mutableStateOf<List<String>>(emptyList()); private var exits by mutableStateOf<List<Exit>>(emptyList()); private var crowd by mutableStateOf<IntArray?>(null)
     init {
         scope.launch(Dispatchers.Default) {
             if (lines.any { it.mode.rail }) toilets = Graph.open.comforts.filter { it.toilets && Geo.meters(p.pt, it.pt) < 260 }.map { it.note }.filter { it.isNotEmpty() }.distinct()
@@ -47,7 +47,7 @@ class StopPage(private val p: Place) : Page(), StopActions {
     override fun save() { val old = Graph.store.mine.value.watches.filter { it.stop.key == p.key }; if (old.isNotEmpty()) Graph.store.keep { it.copy(watches = it.watches - old.toSet()) } else { Graph.store.keep { it.copy(watches = it.watches + Watch(id(), p, only)) }; Nav.tell(tr("Ajouté à vos arrêts", "Added to your stops")) } }
     override fun from() = Nav.search { to -> Nav.back(); Nav.go(to, p) }
     override fun to() = Nav.go(p)
-    override fun screen() = Nav.open(ScreenPage(p, only))
+    override fun screen() = Nav.open(ScreenPage(Watch("", p, only)))
     override fun only(id: String?) { only = id }
     override fun line(l: Line) { Book[l.id]?.let { Nav.open(LinePage(it)) } }
     override fun open(d: Departure) { Nav.sheet = { DepartureSheet(p, d) } }
@@ -57,8 +57,8 @@ class StopPage(private val p: Place) : Page(), StopActions {
 }
 
 /** L'écran de la gare. Reste allumé ; se tourne en largeur. */
-class ScreenPage(private val p: Place, only: String? = null) : Page() {
-    private var table by mutableStateOf<Table?>(null); private var via by mutableStateOf<Map<String, List<String>>>(emptyMap()); private var only by mutableStateOf(only); private var messages by mutableStateOf<List<String>>(emptyList()); private val lines = Graph.open.stops.find(p.zone)?.let(Graph.open.stops::lines).orEmpty()
+class ScreenPage(private var w: Watch) : Page(), ScreenActions { private val p = w.stop
+    private var table by mutableStateOf<Table?>(null); private var via by mutableStateOf<Map<String, List<String>>>(emptyMap()); private var only by mutableStateOf(w.line); private var toward by mutableStateOf(w.toward); private var kind by mutableStateOf(w.kind); private var platform by mutableStateOf(w.platform); private var messages by mutableStateOf<List<String>>(emptyList()); private val lines = Graph.open.stops.find(p.zone)?.let(Graph.open.stops::lines).orEmpty()
     @Composable
     override fun Show(pad: PaddingValues) { val now = rememberNow(1_000); val view = LocalView.current; val wide = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
         DisposableEffect(Unit) { view.keepScreenOn = true; val a = Phone.activity; a?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER; val bars = a?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }; val was = bars?.isAppearanceLightStatusBars == true; bars?.isAppearanceLightStatusBars = false; bars?.isAppearanceLightNavigationBars = false; onDispose { view.keepScreenOn = false; bars?.isAppearanceLightStatusBars = was; bars?.isAppearanceLightNavigationBars = was; a?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } }
@@ -66,9 +66,16 @@ class ScreenPage(private val p: Place, only: String? = null) : Page() {
         // Les gares desservies par chaque train, d'après la marche de toute la ligne.
         Seen(table == null, only) { val t = table ?: return@Seen; val l = t.departures.filter { it.line.mode.heavy && (only == null || it.line.id == only) }.map { it.line.id }.distinct().take(3); while (true) { l.forEach { id -> attempt { Graph.repo.runs(id) }.onSuccess { r -> via = via + r.mapNotNull { x -> val i = x.calls.indexOfFirst { it.zone == p.zone }.takeIf { it >= 0 } ?: return@mapNotNull null; x.id to x.calls.drop(i + 1).filter { !it.skipped }.map { it.name } } + r.mapNotNull { x -> val i = x.calls.indexOfFirst { it.zone == p.zone }.takeIf { it >= 0 } ?: return@mapNotNull null; "${x.line.id}@${x.mission}@${(x.calls[i].depPlan ?: x.calls[i].arrPlan ?: 0) / 60_000}" to x.calls.drop(i + 1).filter { !it.skipped }.map { it.name } } } }; delay(60_000) } }
         Seen { attempt { Graph.repo.traffic() }.onSuccess { t -> val n = System.currentTimeMillis(); messages = lines.mapNotNull { l -> state(t, l.id, n)?.takeIf(::troubled)?.let { Words.cap(l.words()) + " : " + it.title } } } }
-        val all = table?.departures.orEmpty().filter { it.line.mode.heavy || lines.none { l -> l.mode.heavy } }; val rows = all.map { d -> val v = via[d.trip] ?: via["${d.line.id}@${d.mission}@${(d.plan ?: d.time) / 60_000}"]; if (v.isNullOrEmpty()) d else d.copy(via = v) }
-        ScreenView(ScreenState(p, rows, table?.at ?: now, table?.stale == true, messages, all.map { it.line }.distinctBy { it.id }.sortedWith(Book.order), only), now, wide, { Nav.back() }, { only = it }, pad)
+        val raw = table?.departures.orEmpty(); val kinds = Boards.kinds(Boards.modes(lines, raw)); val show = kind ?: raw.firstOrNull { it.line.id == only }?.let { d -> kinds.firstOrNull { it.has(d.line.mode) } } ?: Boards.first(Boards.modes(lines, raw))
+        val all = Boards.pick(raw, null, show, now); val rows = Boards.pick(all, Watch("", p, only, toward, platform = platform), null, now).map { d -> val v = via[d.trip] ?: via["${d.line.id}@${d.mission}@${(d.plan ?: d.time) / 60_000}"]; if (v.isNullOrEmpty()) d else d.copy(via = v) }
+        ScreenView(ScreenState(p, rows, table?.at ?: now, table?.stale == true, messages, all.map { it.line }.distinctBy { it.id }.sortedWith(Book.order), only, kinds, show, Boards.platforms(all, null), platform, toward, table != null), now, wide, this, pad)
     }
+    override fun back() { Nav.back() }
+    override fun only(id: String?) { only = id; toward = null }
+    override fun kind(k: Show) { kind = k; only = null; toward = null; platform = null }
+    override fun platform(v: String?) { platform = v }
+    override fun toward(t: String?) { toward = t }
+    override fun widget() = Nav.open(WidgetsPage(Family.BOARD, Watch(id(), p, only, toward, kind, platform)))
 }
 
 // --- Trafic
@@ -113,6 +120,29 @@ class LineMapPage(private val l: Line) : Page() {
             Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
             MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { Phone.locate { ok -> if (ok) scope.launch { Graph.where.now()?.let { chart.me = it; chart.go(it.pt, 15.0) } } } }
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { chart.bottom = it.height }.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(20.dp).padding(bottom = pad.calculateBottomPadding()), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Badge(l, size = 44.dp); Column(Modifier.weight(1f)) { Txt(Words.cap(l.words()), style = Ui.t.head); Txt(error ?: if (n < 0) tr("Recherche des véhicules", "Looking for vehicles") else count(n, "véhicule en circulation", "vehicle running", "véhicules en circulation", "vehicles running") + tr(", places estimées", ", estimated positions"), style = Ui.t.label, color = Ui.c.ink3, lines = 2) }; VehicleArt(l, height = 30.dp) }
+        }
+    }
+}
+
+/** Un véhicule suivi sur la carte, arrêt après arrêt, dans n'importe quelle ville. */
+class RunPage(private val p: Place, private val d: Departure) : Page() {
+    override val map get() = true; private val chart get() = Nav.chart; private var run by mutableStateOf<Prim.Run?>(null); private var error by mutableStateOf<String?>(null); private var seen = false
+    @Composable
+    override fun Show(pad: PaddingValues) { val now = rememberNow(1_000)
+        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onVehicle = { v -> Nav.sheet = { VehicleSheet(v) } }; chart.onPoint = {}; chart.onPoi = {}; chart.go(p.pt, 14.5) }
+        Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { attempt { Graph.repo.run(p, d) }.onSuccess { r -> run = r; error = if (r == null) tr("Le réseau ne dit pas où est ce véhicule.", "The network does not say where this vehicle is.") else null }.onFailure { error = it.say }; delay(25_000) } }
+        LaunchedEffect(run) { val r = run ?: return@LaunchedEffect; val path = r.path.ifEmpty { withContext(Dispatchers.Default) { Graph.open.rails.along(r.line.id, r.calls.map { it.pt }) } ?: r.calls.map { it.pt } }
+            chart.journey = Journey(listOf(Leg(r.line.mode, r.calls.first(), r.calls.last(), r.calls.first().time ?: d.time, r.calls.last().time ?: d.time, line = r.line, toward = r.toward, calls = r.calls, path = path)), Source.OPEN, now)
+            if (!seen) { seen = true; val i = r.calls.indices.minByOrNull { Geo.meters(r.calls[it].pt, p.pt) } ?: 0; chart.fit(r.calls.subList(minOf(i, r.next.coerceAtLeast(0)), minOf(r.calls.size, maxOf(i, r.next) + 4)).map { it.pt }) } }
+        Seen(run) { val r = run ?: return@Seen; while (true) { chart.vehicles = withContext(Dispatchers.Default) { Graph.repo.place(listOf(r), System.currentTimeMillis()) }; delay(1_000) } }
+        val r = run; val i = r?.calls?.indices?.minByOrNull { Geo.meters(r.calls[it].pt, p.pt) } ?: -1; val left = if (r == null || r.next < 0) -1 else i - r.next
+        Box(Modifier.fillMaxSize()) {
+            Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
+            MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { chart.vehicles.firstOrNull()?.let { chart.go(it.pt, 15.4) } ?: chart.go(p.pt, 15.4) }
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { chart.bottom = it.height }.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(20.dp).padding(bottom = pad.calculateBottomPadding()), Arrangement.spacedBy(14.dp)) {
+                Row(Modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Badge(d.line, size = 44.dp); Column(Modifier.weight(1f)) { Txt(d.toward, style = Ui.t.head, lines = 2); Txt(error ?: when { r == null -> tr("Recherche du véhicule", "Looking for the vehicle"); left > 0 -> count(left, "arrêt avant ", "stop before ", "arrêts avant ", "stops before ") + p.name + tr(", prochain : ", ", next: ") + r.calls[r.next].name; left == 0 -> tr("Prochain arrêt : ", "Next stop: ") + p.name; r.next >= 0 -> tr("Passé à ", "Has passed ") + p.name + tr(", prochain : ", ", next: ") + r.calls[r.next].name; else -> tr("Course terminée", "Trip finished") }, style = Ui.t.label, color = Ui.c.ink3, lines = 2) }; Wait(d, now, true) }
+                if (r != null) Txt(if (r.live) tr("Place calculée d'après ses horaires en direct", "Position computed from its live times") else tr("Place calculée d'après la fiche horaire : ce réseau n'envoie pas de temps réel", "Position computed from the timetable: this network sends no live data"), style = Ui.t.small, color = Ui.c.ink3)
+            }
         }
     }
 }
