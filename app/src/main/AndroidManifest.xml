@@ -18,7 +18,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Proposer sa propre mise à jour : Android demande toujours son accord. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Proposer de s'enlever, une fois le nouvel Around installé : là aussi, avec son accord. -->
+    <!-- Proposer d'enlever l'ancienne application, une fois tout repris : là aussi, avec son accord. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Remettre les trajets surveillés après un redémarrage. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -29,7 +29,8 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
     <queries>
-        <package android:name="io.github.joynix28.around" />
+        <!-- L'application d'avant la 1.8, sous son ancien nom. -->
+        <package android:name="io.github.joynix28.idfmium" />
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent><action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" /></intent>
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
@@ -89,9 +90,6 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fichiers" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/fichiers" />
         </provider>
-
-        <!-- Le nouvel Around vient y prendre lieux, trajets, réglages et clés. Lui seul : sa signature est vérifiée à chaque demande. -->
-        <provider android:name=".system.Boxes" android:authorities="${applicationId}.demenagement" android:exported="true" tools:ignore="ExportedContentProvider" />
 
         <service android:name=".guide.GuideService" android:exported="false" android:foregroundServiceType="location|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Guidage d'un trajet en transports, quand la position n'est pas autorisée" />

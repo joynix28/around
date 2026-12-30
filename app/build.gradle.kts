@@ -10,15 +10,15 @@ plugins {
 val keystore = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 
 android {
-    namespace = "io.github.joynix28.idfmium"
+    namespace = "io.github.joynix28.around"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
-        applicationId = "io.github.joynix28.idfmium"
+        applicationId = "io.github.joynix28.around"
         minSdk = 26
         targetSdk = 36
-        versionCode = 279
-        versionName = "1.7.3"
+        versionCode = 280
+        versionName = "1.8.0"
         // Pour essayer la mise à jour depuis l'application : la même, qui se croit ancienne.
         if (providers.gradleProperty("ancienne").isPresent) { versionCode = 1; versionName = "1.0.0" }
         ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }

@@ -130,6 +130,17 @@ Gym	Sportschool
 Trains	Treinen
 Buses	Bussen
 All	Alles
+place	plaats
+places	plaatsen
+trip	reis
+trips	reizen
+followed stop	gevolgde halte
+followed stops	gevolgde haltes
+watched trip	bewaakte reis
+watched trips	bewaakte reizen
+access key	toegangssleutel
+access keys	toegangssleutels
+Your settings	Je instellingen
 No trip with only a local bus. Here are the others.	Geen reis met alleen een buurtbus. Dit zijn de andere.
 to change to␣	om over te stappen op␣
 for exit␣	voor uitgang␣
@@ -741,6 +752,8 @@ In 1850	In 1850
 No shared bikes published here.	Hier zijn geen deelfietsen bekend.
 RER A: slow service	RER A: vertraagde dienst
 Touch a look to set it up and place it.	Tik op een uiterlijk om het in te stellen en te plaatsen.
+Your earlier widgets	Je eerdere widgets
+One touch places them again, set up as they were.	Eén tik zet ze terug, ingesteld zoals ze waren.
 Place on the home screen	Op het startscherm zetten
 Your home screen does not allow placing it from here. Long-press it, then Widgets, Around.	Je startscherm laat plaatsen vanaf hier niet toe. Houd het ingedrukt, dan Widgets, Around.
 Look	Uiterlijk
@@ -871,11 +884,9 @@ Show the streets	De straten tonen
 Globe of the towns where Around works	Wereldbol met de steden waar Around werkt
 Ask the assistant	Vraag het de assistent
 A place	Een plek
+The old app is still here	De oude app staat er nog
+Touch to take over what it keeps, then remove it.	Tik om over te nemen wat erin staat en hem dan te verwijderen.
 Touch to see what changes and install it.	Tik om te zien wat er verandert en te installeren.
-The new Around is installed	De nieuwe Around is geïnstalleerd
-Open it: it takes over your places, trips, settings and keys.	Open hem: hij neemt je plaatsen, reizen, instellingen en sleutels over.
-Everything is in the new Around	Alles staat in de nieuwe Around
-This old app is no longer needed: you can remove it.	Deze oude app is niet meer nodig: je kunt hem verwijderen.
 Add your Île-de-France Mobilités key	Voeg uw sleutel van Île-de-France Mobilités toe
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Realtime werkt al zonder, via een vrije dienst. Met de sleutel leest de app ook de officiële bron: meer live vertrektijden en meer perrons. Hij is gratis.
 My trips	Mijn reizen
@@ -934,6 +945,25 @@ Following the timetable	Volgt de tijden
 checked␣	gecontroleerd␣
 Following your position	Volgt je positie
 times checked␣	tijden gecontroleerd␣
+Old app	Oude app
+Everything is here	Alles is er
+The old app first	Eerst de oude app
+Your things are on their way	Je spullen komen eraan
+To Android, Around is now another app. The old one is no longer needed: you can remove it.	Voor Android is Around nu een andere app. De oude is niet meer nodig: je kunt hem verwijderen.
+The old app is gone. There is only one Around now.	De oude app is weg. Er is nu nog maar één Around.
+Your places, trips, settings and keys are still in it. Update it: it will then hand them over to the new Around.	Je plaatsen, reizen, instellingen en sleutels staan er nog in. Werk hem bij: dan kan hij alles aan de nieuwe Around overdragen.
+Your places, trips, settings and keys come from the old app. Nothing goes through the internet.	Je plaatsen, reizen, instellingen en sleutels komen uit de oude app. Niets gaat via internet.
+Remove the old app	De oude app verwijderen
+Update the old app	De oude app bijwerken
+Start without it	Zonder beginnen
+The old app is not answering	De oude app antwoordt niet
+Some keys are missing	Er ontbreken sleutels
+This phone could not encrypt them. Add them again in More, Access keys.	Deze telefoon kon ze niet versleutelen. Voeg ze opnieuw toe via Meer, Toegangssleutels.
+Your widgets	Je widgets
+Android does not move them. One touch places them again, set up as before.	Android verhuist ze niet. Eén tik zet ze terug, ingesteld zoals voorheen.
+In place	Geplaatst
+Place it	Plaatsen
+Android will ask you again for location and notifications: only it can grant them.	Android vraagt opnieuw om locatie en meldingen: alleen Android kan die toestaan.
 Leaving now	Nu vertrekken
 Arrive␣	Aankomen␣
 Leaving␣	Vertrekken␣
@@ -1038,19 +1068,10 @@ Starting␣	Vanaf␣
 ␣now	␣nu
 A new version?	Een nieuwe versie?
 You are up to date	U bent helemaal bij
-You have {1}. To Android, the new Around is another app: it installs next to this one, then takes over your places, trips, settings and keys. Only the widgets have to be placed again.	Je hebt {1}. Voor Android is de nieuwe Around een andere app: hij komt naast deze te staan en neemt dan je plaatsen, reizen, instellingen en sleutels over. Alleen de widgets moet je opnieuw plaatsen.
+You have {1}. Your places, keys and widgets stay where they are.	Je hebt {1}. Je plaatsen, sleutels en widgets blijven waar ze zijn.
 The versions page is not answering	De pagina met versies antwoordt niet
-Remove this old app	Deze oude app verwijderen
-Open the new Around	De nieuwe Around openen
 Looking	Bezig met zoeken
 Look again	Opnieuw zoeken
-{1} of {2} MB	{1} van {2} MB
-Checking the file	Bestand controleren
-Android asks for your consent, only once	Android vraagt eenmalig uw toestemming
-On the screen that opens, allow Around to install apps, then come back here.	Sta Around op het volgende scherm toe om apps te installeren en kom hier terug.
-Install	Installeren
-The file is checked: it really is Around's.	Het bestand is gecontroleerd: het is echt van Around.
-The update did not go through	De update is niet gelukt
 Update	Bijwerken
 What changes	Wat er verandert
 In this version	In deze versie
@@ -1058,6 +1079,13 @@ Look every day	Elke dag kijken
 One small request to GitHub when you open the app. Nothing installs without you.	Een kleine vraag aan GitHub wanneer u de app opent. Er wordt niets geïnstalleerd zonder u.
 All versions	Alle versies
 On GitHub, with their code	Op GitHub, met hun code
+{1} of {2} MB	{1} van {2} MB
+Checking the file	Bestand controleren
+Android asks for your consent, only once	Android vraagt eenmalig uw toestemming
+On the screen that opens, allow Around to install apps, then come back here.	Sta Around op het volgende scherm toe om apps te installeren en kom hier terug.
+Install	Installeren
+The file is checked: it really is Around's.	Het bestand is gecontroleerd: het is echt van Around.
+The update did not go through	De update is niet gelukt
 You asked	Je vraagt
 Loading	Laden
 My trip	Mijn reis

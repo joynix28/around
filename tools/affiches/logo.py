@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from commun import RACINE, lire, simplifier
 
 RES = os.path.join(RACINE, "app", "src", "main", "res", "drawable")
-KIT = os.path.join(RACINE, "app", "src", "main", "kotlin", "io", "github", "joynix28", "idfmium", "ui", "kit", "Logo.kt")
+KIT = os.path.join(RACINE, "app", "src", "main", "kotlin", "io", "github", "joynix28", "around", "ui", "kit", "Logo.kt")
 # Le globe : centre, rayon, et le point de la Terre que l'on voit de face. L'anneau : ses deux rayons, et son penchant.
 CX, CY, R, NORD, EST = 54, 53.4, 23.8, math.radians(33), math.radians(10)
 RX, RY, PENTE = 31.4, 11.4, math.radians(-19)
@@ -147,7 +147,7 @@ if __name__ == "__main__":
     android("ic_note.xml", "Dans la barre d'état.", NOTE, (CX - RX - 3, CY - RX - 3, 2 * (RX + 3)))
     m = 6; tout = (CX - RX - m, CY - R - m, 2 * (RX + m), 2 * (R + m) - 2)
     with open(KIT, "w", encoding="utf-8", newline="\n") as f:
-        f.write("// SPDX-License-Identifier: MIT\n// Écrit par tools/affiches/logo.py. Ne pas modifier à la main.\npackage io.github.joynix28.idfmium.ui.kit\n\n" + "".join(f"import androidx.compose.ui.{x}\n" for x in ("geometry.Offset", "graphics.Brush", "graphics.Color", "graphics.SolidColor", "graphics.StrokeCap", "graphics.StrokeJoin", "graphics.vector.ImageVector", "graphics.vector.addPathNodes", "unit.dp")))
+        f.write("// SPDX-License-Identifier: MIT\n// Écrit par tools/affiches/logo.py. Ne pas modifier à la main.\npackage io.github.joynix28.around.ui.kit\n\n" + "".join(f"import androidx.compose.ui.{x}\n" for x in ("geometry.Offset", "graphics.Brush", "graphics.Color", "graphics.SolidColor", "graphics.StrokeCap", "graphics.StrokeJoin", "graphics.vector.ImageVector", "graphics.vector.addPathNodes", "unit.dp")))
         f.write("\nobject Logo {\n    private const val DISC = \"" + rond(CX, CY, R) + """\"
     /** @param inside coupé au bord du globe. */
     private fun ImageVector.Builder.draw(d: String, fill: Brush?, line: Color? = null, wide: Float = 0f, alpha: Float = 1f, inside: Boolean = false) { if (inside) addGroup(clipPathData = addPathNodes(DISC)); addPath(addPathNodes(d), fill = fill, fillAlpha = alpha, stroke = line?.let(::SolidColor), strokeAlpha = alpha, strokeLineWidth = wide, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round); if (inside) clearGroup() }

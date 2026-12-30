@@ -10,5 +10,5 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 # Sérialisation
--keepclassmembers class io.github.joynix28.idfmium.** { *** Companion; }
--keepclasseswithmembers class io.github.joynix28.idfmium.** { kotlinx.serialization.KSerializer serializer(...); }
+-keepclassmembers class io.github.joynix28.around.** { *** Companion; }
+-keepclasseswithmembers class io.github.joynix28.around.** { kotlinx.serialization.KSerializer serializer(...); }

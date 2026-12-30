@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.compose") version "1.13.0"
 }
 
-val app = "../../app/src/main/kotlin/io/github/joynix28/idfmium"
+val app = "../../app/src/main/kotlin/io/github/joynix28/around"
 sourceSets.main {
     kotlin.srcDirs("src", "$app/core", "$app/net", "$app/data", "$app/ui/kit", "$app/ui/view")
     kotlin.exclude("**/android/**")

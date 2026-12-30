@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Vos lieux et vos trajets suivent votre nouveau téléphone. Les clés d'accès, jamais. -->
 <data-extraction-rules>
-    <cloud-backup disableIfNoEncryptionCapabilities="true"><include domain="sharedpref" path="idfmium.xml" /></cloud-backup>
-    <device-transfer><include domain="sharedpref" path="idfmium.xml" /></device-transfer>
+    <cloud-backup disableIfNoEncryptionCapabilities="true"><include domain="sharedpref" path="around.xml" /></cloud-backup>
+    <device-transfer><include domain="sharedpref" path="around.xml" /></device-transfer>
 </data-extraction-rules>

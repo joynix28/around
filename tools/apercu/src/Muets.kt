@@ -9,10 +9,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import io.github.joynix28.idfmium.core.*
-import io.github.joynix28.idfmium.data.*
-import io.github.joynix28.idfmium.ui.kit.*
-import io.github.joynix28.idfmium.ui.view.*
+import io.github.joynix28.around.core.*
+import io.github.joynix28.around.data.*
+import io.github.joynix28.around.ui.kit.*
+import io.github.joynix28.around.ui.view.*
 
 // Les gestes de chaque écran, sans effet : sur une image, personne ne touche.
 
@@ -24,7 +24,7 @@ val S = object : SearchActions { override fun back() {}; override fun type(t: Te
 val A = object : StopActions { override fun back() {}; override fun save() {}; override fun from() {}; override fun to() {}; override fun screen() {}; override fun only(id: String?) {}; override fun line(l: Line) {}; override fun open(d: Departure) {}; override fun retry() {}; override fun widget() {}; override fun alert(a: Alert, l: Line?) {} }
 val B = object : ScreenActions { override fun back() {}; override fun only(id: String?) {}; override fun kind(k: Show) {}; override fun platform(v: String?) {}; override fun toward(t: String?) {}; override fun widget() {} }
 val T = object : TrafficActions { override fun line(l: Line) {}; override fun retry() {}; override fun keys() {}; override fun find() {} }
-val L = object : LineActions { override fun back() {}; override fun mine() {}; override fun stop(c: Call) {}; override fun vehicle(v: Vehicle) {}; override fun sheet(s: io.github.joynix28.idfmium.net.Places.Sheet) {}; override fun map() {}; override fun retry() {}; override fun keys() {} }
+val L = object : LineActions { override fun back() {}; override fun mine() {}; override fun stop(c: Call) {}; override fun vehicle(v: Vehicle) {}; override fun sheet(s: io.github.joynix28.around.net.Places.Sheet) {}; override fun map() {}; override fun retry() {}; override fun keys() {} }
 val W = object : TableActions { override fun back() {}; override fun way(i: Int) {}; override fun day(i: Int) {}; override fun open(d: Departure) {}; override fun retry() {} }
 
 // Trois pages que l'application assemble devant une carte : les mêmes, sans elle.

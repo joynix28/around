@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """De quoi conduire l'application sur un téléphone simulé : toucher un mot, écrire, prendre une photo."""
-import os, re, subprocess, sys, time
+import glob, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 APK, OUT = sys.argv[1], sys.argv[2]
-PKG = "io.github.joynix28.idfmium"; MAIN = f"{PKG}/.MainActivity"
+def paquet(apk):
+    """Le nom de paquet d'un fichier : avant la 1.8, l'application en portait un autre."""
+    return subprocess.run([sorted(glob.glob(os.environ["ANDROID_HOME"] + "/build-tools/*/aapt2"))[-1], "dump", "packagename", apk], capture_output=True, text=True, check=True).stdout.strip()
+def conduire(p):
+    """L'application que l'on conduit à partir de maintenant."""
+    global PKG, MAIN
+    PKG = p; MAIN = f"{PKG}/.MainActivity"
+conduire(paquet(APK))
 os.makedirs(OUT, exist_ok=True); problems, n = [], 0
 
 def adb(*a, binary=False, timeout=90):
@@ -82,7 +89,7 @@ def part(f):
 
 def fin():
     """Range le journal et dit ce qui n'a pas marché."""
-    log = adb("logcat", "-d", "-v", "time", timeout=120); open(f"{OUT}/journal.txt", "w").write("\n".join(l for l in log.splitlines() if "Around" in l or "idfmium" in l or "AndroidRuntime" in l or "Mbgl" in l)[-400_000:])
+    log = adb("logcat", "-d", "-v", "time", timeout=120); open(f"{OUT}/journal.txt", "w").write("\n".join(l for l in log.splitlines() if "Around" in l or "io.github.joynix28" in l or "AndroidRuntime" in l or "Mbgl" in l)[-400_000:])
     bad = [l for l in log.splitlines() if "Fermeture inattendue" in l]
     if bad: problems.append(f"{len(bad)} fermeture(s)")
     open(f"{OUT}/problemes.txt", "w").write("\n".join(problems) or "aucun"); print("\n".join(problems) or "aucun problème")

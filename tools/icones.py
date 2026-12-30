@@ -7,7 +7,7 @@
 import os, re, sys
 
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main")
-KIT = os.path.join(RACINE, "kotlin", "io", "github", "joynix28", "idfmium", "ui", "kit", "Icons.kt")
+KIT = os.path.join(RACINE, "kotlin", "io", "github", "joynix28", "around", "ui", "kit", "Icons.kt")
 DESSINS = os.path.join(RACINE, "res", "drawable")
 # nom : (icône, graisse)
 ICONES = {
@@ -32,7 +32,7 @@ def trace(nom, graisse):
     return " ".join(re.findall(r'<path[^>]* d="([^"]+)"', svg)) or " ".join(re.findall(r'<path d="([^"]+)"', svg))
 
 with open(KIT, "w", encoding="utf-8") as f:
-    f.write("// SPDX-License-Identifier: MIT\n// Écrit par tools/icones.py à partir de Phosphor Icons (MIT). Ne pas modifier à la main.\npackage io.github.joynix28.idfmium.ui.kit\n\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.SolidColor\nimport androidx.compose.ui.graphics.vector.ImageVector\nimport androidx.compose.ui.graphics.vector.addPathNodes\nimport androidx.compose.ui.unit.dp\n\n")
+    f.write("// SPDX-License-Identifier: MIT\n// Écrit par tools/icones.py à partir de Phosphor Icons (MIT). Ne pas modifier à la main.\npackage io.github.joynix28.around.ui.kit\n\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.SolidColor\nimport androidx.compose.ui.graphics.vector.ImageVector\nimport androidx.compose.ui.graphics.vector.addPathNodes\nimport androidx.compose.ui.unit.dp\n\n")
     f.write('private fun ic(d: String): ImageVector = ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 256f, viewportHeight = 256f).addPath(addPathNodes(d), fill = SolidColor(Color.Black)).build()\n\nobject Ic {\n')
     for n, (i, g) in ICONES.items(): f.write(f'    val {n} by lazy {{ ic("{trace(i, g)}") }}\n')
     f.write("}\n")

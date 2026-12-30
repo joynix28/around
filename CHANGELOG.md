@@ -1,5 +1,14 @@
 # Versions
 
+## 1.8.0
+
+- **Tout s'appelle Around, jusque dans le téléphone.** Le nom de paquet est `io.github.joynix28.around`, et le code aussi. Pour Android, c'est donc une autre application que la précédente.
+  - Elle s'installe à côté de l'ancienne. À la première ouverture, elle reprend vos lieux, vos trajets, vos arrêts, vos réglages et vos clés, et dit ce qui est arrivé. Les clés restent chiffrées, et rien ne passe par internet.
+  - Elle propose ensuite d'enlever l'ancienne, qui cesse d'elle-même de vous prévenir.
+  - Android ne transfère pas les widgets : elle en garde la liste, et un geste les repose, réglés comme avant.
+  - L'ancienne est trop vieille pour tout confier ? La mise à jour qu'il lui faut se prend d'ici.
+- Android vous redemandera la position et les notifications : lui seul peut les accorder.
+
 ## 1.7.3
 
 - **Le passage au nouvel Around.** Dans le téléphone, l'application s'appelait encore `io.github.joynix28.idfmium`. La suite s'appelle `io.github.joynix28.around`, et pour Android c'est une autre application : cette version la prépare.

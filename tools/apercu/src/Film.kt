@@ -23,10 +23,10 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import io.github.joynix28.idfmium.core.*
-import io.github.joynix28.idfmium.data.*
-import io.github.joynix28.idfmium.ui.kit.*
-import io.github.joynix28.idfmium.ui.view.*
+import io.github.joynix28.around.core.*
+import io.github.joynix28.around.data.*
+import io.github.joynix28.around.ui.kit.*
+import io.github.joynix28.around.ui.view.*
 import java.io.File
 
 /** Dessine une suite d'images : ce que l'application fait, seconde après seconde. */

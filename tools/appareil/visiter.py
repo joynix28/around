@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Passe par chaque écran sur un téléphone simulé, prend une photo de chacun, et vérifie l'essentiel en chemin.
 
-    visiter.py <apk> <dossier> [guidage|carte|gares|widgets|reglages|maj]     sans visite nommée : toutes, sauf maj
+    visiter.py <apk> <dossier> [guidage|carte|gares|widgets|reglages|maj|demenager]     sans visite nommée : toutes, sauf les deux dernières
 
 Sans clé d'accès, comme une version publique qui vient d'être installée : les horaires viennent de Transitous.
 Échoue si l'application s'arrête. Le reste de ce qui manque est écrit dans problemes.txt.
@@ -51,13 +51,13 @@ def matin():
 def bienvenue():
     print(adb("install", "-r", APK))
     for c in ("settings put system screen_off_timeout 1800000", "svc power stayon true", "settings put system time_12_24 24", "cmd alarm set-timezone Europe/Paris", "service call alarm 3 s16 Europe/Paris"): sh(c)
-    matin(); sh(f"cmd locale set-app-locales {PKG} --locales fr-FR"); ici(*HOUILLES); launch(); time.sleep(3); shot("bienvenue"); tap("Commencer"); time.sleep(1); shot("bienvenue-cle"); tap("Plus tard"); shot("bienvenue-permissions")
-    for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"): sh(f"pm grant {PKG} android.permission.{p}")
+    matin(); sh(f"cmd locale set-app-locales {t.PKG} --locales fr-FR"); ici(*HOUILLES); launch(); time.sleep(3); shot("bienvenue"); tap("Commencer"); time.sleep(1); shot("bienvenue-cle"); tap("Plus tard"); shot("bienvenue-permissions")
+    for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"): sh(f"pm grant {t.PKG} android.permission.{p}")
     tap("Continuer"); shot("bienvenue-adresses"); tap("C'est parti", wait=14); shot("accueil")
 def ouverture():
     """L'animation d'ouverture, filmée : elle ne se joue qu'en touchant l'icône."""
-    sh("input keyevent 3; am force-stop " + PKG); time.sleep(2); film = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 8 --size 540x1200 /sdcard/ouverture.mp4"]); time.sleep(1.5)
-    sh(f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {MAIN}"); film.wait(60); time.sleep(1); adb("pull", "/sdcard/ouverture.mp4", f"{t.OUT}/ouverture.mp4"); time.sleep(4); shot("ouverte")
+    sh("input keyevent 3; am force-stop " + t.PKG); time.sleep(2); film = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 8 --size 540x1200 /sdcard/ouverture.mp4"]); time.sleep(1.5)
+    sh(f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {t.MAIN}"); film.wait(60); time.sleep(1); adb("pull", "/sdcard/ouverture.mp4", f"{t.OUT}/ouverture.mp4"); time.sleep(4); shot("ouverte")
 def trajet():
     go("NEW"); shot("recherche-vide"); text("nation"); time.sleep(4); shot("recherche"); tap("Paris 11e", exact=True, wait=3); expect("trajets vers Nation", "Partez", seconds=45); time.sleep(3); shot("resultats"); swipe(); shot("resultats-2"); swipe(700, 1800); swipe(700, 1800)
     tap("Garder", exact=True); time.sleep(1); tap("Partir maintenant"); tap("Partir à", exact=True); time.sleep(1); shot("quand"); back(); tap("Options"); time.sleep(1); shot("options"); back()
@@ -107,17 +107,41 @@ def partout():
     """Où ça marche : la mappemonde, que l'on tourne et que l'on grossit, un pays lointain, la France et une région, un pays voisin."""
     onglet("Plus"); tap("Où ça marche", wait=7); shot("partout-monde"); sh("input swipe 300 1000 800 1000 500"); time.sleep(3); shot("partout-tournee"); tap("Zoomer", wait=2); tap("Zoomer", wait=3); shot("partout-zoom"); tap("Voir la Terre entière", wait=4)
     defiler("États-Unis", 12); tap("États-Unis", exact=True, wait=6); shot("partout-usa"); tap("France", exact=True, wait=5); shot("partout-france"); defiler("Occitanie"); tap("Occitanie", wait=5); shot("partout-region"); tap("Belgique", exact=True, must=False, wait=5); shot("partout-belgique"); back(); time.sleep(3); shot("partout-retour")
+def version(): return (re.search(r"versionName=(\S+)", sh(f"dumpsys package {t.PKG}")) or [0, "?"])[1]
+def prendre(nom, fait):
+    """Prend la version que propose la page des mises à jour, et laisse Android l'installer. @param fait dit si elle est en place."""
+    swipe(700, 1900); tap("Mettre à jour", exact=True, wait=2); shot(nom + "-en-route"); expect("le fichier vérifié", "Autoriser", "Installer", seconds=300); shot(nom + "-accord")
+    if tap("Autoriser", exact=True, must=False, wait=5): shot(nom + "-android"); tap("Allow from this source", wait=3); back(); time.sleep(5)
+    if not regard(r"^(?i:update|install)$"): tap("Installer", exact=True, must=False, wait=5)
+    shot(nom + "-installateur"); tap("Update", exact=True, must=False, tries=1, wait=20) or tap("Install", exact=True, wait=20); fin = time.time() + 90
+    while not fait() and time.time() < fin: time.sleep(4)
 def maj():
     """Une version qui se croit ancienne propose la dernière, la prend, la vérifie et l'installe, sans quitter l'application."""
-    def version(): return (re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}")) or [0, "?"])[1]
-    avant = version(); fermer(); expect("la nouvelle version sur l'accueil", "est disponible", seconds=30); shot("maj-accueil"); go("UPDATE"); expect("ce qui change", "Ce qui change", seconds=30); shot("maj-page"); swipe(); shot("maj-page-2"); swipe(700, 1900); tap("Mettre à jour", exact=True, wait=2); shot("maj-en-route")
-    expect("le fichier vérifié", "Autoriser", "Installer", seconds=300); shot("maj-accord")
-    if tap("Autoriser", exact=True, must=False, wait=5): shot("maj-android"); tap("Allow from this source", wait=3); back(); time.sleep(5)
-    if not regard(r"^(?i:update)$"): tap("Installer", exact=True, must=False, wait=5)
-    shot("maj-installateur"); tap("Update", exact=True, wait=20); end = time.time() + 90
-    while version() == avant and time.time() < end: time.sleep(4)
+    avant = version(); fermer(); expect("la nouvelle version sur l'accueil", "est disponible", seconds=30); shot("maj-accueil"); go("UPDATE"); expect("ce qui change", "Ce qui change", seconds=30); shot("maj-page"); swipe(); shot("maj-page-2"); prendre("maj", lambda: version() != avant)
     print("version :", avant, "→", version()); launch(); time.sleep(5); go("UPDATE"); time.sleep(6); shot("maj-faite")
     if version() == avant: problems.append(f"la mise à jour n'a pas abouti : toujours {avant}, fermeture(s) ou refus")
+def demenager():
+    """D'une version d'avant la 1.8 au nouvel Around, qui a un autre nom de paquet : ce que l'on y avait mis doit suivre, puis l'ancienne s'en aller."""
+    ancien, nouveau = t.PKG, "io.github.joynix28.around"; la = lambda p: f"package:{p}\n" in sh("pm list packages joynix28").replace("\r", "") + "\n"
+    # De quoi emporter : une adresse, une clé qui n'ouvre rien, un widget.
+    go("PLACE_HOME"); text("Houilles"); time.sleep(6); tap("Houilles - Carrières", wait=4); go("KEYS"); defiler("Coller la clé ici"); tap("Coller la clé ici"); text("essai-demenagement-4321"); tap("Enregistrer", exact=True, wait=4); expect("la clé rangée", "4321"); shot("avant-cles")
+    go("WIDGETS", "SEARCH"); defiler("Blanc", 4, 1900, 900); tap("Blanc", exact=True, must=False, wait=5); tap("Poser sur l'écran", must=False, wait=5); any(tap(x, must=False, tries=1, wait=4) for x in ("Add to home screen", "Add automatically", "Ajouter à l'écran"))
+    avant = version(); go("UPDATE"); expect("ce qui change", "Ce qui change", seconds=30); shot("avant-page"); prendre("passage", lambda: version() != avant); print("version :", avant, "→", version()); launch(); time.sleep(6); shot("passage-accueil")
+    # Personne d'autre que le nouvel Around ne lit ce qu'elle garde.
+    if "tout" in sh(f"content call --uri content://{ancien}.demenagement --method prendre 2>&1"): problems.append("l'ancienne application confie tout à n'importe qui")
+    go("UPDATE"); expect("le nouvel Around proposé", "Pour Android", seconds=40); shot("nouvel-page"); prendre("nouvel", lambda: la(nouveau)); shot("nouvel-installe")
+    if not la(nouveau): problems.append("le nouvel Around ne s'est pas installé"); return
+    conduire(nouveau); sh(f"cmd locale set-app-locales {nouveau} --locales fr-FR"); launch()
+    if not wait("Tout est là", 60): problems.append("reprise ratée : rien ne dit « Tout est là »")
+    shot("reprise")
+    for mot in ("1 lieu", "1 clé d'accès", "Vos réglages"): expect("ce qui a suivi", mot)
+    swipe(); shot("reprise-widgets"); swipe(700, 1900); tap("Enlever l'ancienne application", wait=5); shot("reprise-enlever"); tap("OK", exact=True, wait=8); fin = time.time() + 60
+    while la(ancien) and time.time() < fin: time.sleep(3)
+    if la(ancien): problems.append("l'ancienne application est toujours là")
+    expect("l'ancienne partie", "plus qu'un Around"); shot("reprise-finie"); defiler("Poser", 3); tap("Poser", exact=True, must=False, wait=5); any(tap(x, must=False, tries=1, wait=6) for x in ("Add to home screen", "Add automatically", "Ajouter à l'écran")); shot("reprise-pose")
+    swipe(700, 1900); tap("Continuer", exact=True, wait=5); shot("reprise-accord")
+    for x in ("While using the app", "Allow"): tap(x, exact=True, must=False, wait=3)
+    time.sleep(8); shot("reprise-accueil"); go("KEYS"); expect("la clé reprise", "4321"); shot("reprise-cles"); go("HOME"); expect("la maison reprise", "Houilles", seconds=40); shot("reprise-maison")
 def france():
     """Ailleurs en France, sans aucune clé : ce qui passe, la carte, un trajet écrit d'un trait."""
     aller(LILLE, 14); shot("lille-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=12); shot("lille-carte")
@@ -159,12 +183,12 @@ def grand():
     onglet("Horaires", 5); tap("Houilles - Carrières-sur-Seine", exact=True, must=False, wait=9); shot("grand-arret"); back(); sh("settings put system font_scale 1.0")
 def langues():
     for c in ("de-DE", "es-ES", "it-IT", "nl-NL", "pt-PT", "en-GB"):
-        sh(f"cmd locale set-app-locales {PKG} --locales {c}"); time.sleep(2); launch(); time.sleep(6); shot("langue-" + c[:2])
+        sh(f"cmd locale set-app-locales {t.PKG} --locales {c}"); time.sleep(2); launch(); time.sleep(6); shot("langue-" + c[:2])
         if c == "en-GB": galerie("en-widgets-")
         else: go("WIDGETS"); time.sleep(2); shot("langue-widgets-" + c[:2])
-    sh(f"cmd locale set-app-locales {PKG} --locales fr-FR"); time.sleep(2); launch()
+    sh(f"cmd locale set-app-locales {t.PKG} --locales fr-FR"); time.sleep(2); launch()
 
 # Chacune tient en une dizaine de minutes : sur GitHub, elles se font en même temps, chacune sur son téléphone.
-VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (recherche, horaires, fiche, trafic, partout), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues), "maj": (maj,)}
-for f in (bienvenue, *(f for k, l in VISITES.items() if (k in sys.argv[3:] if len(sys.argv) > 3 else k != "maj") for f in l)): part(f)
+VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (recherche, horaires, fiche, trafic, partout), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues), "maj": (maj,), "demenager": (demenager,)}
+for f in (bienvenue, *(f for k, l in VISITES.items() if (k in sys.argv[3:] if len(sys.argv) > 3 else k not in ("maj", "demenager")) for f in l)): part(f)
 sys.exit(fin())

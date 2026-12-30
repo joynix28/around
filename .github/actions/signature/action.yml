@@ -28,8 +28,10 @@ runs:
           file=.signing/ci.p12
           if [ ! -f "$file" ]; then
             openssl rand -hex 24 > .signing/pass
-            keytool -genkeypair -keystore "$file" -storetype PKCS12 -storepass "$(cat .signing/pass)" -alias idfmium -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Idfmium"
+            keytool -genkeypair -keystore "$file" -storetype PKCS12 -storepass "$(cat .signing/pass)" -alias around -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Around"
           fi
-          STORE_PASSWORD="$(cat .signing/pass)"; KEY_ALIAS=idfmium; KEY_PASSWORD="$STORE_PASSWORD"; echo "::add-mask::$STORE_PASSWORD"
+          STORE_PASSWORD="$(cat .signing/pass)"; KEY_PASSWORD="$STORE_PASSWORD"; echo "::add-mask::$STORE_PASSWORD"
+          # Une clé garde le nom de son premier jour : on le lui demande.
+          KEY_ALIAS="$(keytool -list -keystore "$file" -storepass "$STORE_PASSWORD" 2> /dev/null | sed -n 's/, .*PrivateKeyEntry.*//p')"; [ -n "$KEY_ALIAS" ]
         fi
         printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$file" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties

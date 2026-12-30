@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import io.github.joynix28.idfmium.core.*
-import io.github.joynix28.idfmium.data.*
-import io.github.joynix28.idfmium.net.*
+import io.github.joynix28.around.core.*
+import io.github.joynix28.around.data.*
+import io.github.joynix28.around.net.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -21,7 +21,7 @@ val curl: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = 
 private fun plug() = Cover { res("donnees/$it") }.also { c -> Lands.read = { res("monde/$it") }; Direct.table = { c.direct }; Open.doubles = { c.doubles }; Open.named = { c.name(it) } }
 /** Sans aucune clé, comme une version publique qui vient d'être installée. */
 fun bare() = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null) { cities }
-val cities by lazy { io.github.joynix28.idfmium.data.Towns(res("monde/communes.tsv"), io.github.joynix28.idfmium.data.Cover { res("donnees/$it") }.cities) }
+val cities by lazy { io.github.joynix28.around.data.Towns(res("monde/communes.tsv"), io.github.joynix28.around.data.Cover { res("donnees/$it") }.cities) }
 
 /** Des villes où essayer : d'où l'on part, où l'on va. */
 private val TOWNS = listOf(
@@ -108,7 +108,7 @@ fun main(a: Array<String>) = runBlocking {
     }
     // Ce qui passe dans une ville, en direct ou non, et la course de quelques véhicules : ville <lat> <lon> <nom> …
     // Ce que la SNCF écrit sur ses trains, tel que l'application le montre. « sncf en » : dans une autre langue.
-    if ("sncf" in a) { val lang = a.getOrNull(a.indexOf("sncf") + 1) ?: "fr"; val l = io.github.joynix28.idfmium.net.Sncf.read(io.github.joynix28.idfmium.net.Http.bytes("https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-situation-exchange", timeout = 30_000), lang); println("${l.size} messages, ${l.flatMap { it.trains }.distinct().size} trains"); l.distinctBy { it.title }.forEach { n -> println("• ${io.github.joynix28.idfmium.net.Sncf.alert(n).level} [${n.trains.take(2).joinToString(" ")}] ${n.title}" + if (n.text != n.title) "\n      ${n.text.take(170)}" else "") }; return@runBlocking }
+    if ("sncf" in a) { val lang = a.getOrNull(a.indexOf("sncf") + 1) ?: "fr"; val l = io.github.joynix28.around.net.Sncf.read(io.github.joynix28.around.net.Http.bytes("https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-situation-exchange", timeout = 30_000), lang); println("${l.size} messages, ${l.flatMap { it.trains }.distinct().size} trains"); l.distinctBy { it.title }.forEach { n -> println("• ${io.github.joynix28.around.net.Sncf.alert(n).level} [${n.trains.take(2).joinToString(" ")}] ${n.title}" + if (n.text != n.title) "\n      ${n.text.take(170)}" else "") }; return@runBlocking }
     // Ce que la recherche répond, d'où que l'on soit : chercher 50.8456 4.3571 "lille flandres"
     if ("chercher" in a) { val repo = bare(); for (x in a.drop(a.indexOf("chercher") + 1).chunked(3)) { var h: Repo.Hits? = null; val t = System.currentTimeMillis(); repo.search(x[2].replace('_', ' '), Pt(x[0].toDouble(), x[1].toDouble()), emptyList()).collect { h = it }
             println("== ${x[2].replace('_', ' ')}, depuis ${x[0]} ${x[1]} : ${System.currentTimeMillis() - t} ms ${h?.failed.orEmpty()}"); (h!!.towns.map { (if (h!!.far) "VILLE " else "ville ") to it } + h!!.stops.take(6).map { "arrêt " to it } + h!!.places.take(5).map { (if (h!!.shop) "LIEU  " else "lieu  ") to it }).forEach { (k, it) -> println("     $k${it.name} | ${it.detail} | ${it.modes.joinToString(" ")} ${it.land.orEmpty()}") } }; return@runBlocking }

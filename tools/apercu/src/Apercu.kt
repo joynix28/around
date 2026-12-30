@@ -7,8 +7,8 @@ import androidx.compose.ui.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.*
-import io.github.joynix28.idfmium.core.*
-import io.github.joynix28.idfmium.ui.kit.*
+import io.github.joynix28.around.core.*
+import io.github.joynix28.around.ui.kit.*
 import java.io.File
 
 fun font(n: String, w: FontWeight) = Font(n, object {}.javaClass.getResourceAsStream("/$n.ttf")!!.readBytes(), w)
@@ -24,7 +24,7 @@ fun picture(name: String, w: Int = 412, h: Int = 915, scale: Float = 2f, skin: S
 val out = File(System.getenv("SORTIE") ?: "build/apercu")
 
 fun main(a: Array<String>) {
-    Lang.forced = System.getenv("LANGUE") ?: "fr"; Lang.read = { c -> res("langues/$c.tsv") }; io.github.joynix28.idfmium.net.Http.carrier = curl; Book.load(res("donnees/lignes.tsv"))
+    Lang.forced = System.getenv("LANGUE") ?: "fr"; Lang.read = { c -> res("langues/$c.tsv") }; io.github.joynix28.around.net.Http.carrier = curl; Book.load(res("donnees/lignes.tsv"))
     for ((n, f) in pages + witnesses) if (a.isEmpty() || a.any { it in n }) f(n)
     kotlin.system.exitProcess(0)
 }

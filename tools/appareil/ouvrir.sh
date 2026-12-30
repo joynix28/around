@@ -8,7 +8,7 @@ adb logcat -c || true
 adb install -r "$apk" || { echo "::error::installation refusée"; exit 1; }
 tool="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"; "$tool" dump badging "$apk" | grep -E "^application-label:|^package|^sdkVersion|^targetSdk" | head
 for i in 1 2; do
-  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/io.github.joynix28.idfmium.MainActivity"; sleep 10
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/io.github.joynix28.around.MainActivity"; sleep 10
   if [ -z "$(adb shell pidof "$pkg")" ]; then echo "::error::l'application s'est arrêtée (ouverture $i)"; bad=1; fi
   adb exec-out screencap -p > "$out/ouverture-$i.png"; adb shell input keyevent 3; sleep 2
 done

@@ -1,5 +1,14 @@
 # Versions
 
+## 1.8.0
+
+- **Everything is called Around, down to the phone itself.** The package name is `io.github.joynix28.around`, and so is the code. To Android, this is therefore a different app from the previous one.
+  - It installs next to the old one. When first opened, it takes over your places, trips, stops, settings and keys, and says what has arrived. The keys stay encrypted, and nothing goes through the internet.
+  - It then offers to remove the old one, which stops alerting you by itself.
+  - Android does not move widgets: the app keeps their list, and one touch places them again, set up as before.
+  - Is the old one too old to hand everything over? The update it needs can be fetched from here.
+- Android will ask you again for location and notifications: only it can grant them.
+
 ## 1.7.3
 
 - **Moving to the new Around.** On the phone, the app was still called `io.github.joynix28.idfmium`. What comes next is called `io.github.joynix28.around`, and to Android that is another app: this version gets things ready.

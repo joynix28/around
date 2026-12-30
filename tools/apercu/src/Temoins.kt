@@ -2,12 +2,12 @@
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import io.github.joynix28.idfmium.core.*
-import io.github.joynix28.idfmium.data.*
-import io.github.joynix28.idfmium.net.Places
-import io.github.joynix28.idfmium.net.Prim
-import io.github.joynix28.idfmium.ui.kit.*
-import io.github.joynix28.idfmium.ui.view.*
+import io.github.joynix28.around.core.*
+import io.github.joynix28.around.data.*
+import io.github.joynix28.around.net.Places
+import io.github.joynix28.around.net.Prim
+import io.github.joynix28.around.ui.kit.*
+import io.github.joynix28.around.ui.view.*
 
 /**
  * Les écrans témoins : chaque écran de l'application, avec des trajets et des passages écrits ici, toujours les mêmes.

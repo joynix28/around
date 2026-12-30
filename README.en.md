@@ -126,7 +126,7 @@ Eight kinds of widgets, eleven looks. Place as many as you like, each with its o
 
 You need **Android 8** (2017) or later. A robot opens every version on simulated phones from Android 8 to Android 17. Tablets and foldables have their own layout. When a new version is out, Around tells you, downloads it and installs it on the spot: you read what changes, and you accept.
 
-Around was called **IDFMium** until version 1.6. It installs over it: your places, keys and widgets stay where they are.
+Did you have a version from before 1.8? To Android, Around has since become another app: it installs next to the old one, takes over your places, trips, settings and keys, then offers to remove it. Widgets are placed again in one touch.
 
 ## The Île-de-France key
 

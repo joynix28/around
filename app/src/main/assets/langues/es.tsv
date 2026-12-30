@@ -130,6 +130,17 @@ Gym	Gimnasio
 Trains	Trenes
 Buses	Buses
 All	Todo
+place	lugar
+places	lugares
+trip	viaje
+trips	viajes
+followed stop	parada seguida
+followed stops	paradas seguidas
+watched trip	viaje vigilado
+watched trips	viajes vigilados
+access key	clave de acceso
+access keys	claves de acceso
+Your settings	Sus ajustes
 No trip with only a local bus. Here are the others.	Ningún trayecto solo con autobús de barrio. Estos son los demás.
 to change to␣	para cambiar a␣
 for exit␣	para la salida␣
@@ -741,6 +752,8 @@ In 1850	En 1850
 No shared bikes published here.	No hay bicis compartidas publicadas aquí.
 RER A: slow service	RER A: servicio lento
 Touch a look to set it up and place it.	Toca un estilo para ajustarlo y colocarlo.
+Your earlier widgets	Sus widgets de antes
+One touch places them again, set up as they were.	Un toque los vuelve a colocar, configurados como estaban.
 Place on the home screen	Colocar en la pantalla de inicio
 Your home screen does not allow placing it from here. Long-press it, then Widgets, Around.	Tu pantalla de inicio no deja colocarlo desde aquí. Mantenla pulsada y luego Widgets, Around.
 Look	Estilo
@@ -871,11 +884,9 @@ Show the streets	Ver las calles
 Globe of the towns where Around works	Globo de las ciudades donde funciona Around
 Ask the assistant	Preguntar al asistente
 A place	Un lugar
+The old app is still here	La aplicación antigua sigue aquí
+Touch to take over what it keeps, then remove it.	Toque para recuperar lo que guarda y luego quitarla.
 Touch to see what changes and install it.	Toque para ver qué cambia e instalarla.
-The new Around is installed	El nuevo Around está instalado
-Open it: it takes over your places, trips, settings and keys.	Ábralo: recupera sus lugares, viajes, ajustes y claves.
-Everything is in the new Around	Todo está en el nuevo Around
-This old app is no longer needed: you can remove it.	Esta aplicación antigua ya no hace falta: puede quitarla.
 Add your Île-de-France Mobilités key	Añada su clave de Île-de-France Mobilités
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	El tiempo real ya funciona sin ella, gracias a un servicio libre. Con ella, la aplicación lee también la fuente oficial: más salidas en directo y más andenes. Es gratuita.
 My trips	Mis trayectos
@@ -934,6 +945,25 @@ Following the timetable	Según los horarios
 checked␣	comprobados␣
 Following your position	Según tu posición
 times checked␣	horarios comprobados␣
+Old app	Aplicación antigua
+Everything is here	Todo está aquí
+The old app first	Primero, la aplicación antigua
+Your things are on their way	Sus cosas están llegando
+To Android, Around is now another app. The old one is no longer needed: you can remove it.	Para Android, Around es ahora otra aplicación. La antigua ya no hace falta: puede quitarla.
+The old app is gone. There is only one Around now.	La aplicación antigua ya no está. Ahora solo hay un Around.
+Your places, trips, settings and keys are still in it. Update it: it will then hand them over to the new Around.	Sus lugares, viajes, ajustes y claves siguen en ella. Actualícela: así podrá pasarlos al nuevo Around.
+Your places, trips, settings and keys come from the old app. Nothing goes through the internet.	Sus lugares, viajes, ajustes y claves vienen de la aplicación antigua. Nada pasa por internet.
+Remove the old app	Quitar la aplicación antigua
+Update the old app	Actualizar la aplicación antigua
+Start without it	Empezar sin ella
+The old app is not answering	La aplicación antigua no responde
+Some keys are missing	Faltan claves
+This phone could not encrypt them. Add them again in More, Access keys.	Este teléfono no ha podido cifrarlas. Añádalas de nuevo en Más, Claves de acceso.
+Your widgets	Sus widgets
+Android does not move them. One touch places them again, set up as before.	Android no los traslada. Un toque los vuelve a colocar, configurados como antes.
+In place	Colocado
+Place it	Colocar
+Android will ask you again for location and notifications: only it can grant them.	Android le volverá a pedir la ubicación y las notificaciones: solo él puede concederlas.
 Leaving now	Salir ahora
 Arrive␣	Llegar␣
 Leaving␣	Salir␣
@@ -1038,19 +1068,10 @@ Starting␣	Desde␣
 ␣now	␣ahora
 A new version?	¿Una nueva versión?
 You are up to date	Está al día
-You have {1}. To Android, the new Around is another app: it installs next to this one, then takes over your places, trips, settings and keys. Only the widgets have to be placed again.	Tiene la {1}. Para Android, el nuevo Around es otra aplicación: se instala junto a esta y luego recupera sus lugares, viajes, ajustes y claves. Solo habrá que volver a colocar los widgets.
+You have {1}. Your places, keys and widgets stay where they are.	Tiene la {1}. Sus lugares, claves y widgets se quedan en su sitio.
 The versions page is not answering	La página de versiones no responde
-Remove this old app	Quitar esta aplicación antigua
-Open the new Around	Abrir el nuevo Around
 Looking	Buscando
 Look again	Buscar de nuevo
-{1} of {2} MB	{1} de {2} MB
-Checking the file	Comprobando el archivo
-Android asks for your consent, only once	Android le pide permiso, una sola vez
-On the screen that opens, allow Around to install apps, then come back here.	En la pantalla que se abre, permita que Around instale aplicaciones y vuelva aquí.
-Install	Instalar
-The file is checked: it really is Around's.	El archivo está verificado: es el de Around.
-The update did not go through	La actualización no se completó
 Update	Actualizar
 What changes	Qué cambia
 In this version	En esta versión
@@ -1058,6 +1079,13 @@ Look every day	Buscar cada día
 One small request to GitHub when you open the app. Nothing installs without you.	Una pequeña consulta a GitHub al abrir la aplicación. Nada se instala sin usted.
 All versions	Todas las versiones
 On GitHub, with their code	En GitHub, con su código
+{1} of {2} MB	{1} de {2} MB
+Checking the file	Comprobando el archivo
+Android asks for your consent, only once	Android le pide permiso, una sola vez
+On the screen that opens, allow Around to install apps, then come back here.	En la pantalla que se abre, permita que Around instale aplicaciones y vuelva aquí.
+Install	Instalar
+The file is checked: it really is Around's.	El archivo está verificado: es el de Around.
+The update did not go through	La actualización no se completó
 You asked	Preguntas
 Loading	Cargando
 My trip	Mi trayecto
