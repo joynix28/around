@@ -15,6 +15,11 @@ val curl: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = 
     val raw = p.inputStream.readBytes(); val out = String(raw, if ("situation-exchange" in url || Direct.table().any { url.startsWith(it.url.substringBefore("{")) && !it.kind.single } || Local.table().any { it.live == url }) Charsets.ISO_8859_1 else Charsets.UTF_8); p.waitFor(); val i = out.lastIndexOf('\n'); (out.substring(i + 1).trim().toIntOrNull() ?: 0) to out.substring(0, i.coerceAtLeast(0))
 }
 
+/** Ce que l'application sait des réseaux, branché comme à son démarrage. */
+private fun plug() = Cover { res("donnees/$it") }.also { c -> Direct.table = { c.direct }; Open.doubles = { c.doubles }; Open.named = { c.name(it) } }
+/** Sans aucune clé, comme une version publique qui vient d'être installée. */
+fun bare() = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null)
+
 /** Interroge les vrais services avec les clés de PRIVE (un fichier cles.json hors du dépôt), et montre ce qui revient. */
 fun main(a: Array<String>) = runBlocking {
     Lang.forced = "fr"; Http.version = "essais"; Http.carrier = curl
@@ -35,13 +40,13 @@ fun main(a: Array<String>) = runBlocking {
         println("quotas : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
     // Où monter, sur de vrais trajets en train : ce que l'application conseille, et par qui.
-    if ("monter" in a) { val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val l = listOf("Versailles Chantiers" to Pt(48.7957, 2.1357) to ("Montparnasse" to Pt(48.8412, 2.3208)), "Gisors" to Pt(49.2836, 1.7850) to ("place de Budapest" to Pt(48.8780, 2.3270)), "Pontoise" to Pt(49.0466, 2.0959) to ("cour de Rome" to Pt(48.8757, 2.3255)), "Argenteuil" to Pt(48.9468, 2.2575) to ("rue Saint-Lazare" to Pt(48.8760, 2.3290)), "Sarcelles" to Pt(49.0010, 2.3830) to ("rue de Dunkerque" to Pt(48.8800, 2.3551)), "Chelles" to Pt(48.8744, 2.5830) to ("rue de Metz" to Pt(48.8712, 2.3560)), "Meaux" to Pt(48.9560, 2.8740) to ("place du 11 novembre" to Pt(48.8765, 2.3585)), "Melun" to Pt(48.5275, 2.6550) to ("rue de Lyon" to Pt(48.8462, 2.3720)), "Étampes" to Pt(48.4365, 2.1590) to ("quai d'Austerlitz" to Pt(48.8420, 2.3690)), "Paris Nord" to Pt(48.8809, 2.3553) to ("Ermont centre" to Pt(48.9885, 2.2600)), "Paris Saint-Lazare" to Pt(48.8763, 2.3253) to ("Bois-Colombes centre" to Pt(48.9155, 2.2720)), "Paris Est" to Pt(48.8768, 2.3592) to ("Noisy-le-Sec centre" to Pt(48.8920, 2.4550)), "Paris Lyon" to Pt(48.8443, 2.3743) to ("Villeneuve centre" to Pt(48.7440, 2.4490)), "Paris Montparnasse" to Pt(48.8412, 2.3208) to ("Rambouillet château" to Pt(48.6460, 1.8190)), "Paris Austerlitz" to Pt(48.8420, 2.3650) to ("Juvisy centre" to Pt(48.6890, 2.3780)), "Bastille" to Pt(48.8530, 2.3690) to ("Pantin canal" to Pt(48.8930, 2.4030)),
+    if ("monter" in a) { val repo = bare(); val l = listOf("Versailles Chantiers" to Pt(48.7957, 2.1357) to ("Montparnasse" to Pt(48.8412, 2.3208)), "Gisors" to Pt(49.2836, 1.7850) to ("place de Budapest" to Pt(48.8780, 2.3270)), "Pontoise" to Pt(49.0466, 2.0959) to ("cour de Rome" to Pt(48.8757, 2.3255)), "Argenteuil" to Pt(48.9468, 2.2575) to ("rue Saint-Lazare" to Pt(48.8760, 2.3290)), "Sarcelles" to Pt(49.0010, 2.3830) to ("rue de Dunkerque" to Pt(48.8800, 2.3551)), "Chelles" to Pt(48.8744, 2.5830) to ("rue de Metz" to Pt(48.8712, 2.3560)), "Meaux" to Pt(48.9560, 2.8740) to ("place du 11 novembre" to Pt(48.8765, 2.3585)), "Melun" to Pt(48.5275, 2.6550) to ("rue de Lyon" to Pt(48.8462, 2.3720)), "Étampes" to Pt(48.4365, 2.1590) to ("quai d'Austerlitz" to Pt(48.8420, 2.3690)), "Paris Nord" to Pt(48.8809, 2.3553) to ("Ermont centre" to Pt(48.9885, 2.2600)), "Paris Saint-Lazare" to Pt(48.8763, 2.3253) to ("Bois-Colombes centre" to Pt(48.9155, 2.2720)), "Paris Est" to Pt(48.8768, 2.3592) to ("Noisy-le-Sec centre" to Pt(48.8920, 2.4550)), "Paris Lyon" to Pt(48.8443, 2.3743) to ("Villeneuve centre" to Pt(48.7440, 2.4490)), "Paris Montparnasse" to Pt(48.8412, 2.3208) to ("Rambouillet château" to Pt(48.6460, 1.8190)), "Paris Austerlitz" to Pt(48.8420, 2.3650) to ("Juvisy centre" to Pt(48.6890, 2.3780)), "Bastille" to Pt(48.8530, 2.3690) to ("Pantin canal" to Pt(48.8930, 2.4030)),
             "Arras" to Pt(50.2867, 2.7816) to ("Lille Grand-Place" to Pt(50.6370, 3.0630)), "Aubagne" to Pt(43.2927, 5.5660) to ("Marseille Belsunce" to Pt(43.2990, 5.3760)), "Villefranche-sur-Saône" to Pt(45.9845, 4.7205) to ("Lyon Bellecour" to Pt(45.7578, 4.8320)), "Saint-Malo" to Pt(48.6470, -2.0040) to ("Rennes place de Bretagne" to Pt(48.1090, -1.6840)), "Muret" to Pt(43.4640, 1.3330) to ("Toulouse Bonnefoy" to Pt(43.6220, 1.4560)))
         for ((f, t) in l) { val r = attempt { repo.plan(Place(f.first, "", f.second.lat, f.second.lon, Kind.ADDRESS), Place(t.first, "", t.second.lat, t.second.lon, Kind.ADDRESS), Wishes()) }; println("== ${f.first} → ${t.first} ${r.exceptionOrNull() ?: ""}"); val seen = HashSet<String>()
             for (o in r.getOrNull()?.options.orEmpty()) for (x in o.first.rides) if (x.mode.heavy && seen.add(x.line!!.name + x.to.name + x.board?.zone + x.to.platform)) println("     ${x.line!!.name.padEnd(5)} ${x.from.name.take(24)} → ${x.to.name.take(28)} quai ${x.to.quay} voie ${x.to.platform} long ${x.long} : " + (x.board?.let { b -> b.words() + (if (b.of > 0) " (voiture ${b.car} sur ${b.of}, RATP)" else "") + ", " + b.goal } ?: "rien")) }; return@runBlocking }
     if ("lignes" in a) {
         // Le trafic, les parcours et les véhicules, sans aucune clé.
-        val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis(); var t0 = System.nanoTime(); fun ms() = ((System.nanoTime() - t0) / 1_000_000).also { t0 = System.nanoTime() }
+        val repo = bare(); val now = System.currentTimeMillis(); var t0 = System.nanoTime(); fun ms() = ((System.nanoTime() - t0) / 1_000_000).also { t0 = System.nanoTime() }
         val t = repo.traffic(); println("trafic en ${ms()} ms, ${t.by.size} lignes entendues ; muettes : " + Book.famous.filter { it.id !in t.by }.joinToString { it.name })
         for (l in Book.famous) t.by[l.id].orEmpty().filter { it.active(now) }.take(3).forEach { println("  ${l.name.padEnd(4)} ${it.level} ${if (it.whole) "ligne" else "arrêts"} ${it.title.take(110)}") }
         for (n in listOf("C01371", "C01742", "C01391", "C01127")) { val l = Book[n]!!; ms(); val w = runCatching { repo.ways(l) }.getOrElse { println("  ${l.name} : $it"); emptyList() }; println("${l.words()} : parcours en ${ms()} ms " + w.joinToString { "${it.first} (${it.second.size})" })
@@ -51,7 +56,7 @@ fun main(a: Array<String>) = runBlocking {
     }
     if ("direct" in a) {
         // Le temps réel lu chez les réseaux que Transitous ne relaie pas : combien de passages en direct, sans doublon, et des trajets.
-        val cover = Cover { n -> res("donnees/$n") }; Direct.table = { cover.direct }; Open.doubles = { cover.doubles }; Open.named = { cover.name(it) }; val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis()
+        val cover = plug(); val repo = bare(); val now = System.currentTimeMillis()
         println("${cover.direct.size} sources")
         val all = listOf(Triple("Montpellier", Pt(43.6045, 3.8806), Pt(43.6370, 3.8490)), Triple("Clermont-Ferrand", Pt(45.7772, 3.0820), Pt(45.7790, 3.1000)), Triple("Saint-Étienne", Pt(45.4397, 4.3872), Pt(45.4433, 4.3995)), Triple("Le Mans", Pt(48.0061, 0.1996), Pt(47.9955, 0.1920)), Triple("Grenoble", Pt(45.1907, 5.7147), Pt(45.1930, 5.7680)), Triple("Bordeaux", Pt(44.8448, -0.5741), Pt(44.8257, -0.5567)), Triple("Marseille", Pt(43.2954, 5.3746), Pt(43.3026, 5.3806)), Triple("Niort", Pt(46.3230, -0.4590), Pt(46.3180, -0.4890)), Triple("Menton", Pt(43.7747, 7.4975), Pt(43.7900, 7.4900)), Triple("Auxerre", Pt(47.7980, 3.5700), Pt(47.8020, 3.5850)), Triple("Lille", Pt(50.6365, 3.0635), Pt(50.6240, 3.1290)), Triple("Lisbonne trains", Pt(38.7440, -9.1580), Pt(38.7990, -9.3860)), Triple("Cascais", Pt(38.7004, -9.4180), Pt(38.7260, -9.4010)), Triple("Funchal", Pt(32.6480, -16.9080), Pt(32.6560, -16.9400)), Triple("Chaves", Pt(41.7400, -7.4700), Pt(41.7550, -7.4600)))
         for ((n, p, q) in all.filter { x -> a.size < 2 || a.drop(1).any { x.first.startsWith(it) } }) { val x = Place(n, "", p.lat, p.lon, Kind.ADDRESS); val t = System.nanoTime()
@@ -64,7 +69,7 @@ fun main(a: Array<String>) = runBlocking {
         }
         println("demandes : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
-    val known = Cover { n -> res("donnees/$n") }; Direct.table = { known.direct }; Open.doubles = { known.doubles }; Open.named = { known.name(it) }
+    val known = plug()
     val shipped = Local.entries(res("donnees/carnets.tsv")); Local.table = { shipped }; Local.load = { e -> java.io.File("../../donnees/carnets/${e.file}.gz").readBytes() }
     if ("carnet" in a) {
         // Les réseaux que le téléphone lit lui-même : ce qui passe, où l'on va, la course, la fiche, les lignes, la recherche.
@@ -107,12 +112,12 @@ fun main(a: Array<String>) = runBlocking {
         return@runBlocking }
     if ("ligne" in a) {
         // Une ligne à un endroit : chaque passage, prévu et réel. essai.sh ligne 44.8448 -0.5741 D
-        val cover = Cover { n -> res("donnees/$n") }; Direct.table = { cover.direct }; Open.doubles = { cover.doubles }; Open.named = { cover.name(it) }
+        val cover = plug()
         val (la, lo, name) = a.drop(1); val d = Open.departures(Place("ici", "", la.toDouble(), lo.toDouble(), Kind.ADDRESS), 350); for (x in d.filter { it.line.name == name }.sortedBy { it.time }.take(24)) println("  ${x.hm} (prévu ${Times.hm(x.plan ?: 0)}) ${if (x.live) "direct ${x.late}" else "prévu"} → ${x.toward} ${if (x.cancelled) "SUPPRIMÉ" else ""} ${x.trip} quai ${x.quay}"); return@runBlocking
     }
     if ("approche" in a) {
         // Le guidage, sans aucune clé : où en est le véhicule que l'on attend, et la suite refaite depuis l'arrêt où l'on descend.
-        val cover = Cover { n -> res("donnees/$n") }; Direct.table = { cover.direct }; Open.doubles = { cover.doubles }; Open.named = { cover.name(it) }; val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null)
+        val cover = plug(); val repo = bare()
         val all = listOf(Triple("Paris", Pt(48.8676, 2.3636), Pt(48.8322, 2.3561)), Triple("Paris bus", Pt(48.8606, 2.3376), Pt(48.8462, 2.3717)), Triple("Houilles", Pt(48.9225, 2.1890), Pt(48.8484, 2.3959)), Triple("Lille", Pt(50.6365, 3.0635), Pt(50.6240, 3.1290)), Triple("Bordeaux", Pt(44.8448, -0.5741), Pt(44.8257, -0.5567)), Triple("Montpellier", Pt(43.6045, 3.8806), Pt(43.6370, 3.8490)), Triple("Grenoble", Pt(45.1907, 5.7147), Pt(45.1930, 5.7680)), Triple("Lisbonne", Pt(38.7139, -9.1394), Pt(38.6970, -9.2030)), Triple("Porto", Pt(41.1496, -8.6110), Pt(41.1579, -8.6291)), Triple("Zurich", Pt(47.3779, 8.5403), Pt(47.4108, 8.5441)))
         for ((n, p, q) in all.filter { x -> a.size < 2 || a.drop(1).any { x.first.startsWith(it) } }) { val now = System.currentTimeMillis(); println("== $n")
             val l = attempt { repo.plan(Place(n, "", p.lat, p.lon, Kind.ADDRESS), Place("but", "", q.lat, q.lon, Kind.ADDRESS), Wishes()) }.onFailure { println("     trajets ERREUR $it") }.getOrNull()?.options.orEmpty()
@@ -123,7 +128,7 @@ fun main(a: Array<String>) = runBlocking {
     }
     if ("ailleurs" in a) {
         // Le reste de la France, sans aucune clé : chercher, voir ce qui passe, y aller, suivre un véhicule.
-        val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis()
+        val repo = bare(); val now = System.currentTimeMillis()
         for ((town, q, goal) in listOf(Triple("Lille", "lille flandres", "Villeneuve d'Ascq Hôtel de Ville"), Triple("Hautmont", "gare hautmont", "Maubeuge gare"), Triple("Tarbes", "tarbes verdun", "Tarbes gare"), Triple("Mont-de-Marsan", "mont de marsan gare", "Mont-de-Marsan hopital"), Triple("Rennes", "rennes republique", "rennes villejean universite"), Triple("Guéret", "gueret gare", "gueret mairie"))) {
             println("== $town"); suspend fun best(x: String, near: Pt?): Place? { var h: Repo.Hits? = null; repo.search(x, near, emptyList()).collect { h = it }; println("  « $x » → " + (h!!.stops.take(4) + h!!.places.take(2)).joinToString(" | ") { p -> "${p.name} (${p.detail}) ${p.modes.joinToString("/")} ${p.id?.take(26)}" }); return h!!.stops.firstOrNull() ?: h!!.places.firstOrNull() }
             val x = best(q, null) ?: continue; val y = best(goal, x.pt)
@@ -135,7 +140,7 @@ fun main(a: Array<String>) = runBlocking {
     }
     if ("monde" in a) {
         // D'autres pays, d'autres horloges : les noms des lignes, la fiche d'un quai, les trajets d'un pays à l'autre.
-        Lands.read = { n -> res("monde/$n") }; val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis(); val soon = Open.busy(9)
+        Lands.read = { n -> res("monde/$n") }; val repo = bare(); val now = System.currentTimeMillis(); val soon = Open.busy(9)
         suspend fun find(x: String, near: Pt? = null): Place? { var h: Repo.Hits? = null; repo.search(x, near, emptyList()).collect { h = it }; println("  « $x » → " + (h!!.stops.take(3) + h!!.places.take(3)).joinToString(" | ") { p -> "${p.name} (${p.detail}) ${p.modes.joinToString("/")} ${p.clock ?: ""}" }); return h!!.stops.firstOrNull() ?: h!!.places.firstOrNull() }
         for ((n, p) in listOf("Bruxelles-Midi" to Pt(50.8357, 4.3355), "Genève" to Pt(46.2102, 6.1424), "Rome Termini" to Pt(41.9010, 12.5020), "Francfort" to Pt(50.1070, 8.6632), "Lisbonne Oriente" to Pt(38.7678, -9.0990), "Londres" to Pt(51.5308, -0.1261), "Tarbes" to Pt(43.2329, 0.0781), "Saint-Denis de la Réunion" to Pt(-20.8789, 55.4481))) {
             println("== $n, pays ${Lands.at(p)}, région ${Lands.region(p)?.name}"); val x = Place(n, "", p.lat, p.lon, Kind.ADDRESS)

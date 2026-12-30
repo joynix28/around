@@ -70,7 +70,7 @@ class LivePage : Page(), LiveActions {
         val live = state(s, prefs)
         DisposableEffect(prefs.wakeScreen) { view.keepScreenOn = prefs.wakeScreen; Guide.watched = true; onDispose { view.keepScreenOn = false; Guide.watched = false } }
         DisposableEffect(Unit) { chart.note = with(d) { 44.dp.roundToPx() }; onDispose { chart.note = 0 } }
-        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onVehicle = {}; chart.onPoint = {}; chart.onPoi = {}; chart.free = false }
+        LaunchedEffect(Unit) { chart.hold(); chart.free = false }
         // La position vient d'être autorisée : le guidage la garde aussi écran éteint.
         LaunchedEffect(Phone.turn) { if (Phone.turn > 0) Guide.anchor() }
         OverLock(prefs.locked)

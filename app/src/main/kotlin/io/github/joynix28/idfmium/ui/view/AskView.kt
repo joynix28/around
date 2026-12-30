@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -47,7 +46,7 @@ fun TimeView(at: Long?, arrive: Boolean, clock: String? = null, onDone: (Long?, 
     val z = Times.zone(clock); val now = remember { System.currentTimeMillis() }; val t0 = remember { java.time.Instant.ofEpochMilli(at ?: now).atZone(z) }; val today = Times.day(now, clock); var kind by remember { mutableIntStateOf(if (at == null) 0 else if (arrive) 2 else 1) }; var day by remember { mutableIntStateOf((t0.toLocalDate().toEpochDay() - today.toEpochDay()).toInt().coerceIn(0, 29)) }; var h by remember { mutableIntStateOf(t0.hour) }; var m by remember { mutableIntStateOf(t0.minute / 5 * 5) }
     Txt(tr("Quand ?", "When?"), style = Ui.t.title); Choices(listOf(0, 1, 2), kind, { listOf(tr("Maintenant", "Now"), tr("Partir à", "Leave at"), tr("Arriver avant", "Arrive by"))[it] }) { kind = it }
     if (kind != 0) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { for (d in 0..29) { val label = Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(z).toInstant().toEpochMilli(), now, clock)); Chip(label, on = d == day) { day = d } } }
+        Sliding(PaddingValues()) { for (d in 0..29) { val label = Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(z).toInstant().toEpochMilli(), now, clock)); Chip(label, on = d == day) { day = d } } }
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Wheel((0..23).toList(), h, tr("Heure", "Hour"), Modifier.weight(1f)) { h = it }; Txt(":", style = Ui.t.clock); Wheel((0..55 step 5).toList(), m, tr("Minutes", "Minutes"), Modifier.weight(1f)) { m = it } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (x in listOf(15, 30, 60)) Chip("+ " + Times.span(x)) { val n = today.plusDays(day.toLong()).atTime(LocalTime.of(h, m)).atZone(z).plusMinutes(x.toLong()); day = (n.toLocalDate().toEpochDay() - today.toEpochDay()).toInt().coerceIn(0, 29); h = n.hour; m = n.minute / 5 * 5 } }
     }
@@ -56,7 +55,7 @@ fun TimeView(at: Long?, arrive: Boolean, clock: String? = null, onDone: (Long?, 
 
 /** Ce que l'on accepte d'un trajet. */
 @Composable
-fun WishesView(w0: Wishes, title: String = tr("Options du trajet", "Trip options"), action: String = tr("Appliquer", "Apply"), onDone: (Wishes) -> Unit) = Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp), Arrangement.spacedBy(18.dp)) {
+fun WishesView(w0: Wishes, title: String = tr("Options du trajet", "Trip options"), action: String = tr("Appliquer", "Apply"), onDone: (Wishes) -> Unit) = SheetColumn(18.dp) {
     var w by remember { mutableStateOf(w0) }; Txt(title, style = Ui.t.title)
     Card(color = Ui.c.sunk) { Item(Ic.Walk, tr("Marcher le moins possible", "Walk as little as possible"), on = w.lessWalk) { w = w.copy(lessWalk = !w.lessWalk) }; Item(Ic.Swap, tr("Éviter les correspondances", "Avoid changes"), on = w.fewChanges) { w = w.copy(fewChanges = !w.fewChanges) }; Item(Ic.Wheelchair, tr("Accessible en fauteuil", "Wheelchair accessible"), note = tr("Gares et bus équipés, ascenseurs en panne signalés", "Equipped stations and buses, broken lifts reported"), on = w.wheelchair) { w = w.copy(wheelchair = !w.wheelchair) } }
     Ask(tr("Je préfère", "I prefer")) { Choices(Taste.entries, w.taste, { when (it) { Taste.ANY -> tr("Peu importe", "Either"); Taste.RAIL -> tr("Le train", "Trains"); Taste.BUS -> tr("Le bus", "Buses") } }) { w = w.copy(taste = it) } }

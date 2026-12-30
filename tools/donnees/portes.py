@@ -16,9 +16,9 @@ Il faut osmium-tool et pyosmium. Les extraits viennent d'OpenStreetMap France.
 """
 import collections, datetime, math, os, subprocess, sys, tempfile, urllib.request
 import construire; construire.CACHE = None  # ses arguments ne sont pas les nôtres
+from commun import AGENT, DONNEES
 
-ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = os.path.join(ICI, "../../app/src/main/assets/donnees/portes.tsv")
-AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
+SORTIE = os.path.join(DONNEES, "portes.tsv")
 EXTRAITS = "https://download.openstreetmap.fr/extracts/europe/{}-latest.osm.pbf"
 # L'Île-de-France et les départements où ses trains finissent (Creil, Crépy, Château-Thierry, Montargis, Malesherbes, Dreux, Gisors),
 # les grandes villes de France, puis les gares des pays voisins où les voies finissent.

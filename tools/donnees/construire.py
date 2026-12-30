@@ -6,23 +6,16 @@
 
 Écrit app/src/main/assets/donnees/*.tsv. Sources et licences : voir NOTICE.md.
 """
-import collections, csv, datetime, gzip, io, json, math, os, sys, time, urllib.parse, urllib.request
+import collections, csv, datetime, io, json, math, os, sys, urllib.parse
+import commun
+from commun import encoder, propre, simplifier
 
-RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-SORTIE = os.path.join(RACINE, "app", "src", "main", "assets", "donnees")
 CACHE = sys.argv[1] if len(sys.argv) > 1 else None
 IDFM = "https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/{}/exports/json"
-AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium)", "Accept": "application/json"}
 
 
-def lire(url, essais=4):
-    for i in range(essais):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=240) as r:
-                b = r.read(); return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b  # certains serveurs compressent sans qu'on le demande
-        except Exception as e:  # un serveur public peut être occupé
-            if i == essais - 1: raise
-            print("  nouvel essai :", e, flush=True); time.sleep(5 * (i + 1))
+def lire(url): return commun.lire(url, 240, 4, Accept="application/json")
+def ecrire(nom, titre, lignes): commun.ecrire(os.path.join(commun.DONNEES, nom), titre, lignes)
 
 
 def jeu(nom, **q):
@@ -34,49 +27,6 @@ def jeu(nom, **q):
         if chemin: json.dump(lignes, open(chemin, "w", encoding="utf-8"))
     print(f"{nom} : {len(lignes)} enregistrements", flush=True)
     return lignes
-
-
-def propre(s): return " ".join(str("" if s is None else s).replace("\t", " ").split())
-
-
-def ecrire(nom, titre, lignes):
-    os.makedirs(SORTIE, exist_ok=True); chemin = os.path.join(SORTIE, nom)
-    # Un jeu publié à moitié ne doit jamais remplacer le bon : tout s'arrête, l'ancien reste.
-    avant = sum(1 for l in open(chemin, encoding="utf-8") if not l.startswith("#")) if os.path.exists(chemin) else 0
-    if len(lignes) < avant * 0.8: raise SystemExit(f"{nom} : {len(lignes)} lignes au lieu de {avant}, rien n'est écrit")
-    with open(chemin, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# " + titre + "\n")
-        for l in lignes: f.write("\t".join(propre(c) for c in l) + "\n")
-    print(f"  → {nom} : {len(lignes)} lignes, {os.path.getsize(chemin) // 1024} ko", flush=True)
-
-
-# --- Géométrie
-
-def encoder(points):
-    """Polyligne de Google, précision 5 (un mètre)."""
-    s, pa, po = [], 0, 0
-    for la, lo in points:
-        a, o = round(la * 1e5), round(lo * 1e5)
-        for d in (a - pa, o - po):
-            d = ~(d << 1) if d < 0 else d << 1
-            while d >= 0x20: s.append(chr((0x20 | (d & 0x1F)) + 63)); d >>= 5
-            s.append(chr(d + 63))
-        pa, po = a, o
-    return "".join(s)
-
-
-def simplifier(pts, tol):
-    """Douglas-Peucker, tolérance en mètres."""
-    if len(pts) < 3: return pts
-    k = math.cos(math.radians(pts[0][0])) * 111320; xy = [(p[1] * k, p[0] * 110540) for p in pts]
-    garder = [False] * len(pts); garder[0] = garder[-1] = True; pile = [(0, len(pts) - 1)]
-    while pile:
-        a, b = pile.pop(); (ax, ay), (bx, by) = xy[a], xy[b]; dx, dy = bx - ax, by - ay; n = dx * dx + dy * dy; pire, qui = tol, -1
-        for i in range(a + 1, b):
-            x, y = xy[i]; t = 0 if n == 0 else max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / n)); d = math.hypot(x - ax - t * dx, y - ay - t * dy)
-            if d > pire: pire, qui = d, i
-        if qui > 0: garder[qui] = True; pile += [(a, qui), (qui, b)]
-    return [p for p, g in zip(pts, garder) if g]
 
 
 # --- Lignes

@@ -9,8 +9,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.xml.sax.Attributes
-import org.xml.sax.InputSource
-import org.xml.sax.helpers.DefaultHandler
 
 /**
  * Ce que la SNCF écrit sur chaque train : pourquoi il est en retard, où monter quand un quai est trop court ou quand la
@@ -32,18 +30,16 @@ object Sncf {
         job?.let { withTimeoutOrNull(wait) { it.join() } }; return if (now - good > 1_800_000 && good > 0) emptyMap() else kept }
 
     fun read(b: ByteArray, lang: String): List<Note> { val out = ArrayList<Note>()
-        val h = object : DefaultHandler() { val text = StringBuilder(); var id = ""; var live = true; var trains = HashSet<String>(); var from = Long.MAX_VALUE; var to = 0L; var said = HashMap<String, String>(); var where = ""
-            override fun resolveEntity(a: String?, b: String?) = InputSource(java.io.StringReader(""))
-            override fun characters(c: CharArray, s: Int, n: Int) { text.append(c, s, n) }
-            override fun startElement(u: String?, l: String?, q: String, a: Attributes?) { text.setLength(0); where = a?.getValue("xml:lang")?.lowercase().orEmpty(); if (q.substringAfterLast(':') == "PtSituationElement") { id = ""; live = true; trains = HashSet(); from = Long.MAX_VALUE; to = 0; said = HashMap() } }
-            override fun endElement(u: String?, l: String?, q: String) { val t = text.toString(); text.setLength(0)
-                when (val n = q.substringAfterLast(':')) { "SituationNumber" -> id = t.trim(); "Progress" -> live = t.trim() != "closed"; "TrainNumberRef" -> trains += t.trim().substringBefore('/'); "StartTime" -> Times.iso(t.trim())?.let { from = minOf(from, it) }; "EndTime" -> Times.iso(t.trim())?.let { to = maxOf(to, it) }
+        object : Xml() { var id = ""; var live = true; var trains = HashSet<String>(); var from = Long.MAX_VALUE; var to = 0L; var said = HashMap<String, String>(); var where = ""
+            override fun open(name: String, a: Attributes?) { where = a?.getValue("xml:lang")?.lowercase().orEmpty(); if (name == "PtSituationElement") { id = ""; live = true; trains = HashSet(); from = Long.MAX_VALUE; to = 0; said = HashMap() } }
+            override fun close(name: String, text: String) { val t = text
+                when (val n = name) { "SituationNumber" -> id = t.trim(); "Progress" -> live = t.trim() != "closed"; "TrainNumberRef" -> trains += t.trim().substringBefore('/'); "StartTime" -> Times.iso(t.trim())?.let { from = minOf(from, it) }; "EndTime" -> Times.iso(t.trim())?.let { to = maxOf(to, it) }
                     "Summary", "Description", "Detail" -> if (where == lang || where == "fr") said["$where.$n"] = clean(t)
                     "PtSituationElement" -> if (live && trains.isNotEmpty() && to > 0) note()?.takeUnless(::idle)?.let { out += it } } }
             fun of(w: String) = listOf("Summary", "Description", "Detail").map { said["$w.$it"].orEmpty() }
             fun note(): Note? { val french = of("fr"); val mine = of(lang).takeIf { it.any(String::isNotEmpty) } ?: french; val body = mine[2].ifEmpty { mine[1] }.ifEmpty { mine[0] }; if (body.isEmpty()) return null
-                return Note(id, trains, from, to, title(mine[0], mine[1], body).let { t -> if (mine == french) t else t.replace(" : ", ": ") }, body, french.joinToString(". ")) } }
-        javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(b.inputStream(), h); return out }
+                return Note(id, trains, from, to, title(mine[0], mine[1], body).let { t -> if (mine == french) t else t.replace(" : ", ": ") }, body, french.joinToString(". ")) } }.read(b)
+        return out }
 
     /** Des travaux annoncés pour un autre mois, un conseil de voyage : rien sur ce train-là. */
     private fun idle(n: Note): Boolean { val x = n.french.lowercase(); return "bagages" in x && "oublie" in x || ("travaux" in x || "opérations programmées" in x) && ("prévu" in x || "programmé" in x) && "en cours" !in x }

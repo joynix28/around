@@ -7,18 +7,14 @@ et lit lui-même (voir net/Local.kt).
     carnets.py              refait donnees/carnets/*.gz et assets/donnees/carnets.tsv
     carnets.py stcp coimbra seulement ceux dont le nom contient l'un de ces mots, sans toucher aux autres
 """
-import collections, concurrent.futures, csv, datetime, gzip, io, json, os, re, sys, unicodedata, urllib.request, zipfile, zlib
+import collections, concurrent.futures, csv, datetime, gzip, io, json, os, re, sys, zipfile, zlib
+import commun
+from commun import encoder, lire, propre, simplifier, table
 
-RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-ASSETS = os.path.join(RACINE, "app", "src", "main", "assets", "donnees"); SORTIE = os.path.join(RACINE, "donnees", "carnets")
-AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
+SORTIE = os.path.join(commun.RACINE, "donnees", "carnets"); INDEX = os.path.join(commun.DONNEES, "carnets.tsv")
 CLES = "0123456789abcdefghijklmnopqrstuvwxyz"
 # Au-delà, un fichier ne serait plus petit : ces réseaux-là ont leur place dans le calculateur.
 MAXIMUM = 900_000
-
-
-def lire(url, attente=120):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=attente) as r: return r.read()
 
 
 def base36(n):
@@ -29,35 +25,7 @@ def base36(n):
         if n == 0: return s
 
 
-def propre(s): return " ".join(str(s or "").replace("\t", " ").split())
-def simple(s): return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()).strip("-")
-
-
-def encoder(points):
-    """Polyligne de Google, cinq décimales."""
-    s, pa, po = [], 0, 0
-    for a, o in points:
-        a, o = round(a * 1e5), round(o * 1e5)
-        for d in (a - pa, o - po):
-            d = ~(d << 1) if d < 0 else d << 1
-            while d >= 32: s.append(chr((32 | d & 31) + 63)); d >>= 5
-            s.append(chr(d + 63))
-        pa, po = a, o
-    return "".join(s)
-
-
-def simplifier(P, tol=6.0):
-    """Moins de points, le même tracé à six mètres près."""
-    if len(P) < 3: return P
-    import math
-    k = math.cos(math.radians(P[0][0])) * 111320; X = [(p[1] * k, p[0] * 110540) for p in P]; garde = {0, len(P) - 1}; pile = [(0, len(P) - 1)]
-    while pile:
-        a, b = pile.pop(); (xa, ya), (xb, yb) = X[a], X[b]; dx, dy = xb - xa, yb - ya; l = dx * dx + dy * dy; pire, ou = tol, None
-        for i in range(a + 1, b):
-            x, y = X[i]; t = 0 if l == 0 else max(0, min(1, ((x - xa) * dx + (y - ya) * dy) / l)); e = math.hypot(x - xa - t * dx, y - ya - t * dy)
-            if e > pire: pire, ou = e, i
-        if ou: garde.add(ou); pile += [(a, ou), (ou, b)]
-    return [P[i] for i in sorted(garde)]
+def simple(s): return re.sub(r"[^a-z0-9]+", "-", commun.simple(s)).strip("-")
 
 
 def secondes(t):
@@ -145,7 +113,7 @@ def ecrire(chemin, nom, g, numeros=False, garde=None):
     for s in arrets: a = S[s]; out.append("\t".join(["S", s, propre(a.get("stop_name")), f"{float(a['stop_lat']):.5f}", f"{float(a['stop_lon']):.5f}", propre(a.get("platform_code"))]).rstrip("\t"))
     for r in lignes: x = R[r]; out.append("\t".join(["L", r, propre(x.get("route_short_name")), propre(x.get("route_long_name")), x.get("route_type") or "3", (x.get("route_color") or "").lstrip("#"), (x.get("route_text_color") or "").lstrip("#")]).rstrip("\t"))
     for m, im in motifs.items():
-        forme = tracés[im].most_common(1); P = simplifier([(a, o) for _, a, o in sorted(formes[forme[0][0]])]) if forme else []
+        forme = tracés[im].most_common(1); P = simplifier([(a, o) for _, a, o in sorted(formes[forme[0][0]])], 6.0) if forme else []
         out.append("\t".join(["P", str(lignes[m[0]]), m[1], m[2], ".".join(base36(arrets[s]) for s in m[3]), m[4], encoder(P)]).rstrip("\t"))
     for (im, d), _ in durees.items(): out.append(f"T\t{im}\t" + ".".join(base36(x) for x in d))
     for s in services: out.append("C\t" + f"{sum(1 << (j - debut).days for j in J[s]):x}")
@@ -201,7 +169,7 @@ def minho(id, mot=""):
 def castelo_branco():
     """Castelo Branco n'a pas de fichier, mais ouvre ses horaires jour par jour (CC BY, dados.gov.pt) : quatre semaines, remises
     en forme de GTFS. Une lecture par semaine suffit : le serveur est petit."""
-    j0 = datetime.date.today(); index = os.path.join(ASSETS, "carnets.tsv"); fin = next((l.split("\t")[8] for l in open(index, encoding="utf-8") if l.startswith("castelo-branco\t")), "")
+    j0 = datetime.date.today(); fin = next((c[8] for c in table(INDEX) if c[0] == "castelo-branco"), "")
     if fin > (j0 + datetime.timedelta(days=21)).isoformat(): raise RuntimeError("relu il y a moins d'une semaine")
     prendre = lambda u: json.loads(lire("https://mcb.elevensystems.pt/api/" + u, 40)); L = prendre("routes"); roule = collections.defaultdict(set); S, H = {}, []
     with concurrent.futures.ThreadPoolExecutor(3) as ex:
@@ -262,7 +230,7 @@ def gardee(d, r):
 
 def france():
     """Les réseaux du Point d'Accès National que le calculateur ne sert pas, d'après la dernière observation."""
-    N = [l.rstrip("\n").split("\t") for l in open(os.path.join(ASSETS, "reseaux.tsv"), encoding="utf-8") if not l.startswith("#")]; veut = {n[12]: n for n in N if n[11] != "1" and n[2] != "11" and n[1] != "D"}
+    N = table(os.path.join(commun.DONNEES, "reseaux.tsv")); veut = {n[12]: n for n in N if n[11] != "1" and n[2] != "11" and n[1] != "D"}
     if not veut: return
     for d in json.loads(lire("https://transport.data.gouv.fr/api/datasets", 240)):
         n = veut.get(d["slug"])
@@ -272,12 +240,7 @@ def france():
 
 
 def tout(choix):
-    index = os.path.join(ASSETS, "carnets.tsv"); avant = {}
-    if os.path.exists(index):
-        for l in open(index, encoding="utf-8"):
-            c = l.rstrip("\n").split("\t")
-            if len(c) > 10 and not l.startswith("#"): avant[c[0]] = c
-    L = {}
+    avant = {c[0]: c for c in table(INDEX) if len(c) > 10}; L = {}
     for f, (nom, pays, ou, credit, numeros) in list(AILLEURS.items()) + list(france()):
         if choix and not any(simple(x) in f or simple(x) in simple(nom) for x in choix):
             if f in avant: L[f] = avant[f]
@@ -291,8 +254,8 @@ def tout(choix):
             if f in avant and avant[f][8] >= datetime.date.today().isoformat(): L[f] = avant[f]
     lignes = ["\t".join(L[f]) for f in sorted(L)]
     # Rien n'a changé : la liste garde sa date, et le dépôt son calme.
-    if os.path.exists(index) and [l.rstrip("\n") for l in open(index, encoding="utf-8") if not l.startswith("#")] == lignes: print("rien de neuf"); return
-    with open(index, "w", encoding="utf-8", newline="\n") as s:
+    if ["\t".join(c) for c in table(INDEX)] == lignes: print("rien de neuf"); return
+    with open(INDEX, "w", encoding="utf-8", newline="\n") as s:
         s.write("# Réseaux que l'application lit elle-même : fichier, nom, pays, latitude et longitude du coin bas puis du coin haut, premier et dernier jour, octets, fuseau, crédit, empreinte, puis où lire la place de ses véhicules.\n#date\t" + datetime.date.today().isoformat() + "\n")
         for l in lignes: s.write(l + "\n")
     for x in os.listdir(SORTIE) if os.path.isdir(SORTIE) else []:

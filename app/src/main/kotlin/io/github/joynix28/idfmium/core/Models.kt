@@ -54,6 +54,8 @@ data class Call(
 ) {
     val pt get() = Pt(lat, lon)
     val time get() = arr ?: dep
+    /** Le même arrêt, [ms] millisecondes plus tard. */
+    fun later(ms: Long) = copy(arr = arr?.plus(ms), dep = dep?.plus(ms), arrPlan = arrPlan?.plus(ms), depPlan = depPlan?.plus(ms))
 }
 
 enum class Turn { STRAIGHT, LEFT, RIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, UTURN, STAIRS, LIFT, ARRIVE }

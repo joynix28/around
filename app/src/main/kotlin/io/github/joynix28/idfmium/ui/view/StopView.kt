@@ -4,11 +4,9 @@ package io.github.joynix28.idfmium.ui.view
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -36,18 +34,17 @@ interface StopActions { fun back(); fun save(); fun from(); fun to(); fun screen
 @Composable
 fun StopView(s: StopState, now: Long, a: StopActions, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) {
     val c = Ui.c
-    Column(Modifier.fillMaxWidth().background(c.card).padding(top = pad.calculateTopPadding())) {
-        Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Back, tr("Retour", "Back"), onClick = a::back); Spacer(Modifier.weight(1f)); IconButton(Ic.Widgets, tr("En faire un widget", "Make a widget"), onClick = a::widget); IconButton(if (s.saved) Ic.StarFill else Ic.Star, if (s.saved) tr("Retirer de mes arrêts", "Remove from my stops") else tr("Ajouter à mes arrêts", "Add to my stops"), tint = if (s.saved) Color(0xFFE8A100) else c.ink, onClick = a::save) }
+    PageTop(pad, a::back, actions = { IconButton(Ic.Widgets, tr("En faire un widget", "Make a widget"), onClick = a::widget); StarButton(s.saved, tr("Ajouter à mes arrêts", "Add to my stops"), tr("Retirer de mes arrêts", "Remove from my stops"), a::save) }) {
         Column(Modifier.padding(horizontal = 20.dp)) { Txt(s.stop.name, style = Ui.t.hero, lines = 2); if (s.stop.detail.isNotEmpty()) Txt(s.stop.detail, style = Ui.t.strong, color = c.ink3) }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp), Arrangement.spacedBy(8.dp)) { Act(Ic.Screen, tr("Écran de gare", "Station screen"), true, a::screen); Act(Ic.Calendar, tr("Fiche horaire", "Timetable"), false, a::sheet); Act(Ic.Flag, tr("Y aller", "Go there"), false, a::to); Act(Ic.Route, tr("Partir d'ici", "Leave from here"), false, a::from) }
-        if (s.lines.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 14.dp), Arrangement.spacedBy(9.dp), Alignment.CenterVertically) { s.lines.forEach { l -> val on = s.only == l.id; Box(Modifier.clip(RoundedCornerShape(12.dp)).then(if (on) Modifier.border(2.5.dp, c.ink, RoundedCornerShape(12.dp)) else Modifier).tap(onClick = { a.only(if (on) null else l.id) }).padding(5.dp)) { Badge(l, size = 28.dp) } } }
+        Sliding(PaddingValues(horizontal = 16.dp, vertical = 14.dp)) { Act(Ic.Screen, tr("Écran de gare", "Station screen"), true, a::screen); Act(Ic.Calendar, tr("Fiche horaire", "Timetable"), false, a::sheet); Act(Ic.Flag, tr("Y aller", "Go there"), false, a::to); Act(Ic.Route, tr("Partir d'ici", "Leave from here"), false, a::from) }
+        if (s.lines.size > 1) Sliding(PaddingValues(start = 16.dp, end = 16.dp, bottom = 14.dp), space = 9.dp, align = Alignment.CenterVertically) { s.lines.forEach { l -> val on = s.only == l.id; Box(Modifier.clip(RoundedCornerShape(12.dp)).then(if (on) Modifier.border(2.5.dp, c.ink, RoundedCornerShape(12.dp)) else Modifier).tap(onClick = { a.only(if (on) null else l.id) }).padding(5.dp)) { Badge(l, size = 28.dp) } } }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 32.dp + pad.calculateBottomPadding()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    UnderList(pad) {
         val t = s.table
         if (t != null) item("etat") { Fresh(t, s.busy, now, a::retry) }
-        s.alerts.filter { s.only == null || it.first.id == s.only }.take(3).forEach { (l, x) -> item("al" + l.id + x.id) { Row(Modifier.fillMaxWidth().clip(Soft).background(x.level.back()).tap(onClick = { a.alert(x, l) }).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(l, size = 24.dp); Txt(x.title, Modifier.weight(1f), Ui.t.label, lines = 2); Icon(x.level.icon(), x.level.label(), Modifier.size(17.dp), x.level.tint()) } } }
+        s.alerts.filter { s.only == null || it.first.id == s.only }.take(3).forEach { (l, x) -> item("al" + l.id + x.id) { AlertRow(l, x) { a.alert(x, l) } } }
         when {
-            t == null && s.error != null -> item { Empty(Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), s.error, action = tr("Réessayer", "Try again"), onAction = a::retry) }
+            t == null && s.error != null -> item { Failed(Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), s.error, a::retry) }
             t == null -> items(4) { Ghost(96.dp) }
             else -> {
                 val all = t.departures.filter { (s.only == null || it.line.id == s.only) && (it.time > now - 30_000 || it.atStop) }
@@ -117,7 +114,7 @@ fun ScreenView(s: ScreenState, now: Long, wide: Boolean, a: ScreenActions, pad: 
     val white = Color.White; val pale = Color(0xFFA9BEE3); val amber = Color(0xFFFFD24A); val green = Color(0xFF6BF0AE)
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 18.dp, top = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Close, tr("Fermer", "Close"), tint = white, onClick = a::back); Txt(s.stop.name, Modifier.weight(1f), Ui.t.head, white, 2); IconButton(Ic.Widgets, tr("En faire un widget", "Make a widget"), tint = pale, onClick = a::widget); Rolling(Times.hm(now, s.stop.clock), Ui.t.hero, amber) }
     // Ce que l'écran montre : un genre de véhicule, puis une ligne ou une voie si l'on veut.
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Sliding(PaddingValues(start = 14.dp, end = 14.dp, bottom = 10.dp), align = Alignment.CenterVertically) {
         @Composable fun Pill(t: String, on: Boolean, f: () -> Unit) = Box(Modifier.clip(RoundedCornerShape(11.dp)).background(if (on) white else Color(0xFF14305F)).tap(onClick = f).heightIn(min = 36.dp).padding(horizontal = 12.dp), Alignment.Center) { Txt(t, style = Ui.t.label, color = if (on) Color(0xFF07152E) else white, lines = 1) }
         if (s.kinds.size > 1) s.kinds.forEach { k -> Pill(k.label(), k == s.kind) { a.kind(k) } }
         if (s.lines.size > 1) { if (s.kinds.size > 1) Box(Modifier.width(1.dp).height(24.dp).background(Color(0xFF2B4A80))); s.lines.take(24).forEach { l -> Box(Modifier.clip(RoundedCornerShape(11.dp)).background(if (s.only == l.id) white else Color.Transparent).tap(onClick = { a.only(if (s.only == l.id) null else l.id) }).padding(4.dp)) { Badge(l, size = 26.dp) } } }

@@ -8,11 +8,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
@@ -97,12 +94,12 @@ fun CoverView(s: CoverState, a: CoverActions, pad: PaddingValues = PaddingValues
     val cities = remember(all, z) { all.cities.filter { (z.land == null || it.land == z.land) && (z.region == null || it.region == z.region) } }
     val nets = remember(all, z) { if (z.land == "FR") all.networks.filter { z.region == null && it.regions.isEmpty() || z.region != null && z.region in it.regions } else emptyList() }; val whole = z.land == "FR" && z.region == null
     LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 28.dp)) {
-        item("haut") { Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Back, tr("Retour", "Back"), onClick = a::back) }
+        item("haut") { TopRow(a::back)
             Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(4.dp)) { Txt(tr("Où ça marche", "Where it works"), style = Ui.t.hero)
                 Txt(tr("${all.networks.count { it.served }} réseaux en France, ${all.cities.size} villes vérifiées dans ${lands.size} pays. Sans clé, sans compte.", "${all.networks.count { it.served }} networks in France, ${all.cities.size} towns checked in ${lands.size} countries. No key, no account."), style = Ui.t.body, color = c.ink2) } }
         item("carte") { CoverMap(s, Modifier.padding(horizontal = 12.dp).padding(top = 12.dp).clip(RoundedCornerShape(26.dp)).background(c.sunk.copy(alpha = if (c.dark) 0.45f else 0.7f)).border(HAIR, c.rule, RoundedCornerShape(26.dp)), 372.dp, a::zone) }
-        item("pays") { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) { for (l in lands) Land(l, z.land == l) { a.zone(if (z.land == l) Zone.ALL else Zone(l)) } } }
-        if (z.land == "FR") item("regions") { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) { for (r in Lands.regions.sortedBy { Words.plain(it.name) }) Chip(r.name, on = z.region == r.code) { a.zone(Zone("FR", if (z.region == r.code) null else r.code)) } } }
+        item("pays") { Sliding(PaddingValues(horizontal = 16.dp, vertical = 10.dp)) { for (l in lands) Land(l, z.land == l) { a.zone(if (z.land == l) Zone.ALL else Zone(l)) } } }
+        if (z.land == "FR") item("regions") { Sliding(PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp)) { for (r in Lands.regions.sortedBy { Words.plain(it.name) }) Chip(r.name, on = z.region == r.code) { a.zone(Zone("FR", if (z.region == r.code) null else r.code)) } } }
         val title = z.region?.let { r -> Lands.regions.firstOrNull { it.code == r }?.name } ?: z.land?.let(Lands::name)
         if (title != null) item("titre") { Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { Txt(title, style = Ui.t.title); val said = if (whole) all.networks else nets; val live = said.count { it.live == 2 }
             Txt(listOfNotNull(if (said.isNotEmpty() && z.land == "FR") count(said.count { it.served }, "réseau", "network", "réseaux") else null, count(cities.size, "ville vérifiée", "town checked", "villes vérifiées", "towns checked"), if (live > 0) tr("$live en temps réel", "$live with live times") else null).joinToString(" · "), style = Ui.t.label, color = c.ink3) } }
@@ -127,13 +124,17 @@ private fun Land(l: String, on: Boolean, onClick: () -> Unit) { val shape = Roun
 @Composable
 private fun Kinds(modes: String) = Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) { modes.mapNotNull { when (it) { 'M' -> Mode.METRO; 'T' -> Mode.TRAM; 'R' -> Mode.TRAIN; 'B' -> Mode.BUS; 'F' -> Mode.BOAT; 'G' -> Mode.CABLE; 'C' -> Mode.COACH; else -> null } }.distinctBy { it.icon() }.sortedBy { it.ordinal }.take(4).forEach { Icon(it.icon(), it.label(), Modifier.size(15.dp), Ui.c.ink3) } }
 
+/** Un réseau ou une ville, dans la liste. */
 @Composable
-private fun NetRow(n: Cover.Network, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = onClick).heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 9.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { val c = Ui.c
+private fun Entry(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) = Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = onClick).heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 9.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically, content)
+
+@Composable
+private fun NetRow(n: Cover.Network, onClick: () -> Unit) = Entry(onClick) { val c = Ui.c
     Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Txt(n.name, style = Ui.t.item, lines = 2); Txt(listOfNotNull(n.area.takeIf { it.isNotEmpty() && Words.alike(it, n.name) < 0.7 }, if (n.lines > 0) count(n.lines, "ligne", "line") else null, if (n.stops > 0) count(n.stops, "arrêt", "stop") else null).joinToString(" · "), style = Ui.t.small, color = c.ink3, lines = 2)
         if (!n.served) Txt(tr("Publié, mais pas encore servi par Transitous", "Published, but not served by Transitous yet"), style = Ui.t.small, color = c.late) else n.until?.takeIf { it < java.time.LocalDate.now().plusDays(21) }?.let { Txt(tr("Horaires publiés jusqu'au ", "Times published until ") + it.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", Lang.locale)), style = Ui.t.small, color = c.late) } }
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) { Kinds(n.modes); if (n.live == 2) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) { Live(size = 10.dp); Txt(tr("en direct", "live"), style = Ui.t.small.copy(fontWeight = FontWeight.Medium), color = c.live) } } }
 
 @Composable
-private fun CityRow(x: Cover.City, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = onClick).heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 9.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { val c = Ui.c
+private fun CityRow(x: Cover.City, onClick: () -> Unit) = Entry(onClick) { val c = Ui.c
     Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Txt(x.name, style = Ui.t.item, lines = 1); Txt(x.networks.joinToString(" · "), style = Ui.t.small, color = c.ink3, lines = 2) }
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) { Kinds(x.modes); if (x.live) Live(size = 10.dp) }; Icon(Ic.Next, null, Modifier.size(15.dp), c.ink3) }
