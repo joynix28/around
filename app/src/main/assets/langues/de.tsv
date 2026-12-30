@@ -109,6 +109,23 @@ Until␣	Bis␣
 just now	gerade eben
 {1} s ago	vor {1} s
 {1} min ago	vor {1} min
+Supermarket	Supermarkt
+Pharmacy	Apotheke
+Bakery	Bäckerei
+Restaurant	Restaurant
+Café	Café
+Hospital	Krankenhaus
+Doctor	Arzt
+Dentist	Zahnarzt
+Bank	Bank
+Post office	Postamt
+Hotel	Hotel
+Cinema	Kino
+Petrol station	Tankstelle
+Library	Bibliothek
+Bookshop	Buchhandlung
+Hairdresser	Friseur
+Gym	Fitnessstudio
 {1} min late	{1} min Verspätung
 Trains	Züge
 Buses	Busse
@@ -478,7 +495,7 @@ The Île-de-France Mobilités one adds the official source, for free	Der von Îl
 Yours	Für Sie
 Say where you are going	Sagen Sie, wohin Sie wollen
 Already understands a written trip; a free key makes it smarter	Versteht schon geschriebene Wege; ein kostenloser Schlüssel macht ihn klüger
-Every region, every network, and the countries around	Alle Regionen, alle Netze und die Nachbarländer
+The globe, country by country, and every network in France	Der Globus, Land für Land, und alle Netze Frankreichs
 Metro, RER, night, area: readable offline	Metro, RER, Nacht, Umgebung: auch offline lesbar
 Settings	Einstellungen
 My default trips	Meine Standardwege
@@ -788,6 +805,7 @@ Leave at	Abfahrt um
 Search	Suchen
 Trip options	Reiseoptionen
 Apply	Übernehmen
+Reset	Zurücksetzen
 Walk as little as possible	So wenig wie möglich laufen
 Avoid changes	Umstiege vermeiden
 Local buses only	Nur Stadtteilbusse
@@ -801,7 +819,6 @@ Slowly	Langsam
 Normally	Normal
 Longest walk	Längster Fußweg
 Do not use	Nicht nutzen
-Reset	Zurücksetzen
 In town	In der Stadt
 Between towns	Zwischen Städten
 Boats	Schiffe
@@ -909,9 +926,10 @@ At this pace you arrive {1} min too late.	In diesem Tempo kommen Sie {1} min zu 
 It is tight: walk faster.	Es wird knapp: Gehen Sie schneller.
 Steps	Schritte
 Finish	Beenden
-Following your position	Folgt Ihrem Standort
 Following the timetable	Folgt dem Fahrplan
 checked␣	geprüft␣
+Following your position	Folgt Ihrem Standort
+times checked␣	Zeiten geprüft␣
 Leaving now	Jetzt losfahren
 Arrive␣	Ankunft␣
 Leaving␣	Abfahrt␣
@@ -939,6 +957,7 @@ Pick on the map	Auf der Karte wählen
 All in one line: “Houilles to Nation, tomorrow 8:30”	Alles in einer Zeile: „Houilles nach Nation, morgen 8:30“
 My places	Meine Orte
 Recent	Zuletzt
+Around you	In Ihrer Nähe
 Town	Ort
 Stops and stations	Haltestellen und Bahnhöfe
 Addresses and places	Adressen und Orte

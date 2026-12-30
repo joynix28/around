@@ -109,6 +109,23 @@ Until␣	Hasta␣
 just now	ahora mismo
 {1} s ago	hace {1} s
 {1} min ago	hace {1} min
+Supermarket	Supermercado
+Pharmacy	Farmacia
+Bakery	Panadería
+Restaurant	Restaurante
+Café	Café
+Hospital	Hospital
+Doctor	Médico
+Dentist	Dentista
+Bank	Banco
+Post office	Correos
+Hotel	Hotel
+Cinema	Cine
+Petrol station	Gasolinera
+Library	Biblioteca
+Bookshop	Librería
+Hairdresser	Peluquería
+Gym	Gimnasio
 {1} min late	{1} min de retraso
 Trains	Trenes
 Buses	Buses
@@ -478,7 +495,7 @@ The Île-de-France Mobilités one adds the official source, for free	La de Île-
 Yours	Para ti
 Say where you are going	Di adónde vas
 Already understands a written trip; a free key makes it smarter	Ya entiende un trayecto escrito; una clave gratuita lo hace más listo
-Every region, every network, and the countries around	Todas las regiones, todas las redes y los países vecinos
+The globe, country by country, and every network in France	El globo, país por país, y todas las redes de Francia
 Metro, RER, night, area: readable offline	Metro, RER, noche, barrio: se leen sin conexión
 Settings	Ajustes
 My default trips	Mis trayectos por defecto
@@ -788,6 +805,7 @@ Leave at	Salir a las
 Search	Buscar
 Trip options	Opciones del trayecto
 Apply	Aplicar
+Reset	Restablecer
 Walk as little as possible	Caminar lo menos posible
 Avoid changes	Evitar transbordos
 Local buses only	Solo autobuses de barrio
@@ -801,7 +819,6 @@ Slowly	Despacio
 Normally	Normal
 Longest walk	Máximo a pie
 Do not use	No usar
-Reset	Restablecer
 In town	En la ciudad
 Between towns	Entre ciudades
 Boats	Barcos
@@ -909,9 +926,10 @@ At this pace you arrive {1} min too late.	A este paso llegas {1} min tarde.
 It is tight: walk faster.	Vas justo: aprieta el paso.
 Steps	Pasos
 Finish	Terminar
-Following your position	Según tu posición
 Following the timetable	Según los horarios
 checked␣	comprobados␣
+Following your position	Según tu posición
+times checked␣	horarios comprobados␣
 Leaving now	Salir ahora
 Arrive␣	Llegar␣
 Leaving␣	Salir␣
@@ -939,6 +957,7 @@ Pick on the map	Elegir en el mapa
 All in one line: “Houilles to Nation, tomorrow 8:30”	Todo en una línea: «de Houilles a Nation, mañana 8:30»
 My places	Mis lugares
 Recent	Recientes
+Around you	A su alrededor
 Town	Ciudad
 Stops and stations	Paradas y estaciones
 Addresses and places	Direcciones y lugares

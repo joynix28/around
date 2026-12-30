@@ -11,7 +11,8 @@ object Rank {
         var c = whole + j.minutes * 0.25 + j.walk * (if (w.lessWalk) 2.2 else 0.55) + j.changes * (if (w.fewChanges) 14.0 else 4.5)
         for (r in j.rides) { if (w.taste == Taste.RAIL && r.mode.road) c += 5 + r.minutes * 0.35; if (w.taste == Taste.BUS && r.mode.rail) c += 5 + r.minutes * 0.35; if (r.mode in w.avoid) c += 60 }
         if (j.cancelled) c += 240; if (j.broken) c += 180; if (j.tight != null) c += 60; if (j.alerts().any { it.level == Level.BLOCKED }) c += 25
-        if (j.rides.isEmpty()) c += if (j.minutes > 25) 12 else 0
+        // Un véhicule se guette et peut manquer : à quelques instants près, autant y aller à pied.
+        if (j.rides.isNotEmpty()) c += 3 else if (j.minutes > 25) c += 12
         return c
     }
 
@@ -28,7 +29,9 @@ object Rank {
         val groups = kept.filter { val c = cost(it, w, now); c < best + limit || it.cancelled || lines(it) in few && c < best + 120 }.groupBy(::lines).values.map { g -> Option(g.sortedBy { it.start }.let { l -> val ok = l.filter { !it.cancelled && !it.broken }; ok + (l - ok.toSet()) }) }.sortedBy { cost(it.first, w, now) }.take(9)
         val good = groups.filter { !it.first.cancelled && !it.first.broken && it.first.rides.isNotEmpty() }; if (good.size < 2) return groups
         val fast = good.minBy { it.first.minutes }; val walk = good.minBy { it.first.walk }; val easy = good.minBy { it.first.changes }; val soon = good.minBy { it.first.end }
-        return groups.map { o -> o.copy(tags = buildSet { if (o === soon && !w.arrive) add(Tag.FIRST); if (o === fast) add(Tag.FAST); if (o === walk && walk.first.walk + 3 <= good.maxOf { it.first.walk }) add(Tag.WALK); if (o === easy && easy.first.changes < good.maxOf { it.first.changes }) add(Tag.DIRECT) }) }
+        // À pied, on y est aussi vite : le véhicule n'arrive pas « en premier ».
+        val foot = groups.firstOrNull { it.first.rides.isEmpty() }?.first; val slower = foot == null || foot.end > soon.first.end + 60_000; val longer = foot == null || foot.minutes > fast.first.minutes + 1
+        return groups.map { o -> o.copy(tags = buildSet { if (o === soon && !w.arrive && slower) add(Tag.FIRST); if (o === fast && longer) add(Tag.FAST); if (o === walk && walk.first.walk + 3 <= good.maxOf { it.first.walk }) add(Tag.WALK); if (o === easy && easy.first.changes < good.maxOf { it.first.changes }) add(Tag.DIRECT) }) }
     }
 
     /** [a] fait au moins aussi bien partout, et nettement mieux quelque part : [b] n'a rien pour lui. */

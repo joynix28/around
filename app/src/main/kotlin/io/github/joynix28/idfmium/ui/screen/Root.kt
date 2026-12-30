@@ -48,7 +48,7 @@ fun AppTheme(map: Boolean = false, content: @Composable () -> Unit) {
     var skin = if (dark) Night else Day
     if (p.colors == Colors.WALLPAPER && Build.VERSION.SDK_INT >= 31) { val m = if (dark) dynamicDarkColorScheme(c) else dynamicLightColorScheme(c); skin = skin.copy(bg = if (dark) m.surface else m.surfaceContainer, card = if (dark) m.surfaceContainer else m.surfaceBright, sunk = if (dark) m.surfaceContainerHighest else m.surfaceContainerHighest, ink = m.onSurface, ink2 = m.onSurfaceVariant, rule = m.outlineVariant, accent = m.primary, onAccent = m.onPrimary, soft = m.primaryContainer, onSoft = m.onPrimaryContainer) }
     if (p.look == Look.BLACK) skin = skin.black(); if (p.strong) skin = skin.strong()
-    val night = if (map && Nav.top.map) p.map.night(dark, Nav.chart.land) else dark; val v = LocalView.current; if (!v.isInEditMode) SideEffect { (v.context as? android.app.Activity)?.window?.let { w -> WindowCompat.getInsetsController(w, v).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !dark } } }
+    val night = if (map && Nav.top.night) true else if (map && Nav.top.map) p.map.night(dark, Nav.chart.land) else dark; val v = LocalView.current; if (!v.isInEditMode) SideEffect { (v.context as? android.app.Activity)?.window?.let { w -> WindowCompat.getInsetsController(w, v).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !dark && !(map && Nav.top.night) } } }
     Theme(skin, Ink.fonts, p.big, Feel(p.calm, p.simple, p.glass), content)
 }
 
@@ -86,7 +86,7 @@ fun Root() = AppTheme(true) {
         }
         Nav.opening?.let { who -> if (calm) LaunchedEffect(Unit) { Nav.ready = true; Nav.opening = null } else io.github.joynix28.idfmium.ui.view.Opening(who, { Nav.ready = true }) { Nav.opening = null } }
         val sheet = Nav.sheet.takeIf { !io.github.joynix28.idfmium.guide.Small.on }
-        if (sheet != null) ModalBottomSheet({ Nav.sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Ui.c.card, contentColor = Ui.c.ink, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 0.dp, dragHandle = { Box(Modifier.padding(vertical = 11.dp).size(38.dp, 4.5.dp).clip(RoundedCornerShape(3.dp)).background(Ui.c.rule)) }) { sheet() }
+        if (sheet != null) ModalBottomSheet({ Nav.sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Ui.c.card, contentColor = Ui.c.ink, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 0.dp, dragHandle = { Box(Modifier.padding(vertical = 11.dp).size(38.dp, 4.5.dp).clip(RoundedCornerShape(3.dp)).background(Ui.c.rule)) }) { CompositionLocalProvider(LocalPaper provides true) { sheet() } }
     }
 }
 
@@ -128,10 +128,10 @@ private fun Tabs(now: Int, bottom: androidx.compose.ui.unit.Dp, over: List<Backd
         @Composable fun Tabs(modifier: Modifier, lit: Boolean) = Row(modifier, Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), lit && i == now) { Nav.tab(i) } } }
         if (simple) Tabs(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = bottom).height(72.dp), true)
         else { val shape = RoundedCornerShape(32.dp); val slide by sliding(now); val soft = Ui.c.soft
-            Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = bottom + 8.dp).widthIn(max = 520.dp).fillMaxWidth().height(64.dp).shadow(16.dp, shape, clip = false, ambientColor = Color(0x26000000), spotColor = Color(0x3A000000)).glass(shape, Ui.c.card, 32.dp, over, 16.dp, if (Ui.c.dark) 0.70f else 0.74f)) {
+            val ground = Ui.c.bg; Box(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to ground.copy(alpha = 0f), 0.62f to ground.copy(alpha = 0.72f), 0.9f to ground)), Alignment.Center) { Box(Modifier.padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = bottom + 8.dp).widthIn(max = 520.dp).fillMaxWidth().height(64.dp).shadow(16.dp, shape, clip = false, ambientColor = Color(0x26000000), spotColor = Color(0x3A000000)).glass(shape, Ui.c.card, 32.dp, over, 16.dp, if (Ui.c.dark) 0.70f else 0.74f)) {
                 Canvas(Modifier.matchParentSize().padding(5.dp)) { val w = size.width / all.size; drawRoundRect(soft.copy(alpha = 0.92f), androidx.compose.ui.geometry.Offset(w * slide, 0f), androidx.compose.ui.geometry.Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
                 Tabs(Modifier.matchParentSize().padding(horizontal = 5.dp), false)
-            } }
+            } } }
     }
 }
 @Composable private fun Tab(name: String, icon: ImageVector, on: Boolean, modifier: Modifier, pill: Boolean, onClick: () -> Unit) { val c = Ui.c; val ink by androidx.compose.animation.animateColorAsState(if (on) c.onSoft else c.ink2, tween(180), label = "encre"); val up by androidx.compose.animation.core.animateFloatAsState(if (on && !Ui.feel.calm) 1.08f else 1f, androidx.compose.animation.core.spring(0.5f, 500f), label = "icône")

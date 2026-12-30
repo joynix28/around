@@ -266,6 +266,8 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         /** Trop loin pour y aller en bus : c'est de la ville que l'on parle. */
         fun away(p: Pt) = near == null || Geo.meters(near, p) > 60_000
         val quests = if (city != null || sure) emptyList() else towns().split(q, near)
+        // « Pharmacie », tout court ou à Tarbes : ce n'est pas un nom, ce sont toutes celles d'autour.
+        val trade = if (stopsOnly) null else Trade.of(q)?.let { t -> near?.let { t to it } } ?: quests.firstNotNullOfOrNull { x -> Trade.of(x.what)?.let { it to x.town.pt } }; var shops = emptyList<Place>()
         fun score(p: Place) = maxOf(stopScore(q, p, near, known), quests.filter { it.near(p.pt) }.maxOfOrNull { if (it.gate) (if (p.modes.any { m -> m.heavy }) 1f else 0f) else it.names.maxOf { n -> stopScore(n, p, it.town.pt, known) } - 0.05f } ?: 0f)
         fun pick(more: List<Place>) = (own + more.map { score(it) to it }).sortedByDescending { it.first }.fold(ArrayList<Place>()) { l, (s, p) -> if (s > 0.5f) { val i = l.indexOfFirst { o -> o.key == p.key || Geo.meters(o.pt, p.pt) < 450 && o.modes.any { it.heavy } == p.modes.any { it.heavy } && (o.uic != null || p.uic != null || o.open != null && p.open != null) && Words.alike(o.name + " " + o.detail, p.name + " " + p.detail) >= 0.5 }
             // La même gare, vue par deux services : celui qui dit sa ville, son métro et ses bus la garde.
@@ -274,15 +276,16 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val lines = if (stopsOnly) emptyList() else Book.search(q).take(4); val more = q.length >= 3
         // Tout ce qui arrive se range à mesure : les gares de la ville, les arrêts, les villes, puis le reste.
         var gates = if (far && city!!.french) (big + open.stations.near(city.pt, city.reach)).filter { Geo.meters(it.pt, city.pt) < city.reach / 2 }.take(6) else emptyList(); var wing: Place? = null; val stops = ArrayList<Place>(); val there = ArrayList(cities.map { it.first.place }); val all = ArrayList(mine); val m = Mutex(); var failed: String? = null; var left = 0
-        fun sum(done: List<Place>? = null): Hits { val s = pick(stops); val places = done ?: (listOfNotNull(wing) + rank(q, all, near, quests)).distinctBy { it.key }; val abroad = far || !sure && there.firstOrNull()?.let { it.land != null && away(it.pt) } == true
+        fun sum(done: List<Place>? = null): Hits { val s = pick(stops); val places = done ?: (listOfNotNull(wing) + shops + rank(q, all, near, quests).filter { r -> shops.none { Geo.meters(it.pt, r.pt) < 60 } }).distinctBy { it.key }; val abroad = far || !sure && there.firstOrNull()?.let { it.land != null && away(it.pt) } == true
             // La ville est nommée : quelques arrêts suffisent, pour que ses gares, son aéroport et ses rues se voient sans chercher.
-            val few = if (city == null && !abroad) s else s.take(if (abroad) 3 else 4); return Hits(lines, (if (abroad) gates + few else few + gates).distinctBy { it.key }, places, left > 0, failed.takeIf { all.isEmpty() && left == 0 }, if (stopsOnly) emptyList() else there.take(3), abroad, quests.any { !it.gate } && places.isNotEmpty() && s.none { score(it) > 1.1f }) }
+            val few = if (trade != null) s.filter { Geo.meters(trade.second, it.pt) < 5_000 }.take(3) else if (city == null && !abroad) s else s.take(if (abroad) 3 else 4); return Hits(lines, (if (abroad) gates + few else few + gates).distinctBy { it.key }, places, left > 0, failed.takeIf { all.isEmpty() && left == 0 }, if (stopsOnly) emptyList() else there.take(3), abroad, shops.isNotEmpty() || quests.any { !it.gate } && places.isNotEmpty() && s.none { score(it) > 1.1f }) }
         left = if (more) 1 else 0; send(sum(mine)); if (!more) return@channelFlow
         kotlinx.coroutines.delay(260)
         // Une petite ville n'a que ses gares : celle du village voisin, ou de l'autre côté de la frontière, n'est pas à elle.
         suspend fun gates(name: String, land: String, p: Pt, people: Int = 0) = Open.gates(p, if (people >= 400_000) 8_000 else if (people >= 100_000) 5_000 else 3_000).filter { Lands.at(it.pt).let { c -> c == null || c == land } }.map { it.copy(detail = listOf(name, Lands.name(land)).joinToString(", "), land = land) }
         suspend fun visit(name: String, land: String, p: Pt, people: Int = 0) { gates(name, land, p, people).let { l -> m.withLock { gates = l } }; if (!stopsOnly) attempt { Open.airport(p) }.getOrNull()?.let { a -> m.withLock { wing = a } } }
         val asks = buildList<suspend () -> List<Place>> { val here = near != null && Lands.french(near)
+            if (trade != null) add { Places.around(trade.first, trade.second).let { l -> m.withLock { shops = l } }; emptyList() }
             if (city != null && !city.french) add { visit(city.name, city.land, city.pt, city.people); emptyList() }
             // Une ville lointaine que l'on ne connaissait pas : elle arrive avec les lieux, puis ses gares à leur tour.
             add { Open.search(q, near).also { l -> if (city == null && !sure && quests.isEmpty()) l.firstOrNull { it.kind == Kind.TOWN && it.land != null && away(it.pt) && Words.plain(it.name) == Words.plain(q) }?.let { t -> m.withLock { left++ }; this@channelFlow.launch { attempt { visit(t.name, t.land!!, t.pt) }; m.withLock { left--; send(sum()) } } } } }

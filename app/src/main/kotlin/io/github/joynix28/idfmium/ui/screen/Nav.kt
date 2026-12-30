@@ -27,6 +27,7 @@ import kotlinx.coroutines.*
 abstract class Page {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> Crash.note(e) })
     /** La carte reste visible derrière. */ open val map: Boolean get() = false
+    /** Sombre même de jour, comme un écran de gare : l'heure du téléphone s'y écrit en clair. */ open val night: Boolean get() = false
     /** Un des quatre onglets. */ open val tab: Int get() = -1
     /** Prend toute la largeur d'une tablette ; les autres pages gardent des lignes courtes, plus faciles à lire. */ open val full: Boolean get() = map
     @Composable abstract fun Show(pad: PaddingValues)

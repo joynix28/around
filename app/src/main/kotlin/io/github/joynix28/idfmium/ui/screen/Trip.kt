@@ -136,7 +136,7 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
             Sheet(sheet, { h -> listOf(196.dp + pad.calculateBottomPadding(), h * 0.6f, h - pad.calculateTopPadding() - 66.dp) }, onVisible = { chart.bottom = it }) {
                 Column(Modifier.fillMaxWidth().background(Ui.c.card)) { DetailHead(s, now, this@DetailPage) }
                 Box(Modifier.weight(1f).background(Ui.c.card)) {
-                    LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(top = 14.dp, bottom = 104.dp + pad.calculateBottomPadding())) { detailSteps(s, now, this@DetailPage) }
+                    LazyColumn(Modifier.fillMaxSize().fading(Ui.c.card, list.canScrollBackward, false), list, PaddingValues(top = 14.dp, bottom = 104.dp + pad.calculateBottomPadding())) { detailSteps(s, now, this@DetailPage) }
                 }
             }
             Box((if (Ui.wide) Modifier.align(Alignment.BottomStart).padding(start = 12.dp).width(SIDE.dp) else Modifier.align(Alignment.BottomCenter).fillMaxWidth()).background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Ui.c.card.copy(alpha = 0f), 0.35f to Ui.c.card)).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 14.dp + pad.calculateBottomPadding())) { MainButton(tr("Démarrer", "Start"), Modifier.fillMaxWidth(), Ic.Here) { start() } }

@@ -48,8 +48,8 @@ fun TableView(s: TableState, now: Long, a: TableActions, pad: PaddingValues = Pa
     val c = Ui.c; val list = rememberLazyListState(); val t = s.table; val clock = s.stop.clock; val hourNow = Instant.ofEpochMilli(now).atZone(Times.zone(clock)).hour.let { if (it < 3) it + 24 else it }
     PageTop(pad, a::back, tr("Fiche horaire", "Timetable")) {
         LineTitle(s.line, s.stop.name, listOf(s.stop.detail, s.line.network).filter { it.isNotEmpty() }.distinct().joinToString(" · "), Modifier.padding(horizontal = 20.dp), 46.dp, Ui.t.title, 2, 1)
-        if (s.ways.isNotEmpty()) Sliding(PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp)) { s.ways.forEachIndexed { i, w -> Chip("→ $w", on = i == s.way) { a.way(i) } } }
-        Sliding(PaddingValues(horizontal = 16.dp, vertical = 12.dp)) { val today = Times.day(now, clock); for (d in 0..30) Chip(Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli(), now, clock)), on = d == s.day) { a.day(d) } }
+        if (s.ways.isNotEmpty()) Picks(s.ways.indices.toList(), s.way, { "→ " + s.ways[it] }, PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp), onPick = a::way)
+        Picks((0..30).toList(), s.day, { dayName(it, now, clock) }, PaddingValues(horizontal = 16.dp, vertical = 12.dp), onPick = a::day)
         // Au-dessus de la liste, et non dedans : elle défile d'elle-même jusqu'à l'heure qu'il est.
         s.doubt?.let { x -> Notice(x.level, x.title, x.text, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), 7) }
     }

@@ -72,6 +72,8 @@ class Type(f: Fonts, val big: Float = 1f) {
 val LocalSkin = staticCompositionLocalOf { Day }
 val LocalType = staticCompositionLocalOf<Type> { error("pas de police") }
 val LocalFeel = staticCompositionLocalOf { Feel() }
+/** On est déjà sur une surface claire, carte ou feuille : ce qui s'y pose doit s'en détacher. */
+val LocalPaper = androidx.compose.runtime.compositionLocalOf { false }
 /** L'écran est large : tablette, pliant ouvert, téléphone couché. Les panneaux se rangent alors sur le côté. */
 val LocalWide = androidx.compose.runtime.compositionLocalOf { false }
 /** La largeur d'un panneau rangé sur le côté. */

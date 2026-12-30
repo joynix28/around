@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toIntSize
 import io.github.joynix28.idfmium.ui.kit.*
+import io.github.joynix28.idfmium.ui.map.night
 
 /** Ce que le verre laisse voir : la carte, ou la page. @param frame change à chaque mouvement : le verre se redessine alors. */
 class Backdrop(val layer: GraphicsLayer) { var at by mutableStateOf(Offset.Zero); var frame by mutableIntStateOf(0) }
@@ -85,4 +86,6 @@ fun Modifier.glass(shape: Shape, tint: Color, radius: Dp, over: List<Backdrop>? 
 @Composable
 fun GlassButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, turn: Float = 0f, tint: Color = Ui.c.ink, onClick: () -> Unit) = Glassy(modifier.size(50.dp).semantics { contentDescription = label }, label, onClick) { Icon(icon, null, Modifier.size(22.dp).rotate(turn), tint) }
 @Composable
-private fun Glassy(modifier: Modifier, label: String, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) = Box(modifier.shadow(7.dp, CircleShape, clip = false, ambientColor = Color(0x30000000), spotColor = Color(0x44000000)).glass(CircleShape, Ui.c.card, 25.dp).tap(label, onClick = onClick), Alignment.Center, content = content)
+private fun Glassy(modifier: Modifier, label: String, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) { val p by io.github.joynix28.idfmium.Graph.store.prefs.collectAsState()
+    // Sur une photo, un verre clair virerait au gris : il se voile davantage.
+    val murky = !Ui.c.dark && p.map.night(false, Nav.chart.land); Box(modifier.shadow(7.dp, CircleShape, clip = false, ambientColor = Color(0x30000000), spotColor = Color(0x44000000)).glass(CircleShape, Ui.c.card, 25.dp, veil = if (murky) 0.88f else null).tap(label, onClick = onClick), Alignment.Center, content = content) }

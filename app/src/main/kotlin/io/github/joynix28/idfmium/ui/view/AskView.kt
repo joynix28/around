@@ -46,7 +46,7 @@ fun TimeView(at: Long?, arrive: Boolean, clock: String? = null, onDone: (Long?, 
     val z = Times.zone(clock); val now = remember { System.currentTimeMillis() }; val t0 = remember { java.time.Instant.ofEpochMilli(at ?: now).atZone(z) }; val today = Times.day(now, clock); var kind by remember { mutableIntStateOf(if (at == null) 0 else if (arrive) 2 else 1) }; var day by remember { mutableIntStateOf((t0.toLocalDate().toEpochDay() - today.toEpochDay()).toInt().coerceIn(0, 29)) }; var h by remember { mutableIntStateOf(t0.hour) }; var m by remember { mutableIntStateOf(t0.minute / 5 * 5) }
     Txt(tr("Quand ?", "When?"), style = Ui.t.title); Choices(listOf(0, 1, 2), kind, { listOf(tr("Maintenant", "Now"), tr("Partir à", "Leave at"), tr("Arriver avant", "Arrive by"))[it] }) { kind = it }
     if (kind != 0) {
-        Sliding(PaddingValues()) { for (d in 0..29) { val label = Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(z).toInstant().toEpochMilli(), now, clock)); Chip(label, on = d == day) { day = d } } }
+        Picks((0..29).toList(), day, { dayName(it, now, clock) }, PaddingValues()) { day = it }
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Wheel((0..23).toList(), h, tr("Heure", "Hour"), Modifier.weight(1f)) { h = it }; Txt(":", style = Ui.t.clock); Wheel((0..55 step 5).toList(), m, tr("Minutes", "Minutes"), Modifier.weight(1f)) { m = it } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (x in listOf(15, 30, 60)) Chip("+ " + Times.span(x)) { val n = today.plusDays(day.toLong()).atTime(LocalTime.of(h, m)).atZone(z).plusMinutes(x.toLong()); day = (n.toLocalDate().toEpochDay() - today.toEpochDay()).toInt().coerceIn(0, 29); h = n.hour; m = n.minute / 5 * 5 } }
     }
@@ -55,15 +55,17 @@ fun TimeView(at: Long?, arrive: Boolean, clock: String? = null, onDone: (Long?, 
 
 /** Ce que l'on accepte d'un trajet. */
 @Composable
-fun WishesView(w0: Wishes, title: String = tr("Options du trajet", "Trip options"), action: String = tr("Appliquer", "Apply"), onDone: (Wishes) -> Unit) = SheetColumn(18.dp) {
-    var w by remember { mutableStateOf(w0) }; Txt(title, style = Ui.t.title)
+fun WishesView(w0: Wishes, title: String = tr("Options du trajet", "Trip options"), action: String = tr("Appliquer", "Apply"), onDone: (Wishes) -> Unit) { var w by remember { mutableStateOf(w0) }
+  SheetColumn(18.dp, foot = { QuietButton(tr("Remettre", "Reset"), Modifier.weight(1f)) { w = Wishes(w.at, w.arrive) }; MainButton(action, Modifier.weight(1.5f)) { onDone(w) } }) { Txt(title, style = Ui.t.title)
     Card(color = Ui.c.sunk) { Item(Ic.Walk, tr("Marcher le moins possible", "Walk as little as possible"), on = w.lessWalk) { w = w.copy(lessWalk = !w.lessWalk) }; Item(Ic.Swap, tr("Éviter les correspondances", "Avoid changes"), on = w.fewChanges) { w = w.copy(fewChanges = !w.fewChanges) }; Item(Ic.Bus, tr("Bus de quartier seulement", "Local buses only"), note = tr("Celui qui mène à la gare, oui ; les cars, les express et les longs trajets en bus, non", "The one to the station, yes; coaches, express and long bus rides, no"), on = w.localBus) { w = w.copy(localBus = !w.localBus) }; Item(Ic.Wheelchair, tr("Accessible en fauteuil", "Wheelchair accessible"), note = tr("Gares et bus équipés, ascenseurs en panne signalés", "Equipped stations and buses, broken lifts reported"), on = w.wheelchair) { w = w.copy(wheelchair = !w.wheelchair) } }
     Ask(tr("Je préfère", "I prefer")) { Choices(Taste.entries, w.taste, { when (it) { Taste.ANY -> tr("Peu importe", "Either"); Taste.RAIL -> tr("Le train", "Trains"); Taste.BUS -> tr("Le bus", "Buses") } }) { w = w.copy(taste = it) } }
     Ask(tr("Je marche", "I walk")) { Choices(Pace.entries, w.pace, { when (it) { Pace.SLOW -> tr("Doucement", "Slowly"); Pace.NORMAL -> tr("Normalement", "Normally"); Pace.FAST -> tr("Vite", "Fast") } }) { w = w.copy(pace = it) } }
-    Ask(tr("Marche maximale", "Longest walk")) { Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { for (x in listOf(5, 10, 15, 20, 30, 45)) Chip("$x min", on = w.maxWalk == x) { w = w.copy(maxWalk = x) } } }
+    Ask(tr("Marche maximale", "Longest walk")) { Picks(listOf(5, 10, 15, 20, 30, 45), w.maxWalk, { "$it min" }, PaddingValues()) { w = w.copy(maxWalk = it) } }
     Ask(tr("Ne pas prendre", "Do not use")) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { for (x in listOf(Mode.METRO, Mode.RER, Mode.TRAIN, Mode.TRAM, Mode.BUS, Mode.CABLE)) Chip(x.label(), icon = x.icon(), on = x in w.avoid) { w = w.copy(avoid = if (x in w.avoid) w.avoid - x else w.avoid + x) } } }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { QuietButton(tr("Remettre", "Reset"), Modifier.weight(1f)) { w = Wishes(w.at, w.arrive) }; MainButton(action, Modifier.weight(1.5f)) { onDone(w) } }
-}
+  } }
+
+/** « Aujourd'hui », « Demain », « Sam. 2 janv. » : le jour qui vient dans [d] jours. */
+fun dayName(d: Int, now: Long, clock: String?) = Words.cap(Times.dayLabel(Times.day(now, clock).plusDays(d.toLong()).atTime(12, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli(), now, clock))
 
 @Composable fun Ask(title: String, content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(9.dp)) { Txt(title, style = Ui.t.item); content() }
 /** Un champ de texte simple. */

@@ -1,5 +1,20 @@
 # Versions
 
+## 1.7.1
+
+- **Autour de vous, sans clé.** « Pharmacie », « supermarché », « restaurant » : les plus proches d'abord, avec leur rue et leur distance, d'après le registre national des entreprises. Un geste suffit, depuis la page de recherche. « Pharmacie Tarbes » marche aussi.
+- **Chaque écran relu, un par un.**
+  - Des boutons blancs disparaissaient sur fond blanc : les jours et les heures d'un départ, les options d'un trajet, la fiche horaire, le thème. On les voit.
+  - Les options d'un trajet gardent leurs boutons en bas, au lieu de les couper.
+  - Sur l'écran de gare, l'heure du téléphone s'écrit en clair : elle se perdait dans le bleu nuit.
+  - La page s'efface sous la barre du bas, au lieu d'y laisser dépasser des bouts de texte.
+  - Sur la vue du ciel, les boutons de la carte restent clairs.
+  - La nuit, un interrupteur éteint se voit dans les options d'un trajet.
+  - Pendant le guidage, la flèche du prochain virage est nette, et un retard ne s'annonce plus deux fois.
+  - Dans la galerie des widgets et les fiches horaires, la rangée montre toujours ce qui est choisi.
+- À quelques instants près, marcher passe avant le bus : cinq minutes à pied valent mieux que cinq minutes à guetter le 73.
+- Un trajet écrit d'un trait, « Tarbes Verdun vers gare », ne montre plus que lui.
+
 ## 1.7.0
 
 - **L'application s'appelle Around.** Nouveau nom, nouvelle icône : un globe, une épingle, et un train qui en fait le tour. Vos lieux, vos clés et vos widgets restent en place.

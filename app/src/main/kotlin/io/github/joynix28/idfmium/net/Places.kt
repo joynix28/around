@@ -2,12 +2,16 @@
 package io.github.joynix28.idfmium.net
 
 import io.github.joynix28.idfmium.core.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonElement
+import java.util.Locale
 
 /** Adresses, commerces et chemins à pied, par les services publics de l'État. Sans clé. */
 object Places {
     private const val GEO = "https://data.geopf.fr"
-    private const val FIRMS = "https://recherche-entreprises.api.gouv.fr/search"
+    private const val REGISTER = "https://recherche-entreprises.api.gouv.fr"; private const val FIRMS = "$REGISTER/search"
 
     suspend fun addresses(text: String, near: Pt?): List<Place> = if (near != null && !Lands.french(near)) emptyList() else read(parse(Http.get("$GEO/geocodage/search?" + Http.q("q" to text.take(120), "limit" to 6, "index" to "address", "autocomplete" to 1, "lat" to near?.lat, "lon" to near?.lon), ttl = 600_000, timeout = 8_000)))
 
@@ -39,12 +43,35 @@ object Places {
     /** Commerces, garages, hôtels, restaurants, boulangeries, banques, postes, cinémas, soins, écoles, sport, coiffeurs, services publics. */
     private val public = Regex("^(10\\.71|45|47|53|55|56|59\\.14|64\\.19|75|77|79|8[4-8]|9[0-36]|95)"); private fun open(naf: String) = public.containsMatchIn(naf)
     private val elided = Regex("\\b([DL]) (?=[AEIOUYHÉÈ])")
+    private val legal = Regex("^(?:SNC|SARL|SELARL|SELAS|SELEURL|SASU?|EURL|SCM|SCP|SA) +(?=\\p{L}{3})")
+    /** « SNC PHARMACIE DE L ASSEMBLEE » → « Pharmacie de l'Assemblee » : sans sa forme de société, avec son apostrophe. */
+    private fun neat(raw: String) = Words.title(if (raw.any { it.isLowerCase() }) raw else elided.replace(legal.replace(raw, ""), "$1'"))
     private suspend fun firm(e: JsonElement, raw: String): Place? { if (raw.isEmpty()) return null; val town = Words.title(e.str("libelle_commune").orEmpty()); val zip = e.str("code_postal").orEmpty()
         // « AU PAIN D ANTAN » : le registre écrit tout en capitales, sans apostrophe.
-        val name = Words.title(if (raw.any { it.isLowerCase() }) raw else elided.replace(raw, "$1'")); val road = e.str("adresse").orEmpty().substringBefore(zip.ifEmpty { "\u0000" }).trim(); val at = Pt(e.num("latitude") ?: 0.0, e.num("longitude") ?: 0.0)
+        val name = neat(raw); val road = e.str("adresse").orEmpty().substringBefore(zip.ifEmpty { "\u0000" }).trim(); val at = Pt(e.num("latitude") ?: 0.0, e.num("longitude") ?: 0.0)
         // Il manque parfois l'endroit : son adresse le donne.
         val p = if (at.valid) at else if (road.isEmpty() || zip.isEmpty()) return null else attempt { addresses("$road $zip $town", null) }.getOrNull()?.firstOrNull { it.detail.startsWith(zip) }?.pt ?: return null
         return Place(name, listOf(street(road), "$zip $town".trim()).filter { it.isNotBlank() }.joinToString(", "), p.lat, p.lon, Kind.POI, via = "Annuaire des entreprises") }
+
+    /**
+     * Les lieux d'un même genre autour d'un point, du plus proche au plus lointain, d'après le registre national. Il
+     * les rend en vrac : on resserre le cercle en pleine ville, on l'élargit à la campagne, pour n'en manquer aucun de près.
+     */
+    suspend fun around(t: Trade, p: Pt): List<Place> { if (!Lands.french(p)) return emptyList(); var km = 0.7; var tight = false; var best = emptyList<Place>()
+        suspend fun ask(page: Int) = parse(Http.get("$REGISTER/near_point?" + Http.q("lat" to p.lat, "long" to p.lon, "radius" to km, "activite_principale" to t.codes, "per_page" to 25, "page" to page, "minimal" to true, "include" to "matching_etablissements"), ttl = 600_000, timeout = 8_000))
+        for (i in 0..3) { val r = ask(1); val n = r.num("total_results")?.toInt() ?: 0
+            if (n > 100 && km > 0.1) { km /= 3; tight = true; continue }
+            val rest = if (n > 25) coroutineScope { (2..((n + 24) / 25).coerceAtMost(4)).map { async { attempt { ask(it) }.getOrNull() } }.awaitAll().filterNotNull() } else emptyList()
+            best = shops(t, listOf(r) + rest, p); if (best.size >= 4 || tight || km > 20) break; km *= 4 }
+        return best.take(20) }
+    /** Une seule fois chaque adresse, même quand trois sociétés s'y sont succédé, sous son enseigne plutôt que sous le nom de son gérant. */
+    internal fun shops(t: Trade, pages: List<JsonElement>, p: Pt): List<Place> { val codes = t.codes.split(',').mapTo(HashSet()) { it.take(5) }
+        val all = pages.flatMap { it.all("results") }.flatMap { f -> f.all("matching_etablissements").filter { it.str("etat_administratif") != "F" }.mapNotNull { e -> val at = Pt(e.num("latitude") ?: return@mapNotNull null, e.num("longitude") ?: return@mapNotNull null); if (!at.valid) return@mapNotNull null
+            val sign = e.all("liste_enseignes").firstOrNull().text() ?: e.str("nom_commercial"); if (sign == null && e.str("activite_principale").orEmpty().take(5) !in codes) return@mapNotNull null
+            val firm = f.str("nom_raison_sociale"); val known = sign ?: f.str("nom_complet")?.substringAfterLast('(', "")?.removeSuffix(")")?.takeIf { firm != null && t.told(it) } ?: firm?.takeIf { f.str("nature_juridique") != "1000" && (!t.strict || t.told(it)) }
+            val zip = e.str("code_postal").orEmpty(); val town = Words.title(e.str("libelle_commune").orEmpty()); val road = e.str("adresse").orEmpty().substringBefore(zip.ifEmpty { "\u0000" }).trim()
+            Triple(if (sign != null) 2 else if (known != null) 1 else 0, Geo.meters(p, at), Place(known?.let(::neat) ?: t.label(), listOf(street(road), "$zip $town".trim()).filter { it.isNotBlank() }.joinToString(", "), at.lat, at.lon, Kind.POI, via = "Annuaire des entreprises")) } }
+        return all.groupBy { "%.4f %.4f".format(Locale.ROOT, it.third.lat, it.third.lon) }.values.flatMap { g -> val top = g.maxOf { it.first }; if (top < 2) listOf(g.maxBy { it.first }) else g.filter { it.first == top }.distinctBy { Words.plain(it.third.name) } }.sortedBy { it.second }.map { it.third } }
 
     /** Ce que la carte nomme aussi, et où personne ne va : un lieu-dit, un quartier, un château d'eau. Les gares viennent d'ailleurs, avec leurs trains. */
     private val dull = listOf("lieu-dit", "quartier", "administratif", "réservoir", "gare")

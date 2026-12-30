@@ -85,8 +85,11 @@ object Words {
     fun fromHtml(s: String): String {
         var t = s.replace(Regex("(?i)<br\\s*/?>|</p>|</div>|</li>|</h\\d>|</tr>"), "\n").replace(Regex("(?i)<li[^>]*>"), "• ").replace(Regex("<[^>]+>"), "")
         repeat(2) { t = entity.replace(t) { m -> val k = m.groupValues[1]; if (k[0] == '#') (if (k.length > 1 && k[1] in "xX") k.substring(2).toIntOrNull(16) else k.substring(1).toIntOrNull())?.let { c -> if (c in 32..0xFFFF) c.toChar().toString() else " " } ?: " " else named[k] ?: m.value } }
-        return bare(t).replace('\u00A0', ' ').lines().map { it.trim().replace(Regex("[ \\t]+"), " ") }.fold(ArrayList<String>()) { l, x -> if (x.isNotEmpty() || l.lastOrNull()?.isNotEmpty() == true) l += x; l }.joinToString("\n").trim()
+        return bare(t).replace('\u00A0', ' ').replace(dash, " - ").lines().map { it.trim().replace(Regex("[ \\t]+"), " ") }.fold(ArrayList<String>()) { l, x -> if (x.isNotEmpty() || l.lastOrNull()?.isNotEmpty() == true) l += x; l }.joinToString("\n").trim()
     }
+
+    /** « RER A- Travaux » : un tiret de titre, collé d'un seul côté. */
+    private val dash = Regex("(?<=[\\p{L}\\d])- (?=\\p{Lu})| -(?=\\p{Lu}\\p{Ll})")
 
     /** « Nation (Paris) » → « Nation », « Paris ». */
     fun town(s: String?): Pair<String, String> { val m = Regex("^(.*) \\(([^()]*)\\)$").matchEntire(s.orEmpty().trim()); return if (m == null) s.orEmpty().trim() to "" else m.groupValues[1] to m.groupValues[2] }
@@ -105,7 +108,9 @@ object Words {
 
     // « Hôtel De Ville » : des réseaux mettent une majuscule partout.
     private val linkWords = Regex("(?<=[\\p{L}\\d.] )(?:(?:De|Du|Des|Et|Sur|Sous|Da|Do|Dos|Das)(?!\\p{L})|D'|L'(?=\\p{Lu}))")
-    private fun links(s: String) = linkWords.replace(s) { m -> m.value.lowercase() }
+    private fun links(s: String) = linkWords.replace(elided.replace(s) { m -> (if (m.groupValues[1].isEmpty()) m.groupValues[2] else m.groupValues[1] + m.groupValues[2].lowercase()) + "'" }) { m -> m.value.lowercase() }
+    /** « Villeneuve D Ascq » : l'apostrophe s'est perdue. */
+    private val elided = Regex("(^| )([DL]) (?=[AEÉÈIOUYHaeéèiouyh]\\p{L})")
     /** « PR.FILIPA DE LENCASTRE » : l'abréviation colle au mot suivant. */
     private val glued = Regex("(?<=\\p{Lu}{2})\\.(?=\\p{Lu}{2})")
     private val townFirst = Regex("^([\\p{Lu}' .-]{3,}) - (?=.*\\p{Ll})(.+)$")

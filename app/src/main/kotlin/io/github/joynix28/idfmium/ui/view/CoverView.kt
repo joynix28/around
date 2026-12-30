@@ -66,7 +66,7 @@ fun CoverView(s: CoverState, a: CoverActions, pad: PaddingValues = PaddingValues
         item("carte") { World(s, a) }
         // Le pays choisi vient en tête : on le retrouve sans faire défiler.
         if (z.land == null) item("air") { Spacer(Modifier.height(12.dp)) } else item("pays") { key(z.land) { Sliding(PaddingValues(horizontal = 16.dp, vertical = 10.dp)) { for (l in listOfNotNull(z.land.takeIf { it in lands }) + lands.filter { it != z.land }) Land(l, z.land == l) { a.zone(if (z.land == l) Zone.ALL else Zone(l)) } } } }
-        if (z.land == "FR") item("regions") { Sliding(PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp)) { for (r in Lands.regions.sortedBy { Words.plain(it.name) }) Chip(r.name, on = z.region == r.code) { a.zone(Zone("FR", if (z.region == r.code) null else r.code)) } } }
+        if (z.land == "FR") item("regions") { val l = remember { Lands.regions.sortedBy { Words.plain(it.name) } }; Picks(l, l.firstOrNull { it.code == z.region }, { it.name }, PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp)) { r -> a.zone(Zone("FR", if (z.region == r.code) null else r.code)) } }
         val title = title(z)
         if (title != null) item("titre") { Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { Txt(title, style = Ui.t.title); val said = if (whole) all.networks else nets; val live = said.count { it.live == 2 }
             if (cities.isNotEmpty()) Txt(listOfNotNull(if (said.isNotEmpty() && z.land == "FR") count(said.count { it.served }, "réseau", "network", "réseaux") else null, count(cities.size, "ville vérifiée", "town checked", "villes vérifiées", "towns checked"), if (live > 0) tr("$live en temps réel", "$live with live times") else null).joinToString(" · "), style = Ui.t.label, color = c.ink3) } }

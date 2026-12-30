@@ -57,9 +57,11 @@ fun SearchView(s: SearchState, a: SearchActions, pad: PaddingValues = PaddingVal
             if (s.whereTo) item { Row(Modifier.padding(start = 6.dp, end = 6.dp, top = 12.dp), Arrangement.spacedBy(9.dp)) { Icon(Ic.Route, null, Modifier.padding(top = 1.dp).size(16.dp), Ui.c.ink3); Txt(tr("Tout tient en une ligne : « Houilles vers Nation, demain 8 h 30 »", "All in one line: “Houilles to Nation, tomorrow 8:30”"), style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = Ui.c.ink3) } }
             val kept = (listOfNotNull(s.mine.home, s.mine.work) + s.mine.places).filter { !s.stopsOnly || it.kind == Kind.STOP }; if (kept.isNotEmpty()) { item { Title(tr("Mes lieux", "My places")) }; group(kept, s, a, "g") }
             val recent = s.mine.recents.filter { r -> kept.none { it.key == r.key } && (!s.stopsOnly || r.kind == Kind.STOP) }.take(12); if (recent.isNotEmpty()) { item { Title(tr("Récents", "Recent"), action = tr("Effacer", "Clear"), onAction = a::forget) }; group(recent, s, a, "r") }
+            if (!s.stopsOnly && s.near != null) { item { Title(tr("Autour de vous", "Around you")) }; item { Around(Lands.french(s.near)) { t -> a.type(TextFieldValue(t.label(), TextRange(t.label().length))) } } }
             return@LazyColumn
         }
-        s.whole?.let { w -> item("trajet") { WholeCard(w, a::whole) } }
+        // Les deux bouts sont reconnus : le reste de la liste ne ferait que distraire du trajet.
+        s.whole?.let { w -> item("trajet") { WholeCard(w, a::whole) }; if (w.ready) return@LazyColumn }
         val h = s.hits ?: return@LazyColumn
         if (h.lines.isNotEmpty()) { item { Title(tr("Lignes", "Lines")) }; item { Card { h.lines.forEachIndexed { i, l -> if (i > 0) Rule(60.dp); Row(Modifier.fillMaxWidth().tap(onClick = { a.line(l) }).heightIn(min = 58.dp).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Box(Modifier.widthIn(min = 30.dp), Alignment.Center) { Badge(l, size = 28.dp) }; Column(Modifier.weight(1f)) { Txt(Words.cap(l.words()), style = Ui.t.strong); if (l.network.isNotEmpty()) Txt(l.network, style = Ui.t.small, color = Ui.c.ink3, lines = 1) }; VehicleArt(l, height = 22.dp) } } } } }
         fun block(title: String, l: List<Place>, k: String) { if (l.isNotEmpty()) { item { Title(title) }; group(l, s, a, k, q) } }
@@ -71,6 +73,12 @@ fun SearchView(s: SearchState, a: SearchActions, pad: PaddingValues = PaddingVal
         if (s.ai && q.length >= 3 && !s.stopsOnly) item { Card(Modifier.padding(top = 12.dp)) { Item(Ic.Spark, if (s.asking) tr("Recherche avec Google Maps", "Searching with Google Maps") else tr("Chercher « $q » avec Google Maps", "Search “$q” with Google Maps"), tint = Ui.c.accent, arrow = false, enabled = !s.asking, onClick = a::ask); Rule(); Item(Ic.Chat, tr("En parler à l'assistant", "Ask the assistant"), arrow = false, onClick = a::chat) } }
     }
 }
+
+fun Trade.icon() = when (this) { Trade.SHOP -> Ic.Cart; Trade.PHARMACY -> Ic.Pill; Trade.BAKERY -> Ic.Bread; Trade.FOOD -> Ic.Food; Trade.CAFE -> Ic.Coffee; Trade.HOSPITAL -> Ic.Aid; Trade.DOCTOR -> Ic.Doctor; Trade.DENTIST -> Ic.Tooth; Trade.BANK -> Ic.Bank; Trade.POST -> Ic.Mail; Trade.HOTEL -> Ic.Bed; Trade.CINEMA -> Ic.Film; Trade.FUEL -> Ic.Fuel; Trade.LIBRARY, Trade.BOOKS -> Ic.Book; Trade.HAIR -> Ic.Scissors; Trade.GYM -> Ic.Gym }
+
+/** Ce que l'on cherche le plus souvent autour de soi, en un geste. @param all le registre national les connaît tous ; ailleurs, seulement ce que les cartes nomment. */
+@Composable
+private fun Around(all: Boolean, onPick: (Trade) -> Unit) = FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) { for (t in if (all) listOf(Trade.SHOP, Trade.PHARMACY, Trade.BAKERY, Trade.FOOD, Trade.CAFE, Trade.BANK, Trade.POST, Trade.DOCTOR, Trade.HOSPITAL, Trade.HOTEL, Trade.CINEMA, Trade.FUEL) else listOf(Trade.SHOP, Trade.PHARMACY, Trade.FOOD, Trade.HOSPITAL, Trade.BANK, Trade.HOTEL)) Chip(t.label(), icon = t.icon()) { onPick(t) } }
 
 /** Le trajet entier, prêt à partir : un seul geste. */
 @Composable

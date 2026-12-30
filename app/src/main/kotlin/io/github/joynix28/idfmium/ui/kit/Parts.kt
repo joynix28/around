@@ -40,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -90,7 +91,7 @@ fun Modifier.tap(label: String? = null, enabled: Boolean = true, role: Role = Ro
 
 @Composable
 fun Card(modifier: Modifier = Modifier, color: Color = Ui.c.card, shape: Shape = Round, onClick: (() -> Unit)? = null, onLong: (() -> Unit)? = null, label: String? = null, content: @Composable ColumnScope.() -> Unit) =
-    Column((if (onClick != null) modifier.tapShape(shape, color, label, onLong, onClick) else modifier.clip(shape).background(color)).border(HAIR, Ui.c.rule, shape).fillMaxWidth(), content = content)
+    Column((if (onClick != null) modifier.tapShape(shape, color, label, onLong, onClick) else modifier.clip(shape).background(color)).border(HAIR, Ui.c.rule, shape).fillMaxWidth()) { CompositionLocalProvider(LocalPaper provides (color == Ui.c.card)) { content() } }
 
 /** Un trait plus fin qu'un point : il détache une surface sans la cerner. */
 val HAIR = 0.6.dp
@@ -132,7 +133,7 @@ fun IconButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, 
 
 @Composable
 fun Chip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, on: Boolean = false, drop: Boolean = false, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
-    val c = Ui.c; val back by animateColorAsState(if (on) c.accent else c.card, tween(160), label = "fond"); val ink by animateColorAsState(if (on) c.onAccent else c.ink, tween(160), label = "encre")
+    val c = Ui.c; val back by animateColorAsState(if (on) c.accent else if (LocalPaper.current) c.sunk else c.card, tween(160), label = "fond"); val ink by animateColorAsState(if (on) c.onAccent else c.ink, tween(160), label = "encre")
     Row(modifier.clip(RoundedCornerShape(12.dp)).background(back).tap(onLong = onLong, onClick = onClick).heightIn(min = 40.dp).padding(start = if (icon != null) 11.dp else 14.dp, end = if (drop) 8.dp else 14.dp), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
         if (icon != null) Icon(icon, null, Modifier.size(17.dp), ink); Txt(text, style = Ui.t.label, color = ink, lines = 1); if (drop) Icon(Ic.Down, null, Modifier.size(14.dp), ink.copy(alpha = 0.7f))
     }
@@ -153,7 +154,7 @@ fun <T> Choices(all: List<T>, now: T, name: (T) -> String, modifier: Modifier = 
 @Composable
 fun Toggle(on: Boolean, modifier: Modifier = Modifier) {
     val c = Ui.c; val t by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium), label = "bascule")
-    val back = androidx.compose.ui.graphics.lerp(if (c.dark) c.sunk else Color(0xFFC9D2DE), c.accent, t); val knob = if (on) c.onAccent else if (c.dark) c.ink2 else Color.White
+    val back = androidx.compose.ui.graphics.lerp(if (c.dark) Color(0xFF3A485B) else Color(0xFFC9D2DE), c.accent, t); val knob = if (on) c.onAccent else if (c.dark) c.ink2 else Color.White
     Canvas(modifier.size(48.dp, 28.dp)) { drawRoundRect(back, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)); val r = size.height / 2 - 3.dp.toPx(); drawCircle(knob, r, Offset(size.height / 2 + (size.width - size.height) * t, size.height / 2)) }
 }
 

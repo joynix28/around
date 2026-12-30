@@ -7,15 +7,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -38,7 +42,7 @@ fun TopRow(onBack: () -> Unit, title: String? = null, actions: @Composable RowSc
 
 /** Le haut d'une page, d'une seule pièce jusque sous l'heure du téléphone. */
 @Composable
-fun PageTop(pad: PaddingValues, onBack: () -> Unit, title: String? = null, bottom: Dp = 0.dp, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding(), bottom = bottom)) { TopRow(onBack, title, actions); content() }
+fun PageTop(pad: PaddingValues, onBack: () -> Unit, title: String? = null, bottom: Dp = 0.dp, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding(), bottom = bottom)) { CompositionLocalProvider(LocalPaper provides true) { TopRow(onBack, title, actions); content() } }
 
 /** Ce qui défile s'efface sous l'heure du téléphone, qui reste lisible. */
 @Composable
@@ -52,9 +56,21 @@ fun PageList(pad: PaddingValues, content: LazyListScope.() -> Unit) = LazyColumn
 @Composable
 fun UnderList(pad: PaddingValues, state: LazyListState = rememberLazyListState(), space: Dp = 10.dp, content: LazyListScope.() -> Unit) = LazyColumn(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 32.dp + pad.calculateBottomPadding()), verticalArrangement = Arrangement.spacedBy(space), content = content)
 
-/** Ce que contient une feuille qui monte du bas. @param keyboard on y écrit : elle passe au-dessus du clavier. */
+/** Ce que contient une feuille qui monte du bas. @param keyboard on y écrit : elle passe au-dessus du clavier. @param foot ses boutons : ils restent en bas, même quand le reste défile. */
 @Composable
-fun SheetColumn(space: Dp = 14.dp, bottom: Dp = 20.dp, keyboard: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().then(if (keyboard) Modifier.imePadding() else Modifier).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = bottom), Arrangement.spacedBy(space), content = content)
+fun SheetColumn(space: Dp = 14.dp, bottom: Dp = 20.dp, keyboard: Boolean = false, foot: (@Composable RowScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().then(if (keyboard) Modifier.imePadding() else Modifier)) { val roll = rememberScrollState()
+    Column(Modifier.weight(1f, false).fading(Ui.c.card, roll.canScrollBackward, foot != null && roll.canScrollForward).verticalScroll(roll).padding(horizontal = 20.dp).padding(bottom = if (foot == null) bottom else 16.dp), Arrangement.spacedBy(space), content = content)
+    if (foot != null) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = bottom), Arrangement.spacedBy(10.dp), content = foot) }
+
+/** Ce qui défile s'efface aux bords au lieu d'y être coupé net. @param color celle de la surface. */
+fun Modifier.fading(color: Color, top: Boolean, bottom: Boolean, height: Dp = 18.dp): Modifier = if (!top && !bottom) this else drawWithContent { drawContent(); val h = height.toPx()
+    if (top) drawRect(Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), endY = h), size = Size(size.width, h)); if (bottom) drawRect(Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = size.height - h, endY = size.height), Offset(0f, size.height - h), Size(size.width, h)) }
+
+/** Un choix parmi plusieurs, sur une rangée qui montre toujours celui qui est pris. */
+@Composable
+fun <T> Picks(all: List<T>, now: T?, name: (T) -> String, pad: PaddingValues, modifier: Modifier = Modifier, icon: (T) -> ImageVector? = { null }, onPick: (T) -> Unit) { val at = all.indexOf(now); val s = rememberLazyListState(maxOf(at, 0)); val calm = Ui.feel.calm; val lead = with(LocalDensity.current) { 44.dp.roundToPx() }
+    LaunchedEffect(at) { val v = s.layoutInfo; val i = v.visibleItemsInfo.firstOrNull { it.index == at }; if (at >= 0 && v.totalItemsCount > 0 && (i == null || i.offset < v.viewportStartOffset || i.offset + i.size > v.viewportEndOffset)) if (calm) s.scrollToItem(at, if (at > 0) -lead else 0) else s.animateScrollToItem(at, if (at > 0) -lead else 0) }
+    LazyRow(modifier.fillMaxWidth(), s, pad, horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(all.size) { i -> val x = all[i]; Chip(name(x), icon = icon(x), on = i == at) { onPick(x) } } } }
 
 /** Une rangée qui défile du doigt quand elle dépasse. @param start où elle s'ouvre, pour montrer d'emblée ce qui est choisi. */
 @Composable

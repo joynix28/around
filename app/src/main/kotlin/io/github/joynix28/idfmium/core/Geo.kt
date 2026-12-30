@@ -48,6 +48,11 @@ object Geo {
     fun inFrance(p: Pt) = p.lat in 41.2..51.3 && p.lon in -5.6..9.8
 
     /** Polyligne de Google. */
+    /** La même ligne, sans les points qui s'écartent de moins de [meters] mètres du trait droit. */
+    fun simplify(l: List<Pt>, meters: Double): List<Pt> { if (l.size < 3) return l; val a = l.first(); val b = l.last(); val k = cos(Math.toRadians(a.lat)) * 111_320; val x = (b.lon - a.lon) * k; val y = (b.lat - a.lat) * 110_540; val n = hypot(x, y)
+        fun off(p: Pt): Double { val u = (p.lon - a.lon) * k; val v = (p.lat - a.lat) * 110_540; if (n < 0.01) return hypot(u, v); val t = ((u * x + v * y) / (n * n)).coerceIn(0.0, 1.0); return hypot(u - t * x, v - t * y) }
+        val i = (1 until l.lastIndex).maxBy { off(l[it]) }; return if (off(l[i]) < meters) listOf(a, b) else simplify(l.subList(0, i + 1), meters).dropLast(1) + simplify(l.subList(i, l.size), meters) }
+
     fun decode(s: String, precision: Int = 5): List<Pt> {
         val out = ArrayList<Pt>(s.length / 4); val f = Math.pow(10.0, precision.toDouble())
         var i = 0; var la = 0L; var lo = 0L
@@ -104,4 +109,10 @@ class Track(val pts: List<Pt>) {
         val out = ArrayList<Pt>(); out += at(lo); for (i in pts.indices) if (cum[i] > lo && cum[i] < hi) out += pts[i]; out += at(hi)
         return if (a <= b) out else out.asReversed()
     }
+
+    /** Le dessin d'un virage, à [at] mètres du début : ce qui l'entoure, sans les zigzags du relevé, les angles arrondis. */
+    fun bend(at: Double, before: Double = 18.0, after: Double = 20.0): List<Pt> { var l = Geo.simplify(slice((at - before).coerceAtLeast(0.0), (at + after).coerceAtMost(length)), 4.5)
+        fun mix(a: Pt, b: Pt, k: Double) = Pt(a.lat + (b.lat - a.lat) * k, a.lon + (b.lon - a.lon) * k)
+        repeat(2) { val o = l; if (o.size > 2) l = buildList { add(o.first()); for (i in 0 until o.lastIndex) { if (i > 0) add(mix(o[i], o[i + 1], 0.25)); if (i < o.lastIndex - 1) add(mix(o[i], o[i + 1], 0.75)) }; add(o.last()) } }
+        return l }
 }

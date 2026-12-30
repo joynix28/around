@@ -2,6 +2,21 @@
 
 The app shows these notes in English, Spanish, Italian, German, Dutch and Portuguese. The whole history, since the first version, is in [French](CHANGELOG.md).
 
+## 1.7.1
+
+- **Around you, without a key.** "Pharmacy", "supermarket", "restaurant": the nearest first, with their street and distance, from the French national business register. One tap is enough, from the search page. "Pharmacie Tarbes" works too.
+- **Every screen reviewed, one by one.**
+  - White buttons vanished on white: the days and times of a departure, the trip options, the timetable, the theme. Now you see them.
+  - The trip options keep their buttons at the bottom, instead of cutting them.
+  - On the station screen, the phone's clock is written in white: it got lost in the dark blue.
+  - The page fades under the bottom bar, instead of leaving bits of text sticking out.
+  - On the aerial view, the map buttons stay light.
+  - At night, a switch that is off can be seen in the trip options.
+  - During guidance, the arrow of the next turn is sharp, and a delay is no longer announced twice.
+  - In the widget gallery and the timetables, the row always shows what is selected.
+- Within a few moments, walking comes before the bus: five minutes on foot beat five minutes waiting for the 73.
+- A trip written in one go, "Tarbes Verdun to gare", now shows only that trip.
+
 ## 1.7.0
 
 - **The app is now called Around.** New name, new icon: a globe, a pin, and a train going round it. Your places, keys and widgets stay where they are.

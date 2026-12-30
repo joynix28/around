@@ -109,6 +109,23 @@ Until␣	Tot␣
 just now	zojuist
 {1} s ago	{1} s geleden
 {1} min ago	{1} min geleden
+Supermarket	Supermarkt
+Pharmacy	Apotheek
+Bakery	Bakker
+Restaurant	Restaurant
+Café	Café
+Hospital	Ziekenhuis
+Doctor	Huisarts
+Dentist	Tandarts
+Bank	Bank
+Post office	Postkantoor
+Hotel	Hotel
+Cinema	Bioscoop
+Petrol station	Tankstation
+Library	Bibliotheek
+Bookshop	Boekhandel
+Hairdresser	Kapper
+Gym	Sportschool
 {1} min late	{1} min vertraging
 Trains	Treinen
 Buses	Bussen
@@ -478,7 +495,7 @@ The Île-de-France Mobilités one adds the official source, for free	Die van Îl
 Yours	Voor jou
 Say where you are going	Zeg waar je heen gaat
 Already understands a written trip; a free key makes it smarter	Begrijpt al een geschreven reis; een gratis sleutel maakt hem slimmer
-Every region, every network, and the countries around	Alle regio's, alle netwerken en de buurlanden
+The globe, country by country, and every network in France	De wereldbol, land per land, en alle netwerken van Frankrijk
 Metro, RER, night, area: readable offline	Metro, RER, nacht, buurt: ook offline te lezen
 Settings	Instellingen
 My default trips	Mijn standaardreizen
@@ -788,6 +805,7 @@ Leave at	Vertrekken om
 Search	Zoeken
 Trip options	Reisopties
 Apply	Toepassen
+Reset	Herstellen
 Walk as little as possible	Zo weinig mogelijk lopen
 Avoid changes	Overstappen vermijden
 Local buses only	Alleen buurtbussen
@@ -801,7 +819,6 @@ Slowly	Rustig
 Normally	Normaal
 Longest walk	Verste looproute
 Do not use	Niet gebruiken
-Reset	Herstellen
 In town	In de stad
 Between towns	Tussen de steden
 Boats	Boten
@@ -909,9 +926,10 @@ At this pace you arrive {1} min too late.	In dit tempo kom je {1} min te laat.
 It is tight: walk faster.	Het wordt krap: loop door.
 Steps	Stappen
 Finish	Klaar
-Following your position	Volgt je positie
 Following the timetable	Volgt de tijden
 checked␣	gecontroleerd␣
+Following your position	Volgt je positie
+times checked␣	tijden gecontroleerd␣
 Leaving now	Nu vertrekken
 Arrive␣	Aankomen␣
 Leaving␣	Vertrekken␣
@@ -939,6 +957,7 @@ Pick on the map	Kies op de kaart
 All in one line: “Houilles to Nation, tomorrow 8:30”	Alles in één regel: “Houilles naar Nation, morgen 8:30”
 My places	Mijn plekken
 Recent	Recent
+Around you	Bij u in de buurt
 Town	Plaats
 Stops and stations	Haltes en stations
 Addresses and places	Adressen en plekken
