@@ -27,6 +27,10 @@ class AroundTest {
         assertEquals("sa forme de société n'est pas son nom", listOf("Pharmacie de la Madeleine"), shops(Trade.PHARMACY, shop("SNC PHARMACIE DE LA MADELEINE", null, 48.921, 2.186, "3 RUE Y")).map { it.name })
         assertEquals("Netto", shops(Trade.SHOP, shop("HK2E", "NETTO", 48.921, 2.186, "11 PLACE MICHELET", "47.11D")).single().name) }
 
+    @Test fun `les hopitaux viennent de la carte`() { fun h(name: String, lat: Double, kind: String? = null) = """{"properties":{"toponyme":"$name","nature_detaillee":${if (kind == null) "null" else "\"$kind\""}},"geometry":{"type":"MultiPolygon","coordinates":[[[[2.0,$lat],[2.2,$lat],[2.2,${lat + 0.002}],[2.0,${lat + 0.002}]]]]}}"""
+        val l = Places.clinics(parse("{\"features\":[${listOf(h("Hôpital Loin", 49.0), h("clinique du Parc", 48.93), h("Hôpital Loin", 49.01), h("Foyer", 48.92, "Hôpital spécialisé")).joinToString(",")}]}"), here)
+        assertEquals("le plus proche d'abord, chacun une fois", listOf("Clinique du Parc", "Hôpital Loin"), l.map { it.name }); assertEquals(2.1, l[0].lon, 1e-6); assertEquals(48.931, l[0].lat, 1e-6) }
+
     // --- Le dessin d'un virage
     @Test fun `un releve en zigzag donne un virage net`() { val zig = (0..10).map { Pt(48.0 + it * 4 / 111_320.0, 2.0 + (if (it % 2 == 0) 2.0 else -2.0) / 74_500) } + (1..8).map { Pt(48.0 + 40 / 111_320.0, 2.0 + it * 5 / 74_500.0) }
         val b = Track(zig).bend(Track(zig.take(11)).length); fun turn(l: List<Pt>) = l.zipWithNext { a, c -> Geo.bearing(a, c) }.zipWithNext { a, c -> kotlin.math.abs((c - a + 540) % 360 - 180) }.sum()

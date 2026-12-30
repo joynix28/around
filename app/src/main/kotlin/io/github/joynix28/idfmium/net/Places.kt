@@ -5,6 +5,7 @@ import io.github.joynix28.idfmium.core.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import java.util.Locale
 
@@ -57,10 +58,10 @@ object Places {
      * Les lieux d'un même genre autour d'un point, du plus proche au plus lointain, d'après le registre national. Il
      * les rend en vrac : on resserre le cercle en pleine ville, on l'élargit à la campagne, pour n'en manquer aucun de près.
      */
-    suspend fun around(t: Trade, p: Pt): List<Place> { if (!Lands.french(p)) return emptyList(); var km = 0.7; var tight = false; var best = emptyList<Place>()
+    suspend fun around(t: Trade, p: Pt): List<Place> { if (!Lands.french(p)) return emptyList(); if (t == Trade.HOSPITAL) return hospitals(p); var km = 0.7; var tight = false; var best = emptyList<Place>()
         suspend fun ask(page: Int) = parse(Http.get("$REGISTER/near_point?" + Http.q("lat" to p.lat, "long" to p.lon, "radius" to km, "activite_principale" to t.codes, "per_page" to 25, "page" to page, "minimal" to true, "include" to "matching_etablissements"), ttl = 600_000, timeout = 8_000))
-        for (i in 0..3) { val r = ask(1); val n = r.num("total_results")?.toInt() ?: 0
-            if (n > 100 && km > 0.1) { km /= 3; tight = true; continue }
+        for (i in 0..5) { val r = ask(1); val n = r.num("total_results")?.toInt() ?: 0
+            if (n > 100 && km > 0.1) { km /= 2; tight = true; continue }
             val rest = if (n > 25) coroutineScope { (2..((n + 24) / 25).coerceAtMost(4)).map { async { attempt { ask(it) }.getOrNull() } }.awaitAll().filterNotNull() } else emptyList()
             best = shops(t, listOf(r) + rest, p); if (best.size >= 4 || tight || km > 20) break; km *= 4 }
         return best.take(20) }
@@ -72,6 +73,13 @@ object Places {
             val zip = e.str("code_postal").orEmpty(); val town = Words.title(e.str("libelle_commune").orEmpty()); val road = e.str("adresse").orEmpty().substringBefore(zip.ifEmpty { "\u0000" }).trim()
             Triple(if (sign != null) 2 else if (known != null) 1 else 0, Geo.meters(p, at), Place(known?.let(::neat) ?: t.label(), listOf(street(road), "$zip $town".trim()).filter { it.isNotBlank() }.joinToString(", "), at.lat, at.lon, Kind.POI, via = "Annuaire des entreprises")) } }
         return all.groupBy { "%.4f %.4f".format(Locale.ROOT, it.third.lat, it.third.lon) }.values.flatMap { g -> val top = g.maxOf { it.first }; if (top < 2) listOf(g.maxBy { it.first }) else g.filter { it.first == top }.distinctBy { Words.plain(it.third.name) } }.sortedBy { it.second }.map { it.third } }
+
+    /** Les hôpitaux et les cliniques que l'IGN dessine sur ses cartes : le registre y mêle foyers et cabinets de consultation. */
+    private suspend fun hospitals(p: Pt): List<Place> { val la = 0.14; val lo = la / kotlin.math.cos(Math.toRadians(p.lat)); return clinics(parse(Http.get("$GEO/wfs/ows?" + Http.q("SERVICE" to "WFS", "VERSION" to "2.0.0", "REQUEST" to "GetFeature", "TYPENAMES" to "BDTOPO_V3:zone_d_activite_ou_d_interet", "OUTPUTFORMAT" to "application/json", "COUNT" to 300, "PROPERTYNAME" to "nature_detaillee,toponyme,geometrie", "CQL_FILTER" to "nature='Hôpital' AND BBOX(geometrie,${fmt5(p.lat - la)},${fmt5(p.lon - lo)},${fmt5(p.lat + la)},${fmt5(p.lon + lo)})"), ttl = 3_600_000, timeout = 12_000)), p) }
+    /** Un grand hôpital a dix pavillons : on garde celui qui porte son nom, une fois. */
+    internal fun clinics(e: JsonElement, p: Pt): List<Place> = e.all("features").mapNotNull { f -> val name = f["properties"].str("toponyme") ?: return@mapNotNull null; if (f["properties"].str("nature_detaillee") == "Hôpital spécialisé") return@mapNotNull null
+        var ring = f["geometry"]["coordinates"]; while (ring.at(0).at(0) is JsonArray) ring = ring.at(0); val l = (ring as? JsonArray).orEmpty(); if (l.isEmpty()) return@mapNotNull null
+        Place(Words.cap(name), "", l.mapNotNull { it.at(1).text()?.toDoubleOrNull() }.average(), l.mapNotNull { it.at(0).text()?.toDoubleOrNull() }.average(), Kind.POI, via = "IGN") }.sortedBy { Geo.meters(p, it.pt) }.distinctBy { it.name }.take(20)
 
     /** Ce que la carte nomme aussi, et où personne ne va : un lieu-dit, un quartier, un château d'eau. Les gares viennent d'ailleurs, avec leurs trains. */
     private val dull = listOf("lieu-dit", "quartier", "administratif", "réservoir", "gare")

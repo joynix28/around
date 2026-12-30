@@ -7,7 +7,7 @@ package io.github.joynix28.idfmium.core
  * @param strict sans enseigne au registre, on n'y lit que le nom de quelqu'un : le genre du lieu en dit plus.
  */
 enum class Trade(val codes: String, val strict: Boolean, private vararg val words: String) {
-    SHOP("47.11D,47.11F,47.11C,47.11B", false, "supermarché", "supermarchés", "hypermarché", "supérette", "épicerie", "courses", "supermarket", "grocery", "supermercado", "supermercato", "alimentari", "supermarkt"),
+    SHOP("47.11D,47.11F,47.11C", false, "supermarché", "supermarchés", "hypermarché", "supérette", "épicerie", "courses", "supermarket", "grocery", "supermercado", "supermercato", "alimentari", "supermarkt"),
     PHARMACY("47.73Z", true, "pharmacie", "pharmacies", "pharmacy", "chemist", "farmacia", "apotheke", "apotheek", "farmácia"),
     BAKERY("10.71C,10.71D,47.24Z", true, "boulangerie", "boulangeries", "boulanger", "pâtisserie", "bakery", "panadería", "panetteria", "panificio", "bäckerei", "bakker", "bakkerij", "padaria"),
     FOOD("56.10A,56.10C", false, "restaurant", "restaurants", "resto", "manger", "restaurante", "ristorante"),

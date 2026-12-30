@@ -2,6 +2,13 @@
 
 The app shows these notes in English, Spanish, Italian, German, Dutch and Portuguese. The whole history, since the first version, is in [French](CHANGELOG.md).
 
+## 1.7.2
+
+- "Hospital" gives the real hospitals and clinics around you, taken from the French national maps, no longer consulting rooms and care homes. "Supermarket" leaves small grocers aside.
+- An update shows up at the top of the home screen.
+- A row of choices no longer hides what comes before the one selected.
+- A departure more than an hour away reads "in 1 h 19", not "79 min".
+
 ## 1.7.1
 
 - **Around you, without a key.** "Pharmacy", "supermarket", "restaurant": the nearest first, with their street and distance, from the French national business register. One tap is enough, from the search page. "Pharmacie Tarbes" works too.

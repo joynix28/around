@@ -41,7 +41,7 @@ fun DetailHead(s: DetailState, now: Long, a: DetailActions, modifier: Modifier =
             Txt(buildAnnotatedString { append(Times.span(j.minutes)); withStyle(SpanStyle(color = c.ink3, fontWeight = FontWeight.Medium, fontSize = Ui.t.head.fontSize)) { append(tr("  arrivée ", "  arrives ") + j.lands) } }, style = Ui.t.clock)
             Row(Modifier.padding(top = 2.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                 if (j.live && !j.cancelled) Live(size = 12.dp)
-                Txt(when { j.cancelled -> tr("Un véhicule est supprimé", "A vehicle is cancelled"); j.broken -> tr("Correspondance manquée", "Connection missed"); left <= 0 -> tr("Partez maintenant", "Leave now"); left < 90 -> tr("Partez dans $left min, à ", "Leave in $left min, at ") + j.leaves; else -> tr("Départ ", "Leaves ") + moment(j.start, now, j.clock) }, style = Ui.t.strong, color = if (j.cancelled || j.broken) c.bad else if (j.live) c.live else c.ink2)
+                Txt(when { j.cancelled -> tr("Un véhicule est supprimé", "A vehicle is cancelled"); j.broken -> tr("Correspondance manquée", "Connection missed"); left <= 0 -> tr("Partez maintenant", "Leave now"); left < 60 -> tr("Partez dans $left min, à ", "Leave in $left min, at ") + j.leaves; else -> tr("Départ ", "Leaves ") + moment(j.start, now, j.clock) }, style = Ui.t.strong, color = if (j.cancelled || j.broken) c.bad else if (j.live) c.live else c.ink2)
             }
         }
         IconButton(if (s.saved) Ic.StarFill else Ic.Star, if (s.saved) tr("Retirer de mes trajets", "Remove from my trips") else tr("Garder ce trajet", "Keep this trip"), tint = if (s.saved) Color(0xFFE8A100) else c.ink, onClick = a::save)

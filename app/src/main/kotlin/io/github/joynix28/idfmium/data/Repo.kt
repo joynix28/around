@@ -260,14 +260,15 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val own = found.filter { it.score >= best - if (best > 1.2f) 0.42f else 0.55f }.map { it.score to open.stops.place(it.row) } + open.stations.search(q).filter { it.second > 0.85f }.map { it.second to it.first }
         // Une ville dite en entier, ou une ville et ce que l'on y cherche. Un arrêt d'ici qui porte exactement ce nom reste devant : Rome est aussi un métro.
         val top = own.maxByOrNull { it.first }; val sure = top != null && top.first > 1.2f && top.second.modes.any { it.rail } && Words.says(top.second.name, q)
-        val cities = towns().named(q, near).filter { !sure || it.first.people >= 10_000 }
+        // « Hôpital » est aussi un bourg de Moselle : un genre de lieu, tout seul, se cherche autour de soi.
+        val sort = if (stopsOnly) null else Trade.of(q); val cities = if (sort != null) emptyList() else towns().named(q, near).filter { !sure || it.first.people >= 10_000 }
         // Un village du Doubs s'appelle Venise : s'il est loin d'ici, il laisse sa place à l'autre.
         val city = cities.firstOrNull()?.takeIf { it.second > 0.99f && (it.first.people >= 5_000 || near != null && Geo.meters(near, it.first.pt) < 50_000) }?.first; val far = city != null && !sure && (!city.french || city.people >= 100_000 || top == null || top.first < 1.1f)
         /** Trop loin pour y aller en bus : c'est de la ville que l'on parle. */
         fun away(p: Pt) = near == null || Geo.meters(near, p) > 60_000
         val quests = if (city != null || sure) emptyList() else towns().split(q, near)
         // « Pharmacie », tout court ou à Tarbes : ce n'est pas un nom, ce sont toutes celles d'autour.
-        val trade = if (stopsOnly) null else Trade.of(q)?.let { t -> near?.let { t to it } } ?: quests.firstNotNullOfOrNull { x -> Trade.of(x.what)?.let { it to x.town.pt } }; var shops = emptyList<Place>()
+        val trade = sort?.let { t -> near?.let { t to it } } ?: if (stopsOnly) null else quests.firstNotNullOfOrNull { x -> Trade.of(x.what)?.let { it to x.town.pt } }; var shops = emptyList<Place>()
         fun score(p: Place) = maxOf(stopScore(q, p, near, known), quests.filter { it.near(p.pt) }.maxOfOrNull { if (it.gate) (if (p.modes.any { m -> m.heavy }) 1f else 0f) else it.names.maxOf { n -> stopScore(n, p, it.town.pt, known) } - 0.05f } ?: 0f)
         fun pick(more: List<Place>) = (own + more.map { score(it) to it }).sortedByDescending { it.first }.fold(ArrayList<Place>()) { l, (s, p) -> if (s > 0.5f) { val i = l.indexOfFirst { o -> o.key == p.key || Geo.meters(o.pt, p.pt) < 450 && o.modes.any { it.heavy } == p.modes.any { it.heavy } && (o.uic != null || p.uic != null || o.open != null && p.open != null) && Words.alike(o.name + " " + o.detail, p.name + " " + p.detail) >= 0.5 }
             // La même gare, vue par deux services : celui qui dit sa ville, son métro et ses bus la garde.
@@ -276,7 +277,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val lines = if (stopsOnly) emptyList() else Book.search(q).take(4); val more = q.length >= 3
         // Tout ce qui arrive se range à mesure : les gares de la ville, les arrêts, les villes, puis le reste.
         var gates = if (far && city!!.french) (big + open.stations.near(city.pt, city.reach)).filter { Geo.meters(it.pt, city.pt) < city.reach / 2 }.take(6) else emptyList(); var wing: Place? = null; val stops = ArrayList<Place>(); val there = ArrayList(cities.map { it.first.place }); val all = ArrayList(mine); val m = Mutex(); var failed: String? = null; var left = 0
-        fun sum(done: List<Place>? = null): Hits { val s = pick(stops); val places = done ?: (listOfNotNull(wing) + shops + rank(q, all, near, quests).filter { r -> shops.none { Geo.meters(it.pt, r.pt) < 60 } }).distinctBy { it.key }; val abroad = far || !sure && there.firstOrNull()?.let { it.land != null && away(it.pt) } == true
+        fun sum(done: List<Place>? = null): Hits { val s = pick(stops); val places = done ?: (listOfNotNull(wing) + shops + rank(q, all, near, quests).filter { r -> shops.none { Geo.meters(it.pt, r.pt) < 60 } && (trade == null || Geo.meters(trade.second, r.pt) < 40_000) }).distinctBy { it.key }; val abroad = far || !sure && there.firstOrNull()?.let { it.land != null && away(it.pt) } == true
             // La ville est nommée : quelques arrêts suffisent, pour que ses gares, son aéroport et ses rues se voient sans chercher.
             val few = if (trade != null) s.filter { Geo.meters(trade.second, it.pt) < 5_000 }.take(3) else if (city == null && !abroad) s else s.take(if (abroad) 3 else 4); return Hits(lines, (if (abroad) gates + few else few + gates).distinctBy { it.key }, places, left > 0, failed.takeIf { all.isEmpty() && left == 0 }, if (stopsOnly) emptyList() else there.take(3), abroad, shops.isNotEmpty() || quests.any { !it.gate } && places.isNotEmpty() && s.none { score(it) > 1.1f }) }
         left = if (more) 1 else 0; send(sum(mine)); if (!more) return@channelFlow
@@ -297,7 +298,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
             // Une ville que l'on ne connaissait pas. Celles de France sont toutes dans le téléphone ; d'ailleurs, une seule suffit, la plus connue.
             Kind.TOWN -> if (city == null && !sure && p.land != null && Words.plain(p.name) == Words.plain(q) && there.none { it.land != null }) there.add(0, p); else -> all += p } }.onFailure { failed = it.say }; send(sum()) } } } }
         // Quatre magasins du même nom dans la même ville : leur rue les distingue.
-        val done = sum(); val vague = done.places.groupBy { it.name to it.detail }.values.filter { l -> l.size > 1 || done.shop && roadless.matches(l[0].detail) }.flatten().take(6); if (vague.isEmpty() || stopsOnly) return@channelFlow
+        val done = sum(); val vague = done.places.groupBy { it.name to it.detail }.values.filter { l -> l.size > 1 || l[0].detail.isEmpty() || done.shop && roadless.matches(l[0].detail) }.flatten().take(6); if (vague.isEmpty() || stopsOnly) return@channelFlow
         val named = vague.map { p -> async { p.key to attempt { withTimeoutOrNull(2_500) { Places.at(p.pt) } }.getOrNull() } }.awaitAll().toMap(); send(sum(done.places.map { p -> named[p.key]?.let { a -> p.copy(detail = listOf(a.name, a.detail).filter { it.isNotBlank() }.joinToString(", ")) } ?: p }))
     }.flowOn(Dispatchers.Default) // Des dizaines de milliers de noms : le clavier ne doit pas les attendre.
 

@@ -101,6 +101,7 @@ def recherche():
     """Une ville lointaine et ses gares, un magasin et sa rue, puis un trajet où le seul bus permis est celui de la gare."""
     go("NEW"); text("lisbonne"); expect("une ville et ses gares", "Lisboa Oriente", "Entrecampos", seconds=20); time.sleep(3); shot("cherche-ville")
     go("NEW"); text("lidl tarbes"); expect("un magasin et sa ville", "65000 Tarbes", seconds=20); time.sleep(4); shot("cherche-magasin")
+    go("NEW"); shot("cherche-autour"); tap("Pharmacie", exact=True, wait=6); expect("les pharmacies d'autour", "78800 Houilles", "78420", seconds=20); time.sleep(2); shot("cherche-pharmacie")
     chercher("nation", "Paris 11e"); p = find("Options"); p and sh(f"input swipe 900 {p[1]} 100 {p[1]} 300"); time.sleep(1); tap("Bus de quartier", exact=True, must=False, wait=3); expect("trajets avec le bus de quartier seulement", "Partez", seconds=45); time.sleep(2); shot("bus-de-quartier")
 def partout():
     """Où ça marche : la mappemonde, que l'on tourne et que l'on grossit, un pays lointain, la France et une région, un pays voisin."""

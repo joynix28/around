@@ -1,5 +1,12 @@
 # Versions
 
+## 1.7.2
+
+- « Hôpital » donne les vrais hôpitaux et cliniques d'autour, pris sur les cartes de l'IGN, et non plus des cabinets et des foyers. « Supermarché » laisse de côté les petites épiceries.
+- Une mise à jour s'annonce en haut de l'accueil.
+- Une rangée de choix ne cache plus ce qui précède celui qui est pris.
+- Un départ dans plus d'une heure se lit « dans 1 h 19 », et non « 79 min ».
+
 ## 1.7.1
 
 - **Autour de vous, sans clé.** « Pharmacie », « supermarché », « restaurant » : les plus proches d'abord, avec leur rue et leur distance, d'après le registre national des entreprises. Un geste suffit, depuis la page de recherche. « Pharmacie Tarbes » marche aussi.

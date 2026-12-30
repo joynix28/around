@@ -15,6 +15,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +37,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
+import kotlinx.coroutines.flow.first
 
 // Ce que partagent les pages : leur haut, leurs listes, leurs rangées qui défilent, et ce qu'elles montrent en attendant.
 
@@ -68,8 +74,10 @@ fun Modifier.fading(color: Color, top: Boolean, bottom: Boolean, height: Dp = 18
 
 /** Un choix parmi plusieurs, sur une rangée qui montre toujours celui qui est pris. */
 @Composable
-fun <T> Picks(all: List<T>, now: T?, name: (T) -> String, pad: PaddingValues, modifier: Modifier = Modifier, icon: (T) -> ImageVector? = { null }, onPick: (T) -> Unit) { val at = all.indexOf(now); val s = rememberLazyListState(maxOf(at, 0)); val calm = Ui.feel.calm; val lead = with(LocalDensity.current) { 44.dp.roundToPx() }
-    LaunchedEffect(at) { val v = s.layoutInfo; val i = v.visibleItemsInfo.firstOrNull { it.index == at }; if (at >= 0 && v.totalItemsCount > 0 && (i == null || i.offset < v.viewportStartOffset || i.offset + i.size > v.viewportEndOffset)) if (calm) s.scrollToItem(at, if (at > 0) -lead else 0) else s.animateScrollToItem(at, if (at > 0) -lead else 0) }
+fun <T> Picks(all: List<T>, now: T?, name: (T) -> String, pad: PaddingValues, modifier: Modifier = Modifier, icon: (T) -> ImageVector? = { null }, onPick: (T) -> Unit) { val at = all.indexOf(now); val s = rememberLazyListState(); val calm = Ui.feel.calm; val lead = with(LocalDensity.current) { 44.dp.roundToPx() }
+    // Elle ne bouge que si ce qui est pris ne se voit pas : on garde sous les yeux ce qui le précède.
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(at) { snapshotFlow { s.layoutInfo.totalItemsCount }.first { it > 0 }; val v = s.layoutInfo; val i = v.visibleItemsInfo.firstOrNull { it.index == at }; if (at >= 0 && (i == null || i.offset < v.viewportStartOffset || i.offset + i.size > v.viewportEndOffset)) if (calm || !shown) s.scrollToItem(at, if (at > 0) -lead else 0) else s.animateScrollToItem(at, if (at > 0) -lead else 0); shown = true }
     LazyRow(modifier.fillMaxWidth(), s, pad, horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(all.size) { i -> val x = all[i]; Chip(name(x), icon = icon(x), on = i == at) { onPick(x) } } } }
 
 /** Une rangée qui défile du doigt quand elle dépasse. @param start où elle s'ouvre, pour montrer d'emblée ce qui est choisi. */
