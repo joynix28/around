@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Compose les images du README à partir des écrans dessinés par tools/apercu.
 
-    affiches.py <écrans> <sortie> <langue>
+    affiches.py <écrans> <sortie> <langue> [partout]    « partout » : seulement l'image de la mappemonde
     affiches.py widgets <sortie> <photos> [préfixe]
 
 <écrans> contient les images de « apercu vitrine voyages fiche partout », dans cette langue. Demande Chrome.
@@ -62,6 +62,12 @@ HAUT = 660
 EMAIL = "linear-gradient(158deg,#1E5BD0 0%,#12429B 46%,#0A2A68 100%)"; NUIT = "linear-gradient(158deg,#16305F 0%,#0B1A38 55%,#060D1F 100%)"; VIOLET = "linear-gradient(158deg,#8B2FA8 0%,#5B1585 50%,#33095A 100%)"; VERT = "linear-gradient(158deg,#0E9A63 0%,#06704A 48%,#03442F 100%)"
 
 
+def partout(e, s, l):
+    """Où ça marche : la mappemonde, la France, et un pays lointain, la nuit."""
+    f = lambda n: os.path.join(e, n + ".png")
+    rendre(fond(telephone(f("partout-monde"), 90, 44, 346) + telephone(f("partout-france"), 427, 44, 346) + telephone(f("partout-japon"), 764, 44, 346, clair=False), EMAIL, ligne("M-30 560H1240", "#FFBE00", 15)), os.path.join(s, "partout.webp"), 1200, HAUT)
+
+
 def tout(e, s, l):
     fr = l == "fr"; f = lambda n: os.path.join(e, n + ".png")
     # L'accueil : choisir, savoir où monter, attendre.
@@ -72,8 +78,7 @@ def tout(e, s, l):
     # Ailleurs : la même application, d'une ville à l'autre.
     villes = [("voyages-lyon", "Lyon", "France"), ("voyages-bruxelles", "Bruxelles" if fr else "Brussels", "Belgique" if fr else "Belgium"), ("voyages-geneve", "Genève" if fr else "Geneva", "Suisse" if fr else "Switzerland"), ("voyages-lisbonne", "Lisbonne" if fr else "Lisbon", "Portugal")]
     rendre(fond("".join(telephone(f(n), 32 + 290 * i, 118, 266, heure="7:30" if "lisbonne" in n else "8:30") + f'<div class="mot" style="left:{32 + 290 * i}px;top:34px;width:266px">{v}<small>{p}</small></div>' for i, (n, v, p) in enumerate(villes)), VERT, ligne("M-30 640H1240", "#FFFFFF", 6)), os.path.join(s, "villes.webp"), 1200, HAUT)
-    # Où ça marche.
-    rendre(fond(telephone(f("partout-europe"), 90, 44, 346) + telephone(f("partout-france"), 427, 44, 346) + telephone(f("partout-nord"), 764, 44, 346, clair=False), EMAIL, ligne("M-30 560H1240", "#FFBE00", 15)), os.path.join(s, "partout.webp"), 1200, HAUT)
+    partout(e, s, l)
 
     # Sept langues, le même trajet. Les écrans des autres langues sont à côté, un dossier par langue.
     noms = [("nl", "Nederlands"), ("it", "Italiano"), ("en", "English"), ("fr", "Français"), ("es", "Español"), ("de", "Deutsch"), ("pt", "Português")]; ordre = [0, 6, 1, 5, 2, 4, 3]; places = {}
@@ -111,4 +116,4 @@ def widgets(photos, sortie, prefixe="widgets-"):
 if __name__ == "__main__":
     os.makedirs(sys.argv[2], exist_ok=True)
     if sys.argv[1] == "widgets": widgets(sys.argv[3], sys.argv[2], *sys.argv[4:])
-    else: tout(sys.argv[1], sys.argv[2], sys.argv[3])
+    else: (partout if sys.argv[4:] == ["partout"] else tout)(sys.argv[1], sys.argv[2], sys.argv[3])

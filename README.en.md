@@ -27,7 +27,7 @@
 
 A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation by 9 am”. Typos and unfinished names work too: “houiles”, “chatlet”.
 
-**A town, a shop, an address, a stop** are all looked up in the same place, without a key: “Lisbon” gives the city, its stations and its airport; “Lidl Tarbes” or “Fnac Lyon” give each shop with its street.
+**A town, a shop, an address, a stop** are all looked up in the same place, without a key: “Lisbon” gives the city, its stations and its airport; “Lidl Tarbes” or “Fnac Lyon” give each shop with its street. “Pharmacy” or “supermarket” alone give the nearest ones, in France.
 
 **Don't fancy an hour on a coach?** *Local buses only* keeps the bus to the station and leaves out the big ones. And before a TGV or a Eurostar, which do not wait, every trip keeps a few minutes in hand.
 
@@ -46,7 +46,7 @@ A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation
 
 More than **450 French networks**, from big cities to villages, and those of **37 other countries**, without any key. A trip can cross borders, and every time shown is the local one.
 
-<img src="docs/images/en/partout.webp" alt="The map of the towns where Around works, in Europe, in France and in Hauts-de-France">
+<img src="docs/images/en/partout.webp" alt="The globe of the towns where Around works, then France, and Japan at night">
 
 These figures are checked, not promised. Every week, a robot looks at what really leaves from nearly 800 towns; one where nothing runs any more disappears from the map. At the end of December 2026:
 

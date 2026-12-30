@@ -27,7 +27,7 @@
 
 Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nation avant 9 h ». Les fautes et les noms incomplets passent aussi : « houiles », « chatlet ».
 
-**Une ville, un magasin, une adresse, un arrêt** se cherchent au même endroit, sans clé : « Lisbonne » donne la ville, ses gares et son aéroport ; « Lidl Tarbes » ou « Fnac Lyon » donnent chaque magasin avec sa rue.
+**Une ville, un magasin, une adresse, un arrêt** se cherchent au même endroit, sans clé : « Lisbonne » donne la ville, ses gares et son aéroport ; « Lidl Tarbes » ou « Fnac Lyon » donnent chaque magasin avec sa rue. « Pharmacie » ou « supermarché », tout court, donnent les plus proches de vous, en France.
 
 **Pas envie d'une heure de car ?** *Bus de quartier seulement* garde le bus qui mène à la gare et écarte les grands. Et devant un TGV ou un Eurostar, qui n'attendent pas, chaque trajet garde quelques minutes d'avance.
 
@@ -46,7 +46,7 @@ Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nat
 
 Plus de **450 réseaux français**, de la métropole au village, et ceux de **37 autres pays**, sans aucune clé. Un trajet passe les frontières, et chaque heure est celle de l'endroit.
 
-<img src="docs/images/fr/partout.webp" alt="La carte des villes où Around marche, en Europe, en France et dans les Hauts-de-France">
+<img src="docs/images/fr/partout.webp" alt="La mappemonde des villes où Around marche, puis la France, et le Japon la nuit">
 
 Ces chiffres sont vérifiés, pas promis. Chaque semaine, un robot regarde ce qui part vraiment de près de 800 villes ; celle où plus rien ne passe disparaît de la carte. Fin décembre 2026 :
 
