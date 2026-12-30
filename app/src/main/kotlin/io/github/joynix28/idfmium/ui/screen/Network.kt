@@ -4,20 +4,14 @@ package io.github.joynix28.idfmium.ui.screen
 import android.content.pm.ActivityInfo
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.layout.onSizeChanged
 import io.github.joynix28.idfmium.Graph
 import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.data.*
 import io.github.joynix28.idfmium.net.*
-import io.github.joynix28.idfmium.system.Links
 import io.github.joynix28.idfmium.ui.kit.*
 import io.github.joynix28.idfmium.ui.view.*
 import io.github.joynix28.idfmium.widget.Family
@@ -125,7 +119,7 @@ class LineMapPage(private val l: Line, private val near: Place? = null) : Page()
     override val map get() = true; private val chart get() = Nav.chart; private var n by mutableIntStateOf(-1); private var error by mutableStateOf<String?>(null)
     @Composable
     override fun Show(pad: PaddingValues) {
-        LaunchedEffect(Unit) { chart.clear(); chart.line = l; chart.onStop = { Nav.stop(it) }; chart.onVehicle = { v -> Nav.sheet = { VehicleSheet(v) } }; chart.onPoint = {}; chart.onPoi = {}; val rail = withContext(Dispatchers.Default) { Graph.open.rails.segments(l.id).flatten() }; chart.fit(rail.ifEmpty { Graph.open.stops.on(l).map { Pt(it.lat.toDouble(), it.lon.toDouble()) } })
+        LaunchedEffect(Unit) { chart.hold { v -> Nav.sheet = { VehicleSheet(v) } }; chart.line = l; val rail = withContext(Dispatchers.Default) { Graph.open.rails.segments(l.id).flatten() }; chart.fit(rail.ifEmpty { Graph.open.stops.on(l).map { Pt(it.lat.toDouble(), it.lon.toDouble()) } })
             // Un bus, ou une ligne d'une autre ville : son tracé rue par rue vient de ses propres courses.
             if (rail.isEmpty()) attempt { Graph.repo.trace(l, near) }.onSuccess { t -> chart.shape = t.map { x -> x.path.ifEmpty { x.calls.map { it.pt } } }; if (away) chart.stops = t.flatMap { it.calls }.map { it.place() }.distinctBy { it.key }; chart.fit(chart.shape.flatten()) }.onFailure { error = it.say } }
         Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { val r = if (Graph.repo.prim.ready && !away) attempt { Graph.repo.runs(l.id) }.getOrNull()?.takeIf { it.isNotEmpty() } else null
@@ -133,9 +127,9 @@ class LineMapPage(private val l: Line, private val near: Place? = null) : Page()
             // Sans clé, le service ouvert dit aussi ce qui roule : chaque véhicule entre deux arrêts, avancé seconde par seconde.
             else attempt { if (away && near != null) Graph.repo.hops(l, near) else Graph.repo.hops(l) }.onSuccess { h -> error = null; repeat(45) { val t = System.currentTimeMillis(); val v = h.mapNotNull { it.at(t) }.distinctBy { it.id }; chart.vehicles = v; n = v.size; delay(1_000) } }.onFailure { error = it.say; delay(30_000) } } }
         Box(Modifier.fillMaxSize()) {
-            Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
-            MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { Phone.locate { ok -> if (ok) scope.launch { Graph.where.now()?.let { chart.me = it; chart.go(it.pt, 15.0) } } } }
-            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { chart.bottom = it.height }.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(20.dp).padding(bottom = pad.calculateBottomPadding()), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Badge(l, size = 44.dp); Column(Modifier.weight(1f)) { Txt(Words.cap(l.words()), style = Ui.t.head); Txt(error ?: if (n < 0) tr("Recherche des véhicules", "Looking for vehicles") else count(n, "véhicule en circulation", "vehicle running", "véhicules en circulation", "vehicles running") + tr(", places estimées", ", estimated positions"), style = Ui.t.label, color = Ui.c.ink3, lines = 2) }; VehicleArt(l, height = 30.dp) }
+            GlassBack(pad)
+            MapCorner(pad) { Phone.locate { ok -> if (ok) scope.launch { Graph.where.now()?.let { chart.me = it; chart.go(it.pt, 15.0) } } } }
+            MapPanel(pad) { LineTitle(l, Words.cap(l.words()), error ?: if (n < 0) tr("Recherche des véhicules", "Looking for vehicles") else count(n, "véhicule en circulation", "vehicle running", "véhicules en circulation", "vehicles running") + tr(", places estimées", ", estimated positions")) { VehicleArt(l, height = 30.dp) } }
         }
     }
 }
@@ -145,7 +139,7 @@ class RunPage(private val p: Place, private val d: Departure) : Page() {
     override val map get() = true; private val chart get() = Nav.chart; private var run by mutableStateOf<Prim.Run?>(null); private var error by mutableStateOf<String?>(null); private var seen = false
     @Composable
     override fun Show(pad: PaddingValues) { val now = rememberNow(1_000)
-        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onVehicle = { v -> Nav.sheet = { VehicleSheet(v) } }; chart.onPoint = {}; chart.onPoi = {}; chart.go(p.pt, 14.5) }
+        LaunchedEffect(Unit) { chart.hold { v -> Nav.sheet = { VehicleSheet(v) } }; chart.go(p.pt, 14.5) }
         Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { attempt { Graph.repo.run(p, d) }.onSuccess { r -> run = r; error = if (r == null) tr("Le réseau ne dit pas où est ce véhicule.", "The network does not say where this vehicle is.") else null }.onFailure { error = it.say }; delay(25_000) } }
         LaunchedEffect(run) { val r = run ?: return@LaunchedEffect; val path = r.path.ifEmpty { withContext(Dispatchers.Default) { Graph.open.rails.along(r.line.id, r.calls.map { it.pt }) } ?: r.calls.map { it.pt } }
             chart.journey = Journey(listOf(Leg(r.line.mode, r.calls.first(), r.calls.last(), r.calls.first().time ?: d.time, r.calls.last().time ?: d.time, line = r.line, toward = r.toward, calls = r.calls, path = path)), Source.OPEN, now)
@@ -153,10 +147,10 @@ class RunPage(private val p: Place, private val d: Departure) : Page() {
         Seen(run) { val r = run ?: return@Seen; while (true) { chart.vehicles = withContext(Dispatchers.Default) { Graph.repo.place(listOf(r), System.currentTimeMillis()) }; delay(1_000) } }
         val r = run; val i = r?.calls?.indices?.minByOrNull { Geo.meters(r.calls[it].pt, p.pt) } ?: -1; val left = if (r == null || r.next < 0) -1 else i - r.next
         Box(Modifier.fillMaxSize()) {
-            Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
-            MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { chart.vehicles.firstOrNull()?.let { chart.go(it.pt, 15.4) } ?: chart.go(p.pt, 15.4) }
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { chart.bottom = it.height }.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(20.dp).padding(bottom = pad.calculateBottomPadding()), Arrangement.spacedBy(14.dp)) {
-                Row(Modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Badge(d.line, size = 44.dp); Column(Modifier.weight(1f)) { Txt(d.toward, style = Ui.t.head, lines = 2); Txt(error ?: when { r == null -> tr("Recherche du véhicule", "Looking for the vehicle"); left > 0 -> count(left, "arrêt avant ", "stop before ", "arrêts avant ", "stops before ") + p.name + tr(", prochain : ", ", next: ") + r.calls[r.next].name; left == 0 -> tr("Prochain arrêt : ", "Next stop: ") + p.name; r.next >= 0 -> tr("Passé à ", "Has passed ") + p.name + tr(", prochain : ", ", next: ") + r.calls[r.next].name; else -> tr("Course terminée", "Trip finished") }, style = Ui.t.label, color = Ui.c.ink3, lines = 2) }; Wait(d, now, true) }
+            GlassBack(pad)
+            MapCorner(pad) { chart.vehicles.firstOrNull()?.let { chart.go(it.pt, 15.4) } ?: chart.go(p.pt, 15.4) }
+            MapPanel(pad) {
+                LineTitle(d.line, d.toward, error ?: when { r == null -> tr("Recherche du véhicule", "Looking for the vehicle"); left > 0 -> count(left, "arrêt avant ", "stop before ", "arrêts avant ", "stops before ") + p.name + tr(", prochain : ", ", next: ") + r.calls[r.next].name; left == 0 -> tr("Prochain arrêt : ", "Next stop: ") + p.name; r.next >= 0 -> tr("Passé à ", "Has passed ") + p.name + tr(", prochain : ", ", next: ") + r.calls[r.next].name; else -> tr("Course terminée", "Trip finished") }, lines = 2) { Wait(d, now, true) }
                 if (r != null) Txt(if (r.live) tr("Place calculée d'après ses horaires en direct", "Position computed from its live times") else tr("Place calculée d'après la fiche horaire : ce réseau n'envoie pas de temps réel", "Position computed from the timetable: this network sends no live data"), style = Ui.t.small, color = Ui.c.ink3)
             }
         }

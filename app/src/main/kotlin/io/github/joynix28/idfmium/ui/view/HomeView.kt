@@ -2,11 +2,9 @@
 package io.github.joynix28.idfmium.ui.view
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -36,7 +34,7 @@ fun WhereTo(ai: Boolean, a: HomeActions, modifier: Modifier = Modifier) = Row(mo
 }
 
 @Composable
-fun Shortcuts(m: Mine, a: HomeActions, modifier: Modifier = Modifier) = Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
+fun Shortcuts(m: Mine, a: HomeActions, modifier: Modifier = Modifier) = Sliding(PaddingValues(horizontal = 16.dp), modifier) {
     Quick(Ic.Home, tr("Maison", "Home"), m.home?.name ?: tr("Ajouter", "Add"), m.home != null, { m.home?.let(a::edit) ?: a.setHome() }) { m.home?.let(a::go) ?: a.setHome() }
     Quick(Ic.Work, tr("Travail", "Work"), m.work?.name ?: tr("Ajouter", "Add"), m.work != null, { m.work?.let(a::edit) ?: a.setWork() }) { m.work?.let(a::go) ?: a.setWork() }
     m.places.forEach { p -> Quick(if (p.kind == Kind.STOP) p.modes.firstOrNull()?.icon() ?: Ic.Pin else Ic.StarFill, p.name, p.detail, true, { a.edit(p) }) { a.go(p) } }
@@ -53,7 +51,7 @@ fun LazyListScope.homeItems(s: HomeState, now: Long, a: HomeActions) {
     s.ongoing?.let { j -> item("encours") { Ongoing(j, s.cue, now, a, side) } }
     if (s.nokey) item("cle") { Notice(Level.INFO, tr("Ajoutez votre clé Île-de-France Mobilités", "Add your Île-de-France Mobilités key"), tr("Le temps réel marche déjà sans elle, par un relais libre. Avec elle, l'application lit aussi la source officielle : plus de passages en direct et plus de voies. Elle est gratuite.", "Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free."), side, 5, a::keys) }
     s.update?.let { v -> item("maj") { Notice(Level.INFO, tr("IDFMium $v est disponible", "IDFMium $v is available"), tr("Touchez pour la télécharger sur GitHub.", "Touch to download it from GitHub."), side, onClick = a::update) } }
-    if (s.alerts.isNotEmpty()) items(s.alerts.take(3), { "alerte" + it.first.id }) { (l, x) -> Row(side.fillMaxWidth().clip(Soft).background(x.level.back()).tap(onClick = { a.line(l) }).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(l, size = 24.dp); Txt(x.title, Modifier.weight(1f), Ui.t.label, lines = 2); Icon(x.level.icon(), x.level.label(), Modifier.size(18.dp), x.level.tint()) } }
+    if (s.alerts.isNotEmpty()) items(s.alerts.take(3), { "alerte" + it.first.id }) { (l, x) -> AlertRow(l, x, side, 18.dp) { a.line(l) } }
     if (s.mine.trips.isNotEmpty()) { item("trajets") { Title(tr("Mes trajets", "My trips"), Modifier.padding(horizontal = 16.dp), tr("Surveiller", "Watch"), a::plans) }; items(s.mine.trips, { "t" + it.id }) { t -> TripCard(t, s.trips[t.id], now, a, side.animateItem()) } }
     if (s.mine.watches.isNotEmpty()) { item("arrets") { Title(tr("Mes arrêts", "My stops"), Modifier.padding(horizontal = 16.dp)) }; items(s.mine.watches, { "w" + it.id }) { w -> StopCard(w.stop, null, s.watches[w.id], now, side.animateItem(), w) { a.stop(w.stop) } } }
     item("autour") { if (s.located) Title(tr("Autour de moi", "Around me"), Modifier.padding(horizontal = 16.dp), tr("Les lignes", "Lines"), a::lines) else Title(tr("Autour de moi", "Around me"), Modifier.padding(horizontal = 16.dp)) }

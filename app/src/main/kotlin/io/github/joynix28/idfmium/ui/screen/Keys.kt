@@ -4,7 +4,6 @@ package io.github.joynix28.idfmium.ui.screen
 import android.content.ClipboardManager
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -117,7 +116,7 @@ private fun KeyRow(k: Key) { val st = Keys.seen[k.id]; val busy = k.id in Keys.b
 /** Tout ce que l'on peut faire d'une clé. */
 @Composable
 private fun KeySheet(id: String) { val keys by Graph.vault.keys.collectAsState(); val k = keys.firstOrNull { it.id == id } ?: return; val s = k.service ?: return; val st = Keys.seen[id]; val busy = id in Keys.busy
-    Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp), Arrangement.spacedBy(14.dp)) {
+    SheetColumn(keyboard = true) {
         Column { Txt(s.name, style = Ui.t.title); Txt(k.hint, Modifier.padding(top = 3.dp), Ui.t.strong, Ui.c.ink3) }
         if (st != null && !busy) Row(Modifier.fillMaxWidth().clip(Soft).background(if (st.ok) Ui.c.liveSoft else Ui.c.badSoft).padding(12.dp), Arrangement.spacedBy(10.dp)) { Icon(if (st.ok) Ic.Ok else Ic.Warn, null, Modifier.size(18.dp), if (st.ok) Ui.c.live else Ui.c.bad); Txt(st.text, Modifier.weight(1f), Ui.t.label) }
         if (s.ai) { val l = Graph.repo.ai.models(k.copy(model = "")); if (l.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(9.dp)) { Txt(tr("Modèle", "Model"), style = Ui.t.item); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Chip(tr("Le meilleur du moment", "Best at the moment"), on = k.model.isEmpty()) { Graph.vault.set(k.copy(model = "")) }; l.forEach { m -> Chip(m.substringAfterLast('/'), on = k.model == m) { Graph.vault.set(k.copy(model = m)) } } }; Txt(tr("S'il est saturé, les autres prennent le relais.", "If it is overloaded, the others take over."), style = Ui.t.small, color = Ui.c.ink3) } }
@@ -136,7 +135,7 @@ private fun BrainCard(keys: List<Key>, on: Boolean) { val mine = keys.filter { i
     } } }
 
 @Composable
-private fun AddSheet(s: Service) = Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp), Arrangement.spacedBy(14.dp)) { Column { Txt(s.name, style = Ui.t.title); Txt(s.what, Modifier.padding(top = 3.dp), Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), Ui.c.ink2) }; HowTo(s) { Nav.sheet = null } }
+private fun AddSheet(s: Service) = SheetColumn(keyboard = true) { Column { Txt(s.name, style = Ui.t.title); Txt(s.what, Modifier.padding(top = 3.dp), Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), Ui.c.ink2) }; HowTo(s) { Nav.sheet = null } }
 
 /** Tout ce qui marche déjà, sans compte ni clé. */
 @Composable

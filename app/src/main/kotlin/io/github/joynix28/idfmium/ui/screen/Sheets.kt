@@ -3,12 +3,9 @@ package io.github.joynix28.idfmium.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,13 +18,12 @@ import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.data.*
 import io.github.joynix28.idfmium.guide.Guide
 import io.github.joynix28.idfmium.net.*
-import io.github.joynix28.idfmium.system.Links
 import io.github.joynix28.idfmium.ui.kit.*
 import io.github.joynix28.idfmium.ui.view.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@Composable internal fun Page0(title: String?, note: String? = null, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp), Arrangement.spacedBy(14.dp)) { if (title != null) Column { Txt(title, style = Ui.t.title); if (!note.isNullOrEmpty()) Txt(note, Modifier.padding(top = 3.dp), Ui.t.strong, Ui.c.ink3) }; content() }
+@Composable internal fun Page0(title: String?, note: String? = null, content: @Composable ColumnScope.() -> Unit) = SheetColumn(keyboard = true) { if (title != null) Column { Txt(title, style = Ui.t.title); if (!note.isNullOrEmpty()) Txt(note, Modifier.padding(top = 3.dp), Ui.t.strong, Ui.c.ink3) }; content() }
 
 /** Un endroit touché sur la carte. */
 @Composable
@@ -98,7 +94,7 @@ private fun Ground(s: MapStyle, on: Boolean, label: String, onClick: () -> Unit)
 /** Ce que montre la carte. */
 @Composable
 fun MapSheet() { val p by Graph.store.prefs.collectAsState()
-    Page0(tr("La carte", "The map")) { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) { val land = Nav.chart.land; val home = land == "FR"; val sheet = io.github.joynix28.idfmium.ui.map.official(land)
+    Page0(tr("La carte", "The map")) { Sliding(PaddingValues(), space = 12.dp) { val land = Nav.chart.land; val home = land == "FR"; val sheet = io.github.joynix28.idfmium.ui.map.official(land)
         for (s in if (home) listOf(MapStyle.PLAN, MapStyle.CARTO, MapStyle.POSITRON, MapStyle.IGN, MapStyle.LIGHT, MapStyle.SATELLITE, MapStyle.PAST, MapStyle.OLD) else listOfNotNull(MapStyle.PLAN, MapStyle.CARTO, MapStyle.POSITRON, MapStyle.IGN.takeIf { sheet != null }, MapStyle.SATELLITE)) Ground(s, p.map == s || s == MapStyle.PLAN && (p.map == MapStyle.COLOR || !home && !p.map.carto && p.map != MapStyle.SATELLITE && (sheet == null || p.map != MapStyle.IGN)), if (!home && s == MapStyle.IGN) sheet!! else s.label()) { Graph.store.set { it.copy(map = s) } } }
         if ((p.map == MapStyle.PAST || p.map == MapStyle.OLD) && Nav.chart.land == "FR") Txt(if (p.map == MapStyle.PAST) tr("Photos aériennes prises entre 1950 et 1965, avec les lignes d'aujourd'hui.", "Aerial photos taken between 1950 and 1965, with today's lines.") else tr("Carte d'état-major, levée de 1820 à 1866, avec les lignes d'aujourd'hui.", "Army map drawn from 1820 to 1866, with today's lines."), style = Ui.t.label, color = Ui.c.ink2)
         Txt(tr("Cartes : ", "Maps: ") + "© OpenStreetMap, © CARTO, © IGN", style = Ui.t.small, color = Ui.c.ink3)

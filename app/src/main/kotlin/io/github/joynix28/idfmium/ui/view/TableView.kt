@@ -5,11 +5,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,17 +46,16 @@ interface TableActions { fun back(); fun way(i: Int); fun day(i: Int); fun open(
 @Composable
 fun TableView(s: TableState, now: Long, a: TableActions, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) {
     val c = Ui.c; val list = rememberLazyListState(); val t = s.table; val clock = s.stop.clock; val hourNow = Instant.ofEpochMilli(now).atZone(Times.zone(clock)).hour.let { if (it < 3) it + 24 else it }
-    Column(Modifier.fillMaxWidth().background(c.card).padding(top = pad.calculateTopPadding())) {
-        Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Back, tr("Retour", "Back"), onClick = a::back); Txt(tr("Fiche horaire", "Timetable"), Modifier.weight(1f).padding(start = 4.dp), Ui.t.item, c.ink3) }
-        Row(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Badge(s.line, size = 46.dp); Column(Modifier.weight(1f)) { Txt(s.stop.name, style = Ui.t.title, lines = 2); val town = listOf(s.stop.detail, s.line.network).filter { it.isNotEmpty() }.distinct().joinToString(" · "); if (town.isNotEmpty()) Txt(town, style = Ui.t.label, color = c.ink3, lines = 1) } }
-        if (s.ways.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp), Arrangement.spacedBy(8.dp)) { s.ways.forEachIndexed { i, w -> Chip("→ $w", on = i == s.way) { a.way(i) } } }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp)) { val today = Times.day(now, clock); for (d in 0..30) Chip(Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli(), now, clock)), on = d == s.day) { a.day(d) } }
+    PageTop(pad, a::back, tr("Fiche horaire", "Timetable")) {
+        LineTitle(s.line, s.stop.name, listOf(s.stop.detail, s.line.network).filter { it.isNotEmpty() }.distinct().joinToString(" · "), Modifier.padding(horizontal = 20.dp), 46.dp, Ui.t.title, 2, 1)
+        if (s.ways.isNotEmpty()) Sliding(PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp)) { s.ways.forEachIndexed { i, w -> Chip("→ $w", on = i == s.way) { a.way(i) } } }
+        Sliding(PaddingValues(horizontal = 16.dp, vertical = 12.dp)) { val today = Times.day(now, clock); for (d in 0..30) Chip(Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli(), now, clock)), on = d == s.day) { a.day(d) } }
     }
     // L'heure qu'il est arrive d'elle-même sous les yeux.
     LaunchedEffect(t) { if (t != null && s.day == 0) { val i = t.hours.indexOfFirst { it.index >= hourNow }; if (i > 1) list.animateScrollToItem(i) } }
-    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 32.dp + pad.calculateBottomPadding()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    UnderList(pad, list, 8.dp) {
         when {
-            t == null && s.error != null -> item { Empty(Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), s.error, action = tr("Réessayer", "Try again"), onAction = a::retry) }
+            t == null && s.error != null -> item { Failed(Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), s.error, a::retry) }
             t == null -> items(5) { Ghost(72.dp) }
             t.rows.isEmpty() -> item { Empty(Ic.Calendar, tr("Rien ce jour-là", "Nothing that day"), if (s.until != null) tr("Ce réseau a publié ses horaires jusqu'au ${s.until}. La suite n'est pas encore connue.", "This network has published its times until ${s.until}. What follows is not known yet.") else tr("Aucun passage de cette ligne n'est publié pour ce jour. Elle ne roule peut-être pas, ou le réseau n'a pas encore publié ses horaires.", "No departure of this line is published for this day. It may not run, or the network has not published its times yet.")) }
             else -> {

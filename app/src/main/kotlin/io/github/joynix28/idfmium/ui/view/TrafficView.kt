@@ -3,9 +3,7 @@ package io.github.joynix28.idfmium.ui.view
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,10 +34,10 @@ class TrafficState(val traffic: Prim.Traffic?, val mine: List<String>, val busy:
 interface TrafficActions { /** Les plans à lire, à agrandir et à garder. */ fun papers() {}; fun line(l: Line); fun retry(); fun keys(); fun find() }
 
 @Composable
-fun TrafficView(s: TrafficState, now: Long, a: TrafficActions, pad: PaddingValues = PaddingValues()) = LazyColumn(Modifier.fillMaxSize().background(Ui.c.bg), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = pad.calculateTopPadding() + 12.dp, bottom = pad.calculateBottomPadding() + 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+fun TrafficView(s: TrafficState, now: Long, a: TrafficActions, pad: PaddingValues = PaddingValues()) = PageList(pad) {
     val t = s.traffic
     item("titre") { Row(Modifier.padding(start = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) { Txt(tr("Trafic", "Traffic"), Modifier.weight(1f), Ui.t.hero); IconButton(Ic.Map, tr("Plans officiels", "Official maps"), onClick = a::papers); IconButton(Ic.Search, tr("Chercher une ligne", "Find a line"), onClick = a::find); IconButton(Ic.Refresh, tr("Actualiser", "Refresh"), onClick = a::retry) } }
-    if (t == null) { if (s.nokey && s.error != null) item { Empty(Ic.Key, tr("La clé est nécessaire ici", "The key is needed here"), tr("L'état du réseau vient d'Île-de-France Mobilités. Ajoutez votre clé, elle est gratuite.", "Network status comes from Île-de-France Mobilités. Add your key, it is free."), action = tr("Ajouter ma clé", "Add my key"), onAction = a::keys) } else if (s.error != null) item { Empty(Ic.Offline, tr("Trafic indisponible", "Traffic unavailable"), s.error, action = tr("Réessayer", "Try again"), onAction = a::retry) } else items(4) { Ghost(130.dp) }; return@LazyColumn }
+    if (t == null) { if (s.nokey && s.error != null) item { Empty(Ic.Key, tr("La clé est nécessaire ici", "The key is needed here"), tr("L'état du réseau vient d'Île-de-France Mobilités. Ajoutez votre clé, elle est gratuite.", "Network status comes from Île-de-France Mobilités. Add your key, it is free."), action = tr("Ajouter ma clé", "Add my key"), onAction = a::keys) } else pending(s.error, Ic.Offline, tr("Trafic indisponible", "Traffic unavailable"), 4, 130.dp, a::retry); return@PageList }
     val famous = Book.famous; val bad = famous.mapNotNull { l -> state(t, l.id, now)?.takeIf(::troubled)?.let { l to it } }.sortedBy { it.second.level.ordinal }
     item("resume") { Row(Modifier.fillMaxWidth().clip(Round).background(if (bad.none { it.second.level == Level.BLOCKED || it.second.level == Level.DISTURBED }) Ui.c.liveSoft else Ui.c.lateSoft).padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { val ok = bad.isEmpty(); Icon(if (ok) Ic.Ok else Ic.Warn, null, Modifier.size(28.dp), if (ok) Ui.c.live else Ui.c.late); Column(Modifier.weight(1f)) { Txt(if (ok) tr("Tout roule", "All good") else count(bad.size, "ligne à surveiller", "line to watch", "lignes à surveiller", "lines to watch") , style = Ui.t.item); Txt(famous.count { !t.open || it.id in t.by }.let { n -> tr("sur $n lignes de métro, RER, train et tram", "of $n metro, RER, train and tram lines") } + " · " + Times.ago(t.at, now) + if (t.open) tr(" · annonces officielles relayées par Transitous", " · official notices relayed by Transitous") else "", style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = Ui.c.ink2) } } }
     val mine = s.mine.mapNotNull { Book[it] }; if (mine.isNotEmpty()) { item { Title(tr("Mes lignes", "My lines")) }; items(mine, { "m" + it.id }) { l -> LineRow(l, state(t, l.id, now)) { a.line(l) } } }
@@ -64,19 +62,18 @@ interface LineActions { fun back(); fun mine(); fun stop(c: Call); /** La fiche 
 @Composable
 fun LineView(s: LineState, now: Long, tab: Int, onTab: (Int) -> Unit, a: LineActions, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) {
     val l = s.line; val c = Ui.c; val color = c.line(l.color).color(); var way by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxWidth().background(c.card).padding(top = pad.calculateTopPadding())) {
-        Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Back, tr("Retour", "Back"), onClick = a::back); Spacer(Modifier.weight(1f)); IconButton(Ic.Map, tr("Voir sur la carte", "See on the map"), onClick = a::map); if (!s.away) IconButton(if (s.mine) Ic.StarFill else Ic.Star, if (s.mine) tr("Retirer de mes lignes", "Remove from my lines") else tr("Suivre cette ligne", "Follow this line"), tint = if (s.mine) Color(0xFFE8A100) else c.ink, onClick = a::mine) }
-        Row(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Badge(l, size = 52.dp); Column(Modifier.weight(1f)) { Txt(Words.cap(l.words()), style = Ui.t.title); val about = listOf(l.route, l.network.takeUnless { it in setOf("RER", "Transilien") }.orEmpty()).filter { it.isNotEmpty() }; if (about.isNotEmpty()) Txt(about.joinToString(" · "), style = Ui.t.label, color = c.ink3, lines = 2) } }
+    PageTop(pad, a::back, actions = { IconButton(Ic.Map, tr("Voir sur la carte", "See on the map"), onClick = a::map); if (!s.away) StarButton(s.mine, tr("Suivre cette ligne", "Follow this line"), tr("Retirer de mes lignes", "Remove from my lines"), a::mine) }) {
+        LineTitle(l, Words.cap(l.words()), listOf(l.route, l.network.takeUnless { it in setOf("RER", "Transilien") }.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · "), Modifier.padding(horizontal = 20.dp), 52.dp, Ui.t.title)
         // Le véhicule de la ligne, sur sa voie.
         Canvas(Modifier.fillMaxWidth().padding(top = 10.dp).height(56.dp)) { val h = 9.dp.toPx(); val y = size.height - h; val d = Drawings.of(l.mode); val k = 44.dp.toPx() / 40f; drawRect(color, Offset(0f, y), androidx.compose.ui.geometry.Size(size.width, h)); vehicle(d, l.color, c.dark, size.width - d.width * k - 28.dp.toPx(), y - 39.6f * k, k); for (i in 0..5) drawCircle(Color.White, 2.6.dp.toPx(), Offset(26.dp.toPx() + i * 30.dp.toPx(), y + h / 2)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) { Choices(if (s.away) listOf(0, 1, 3) else listOf(0, 1, 3, 2), tab, { listOf(tr("Trafic", "Traffic"), tr("En direct", "Live"), tr("Plans", "Maps"), tr("Horaires", "Times"))[it] }, onPick = onTab) }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 32.dp + pad.calculateBottomPadding()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    UnderList(pad) {
         if (s.nokey && s.alerts == null && s.errors.isNotEmpty() && tab < 2) item { Empty(Ic.Key, tr("La clé est nécessaire ici", "The key is needed here"), tr("Le trafic et les véhicules en direct viennent d'Île-de-France Mobilités. Ajoutez votre clé, elle est gratuite.", "Traffic and live vehicles come from Île-de-France Mobilités. Add your key, it is free."), action = tr("Ajouter ma clé", "Add my key"), onAction = a::keys) }
         else when (tab) {
             0 -> {
                 val all = s.alerts; val live = all.orEmpty().filter { it.active(now) && it.level != Level.LIFT }; val soon = all.orEmpty().filter { !it.active(now) && it.next(now) != null && it.level != Level.LIFT }.sortedBy { it.next(now) }; val lifts = all.orEmpty().filter { it.level == Level.LIFT && it.active(now) }
-                if (all == null) { if (s.errors["trafic"] != null) item { Empty(Ic.Offline, tr("Trafic indisponible", "Traffic unavailable"), s.errors["trafic"]!!, action = tr("Réessayer", "Try again"), onAction = a::retry) } else items(3) { Ghost(90.dp) } }
+                if (all == null) pending(s.errors["trafic"], Ic.Offline, tr("Trafic indisponible", "Traffic unavailable"), 3, 90.dp, a::retry)
                 else {
                     if (live.none(::troubled)) item { Row(Modifier.fillMaxWidth().clip(Round).background(c.liveSoft).padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Icon(Ic.Ok, null, Modifier.size(24.dp), c.live); Column { Txt(tr("Trafic normal", "Normal service"), style = Ui.t.item); Txt(Times.ago(s.at, now), style = Ui.t.small, color = c.ink2) } } }
                     items(live, { "v" + it.id + it.whole }) { AlertCard(it, now) }
@@ -87,14 +84,14 @@ fun LineView(s: LineState, now: Long, tab: Int, onTab: (Int) -> Unit, a: LineAct
             1 -> {
                 val w = s.ways; val n = s.vehicles
                 if (n != null) item { Row(Modifier.padding(horizontal = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Live(size = 12.dp); Txt(count(n.size, "véhicule en circulation", "vehicle running", "véhicules en circulation", "vehicles running") + tr(" · places estimées d'après les horaires en direct, ", " · positions estimated from live times, ") + Times.ago(s.at, now), style = Ui.t.small, color = c.ink3, lines = 2) } }
-                if (w == null) { if (s.errors["plan"] != null) item { Empty(Ic.Route, tr("Plan indisponible", "Map unavailable"), s.errors["plan"]!!, action = tr("Réessayer", "Try again"), onAction = a::retry) } else items(3) { Ghost(120.dp) } }
+                if (w == null) pending(s.errors["plan"], Ic.Route, tr("Plan indisponible", "Map unavailable"), 3, 120.dp, a::retry)
                 else if (w.isNotEmpty()) {
                     val k = way.coerceIn(0, w.lastIndex); item { Row(Modifier.fillMaxWidth()) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { w.forEachIndexed { i, x -> Chip("→ " + x.first, on = i == k) { way = i } } } } }
                     item { Card { Plan(l, w[k].second, n.orEmpty(), w[k].first, now, a) } }
                 }
             }
             3 -> { val w = s.ways
-                if (w == null) { if (s.errors["plan"] != null) item { Empty(Ic.Clock, tr("Arrêts indisponibles", "Stops unavailable"), s.errors["plan"]!!, action = tr("Réessayer", "Try again"), onAction = a::retry) } else items(3) { Ghost(120.dp) } }
+                if (w == null) pending(s.errors["plan"], Ic.Clock, tr("Arrêts indisponibles", "Stops unavailable"), 3, 120.dp, a::retry)
                 else if (w.isNotEmpty()) { val k = way.coerceIn(0, w.lastIndex)
                     item { Txt(tr("Choisissez un arrêt : ses horaires, toute la journée, pour les trente prochains jours.", "Pick a stop: its times, all day long, for the next thirty days."), Modifier.padding(horizontal = 8.dp), Ui.t.label, c.ink2) }
                     item { FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { w.forEachIndexed { i, x -> Chip("→ " + x.first, on = i == k) { way = i } } } }

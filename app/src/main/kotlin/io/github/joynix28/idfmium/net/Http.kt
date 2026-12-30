@@ -109,42 +109,38 @@ object Http {
         else -> throw Fault(Fault.Kind.SERVER, code, text.take(300))
     }
 
-    private suspend fun send(url: String, headers: Map<String, String>, json: String?, timeout: Int): String = carrier?.let { val (c, t) = it(url, headers, json); judge(c, t) } ?: runInterruptible(Dispatchers.IO) {
-        require(url.startsWith("https://"))
-        val c = URL(url).openConnection() as HttpURLConnection
-        try {
-            c.connectTimeout = 9_000; c.readTimeout = timeout
-            c.setRequestProperty("User-Agent", "IDFMium/$version (+$HOME)"); c.setRequestProperty("Accept", "application/json"); c.setRequestProperty("Accept-Encoding", "gzip")
-            headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
-            // Une clé ne suit jamais une redirection vers un autre site.
-            if (headers.isNotEmpty()) c.instanceFollowRedirects = false
-            if (json != null) { c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(json.toByteArray()) } }
-            val code = c.responseCode; count(url, c, code)
-            val raw = if (code in 200..299) c.inputStream else c.errorStream
-            val text = raw?.let { if (c.contentEncoding.equals("gzip", true)) GZIPInputStream(it, 32_768) else it }?.reader()?.use { it.readText() }.orEmpty()
-            judge(code, text, c.getHeaderField("retry-after")?.trim()?.toDoubleOrNull()?.let { Math.ceil(it).toInt() } ?: 0)
-        } catch (e: Fault) { throw e
-        } catch (e: SocketTimeoutException) { throw Fault(Fault.Kind.SLOW)
-        } catch (e: java.io.InterruptedIOException) { throw e
-        } catch (e: IOException) { throw Fault(Fault.Kind.OFFLINE, 0, e.javaClass.simpleName)
-        } finally { c.disconnect() }
+    private suspend fun send(url: String, headers: Map<String, String>, json: String?, timeout: Int): String = carrier?.let { val (c, t) = it(url, headers, json); judge(c, t) } ?: call(url, "application/json", 9_000, timeout, headers) { c ->
+        // Une clé ne suit jamais une redirection vers un autre site.
+        if (headers.isNotEmpty()) c.instanceFollowRedirects = false
+        if (json != null) { c.setRequestProperty("Content-Type", "application/json"); c.post(json) }
+        val code = c.responseCode; count(url, c, code)
+        val text = (if (code in 200..299) c.inputStream else c.errorStream)?.let { c.plain(it) }?.reader()?.use { it.readText() }.orEmpty()
+        judge(code, text, c.getHeaderField("retry-after")?.trim()?.toDoubleOrNull()?.let { Math.ceil(it).toInt() } ?: 0)
     }
 
     /** Des octets bruts, d'un service ouvert et sans clé : ni gardés, ni lus comme du texte. @param body envoyé tel quel, s'il y en a un. */
-    suspend fun bytes(url: String, body: String? = null, headers: Map<String, String> = emptyMap(), timeout: Int = 6_000): ByteArray = carrier?.let { val (c, t) = it(url, headers, body); judge(c, t).toByteArray(Charsets.ISO_8859_1) } ?: runInterruptible(Dispatchers.IO) {
+    suspend fun bytes(url: String, body: String? = null, headers: Map<String, String> = emptyMap(), timeout: Int = 6_000): ByteArray = carrier?.let { val (c, t) = it(url, headers, body); judge(c, t).toByteArray(Charsets.ISO_8859_1) } ?: call(url, "*/*", timeout, timeout, headers) { c ->
+        if (body != null) c.post(body)
+        val code = c.responseCode; count(url, c, code); if (code !in 200..299) judge(code, "")
+        val out = java.io.ByteArrayOutputStream(65_536); c.plain(c.inputStream).use { s -> val b = ByteArray(32_768); while (true) { val n = s.read(b); if (n < 0) break; out.write(b, 0, n); if (out.size() > 16_000_000) throw IOException("trop gros") } }
+        out.toByteArray()
+    }
+
+    /** Un appel, de bout en bout : ce que l'application dit d'elle, ce qui a raté dit simplement, et la connexion refermée. @param connect le temps laissé au serveur pour répondre. @param read puis pour chaque morceau. */
+    private suspend fun <T> call(url: String, accept: String, connect: Int, read: Int, headers: Map<String, String>, f: (HttpURLConnection) -> T): T = runInterruptible(Dispatchers.IO) {
         require(url.startsWith("https://")); val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = timeout; c.readTimeout = timeout; c.setRequestProperty("User-Agent", "IDFMium/$version (+$HOME)"); c.setRequestProperty("Accept", "*/*"); c.setRequestProperty("Accept-Encoding", "gzip"); headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
-            if (body != null) { c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
-            val code = c.responseCode; count(url, c, code); if (code !in 200..299) judge(code, "")
-            val out = java.io.ByteArrayOutputStream(65_536); (if (c.contentEncoding.equals("gzip", true)) GZIPInputStream(c.inputStream, 32_768) else c.inputStream).use { s -> val b = ByteArray(32_768); while (true) { val n = s.read(b); if (n < 0) break; out.write(b, 0, n); if (out.size() > 16_000_000) throw IOException("trop gros") } }
-            out.toByteArray()
+            c.connectTimeout = connect; c.readTimeout = read; c.setRequestProperty("User-Agent", "IDFMium/$version (+$HOME)"); c.setRequestProperty("Accept", accept); c.setRequestProperty("Accept-Encoding", "gzip")
+            headers.forEach { (k, v) -> c.setRequestProperty(k, v) }; f(c)
         } catch (e: Fault) { throw e
         } catch (e: SocketTimeoutException) { throw Fault(Fault.Kind.SLOW)
         } catch (e: java.io.InterruptedIOException) { throw e
         } catch (e: IOException) { throw Fault(Fault.Kind.OFFLINE, 0, e.javaClass.simpleName)
         } finally { c.disconnect() }
     }
+    private fun HttpURLConnection.post(body: String) { requestMethod = "POST"; doOutput = true; outputStream.use { it.write(body.toByteArray()) } }
+    /** Ce que le serveur envoie, décompressé s'il le faut. */
+    private fun HttpURLConnection.plain(s: java.io.InputStream): java.io.InputStream = if (contentEncoding.equals("gzip", true)) GZIPInputStream(s, 32_768) else s
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     fun q(vararg p: Pair<String, Any?>): String = p.filter { it.second != null && it.second != "" }.joinToString("&") { "${enc(it.first)}=${enc(it.second.toString())}" }

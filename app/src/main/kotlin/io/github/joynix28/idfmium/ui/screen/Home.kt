@@ -4,8 +4,6 @@ package io.github.joynix28.idfmium.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -130,7 +128,7 @@ class TimesPage : Page() {
     override fun Show(pad: PaddingValues) {
         val mine by Graph.store.mine.collectAsState()
         Seen(Phone.turn) { if (Graph.where.allowed) Graph.where.now(6_000)?.let { f -> around = attempt { withContext(Dispatchers.Default) { Graph.repo.nearby(f.pt, 1_200.0, 10) } }.getOrDefault(emptyList()).map { it.place to it.meters } } }
-        LazyColumn(Modifier.fillMaxSize().background(Ui.c.bg), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = pad.calculateTopPadding() + 12.dp, bottom = pad.calculateBottomPadding() + 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        PageList(pad) {
             item { Txt(tr("Horaires", "Departures"), Modifier.padding(start = 8.dp, bottom = 4.dp), Ui.t.hero) }
             item { Row(Modifier.fillMaxWidth().clip(Round).background(Ui.c.card).tap { Nav.search(tr("Un arrêt, une gare, une ligne", "A stop, a station, a line"), stops = false, here = false) { p -> Nav.back(); if (p.kind == Kind.STOP) Nav.open(StopPage(p)) else Nav.go(p) } }.heightIn(min = 60.dp).padding(horizontal = 18.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icon(Ic.Search, null, Modifier.size(22.dp), Ui.c.accent); Txt(tr("Un arrêt, une gare, une ligne", "A stop, a station, a line"), style = Ui.t.item, color = Ui.c.ink2) } }
             val near = around.filter { a -> mine.watches.none { it.stop.key == a.first.key } }

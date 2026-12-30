@@ -2,11 +2,9 @@
 package io.github.joynix28.idfmium.ui.screen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,11 +38,11 @@ class HerePage(private val p: Place, private val meters: Int = 900) : Page() {
         Seen(turn) { launch { if (lines == null) attempt { Open.lines(p.pt, meters) }.onSuccess { l -> lines = l.filter { it.id != "?" }; error = null }.onFailure { error = it.say } }
             while (true) { attempt { Graph.repo.nearby(p.pt, 700.0, 8) }.onSuccess { spots = it }.onFailure { if (spots == null) error = it.say }; delay(45_000) } }
         LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(bottom = pad.calculateBottomPadding() + 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item("haut") { Column(Modifier.fillMaxWidth().background(c.card).padding(top = pad.calculateTopPadding(), bottom = 14.dp)) { Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) { IconButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
+            item("haut") { PageTop(pad, { Nav.back() }, bottom = 14.dp) {
                 Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(3.dp)) { Txt(p.name.ifEmpty { tr("Les lignes d'ici", "Lines around here") }, style = Ui.t.hero, lines = 2); if (p.detail.isNotEmpty()) Row(Modifier, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { p.land?.let { Flag(it) }; Txt(p.detail, style = Ui.t.strong, color = c.ink3, lines = 2) } }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp), Arrangement.spacedBy(8.dp)) { Chip(tr("Sur la carte", "On the map"), icon = Ic.Map) { Nav.tab(0); Nav.chart.free = false; Nav.chart.go(p.pt, 14.6); Nav.home.look(p.pt) }; Chip(tr("Y aller", "Go there"), icon = Ic.Flag) { Nav.go(p) }; Chip(tr("Partir d'ici", "Leave from here"), icon = Ic.Route) { Nav.search { to -> Nav.back(); Nav.go(to, p) } } } } }
+                Sliding(PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp)) { Chip(tr("Sur la carte", "On the map"), icon = Ic.Map) { Nav.tab(0); Nav.chart.free = false; Nav.chart.go(p.pt, 14.6); Nav.home.look(p.pt) }; Chip(tr("Y aller", "Go there"), icon = Ic.Flag) { Nav.go(p) }; Chip(tr("Partir d'ici", "Leave from here"), icon = Ic.Route) { Nav.search { to -> Nav.back(); Nav.go(to, p) } } } } }
             val l = lines
-            if (l == null && error != null) item { Empty(Ic.Offline, tr("Lignes indisponibles", "Lines unavailable"), error!!, action = tr("Réessayer", "Try again")) { error = null; turn++ } }
+            if (l == null && error != null) item { Failed(Ic.Offline, tr("Lignes indisponibles", "Lines unavailable"), error!!) { error = null; turn++ } }
             else if (l == null) items(3) { Ghost(110.dp, Modifier.padding(horizontal = 12.dp)) }
             else {
                 item("combien") { Txt(if (l.isEmpty()) tr("Aucune ligne connue ici.", "No line known here.") else count(l.size, "ligne", "line") + " · " + count(l.map { it.network }.distinct().size, "réseau", "network", "réseaux"), Modifier.padding(horizontal = 22.dp, vertical = 2.dp), Ui.t.label, c.ink3) }

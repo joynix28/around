@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -146,7 +144,7 @@ class AskPage(start: String = "", aloud: Boolean = false) : Page() {
         val colors = remember(mine.lines) { (mine.lines.mapNotNull { Book[it] } + Book.famous.filter { it.mode.heavy } + Book.famous).distinctBy { it.color }.take(5).map { it.color.color() } }
         Box(Modifier.fillMaxSize().background(Ui.c.bg)) {
             Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding()).padding(4.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Back, tr("Retour", "Back")) { Nav.back() }; Txt(tr("Assistant", "Assistant"), Modifier.weight(1f).padding(start = 6.dp), Ui.t.head); IconButton(Ic.SettingsFill, tr("Clés et modèles", "Keys and models"), tint = Ui.c.ink3) { Nav.open(KeysPage(Services.GROQ.id)) }; if (said.isNotEmpty() && !busy) IconButton(Ic.Trash, tr("Effacer la conversation", "Clear the conversation"), tint = Ui.c.ink3) { said.clear(); talk.clear() } }
+                Bar(tr("Assistant", "Assistant"), pad) { IconButton(Ic.SettingsFill, tr("Clés et modèles", "Keys and models"), tint = Ui.c.ink3) { Nav.open(KeysPage(Services.GROQ.id)) }; if (said.isNotEmpty() && !busy) IconButton(Ic.Trash, tr("Effacer la conversation", "Clear the conversation"), tint = Ui.c.ink3) { said.clear(); talk.clear() } }
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), list, PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (said.isEmpty()) item { Column(Modifier.padding(8.dp), Arrangement.spacedBy(10.dp)) { Txt(tr("Dites où vous allez, comme à quelqu'un.", "Say where you are going, as you would to someone."), Modifier.padding(vertical = 10.dp), Ui.t.title); if (!Graph.repo.ai.ready) Card { Item(Ic.Spark, tr("Ajouter une IA, gratuitement", "Add an AI, for free"), note = tr("Une clé Groq se crée en une minute. Sans elle, l'assistant comprend déjà un trajet écrit simplement.", "A Groq key takes a minute. Without it, the assistant already understands a trip written simply."), tint = Ui.c.accent) { Nav.open(KeysPage(Services.GROQ.id)) } }; for (x in examples(mine)) Row(Modifier.fillMaxWidth().clip(Soft).background(Ui.c.card).tap { send(x) }.padding(16.dp)) { Txt(x, style = Ui.t.strong) }; Txt(tr("Votre question et les horaires trouvés partent chez l'IA qui répond. Les horaires viennent toujours des transports, jamais de l'IA.", "Your question and the times found go to the AI that answers. Times always come from the transport services, never from the AI."), Modifier.padding(top = 8.dp), Ui.t.small, Ui.c.ink3) } }
                     itemsIndexed(said) { _, m -> when (m) {
@@ -155,7 +153,7 @@ class AskPage(start: String = "", aloud: Boolean = false) : Page() {
                         is Trips -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { m.l.forEachIndexed { i, o -> OptionCard(o, now, i == 0, planned = m.w.at != null) { j -> Nav.open(DetailPage(j, m.to, m.w, null)) } } }
                         is Board -> StopCard(m.stop, null, StopNow(m.t, false), now) { Nav.open(StopPage(m.stop)) }
                         is Lines -> Card { m.l.forEachIndexed { i, (l, a) -> if (i > 0) Rule(60.dp); Row(Modifier.fillMaxWidth().tap { Nav.open(LinePage(l)) }.padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Badge(l, size = 30.dp); Txt(if (troubled(a)) a!!.title else tr("Trafic normal", "Normal service"), Modifier.weight(1f), Ui.t.label, if (troubled(a)) a!!.level.tint() else Ui.c.live, 2) } } }
-                        is Next -> Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), Arrangement.spacedBy(8.dp)) { m.l.forEachIndexed { i, (t, f) -> Chip(t, Modifier.arrive(i)) { f() } } }
+                        is Next -> Sliding(PaddingValues(horizontal = 4.dp)) { m.l.forEachIndexed { i, (t, f) -> Chip(t, Modifier.arrive(i)) { f() } } }
                         is Around -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { m.l.forEach { x -> StopCard(x.place, x.meters, StopNow(x.table, false), now) { Nav.open(StopPage(x.place)) } } }
                         is Offer -> Card { Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) { Row(Modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Tile(m.icon, Ui.c.accent.let { if (Ui.c.dark) Color(0xFF2B6BE0) else it }, size = 40.dp); Column(Modifier.weight(1f)) { Txt(m.title, style = Ui.t.item); Txt(m.note, style = Ui.t.label, color = Ui.c.ink3) } }; MainButton(m.action, Modifier.fillMaxWidth(), onClick = m.run) } }
                         is Spots -> Card { val near = Graph.where.fresh(1_800_000)?.pt; m.l.forEachIndexed { i, p -> if (i > 0) Rule(66.dp); PlaceRow(p, "", near, null) { Nav.go(p) } } }

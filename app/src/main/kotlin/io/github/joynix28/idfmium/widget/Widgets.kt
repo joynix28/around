@@ -117,33 +117,27 @@ object Widgets {
     private fun mine(look: Store.Look, s: Shown, now: Long) = Boards.pick(s.departures, look.watch, look.watch?.kind, now)
     private fun none(c: Context, k: Coat) = RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, tr("Aucun passage annoncé", "No departure announced"), k.ink2) }
 
-    private fun count(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
-        val l = mine(look, s, now).filter { !it.cancelled }; val d = l.firstOrNull() ?: return none(c, k)
-        return RemoteViews(c.packageName, R.layout.w_count).apply {
-            setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 26)); txt(R.id.toward, d.toward, k.ink2); val left = d.time - now
+    /** Le prochain départ en grand. @param rest ce qui l'entoure, d'après tous ceux qui roulent : il est le premier. */
+    private fun next(c: Context, look: Store.Look, s: Shown, k: Coat, now: Long, layout: Int, badge: Int, rest: RemoteViews.(List<Departure>) -> Unit): RemoteViews { val l = mine(look, s, now).filter { !it.cancelled }; val d = l.firstOrNull() ?: return none(c, k)
+        return RemoteViews(c.packageName, layout).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, badge)); txt(R.id.toward, d.toward, k.ink2); rest(l) } }
+    /** Une rangée par départ, ou par ligne, autant qu'il en tient. */
+    private fun <T> rows(c: Context, k: Coat, l: List<T>, h: Int, tall: Int, layout: Int, line: (T) -> Line, rest: RemoteViews.(T) -> Unit): RemoteViews { if (l.isEmpty()) return none(c, k); val box = RemoteViews(c.packageName, R.layout.w_list)
+        for (x in l.take(((h - 50) / tall).coerceIn(1, 9))) box.addView(R.id.list, RemoteViews(c.packageName, layout).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, line(x), 22)); setContentDescription(R.id.badge, line(x).words()); rest(x) }); return box }
+
+    private fun count(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long) = next(c, look, s, k, now, R.layout.w_count, 26) { l -> val d = l[0]; val left = d.time - now
             if (left in 0..5_400_000) { setChronometer(R.id.clock, SystemClock.elapsedRealtime() + left, null, true); if (Build.VERSION.SDK_INT >= 24) setChronometerCountDown(R.id.clock, true); setTextColor(R.id.clock, color(d, k)); setViewVisibility(R.id.clock, View.VISIBLE); setViewVisibility(R.id.big, View.GONE) } else { setViewVisibility(R.id.clock, View.GONE); txt(R.id.big, d.hm, color(d, k)) }
             txt(R.id.more, (listOf(d) + l.drop(1).take(if (w > 150) 2 else 1)).joinToString(" · ") { it.hm }.takeIf { h > 118 }, k.ink2)
-        }
     }
 
-    private fun stop(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
-        val g = groups(mine(look, s, now), now); if (g.isEmpty()) return none(c, k); val box = RemoteViews(c.packageName, R.layout.w_list)
-        for (x in g.take(((h - 50) / 31).coerceIn(1, 9))) box.addView(R.id.list, RemoteViews(c.packageName, R.layout.w_row).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, x.line, 22)); setContentDescription(R.id.badge, x.line.words()); txt(R.id.toward, x.toward, k.ink); val a = x.next[0]; txt(R.id.one, wait(a, now), color(a, k)); txt(R.id.two, x.next.getOrNull(1)?.takeIf { w > 220 }?.let { wait(it, now) }, k.ink2) })
-        return box
-    }
+    private fun stop(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long) = rows(c, k, groups(mine(look, s, now), now), h, 31, R.layout.w_row, { it.line }) { x -> txt(R.id.toward, x.toward, k.ink); val a = x.next[0]; txt(R.id.one, wait(a, now), color(a, k)); txt(R.id.two, x.next.getOrNull(1)?.takeIf { w > 220 }?.let { wait(it, now) }, k.ink2) }
 
     private fun board(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
-        val l = mine(look, s, now); if (l.isEmpty()) return none(c, k); val box = RemoteViews(c.packageName, R.layout.w_list); val sign = k.back == 0xFF07152E.toInt()
-        for (d in l.take(((h - 50) / 34).coerceIn(1, 9))) box.addView(R.id.list, RemoteViews(c.packageName, R.layout.w_board_row).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 22)); setContentDescription(R.id.badge, d.line.words()); txt(R.id.one, d.hm, if (d.cancelled) k.skin.bad.toArgb() else if (sign) 0xFFFFD24A.toInt() else color(d, k)); if (d.cancelled) setInt(R.id.one, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG); txt(R.id.toward, d.toward, k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else d.platform?.let { tr("voie ", "plat. ") + it } ?: if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.skin.bad.toArgb() else k.ink2) })
-        return box
+        val sign = k.back == 0xFF07152E.toInt()
+        return rows(c, k, mine(look, s, now), h, 34, R.layout.w_board_row, { it.line }) { d -> txt(R.id.one, d.hm, if (d.cancelled) k.skin.bad.toArgb() else if (sign) 0xFFFFD24A.toInt() else color(d, k)); if (d.cancelled) setInt(R.id.one, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG); txt(R.id.toward, d.toward, k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else d.platform?.let { tr("voie ", "plat. ") + it } ?: if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.skin.bad.toArgb() else k.ink2) }
     }
 
-    private fun line(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
-        val l = mine(look, s, now).filter { !it.cancelled }; val d = l.firstOrNull() ?: return none(c, k)
-        return RemoteViews(c.packageName, R.layout.w_line).apply {
-            setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 28)); txt(R.id.toward, d.toward, k.ink2); val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) }
+    private fun line(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long) = next(c, look, s, k, now, R.layout.w_line, 28) { l -> val d = l[0]; val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) }
             if (w >= 230) { setImageViewBitmap(R.id.strip, Ink.track(c, d.line, 92, 40, k.skin)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
-        }
     }
 
     private fun traffic(c: Context, look: Store.Look, s: Shown?, k: Coat, w: Int, h: Int): RemoteViews {

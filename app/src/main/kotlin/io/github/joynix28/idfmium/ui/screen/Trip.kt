@@ -4,22 +4,17 @@ package io.github.joynix28.idfmium.ui.screen
 import android.Manifest
 import android.os.Build
 import androidx.compose.animation.*
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -28,10 +23,8 @@ import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.data.*
 import io.github.joynix28.idfmium.guide.Guide
 import io.github.joynix28.idfmium.net.*
-import io.github.joynix28.idfmium.notify.Planner
 import io.github.joynix28.idfmium.system.Links
 import io.github.joynix28.idfmium.ui.kit.*
-import io.github.joynix28.idfmium.ui.map.Aim
 import io.github.joynix28.idfmium.ui.view.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
@@ -77,8 +70,8 @@ class PickPage(private val done: (Place) -> Unit) : Page() {
         LaunchedEffect(Unit) { snapshotFlow { chart.seen }.collectLatest { v -> v ?: return@collectLatest; if (spot?.let { Geo.meters(it.pt, v.centre) < 25 } == true) return@collectLatest; busy = true; delay(280); val a = attempt { Places.at(v.centre) }.getOrNull(); spot = Place(a?.name ?: tr("Point sur la carte", "Point on the map"), a?.detail.orEmpty(), v.centre.lat, v.centre.lon, Kind.ADDRESS); busy = false } }
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.align(Alignment.Center).offset(y = (-22).dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(Ic.Pin, null, Modifier.size(46.dp), Color(0xFFD33B48)); Spacer(Modifier.height(1.dp)) }
-            Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { chart.bottom = 0 }.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(20.dp).padding(bottom = pad.calculateBottomPadding()), Arrangement.spacedBy(14.dp)) { Column { Txt(spot?.name ?: tr("Déplacez la carte", "Move the map"), style = Ui.t.title, lines = 2); Txt(spot?.detail?.ifEmpty { null } ?: tr("Le repère indique le point choisi", "The marker shows the chosen point"), style = Ui.t.label, color = Ui.c.ink3) }; MainButton(tr("Choisir ce point", "Choose this point"), Modifier.fillMaxWidth(), Ic.Check, enabled = spot != null && !busy) { spot?.let(done) } }
+            GlassBack(pad)
+            MapPanel(pad, { chart.bottom = 0 }) { Column { Txt(spot?.name ?: tr("Déplacez la carte", "Move the map"), style = Ui.t.title, lines = 2); Txt(spot?.detail?.ifEmpty { null } ?: tr("Le repère indique le point choisi", "The marker shows the chosen point"), style = Ui.t.label, color = Ui.c.ink3) }; MainButton(tr("Choisir ce point", "Choose this point"), Modifier.fillMaxWidth(), Ic.Check, enabled = spot != null && !busy) { spot?.let(done) } }
         } }
 }
 
@@ -129,7 +122,7 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
     override val map get() = true; private var j by mutableStateOf(j); private var others by mutableStateOf<Map<Int, List<Departure>>>(emptyMap()); private var busy by mutableStateOf(false); private val sheet = SheetState(1); private val chart get() = Nav.chart
     @Composable
     override fun Show(pad: PaddingValues) { val now = rememberNow(5_000); val mine by Graph.store.mine.collectAsState(); val list = rememberLazyListState()
-        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onVehicle = { v -> Book[v.line.id]?.let { Nav.open(LinePage(it, 1)) } }; chart.onPoint = {}; chart.onPoi = {}; chart.fit(j.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }); walks() }
+        LaunchedEffect(Unit) { chart.hold { v -> Book[v.line.id]?.let { Nav.open(LinePage(it, 1)) } }; chart.fit(j.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }); walks() }
         LaunchedEffect(j) { chart.journey = j }
         Seen { while (true) { fresh(); delay(30_000) } }
         Seen(j.key) { val l = j.rides.firstOrNull() ?: return@Seen; if (!l.line!!.id.startsWith("C") || l.start - System.currentTimeMillis() > 3_600_000) return@Seen; while (true) { attempt { Graph.repo.runs(l.line.id) }.onSuccess { r -> repeat(15) { val t = System.currentTimeMillis(); chart.vehicles = withContext(Dispatchers.Default) { Graph.repo.place(r, t) }.filter { v -> Words.alike(v.toward, l.toward) > 0.4 || v.mission == l.mission && l.mission.isNotEmpty() }; delay(2_000) } }.onFailure { delay(30_000) } } }
@@ -142,8 +135,8 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
                 }
             }
             Box((if (Ui.wide) Modifier.align(Alignment.BottomStart).padding(start = 12.dp).width(SIDE.dp) else Modifier.align(Alignment.BottomCenter).fillMaxWidth()).background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Ui.c.card.copy(alpha = 0f), 0.35f to Ui.c.card)).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 14.dp + pad.calculateBottomPadding())) { MainButton(tr("Démarrer", "Start"), Modifier.fillMaxWidth(), Ic.Here) { start() } }
-            Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = if (Ui.wide) (SIDE + 24).dp else 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
-            if (!sheet.top || Ui.wide) MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { chart.free = false; chart.fit(j.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }) }
+            GlassBack(pad, if (Ui.wide) (SIDE + 24).dp else 12.dp)
+            if (!sheet.top || Ui.wide) MapCorner(pad) { chart.free = false; chart.fit(j.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }) }
         } }
 
     private suspend fun fresh() { val now = System.currentTimeMillis(); if (j.end < now) return; busy = true
@@ -159,7 +152,7 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
     override fun save() { from?.save() }
     override fun share() { val a = j; Links.share(Graph.app, (listOf(tr("${a.legs.first().from.name} → ${to.name}", "${a.legs.first().from.name} → ${to.name}"), tr("Départ ${a.leaves}, arrivée ${a.reaches} (${Times.span(a.minutes)})", "Leave ${a.leaves}, arrive ${a.reaches} (${Times.span(a.minutes)})")) + a.legs.filter { it.ride || it.minutes > 0 }.map { l -> if (l.ride) "• ${l.leaves} ${l.from.name} : ${l.line!!.words()} → ${l.toward}" + (l.from.platform?.let { ", " + quay(l.line, it) } ?: "") + "\n   ${l.reaches} ${l.to.name}" else tr("• ${l.minutes} min à pied", "• ${l.minutes} min walk") }).joinToString("\n")) }
     override fun watch() { val m = Graph.store.mine.value; val t = m.trips.firstOrNull { it.to.key == to.key } ?: from?.trip() ?: return; val a = m.alarms.firstOrNull { it.trip.to.key == to.key }; Nav.open(AlarmPage(t, a, j.start.paris().let { it.hour * 60 + it.minute })) }
-    override fun take(leg: Int, d: Departure) { val l = j.legs[leg]; val shift = d.time - l.start; j = Graph.repo.settle(j.copy(legs = j.legs.mapIndexed { i, x -> when { i < leg -> if (i == leg - 1 && !x.ride) x.copy(start = x.start + shift, end = x.end + shift) else x; i == leg -> x.copy(start = d.time, end = x.end + shift, planStart = d.plan ?: d.time, planEnd = (d.plan ?: d.time) + (x.planEnd - x.planStart), live = d.live, cancelled = false, mission = d.mission, toward = d.toward, from = x.from.copy(dep = d.time, depPlan = d.plan, platform = d.platform), to = x.to.copy(arr = x.to.arr?.plus(shift), platform = null), calls = x.calls.map { c -> c.copy(arr = c.arr?.plus(shift), dep = c.dep?.plus(shift), arrPlan = c.arrPlan?.plus(shift), depPlan = c.depPlan?.plus(shift)) }); else -> x } })); if (j.broken) Nav.tell(tr("Ce départ fait manquer la correspondance suivante.", "This departure misses the next connection."), tr("Recalculer", "Search again"), bad = true) { Nav.back(); from?.set(wishes.copy(at = d.time - 120_000)) } }
+    override fun take(leg: Int, d: Departure) { val l = j.legs[leg]; val shift = d.time - l.start; j = Graph.repo.settle(j.copy(legs = j.legs.mapIndexed { i, x -> when { i < leg -> if (i == leg - 1 && !x.ride) x.copy(start = x.start + shift, end = x.end + shift) else x; i == leg -> x.copy(start = d.time, end = x.end + shift, planStart = d.plan ?: d.time, planEnd = (d.plan ?: d.time) + (x.planEnd - x.planStart), live = d.live, cancelled = false, mission = d.mission, toward = d.toward, from = x.from.copy(dep = d.time, depPlan = d.plan, platform = d.platform), to = x.to.copy(arr = x.to.arr?.plus(shift), platform = null), calls = x.calls.map { it.later(shift) }); else -> x } })); if (j.broken) Nav.tell(tr("Ce départ fait manquer la correspondance suivante.", "This departure misses the next connection."), tr("Recalculer", "Search again"), bad = true) { Nav.back(); from?.set(wishes.copy(at = d.time - 120_000)) } }
     override fun stop(c: Call) = Nav.open(StopPage(Graph.open.stops.find(c.zone)?.let(Graph.open.stops::place) ?: c.place()))
     override fun line(l: Line) { val c = j.legs.firstOrNull { it.line?.id == l.id }?.from; Nav.open(LinePage(Book[l.id] ?: l, near = c?.place())) }
     override fun site(url: String) { Links.web(Graph.app, url) }

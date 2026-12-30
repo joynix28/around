@@ -22,8 +22,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.xml.sax.InputSource
-import org.xml.sax.helpers.DefaultHandler
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 
@@ -163,12 +161,10 @@ object Direct {
     // --- SIRI, en XML
 
     fun siri(b: ByteArray, plain: Boolean = false): Feed { val out = ArrayList<Trip>()
-        val h = object : DefaultHandler() {
-            val text = StringBuilder(); var id = ""; var line = ""; var off = false; var known = true; var stops = ArrayList<Stop>(); var call: HashMap<String, String>? = null
-            override fun resolveEntity(a: String?, b: String?) = InputSource(java.io.StringReader(""))
-            override fun characters(c: CharArray, s: Int, n: Int) { text.append(c, s, n) }
-            override fun startElement(u: String?, l: String?, q: String, a: org.xml.sax.Attributes?) { text.setLength(0); when (q.substringAfterLast(':')) { "EstimatedVehicleJourney" -> { id = ""; line = ""; off = false; known = true; stops = ArrayList() }; "EstimatedCall", "RecordedCall" -> call = HashMap() } }
-            override fun endElement(u: String?, l: String?, q: String) { val n = q.substringAfterLast(':'); val t = text.toString().trim(); text.setLength(0); val c = call
+        object : Xml() {
+            var id = ""; var line = ""; var off = false; var known = true; var stops = ArrayList<Stop>(); var call: HashMap<String, String>? = null
+            override fun open(name: String, a: org.xml.sax.Attributes?) { when (name) { "EstimatedVehicleJourney" -> { id = ""; line = ""; off = false; known = true; stops = ArrayList() }; "EstimatedCall", "RecordedCall" -> call = HashMap() } }
+            override fun close(name: String, text: String) { val n = name; val t = text.trim(); val c = call
                 when {
                     n == "EstimatedCall" || n == "RecordedCall" -> { call = null; if (c != null) read(c)?.let { stops += it } }
                     c != null -> if (t.isNotEmpty()) c[n] = t
@@ -178,8 +174,7 @@ object Direct {
             fun read(c: Map<String, String>): Stop? { val a = Times.iso(c["ExpectedArrivalTime"]); val d = Times.iso(c["ExpectedDepartureTime"]); val pa = Times.iso(c["AimedArrivalTime"]); val pd = Times.iso(c["AimedDepartureTime"])
                 val how = when { c["Cancellation"] == "true" || "cancelled" in listOf(c["DepartureStatus"], c["ArrivalStatus"]) -> 1; a == null && d == null -> 2; else -> 0 }
                 return Stop((c["StopPointRef"] ?: return null).let { if (plain) nu(it) else it }, a, d, if (d != null && pd != null) d - pd else if (a != null && pa != null) a - pa else null, how) }
-        }
-        javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(b.inputStream(), h); return Feed(out) }
+        }.read(b); return Feed(out) }
 
     private fun ask(now: Long): String { val t = Times.toIso(now); val head = "<siri:RequestTimestamp>$t</siri:RequestTimestamp>"; val tail = "<siri:MessageIdentifier>IDFMium::${now / 1000}</siri:MessageIdentifier>"
         return "<S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><sw:GetEstimatedTimetable xmlns:sw=\"http://wsdl.siri.org.uk\" xmlns:siri=\"http://www.siri.org.uk/siri\"><ServiceRequestInfo>$head<siri:RequestorRef>open-data</siri:RequestorRef>$tail</ServiceRequestInfo><Request version=\"2.0:FR-IDF-2.4\">$head$tail</Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>" }

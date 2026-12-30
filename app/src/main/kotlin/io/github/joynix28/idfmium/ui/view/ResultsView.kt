@@ -2,11 +2,9 @@
 package io.github.joynix28.idfmium.ui.view
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -34,7 +32,7 @@ interface ResultsActions { fun back(); fun from(); fun to(); fun swap(); fun tim
 fun ResultsView(s: ResultsState, now: Long, a: ResultsActions, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) {
     Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding())) {
         Ends(s.from.name, s.to.name, a::back, a::from, a::to, a::swap, Modifier.padding(start = 4.dp, end = 8.dp, top = 6.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp)) {
+        Sliding(PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
             val w = s.wishes
             Pick(when { w.at == null -> tr("Partir maintenant", "Leaving now"); w.arrive -> tr("Arriver ", "Arrive ") + moment(w.at, now, s.from.clock); else -> tr("Partir ", "Leaving ") + moment(w.at, now, s.from.clock) }, Ic.Clock, w.at != null, a::time)
             Pick(tr("Options", "Options") + if (w.changed > 0) " · ${w.changed}" else "", Ic.Sliders, w.changed > 0, a::wishes)

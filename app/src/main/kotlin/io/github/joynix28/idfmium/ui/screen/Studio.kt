@@ -4,11 +4,9 @@ package io.github.joynix28.idfmium.ui.screen
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -56,7 +54,7 @@ class WidgetsPage(first: Family = Family.TRIP, private val watch: Watch? = null,
     override fun Show(pad: PaddingValues) { val now = rememberNow(60_000); val mine by Graph.store.mine.collectAsState(); val s = remember(f, now) { Sample.shown(f, now) }
         Column(Modifier.fillMaxSize().background(Ui.c.bg)) { Bar("Widgets", pad)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp + pad.calculateBottomPadding()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                item { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp)) { Family.entries.forEach { x -> Chip(x.label(), on = x == f) { f = x } } } }
+                item { Sliding(PaddingValues(horizontal = 12.dp)) { Family.entries.forEach { x -> Chip(x.label(), on = x == f) { f = x } } } }
                 item { Column(Modifier.padding(horizontal = 20.dp)) { Txt(f.about(), style = Ui.t.strong); Txt(tr("Touchez un habillage pour le régler et le poser.", "Touch a look to set it up and place it."), style = Ui.t.label, color = Ui.c.ink3) } }
                 items(Dress.entries, { it.name }) { d -> val look = Sample.look(f, trip ?: mine.trips.firstOrNull(), watch ?: mine.watches.firstOrNull()).copy(look = d.name); Column(Modifier.padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).tap { Nav.open(StudioPage(f, d, watch, trip)) }) { Shot(f, look, s, Modifier.fillMaxWidth()); Txt(d.label(), Modifier.padding(horizontal = 10.dp, vertical = 8.dp), Ui.t.label, Ui.c.ink2) } }
             } } }

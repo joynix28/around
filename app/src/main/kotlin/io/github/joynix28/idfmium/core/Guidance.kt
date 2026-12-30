@@ -113,7 +113,7 @@ class Guidance(start: Journey, private val pace: Pace = Pace.NORMAL) {
     fun retake(d: Departure) {
         val l = now0 ?: return; if (!l.ride) return
         val shift = d.time - l.start; val legs = journey.legs.toMutableList()
-        for (i in leg until legs.size) { val x = legs[i]; legs[i] = x.copy(start = x.start + shift, end = x.end + shift, planStart = if (i == leg) d.plan ?: d.time else x.planStart + shift, planEnd = x.planEnd + shift, live = if (i == leg) d.live else x.live && i == leg, cancelled = false, from = x.from.copy(dep = x.from.dep?.plus(shift), depPlan = x.from.depPlan?.plus(shift), platform = if (i == leg) d.platform else x.from.platform), to = x.to.copy(arr = x.to.arr?.plus(shift), arrPlan = x.to.arrPlan?.plus(shift)), calls = x.calls.map { c -> c.copy(arr = c.arr?.plus(shift), dep = c.dep?.plus(shift), arrPlan = c.arrPlan?.plus(shift), depPlan = c.depPlan?.plus(shift)) }) }
+        for (i in leg until legs.size) { val x = legs[i]; legs[i] = x.copy(start = x.start + shift, end = x.end + shift, planStart = if (i == leg) d.plan ?: d.time else x.planStart + shift, planEnd = x.planEnd + shift, live = if (i == leg) d.live else x.live && i == leg, cancelled = false, from = x.from.copy(dep = x.from.dep?.plus(shift), depPlan = x.from.depPlan?.plus(shift), platform = if (i == leg) d.platform else x.from.platform), to = x.to.copy(arr = x.to.arr?.plus(shift), arrPlan = x.to.arrPlan?.plus(shift)), calls = x.calls.map { it.later(shift) }) }
         journey = journey.copy(legs = legs); missed = false; overdue = false
     }
 

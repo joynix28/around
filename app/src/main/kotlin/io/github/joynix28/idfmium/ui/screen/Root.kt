@@ -101,9 +101,13 @@ private fun Modifier.stopTouches() = pointerInput(Unit) { awaitPointerEventScope
 
 private fun tabs() = listOf(Triple(tr("Aller", "Go"), Ic.Route, Ic.RouteFill), Triple(tr("Horaires", "Departures"), Ic.Clock, Ic.ClockFill), Triple(tr("Trafic", "Traffic"), Ic.Pulse, Ic.PulseFill), Triple(tr("Plus", "More"), Ic.Menu, Ic.MenuFill))
 
+/** Où en est la pastille, qui glisse d'un onglet à l'autre. */
+@Composable
+private fun sliding(now: Int) = androidx.compose.animation.core.animateFloatAsState(now.coerceAtLeast(0).toFloat(), if (Ui.feel.calm) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(0.78f, 380f), label = "onglet")
+
 /** Les mêmes onglets, debout à gauche, quand l'écran est large. */
 @Composable
-private fun Rail(now: Int, insets: PaddingValues, over: List<Backdrop>) { val going by Guide.state.collectAsState(); val shape = RoundedCornerShape(30.dp); val all = tabs(); val calm = Ui.feel.calm; val slide by androidx.compose.animation.core.animateFloatAsState(now.coerceAtLeast(0).toFloat(), if (calm) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(0.78f, 380f), label = "onglet"); val soft = Ui.c.soft
+private fun Rail(now: Int, insets: PaddingValues, over: List<Backdrop>) { val going by Guide.state.collectAsState(); val shape = RoundedCornerShape(30.dp); val all = tabs(); val calm = Ui.feel.calm; val slide by sliding(now); val soft = Ui.c.soft
     Column(Modifier.padding(start = 12.dp, top = insets.calculateTopPadding(), bottom = insets.calculateBottomPadding()).width(76.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
         if (going != null && now != 0) Box(Modifier.size(56.dp).clip(RoundedCornerShape(20.dp)).background(Ui.c.accent).tap(tr("Reprendre le guidage", "Back to guidance")) { Nav.open(LivePage()) }, Alignment.Center) { Icon(Ic.Here, tr("Reprendre le guidage", "Back to guidance"), Modifier.size(24.dp), Ui.c.onAccent) }
         Box(Modifier.width(76.dp).height((all.size * 66 + 10).dp).shadow(14.dp, shape, clip = false, ambientColor = Color(0x26000000), spotColor = Color(0x3A000000)).glass(shape, Ui.c.card, 30.dp, over, 16.dp, if (Ui.c.dark) 0.70f else 0.74f)) {
@@ -120,7 +124,7 @@ private fun Tabs(now: Int, bottom: androidx.compose.ui.unit.Dp, over: List<Backd
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (going != null && now != 0) Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).widthIn(max = 520.dp).fillMaxWidth().clip(Round).background(Ui.c.accent).tap { Nav.open(LivePage()) }.padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Icon(Ic.Here, null, Modifier.size(20.dp), Ui.c.onAccent); Txt(going!!.cue.title, Modifier.weight(1f), Ui.t.strong, Ui.c.onAccent, 1); Icon(Ic.Next, null, Modifier.size(16.dp), Ui.c.onAccent) }
         if (simple) Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = bottom).height(72.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), i == now) { Nav.tab(i) } } }
-        else { val shape = RoundedCornerShape(32.dp); val slide by androidx.compose.animation.core.animateFloatAsState(now.coerceAtLeast(0).toFloat(), if (calm) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(0.78f, 380f), label = "onglet"); val soft = Ui.c.soft
+        else { val shape = RoundedCornerShape(32.dp); val slide by sliding(now); val soft = Ui.c.soft
             Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = bottom + 8.dp).widthIn(max = 520.dp).fillMaxWidth().height(64.dp).shadow(16.dp, shape, clip = false, ambientColor = Color(0x26000000), spotColor = Color(0x3A000000)).glass(shape, Ui.c.card, 32.dp, over, 16.dp, if (Ui.c.dark) 0.70f else 0.74f)) {
                 Canvas(Modifier.matchParentSize().padding(5.dp)) { val w = size.width / all.size; drawRoundRect(soft.copy(alpha = 0.92f), androidx.compose.ui.geometry.Offset(w * slide, 0f), androidx.compose.ui.geometry.Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
                 Row(Modifier.matchParentSize().padding(horizontal = 5.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), false) { Nav.tab(i) } } }
