@@ -110,7 +110,8 @@ object Phone {
         if (Graph.where.allowed) { if (Graph.where.off) { Nav.tell(tr("La position est désactivée sur ce téléphone.", "Location is turned off on this phone."), tr("Activer", "Turn on")) { start(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }; then(false) } else then(true); return }
         ask(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION) { ok -> if (!ok && activity?.shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION) == false) Nav.tell(tr("La position est refusée pour Around.", "Location is denied for Around."), tr("Réglages", "Settings")) { app() }; then(ok) }
     }
-    fun start(i: Intent) { away(); runCatching { (activity ?: Graph.app).startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    /** @param apart à part de l'application ; sinon par-dessus elle, et l'on y revient en fermant. */
+    fun start(i: Intent, apart: Boolean = true) { away(); val a = activity; runCatching { if (apart || a == null) (a ?: Graph.app).startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else a.startActivity(i) } }
     fun app() = start(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", Graph.app.packageName, null)))
     /** Demande au téléphone de ne pas endormir l'application en route. */
     @Suppress("BatteryLife") fun awake() = start(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + Graph.app.packageName)))
