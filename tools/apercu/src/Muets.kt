@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: MIT
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.data.*
+import io.github.joynix28.idfmium.ui.kit.*
 import io.github.joynix28.idfmium.ui.view.*
 
 // Les gestes de chaque écran, sans effet : sur une image, personne ne touche.
@@ -15,3 +25,13 @@ val A = object : StopActions { override fun back() {}; override fun save() {}; o
 val B = object : ScreenActions { override fun back() {}; override fun only(id: String?) {}; override fun kind(k: Show) {}; override fun platform(v: String?) {}; override fun toward(t: String?) {}; override fun widget() {} }
 val T = object : TrafficActions { override fun line(l: Line) {}; override fun retry() {}; override fun keys() {}; override fun find() {} }
 val L = object : LineActions { override fun back() {}; override fun mine() {}; override fun stop(c: Call) {}; override fun vehicle(v: Vehicle) {}; override fun sheet(s: io.github.joynix28.idfmium.net.Places.Sheet) {}; override fun map() {}; override fun retry() {}; override fun keys() {} }
+val W = object : TableActions { override fun back() {}; override fun way(i: Int) {}; override fun day(i: Int) {}; override fun open(d: Departure) {}; override fun retry() {} }
+
+// Trois pages que l'application assemble devant une carte : les mêmes, sans elle.
+
+@Composable fun HomePage(s: HomeState, now: Long, modifier: Modifier = Modifier) = Column(modifier.fillMaxSize().background(Ui.c.bg)) {
+    Column(Modifier.background(Ui.c.card).padding(top = 16.dp, bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(true, H, Modifier.padding(horizontal = 16.dp)); Shortcuts(s.mine, H) }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) { homeItems(s, now, H) } }
+@Composable fun TripPage(s: DetailState, now: Long) = LazyColumn(Modifier.fillMaxSize().background(Ui.c.card), contentPadding = PaddingValues(top = 20.dp)) { item { DetailHead(s, now, D); Spacer(Modifier.height(14.dp)) }; detailSteps(s, now, D) }
+@Composable fun GuidePage(s: LiveState, now: Long) = Box(Modifier.fillMaxSize().background(Color(0xFFDDE6DC))) { LiveSign(s, now, Modifier.padding(12.dp).padding(top = 28.dp))
+    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(vertical = 18.dp)) { LivePanel(s, now, V) } }

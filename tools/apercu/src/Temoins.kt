@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: MIT
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
@@ -47,15 +41,15 @@ private fun thrice(n: String, h: Int = 915, f: @androidx.compose.runtime.Composa
 
 val witnesses: List<Pair<String, (String) -> Unit>> = listOf(
     "temoin-resultats" to { n -> thrice(n, 1300) { ResultsView(ResultsState(Told.home, Told.nation, Wishes(), Told.options, false, Told.now - 4_000, listOf(Source.PRIM, Source.OPEN)), Told.now, R, bars) } },
-    "temoin-trajet" to { n -> for ((x, k) in listOf("direct" to Told.direct(0, 2), "correspondance" to Told.changed(1))) thrice("$n-$x", 1900) { val s = DetailState(k, mapOf(1 to Told.board.departures.filter { it.line == k.legs[1].line }), true); LazyColumn(Modifier.fillMaxSize().background(Ui.c.card), contentPadding = PaddingValues(top = 20.dp)) { item { DetailHead(s, Told.now, D); Spacer(Modifier.height(14.dp)) }; detailSteps(s, Told.now, D) } } },
+    "temoin-trajet" to { n -> for ((x, k) in listOf("direct" to Told.direct(0, 2), "correspondance" to Told.changed(1))) thrice("$n-$x", 1900) { val s = DetailState(k, mapOf(1 to Told.board.departures.filter { it.line == k.legs[1].line }), true); TripPage(s, Told.now) } },
     "temoin-guidage" to { n -> val j = Told.direct(0, 2); val g = Guidance(j); val a = g.tick(j.start + 20_000); g.next(); val b = g.tick(j.legs[1].start - 180_000); g.next(); val c = g.tick(j.legs[1].start + 300_000); val d = g.tick(j.legs[1].end - 80_000); g.next(); g.next(); val e = g.tick(j.end)
-        for ((x, q, t) in listOf(Triple("marche", a, j.start + 20_000), Triple("attente", b, j.legs[1].start - 180_000), Triple("bord", c, j.legs[1].start + 300_000), Triple("descente", d, j.legs[1].end - 80_000), Triple("fin", e, j.end))) thrice("$n-$x", 860) { val s = LiveState(j, q, true, t - 9_000, Told.board.departures.filter { it.line == Told.a }); Box(Modifier.fillMaxSize().background(Color(0xFFDDE6DC))) { LiveSign(s, t, Modifier.padding(12.dp).padding(top = 28.dp)); Column(Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(vertical = 18.dp)) { LivePanel(s, t, V) } } } },
+        for ((x, q, t) in listOf(Triple("marche", a, j.start + 20_000), Triple("attente", b, j.legs[1].start - 180_000), Triple("bord", c, j.legs[1].start + 300_000), Triple("descente", d, j.legs[1].end - 80_000), Triple("fin", e, j.end))) thrice("$n-$x", 860) { GuidePage(LiveState(j, q, true, t - 9_000, Told.board.departures.filter { it.line == Told.a }), t) } },
     "temoin-accueil" to { n -> val s = HomeState(Told.mine, mapOf("a" to TripNow(Told.options.first(), Told.now, false)), mapOf("w" to StopNow(Told.board, false)), listOf(Told.home to 90), mapOf(Told.home.key to StopNow(Told.board, false)), located = true, ai = true, nokey = true, update = "9.9")
-        thrice(n, 1300) { Column(Modifier.fillMaxSize().background(Ui.c.bg)) { Column(Modifier.background(Ui.c.card).padding(top = 16.dp, bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(true, H, Modifier.padding(horizontal = 16.dp)); Shortcuts(Told.mine, H) }; LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) { homeItems(s, Told.now, H) } } } },
+        thrice(n, 1300) { HomePage(s, Told.now) } },
     "temoin-arret" to { n -> thrice(n, 1500) { StopView(StopState(Told.home, listOf(Told.a, Told.j, Told.l, Told.bus), Told.board, false, saved = true, alerts = listOf(Told.j to Told.stuck), crowd = IntArray(24) { (it * 37) % 99 }, hour = 9, toilets = listOf("Quai B, avant les portiques"), exits = listOf(Exit("1", "Place André Malraux", 48.92, 2.185))), Told.now, A, bars) } },
     "temoin-ecran" to { n -> val s = ScreenState(Told.home, Told.board.departures.filter { it.line.mode.heavy }, Told.now - 6_000, false, listOf(Told.stuck.title), kinds = listOf(Show.TRAINS, Show.BUS), platforms = listOf("A", "B", "C", "E")); thrice(n) { ScreenView(s, Told.now, false, B, bars) }; picture("$n-couche", 915, 412) { ScreenView(s, Told.now, true, B, PaddingValues(12.dp)) } },
-    "temoin-fiche" to { n -> val a = object : TableActions { override fun back() {}; override fun way(i: Int) {}; override fun day(i: Int) {}; override fun open(d: Departure) {}; override fun retry() {} }; val l = (-180..840 step 13).map { k -> Told.leaving(Told.a, if (k % 4 == 0) "Marne-la-Vallée Chessy" else "Boissy-Saint-Léger", k, live = k in 0..60) }
-        thrice(n, 1300) { TableView(TableState(Told.a, Told.home, listOf("Boissy-Saint-Léger", "Cergy le Haut"), 0, 0, Timetable(l, null)), Told.now, a, bars) } },
+    "temoin-fiche" to { n -> val l = (-180..840 step 13).map { k -> Told.leaving(Told.a, if (k % 4 == 0) "Marne-la-Vallée Chessy" else "Boissy-Saint-Léger", k, live = k in 0..60) }
+        thrice(n, 1300) { TableView(TableState(Told.a, Told.home, listOf("Boissy-Saint-Léger", "Cergy le Haut"), 0, 0, Timetable(l, null)), Told.now, W, bars) } },
     "temoin-trafic" to { n -> thrice(n, 1500) { TrafficView(TrafficState(Told.traffic, listOf(Told.a.id, Told.j.id), false), Told.now, T, bars) } },
     "temoin-ligne" to { n -> val w = listOf("Boissy-Saint-Léger" to Told.direct(0).legs[1].calls); val v = listOf(Vehicle("v", Told.a, Told.home.pt, 120.0, "Boissy-Saint-Léger", "NATO", "La Défense", Told.now + 180_000, 2, Told.direct(0, 2).legs[1].calls)); val s = LineState(Told.a, listOf(Told.works), w, v, listOf(Places.Sheet("Plan de la ligne A", "", true)), true, Told.now - 9_000)
         for ((k, x) in listOf("infos", "direct").withIndex()) thrice("$n-$x", 1300) { LineView(s, Told.now, k, {}, L, bars) } },
