@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="96" alt="Icône d'IDFMium">
-  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nom-nuit.svg"><img src="docs/images/nom.svg" height="74" alt="IDFMium"></picture></h1>
+  <img src="docs/images/icone.png" width="84" alt="Icône d'IDFMium">
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ouverture-nuit.webp"><img src="docs/images/ouverture.webp" width="460" alt="IDFMium"></picture></h1>
   <p><b>Tous les transports, en direct.</b><br>Bus, métro, RER, tram, train, car, bateau, câble : toute la France, et 37 autres pays.<br>Une application Android libre, gratuite, sans publicité et sans compte.</p>
   <p>
     <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Dernière version"></a>
@@ -93,6 +93,8 @@ Quatre cartes au choix partout : celle de l'application, deux de Carto, et la vu
 | Quelques petits réseaux, d'Antibes à Courchevel | Leur fiche officielle, lue par le téléphone | Refaite chaque nuit |
 | Retards et voies des trains | Le flux ouvert de la SNCF, et Île-de-France Mobilités avec votre clé | Toutes les 45 secondes à deux minutes |
 | La liste des réseaux, de leurs villes et de ce qui est en direct | Un robot, qui essaie chaque réseau | Chaque semaine |
+
+**Une fiche officielle change-t-elle tous les jours ?** Rarement : le réseau la refait quand ses horaires changent. Fin décembre 2026, sur 500 fiches françaises, 23 dataient de la veille, la moitié du mois, les plus calmes de l'été. L'application les relit quand même chaque nuit, pour ne manquer aucun changement.
 
 **Pourquoi pas du direct partout ?** Certains réseaux suivent leurs bus, mais gardent cette information pour leur site, derrière une clé privée : Annecy, Limoges, Pau… L'application n'utilise que ce qui est ouvert à tous. Là, elle montre l'heure prévue, et le dit. [La liste, réseau par réseau](docs/temps-reel.md).
 

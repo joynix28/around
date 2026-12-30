@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="96" alt="IDFMium icon">
-  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nom-nuit.svg"><img src="docs/images/nom.svg" height="74" alt="IDFMium"></picture></h1>
+  <img src="docs/images/icone.png" width="84" alt="IDFMium icon">
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ouverture-nuit.webp"><img src="docs/images/ouverture.webp" width="460" alt="IDFMium"></picture></h1>
   <p><b>All public transport, live.</b><br>Bus, metro, RER, tram, train, coach, boat, cable car: all of France, and 37 other countries.<br>A free and open-source Android app, with no ads and no account.</p>
   <p>
     <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Latest version"></a>
@@ -93,6 +93,8 @@ Four maps to choose from everywhere: the app's own, two from Carto, and the aeri
 | A few small networks, from Antibes to Courchevel | Their official timetable, read by the phone | Rebuilt every night |
 | Train delays and platforms | The SNCF open feed, and Île-de-France Mobilités with your key | Every 45 seconds to two minutes |
 | The list of networks, their towns and what is live | A robot that tries each network | Every week |
+
+**Does an official timetable change every day?** Seldom: a network rebuilds it when its times change. At the end of December 2026, out of 500 French timetables, 23 were a day old, half were from the past month, the quietest from the summer. The app still reads them again every night, so as not to miss a change.
 
 **Why not live everywhere?** Some networks track their buses but keep that information for their own website, behind a private key: Annecy, Limoges, Pau… The app only uses what is open to everyone. There, it shows the scheduled time, and says so. [The list, network by network](docs/temps-reel.md).
 
