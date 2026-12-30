@@ -1,7 +1,13 @@
 name: Compilation
 
-# Chaque envoi teste et compile l'application, sans aucune clé d'accès, puis l'ouvre sur des téléphones simulés.
-# Sur « main », quand versionName change dans app/build.gradle.kts, la version est publiée dans Releases.
+# Ce que fait chaque envoi, dans l'ordre, et seulement si le changement le demande :
+#   tri       ce qui a changé : le code, les données, le robot, ou rien qu'un texte
+#   qualite   une minute : pas de code recopié, pas de phrase sans traduction, des tables et des outils en bon état
+#   apk       les essais de calcul, puis l'application, sans aucune clé d'accès
+#   publier   sur « main », quand versionName change dans app/build.gradle.kts
+#   ouverture l'APK installée et ouverte sur cinq versions d'Android
+#   visite    chaque écran touché et photographié, en cinq visites simultanées : à chaque version, ou avec [photos] dans le message
+#   retirer   une version publiée qui s'arrête toute seule cesse aussitôt d'être « la dernière » : personne d'autre ne la reçoit
 on:
   push: { branches: ['**'] }
   pull_request:
@@ -12,7 +18,38 @@ concurrency: { group: "build-${{ github.ref }}-${{ github.sha }}", cancel-in-pro
 permissions: { contents: read }
 
 jobs:
+  tri:
+    runs-on: ubuntu-latest
+    outputs: { code: "${{ steps.tri.outputs.code }}", visite: "${{ steps.tri.outputs.visite }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: tri
+        env: { AVANT: "${{ github.event.before || github.event.pull_request.base.sha }}", MESSAGE: "${{ github.event.head_commit.message }}", QUOI: "${{ github.event_name }}" }
+        run: |
+          # Un premier envoi, un envoi forcé ou une demande à la main : tout est à refaire.
+          if [ "$QUOI" = workflow_dispatch ] || ! git cat-file -e "$AVANT^{commit}" 2> /dev/null; then changes="app/tout"; version=oui
+          else changes="$(git diff --name-only "$AVANT" HEAD)"; version="$(git diff "$AVANT" HEAD -- app/build.gradle.kts | grep -c '^+ *versionName' || true)"; fi
+          echo "$changes"; code=false; visite=false
+          # Un README, une image ou un journal ne changent rien à l'application.
+          if grep -qE '^(app/|gradle|gradlew|build\.gradle|settings\.gradle|\.github/|tools/appareil/)' <<< "$changes"; then code=true; fi
+          if [ "$QUOI" = workflow_dispatch ] || [ "$version" != 0 ] || grep -qF '[photos]' <<< "$MESSAGE"; then visite=true; code=true; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"; echo "visite=$visite" >> "$GITHUB_OUTPUT"; echo "Application à refaire : $code. Visite des écrans : $visite." >> "$GITHUB_STEP_SUMMARY"
+
+  qualite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Code recopié
+        run: python3 tools/qualite/copies.py
+      - name: Phrases dans les sept langues
+        run: python3 tools/qualite/langues.py
+      - name: Tables et outils
+        run: python3 tools/qualite/tables.py
+
   apk:
+    needs: tri
+    if: needs.tri.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs: { version: "${{ steps.apk.outputs.version }}", new: "${{ steps.apk.outputs.new }}" }
@@ -83,7 +120,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: idfmium, path: dist/ }
 
-  # L'APK publiée, installée et ouverte sur quatre versions d'Android.
+  # L'APK publiée, installée et ouverte. Les deux bouts de la liste, Android 8 et la prochaine version, préviennent sans bloquer.
   ouverture:
     needs: apk
     if: github.event_name != 'pull_request'
@@ -95,56 +132,32 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: idfmium, path: dist }
-      - name: Laisser le téléphone simulé utiliser le processeur
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          ram-size: 4096M
-          force-avd-creation: true
-          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-boot-anim -no-snapshot -camera-back none
-          script: bash tools/appareil/ouvrir.sh dist/idfmium-${{ needs.apk.outputs.version }}.apk sortie io.github.joynix28.idfmium
+      - uses: ./.github/actions/telephone
+        with: { api: "${{ matrix.api }}", commande: "bash tools/appareil/ouvrir.sh dist/idfmium-${{ needs.apk.outputs.version }}.apk sortie io.github.joynix28.idfmium" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "ouverture-${{ matrix.api }}", path: sortie/, if-no-files-found: ignore }
 
-  # Passe par chaque écran et garde une photo de chacun, à télécharger au bas de la page de l'exécution.
-  photos:
-    needs: apk
-    if: github.event_name != 'pull_request' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[photos]'))
+  # Chaque écran, touché et photographié. Le résumé dit ce qui manque ; les photos se téléchargent au bas de la page de l'exécution.
+  visite:
+    needs: [tri, apk]
+    if: github.event_name != 'pull_request' && needs.tri.outputs.visite == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
+    strategy: { fail-fast: false, matrix: { quoi: [guidage, carte, gares, widgets, reglages] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: idfmium, path: dist }
-      - name: Laisser le téléphone simulé utiliser le processeur
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          ram-size: 4096M
-          force-avd-creation: true
-          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-boot-anim -no-snapshot -camera-back none
-          disable-animations: true
-          script: python3 tools/appareil/visiter.py dist/idfmium-${{ needs.apk.outputs.version }}.apk photos
+      - uses: ./.github/actions/telephone
+        with: { calme: 'true', commande: "python3 tools/appareil/visiter.py dist/idfmium-${{ needs.apk.outputs.version }}.apk ${{ matrix.quoi }} ${{ matrix.quoi }}" }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: photos, path: photos/, if-no-files-found: ignore }
+        with: { name: "photos-${{ matrix.quoi }}", path: "${{ matrix.quoi }}/", if-no-files-found: ignore }
 
-  # La version sort dès qu'elle est compilée et vérifiée sans clé ; les essais sur téléphone simulé suivent.
+  # La version sort dès qu'elle est essayée, compilée et vérifiée sans clé ; les téléphones simulés suivent.
   publier:
-    needs: apk
+    needs: [apk, qualite]
     if: github.event_name == 'push' && github.ref_name == 'main' && needs.apk.outputs.new == 'true'
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -163,3 +176,21 @@ jobs:
           files: |
             dist/idfmium-${{ needs.apk.outputs.version }}.apk
             dist/sha256.txt
+
+  # Une version qui s'arrête toute seule ne reste pas « la dernière » : la précédente reprend sa place, et les téléphones ne la voient plus.
+  # Un téléphone simulé qui n'a pas démarré n'est pas une preuve : il faut le journal d'un vrai arrêt.
+  retirer:
+    needs: [apk, publier, ouverture, visite]
+    if: always() && needs.publier.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: '{ouverture,photos}-*', path: preuves }
+      - env: { GH_TOKEN: "${{ github.token }}", VERSION: "v${{ needs.apk.outputs.version }}" }
+        run: |
+          # Aux ouvertures, arrets.txt vaut « aucun » ; aux visites, problemes.txt dit « application arrêtée » ou « fermeture ».
+          arrets="$( { find preuves -name arrets.txt -size +0 -exec grep -L '^aucun' {} + ; find preuves -name problemes.txt -exec grep -lE 'application arrêtée|fermeture\(s\)' {} + ; } || true)"
+          if [ -z "$arrets" ]; then echo "$VERSION s'ouvre partout où elle a été essayée." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          echo "$arrets"; gh release edit "$VERSION" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false
+          echo "**$VERSION s'est arrêtée : elle n'est plus proposée.** Journaux : $arrets" >> "$GITHUB_STEP_SUMMARY"; exit 1

@@ -37,6 +37,10 @@ def find(label, exact=False, low=False):
                 a1, b1, a2, b2 = map(int, re.findall(r"-?\d+", e.get("bounds")))
                 if a2 > a1 and b2 > b1: hits.append(((a1 + a2) // 2, (b1 + b2) // 2))
     return None if not hits else max(hits, key=lambda p: p[1]) if low else hits[0]
+def regard(motif):
+    """Le premier élément dont le texte suit ce motif."""
+    for e in tree():
+        if any(re.search(motif, re.sub(r"[\u00a0\u202f]", " ", e.get(a, ""))) for a in ("text", "content-desc")): a1, b1, a2, b2 = map(int, re.findall(r"-?\d+", e.get("bounds"))); return (a1 + a2) // 2, (b1 + b2) // 2
 def tap(label, exact=False, wait=1.5, must=True, tries=3, low=False):
     for _ in range(tries):
         p = find(label, exact, low)
@@ -56,9 +60,16 @@ def swipe(a=1700, b=700): sh(f"input swipe 540 {a} 540 {b} 320"); time.sleep(1)
 def launch(extra=""): sh(f"am start -W -n {MAIN} {extra}"); time.sleep(3)
 def go(where, arg=""): sh(f"am start -n {MAIN} -a {PKG}.OUVRIR --es go {where}" + (f" --es arg '{arg}'" if arg else "")); time.sleep(3)
 def dark(on): sh("cmd uimode night " + ("yes" if on else "no")); time.sleep(3)
+def ici(lat, lon): adb("emu", "geo", "fix", f"{lon:.5f}", f"{lat:.5f}")
+def expect(what, *labels, seconds=12):
+    """L'un de ces mots doit paraître. Sinon, une photo et un problème de plus."""
+    if any(wait(l, seconds if k == 0 else 1) for k, l in enumerate(labels)): return True
+    problems.append(f"{what} : rien qui dise « {labels[0]} » (photo {n})"); shot("manque-" + re.sub(r"\W+", "-", what)[:24]); return False
 def part(f):
+    t0 = time.time()
     try: f()
     except Exception as e: problems.append(f"{f.__name__} : {e!r}")
+    print(f"— {f.__name__} : {time.time() - t0:.0f} s", flush=True)
 
 
 def fin():
@@ -67,4 +78,6 @@ def fin():
     bad = [l for l in log.splitlines() if "Fermeture inattendue" in l]
     if bad: problems.append(f"{len(bad)} fermeture(s)")
     open(f"{OUT}/problemes.txt", "w").write("\n".join(problems) or "aucun"); print("\n".join(problems) or "aucun problème")
+    # Au bas de la page de l'exécution, sans rien télécharger.
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(f"**{os.path.basename(OUT)}** : {n} photos, " + ("aucun problème" if not problems else f"{len(problems)} à regarder\n\n" + "\n".join("- " + p for p in problems)) + "\n\n")
     return 1 if any("arrêtée" in p or "fermeture" in p for p in problems) else 0

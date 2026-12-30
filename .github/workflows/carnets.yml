@@ -11,11 +11,23 @@ concurrency: { group: donnees }
 jobs:
   carnets:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Relire les fiches
         run: python3 tools/donnees/carnets.py
+      - name: Rien de neuf ?
+        id: neuf
+        run: git add donnees/carnets app/src/main/assets/donnees/carnets.tsv; git diff --cached --quiet && echo "neuf=non" >> "$GITHUB_OUTPUT" || echo "neuf=oui" >> "$GITHUB_OUTPUT"
+      # Une fiche que le téléphone ne saurait pas lire ne part pas : chacune est ouverte par le code même de l'application.
+      - uses: actions/setup-java@v4
+        if: steps.neuf.outputs.neuf == 'oui'
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.neuf.outputs.neuf == 'oui'
+      - name: Les essayer
+        if: steps.neuf.outputs.neuf == 'oui'
+        run: python3 tools/qualite/tables.py && chmod +x gradlew && ./gradlew :app:testDebugUnitTest --tests '*CarnetsTest' --tests '*LocalTest'
       - name: Les publier
         run: |
           set -euo pipefail

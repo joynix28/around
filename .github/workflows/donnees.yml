@@ -27,11 +27,11 @@ jobs:
         run: |
           chmod +x gradlew
           { sudo apt-get update -q && sudo apt-get install -y -q osmium-tool && pip install -q --break-system-packages osmium==4.4.0 && python3 tools/donnees/portes.py \
-            && ./gradlew :app:testDebugUnitTest --rerun --tests '*DeckTest'; } || git checkout -- app/src/main/assets/donnees/portes.tsv
+            && ./gradlew :app:testDebugUnitTest --tests '*DeckTest'; } || git checkout -- app/src/main/assets/donnees/portes.tsv
       - name: Vérifier où l'application marche
         run: python3 tools/donnees/monde.py || git checkout -- app/src/main/assets/donnees/{reseaux,villes,direct,doubles}.tsv docs/temps-reel.md
       - name: Les essayer
-        run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest
+        run: python3 tools/qualite/tables.py && chmod +x gradlew && ./gradlew :app:testDebugUnitTest
       - name: Les publier
         run: |
           set -euo pipefail

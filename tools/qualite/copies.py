@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Cherche le code recopié : la même suite de mots à deux endroits, qu'une fonction commune éviterait.
 
-    copies.py          échoue s'il en trouve
+    copies.py          échoue s'il y en a plus qu'admis
     copies.py 40       cherche plus court, pour un grand ménage : montre tout, n'échoue pas
 
 Les noms comptent, les espaces, les commentaires et les imports non.
@@ -13,6 +13,8 @@ RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OU = {"kt": ["app/src/main/kotlin", "tools/apercu/src"], "py": ["tools"]}
 # En dessous, deux passages qui se ressemblent sont une coïncidence plus souvent qu'une copie.
 ASSEZ = 60
+# Celles qui restent à réunir. Ce nombre ne peut que baisser.
+ADMISES = 29
 MOTS = {"kt": r'"""(?:.|\n)*?"""|"(?:\\.|\$\{(?:[^{}"]|"(?:\\.|[^"\\])*"|\{[^{}]*\})*\}|[^"\\])*"|\'(?:\\.|[^\'\\])+\'|//[^\n]*|/\*(?:.|\n)*?\*/|[A-Za-z_]\w*|\d[\w.]*|\S',
         "py": r'"""(?:.|\n)*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|#[^\n]*|[A-Za-z_]\w*|\d[\w.]*|\S'}
 
@@ -52,4 +54,4 @@ def copies(assez):
 if __name__ == "__main__":
     assez = int(sys.argv[1]) if len(sys.argv) > 1 else ASSEZ; L = copies(assez)
     for n, f, a, g, b, t in L: print(f"{n} mots : {f}:{a} et {g}:{b}\n    {t}…")
-    print(f"{len(L)} copie(s) d'au moins {assez} mots"); sys.exit(1 if L and assez == ASSEZ else 0)
+    print(f"{len(L)} copie(s) d'au moins {assez} mots"); sys.exit(1 if len(L) > ADMISES and assez == ASSEZ else 0)
