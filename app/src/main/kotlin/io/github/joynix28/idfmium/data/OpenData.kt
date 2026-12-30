@@ -41,31 +41,37 @@ class OpenData(private val read: (String) -> Sequence<String>) {
 
     // --- Où monter, là où personne ne le publie
 
-    /** Un quai de train, dessiné par OpenStreetMap (tools/donnees/portes.py). @param way le cap de son axe. @param gates ses issues, en mètres depuis son début ; aucune : on ne le connaît pas assez. @param end le bout où la voie finit, -1 son début, 1 sa fin. */
-    private class Deck(val pt: Pt, val way: Double, val long: Double, val ids: Set<String>, val tracks: Set<String>, val gates: List<Double>, val end: Int) {
+    /** Un quai de train, dessiné par OpenStreetMap (tools/donnees/portes.py). @param way le cap de son axe. @param drawn ses issues, en mètres depuis son début ; aucune : on ne le connaît pas assez. @param end le bout où la voie finit, -1 son début, 1 sa fin. */
+    private class Deck(val pt: Pt, val way: Double, val long: Double, val ids: Set<String>, val tracks: Set<String>, drawn: List<Double>, val end: Int) {
+        /** Un quai en impasse dont rien d'autre n'est dessiné se quitte par le bout où la voie finit. */
+        val gates = drawn.ifEmpty { if (end == 0) drawn else listOf(if (end > 0) long else 0.0) }
         private val ux = Math.sin(Math.toRadians(way)); private val uy = Math.cos(Math.toRadians(way)); private val k = 111_195 * Math.cos(Math.toRadians(pt.lat))
         /** À combien de mètres d'un point, vu depuis la place [at] de son axe ; du quai entier si elle manque. */
         fun away(p: Pt, at: Double? = null): Double { val x = (p.lon - pt.lon) * k; val y = (p.lat - pt.lat) * 111_195; val d = (at?.minus(long / 2)) ?: (x * ux + y * uy).coerceIn(-long / 2, long / 2); return Math.hypot(x - d * ux, y - d * uy) }
         fun along(w: Double, most: Double) = minOf(Geo.turn(way, w), Geo.turn(way + 180, w)) < most
-        /** Toutes les parties du train qui peuvent s'arrêter devant la bonne issue, où qu'il s'arrête et quelle que soit sa longueur. @param w le cap du train. */
-        fun zones(w: Double, goal: Pt, sizes: List<Int>, link: Boolean): Set<Board.Zone> { val out = HashSet<Board.Zone>(); val fore = Geo.turn(way, w) < 90; val dead = end != 0 && (end > 0) == fore
+        /** Où la bonne issue peut tomber le long du train, de 0 en tête à 1 en queue : selon l'endroit où il s'arrête, et sa longueur. @param w le cap du train. */
+        fun spots(w: Double, goal: Pt, sizes: List<Int>, link: Boolean): List<Double> { val fore = Geo.turn(way, w) < 90; val dead = end != 0 && (end > 0) == fore
             // Vers une sortie, l'issue la plus proche ; deux presque aussi proches comptent toutes les deux. Pour une correspondance, on ne sait pas laquelle y mène : toutes, sauf dans un terminus, où le hall est au bout.
             val best = gates.minOf { away(goal, it) }; val near = if (link && !dead) gates else gates.filter { away(goal, it) <= best + if (link) 60 else 12 }
-            for (g in near) { val p = if (fore) long - g else g; for (s in sizes) { val t = minOf(s.toDouble(), long); val spare = long - t; for (f in if (dead) listOf(0.0, minOf(30.0, spare)) else listOf(0.0, spare / 2, spare)) { val x = ((p - f) / t).coerceIn(0.0, 1.0); out += if (x <= 0.38) Board.Zone.FRONT else if (x >= 0.62) Board.Zone.BACK else Board.Zone.MIDDLE } } }
-            return out }
+            return near.flatMap { g -> val p = if (fore) long - g else g; sizes.flatMap { s -> val t = minOf(s.toDouble(), long); val spare = long - t; (if (dead) listOf(0.0, minOf(30.0, spare)) else listOf(0.0, spare / 2, spare)).map { f -> ((p - f) / t).coerceIn(0.0, 1.0) } } } }
     }
+    private companion object { /** Un peu plus que la moitié : une voiture d'écart n'égare personne. */ const val HALF = 0.55 }
+    /** Ce que toutes ces places permettent de dire : un tiers du train, sinon une moitié, sinon rien. */
+    private fun advice(l: List<Double>): Board? { val a = l.minOrNull() ?: return null; val b = l.max()
+        return if (b <= 0.38) Board(zone = Board.Zone.FRONT) else if (a >= 0.62) Board(zone = Board.Zone.BACK) else if (a > 0.38 && b < 0.62) Board(zone = Board.Zone.MIDDLE) else if (b <= HALF) Board(zone = Board.Zone.FRONT, half = true) else if (a >= 1 - HALF) Board(zone = Board.Zone.BACK, half = true) else null }
     private val decks: List<Deck> by lazy { rows("portes.tsv").filter { it.size >= 7 }.map { c -> fun set(s: String) = if (s.isEmpty()) emptySet() else s.split(',').toSet()
         Deck(Pt(c[0].toDouble(), c[1].toDouble()), c[2].toDouble(), c[3].toDouble(), set(c[4]), set(c[5]), c[6].split(',').mapNotNull(String::toDoubleOrNull), when (c.getOrElse(7) { "" }) { "<" -> -1; ">" -> 1; else -> 0 }) }.toList() }
     /**
-     * À l'avant, au milieu ou à l'arrière : la partie du train qui s'arrête devant la bonne issue. Rien si la réponse change
-     * avec l'endroit où le train s'arrête, avec sa longueur, ou avec le quai quand on ne sait pas lequel ce sera.
+     * À l'avant, au milieu ou à l'arrière : la partie du train qui s'arrête devant la bonne issue ; ou la moitié où elle tombe à coup
+     * sûr. Rien si la réponse change trop avec l'endroit où le train s'arrête, avec sa longueur, ou avec le quai quand on ne sait pas lequel ce sera.
      * @param at la gare où l'on descend. @param way le cap du train en y entrant. @param goal où l'on va en sortant, ou l'arrêt du véhicule suivant si c'est une correspondance [link]. @param sizes les longueurs possibles du train.
      */
-    fun deck(at: Pt, quay: String?, track: String?, way: Double, goal: Pt, sizes: List<Int>, link: Boolean = false): Board.Zone? {
+    fun deck(at: Pt, quay: String?, track: String?, way: Double, goal: Pt, sizes: List<Int>, link: Boolean = false): Board? {
         val here = decks.filter { kotlin.math.abs(it.pt.lat - at.lat) < 0.006 && it.along(way, 30.0) }; fun tracked(l: List<Deck>) = l.filter { track != null && track.uppercase() in it.tracks }.ifEmpty { l }
-        // Le quai lui-même ; sinon ceux de sa gare ; sinon ceux d'ici. La voie annoncée départage.
-        val all = here.filter { quay != null && quay in it.ids }.ifEmpty { tracked(here.filter { quay != null && "z$quay" in it.ids }) }.ifEmpty { tracked(here.filter { it.away(at) < 120 }) }
-        return if (all.any { it.gates.isEmpty() }) null else all.flatMapTo(HashSet()) { it.zones(way, goal, sizes, link) }.singleOrNull() }
+        // Le quai lui-même ; sinon ceux de sa gare ; sinon ceux d'ici. La voie annoncée départage. Dans un terminus, dont le nom est parfois loin des voies, les quais qui finissent parlent pour les autres.
+        fun stubs(l: List<Deck>) = l.filter { it.end != 0 }.takeIf { it.size >= 3 && it.size >= l.size * 0.7 }
+        val all = here.filter { quay != null && quay in it.ids }.ifEmpty { tracked(here.filter { quay != null && "z$quay" in it.ids }).let { stubs(it) ?: it } }.ifEmpty { tracked(here.filter { it.away(at) < 120 }).let { stubs(it) ?: it } }.ifEmpty { stubs(here.filter { it.away(at) < 350 }).orEmpty().let(::tracked) }
+        return if (all.any { it.gates.isEmpty() }) null else advice(all.flatMap { it.spots(way, goal, sizes, link) }) }
 
     // --- Confort
 

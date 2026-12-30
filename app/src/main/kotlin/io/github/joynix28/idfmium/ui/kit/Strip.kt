@@ -113,7 +113,7 @@ private fun DrawScope.label(l: Line, s: Sign, y: Float, t: Type) { val h = 19.dp
 fun say(j: Journey): String = j.legs.filter { it.ride || it.minutes > 0 }.joinToString(", ") { l -> if (l.ride) "${l.line!!.words()} ${l.minutes} min" else (if (l.mode == Mode.BIKE) tr("vélo", "bike") else tr("marche", "walk")) + " ${l.minutes} min" }
 
 /** Les voitures d'une rame de [n] où monter. La voiture 1 est en tête. */
-private fun hot(b: Board, n: Int): Set<Int> { if (b.of == n && b.car in 1..n) return setOf(b.car); val t = (n + 2) / 3; return when (b.zone) { Board.Zone.FRONT -> (1..t).toSet(); Board.Zone.BACK -> (n - t + 1..n).toSet(); Board.Zone.MIDDLE -> (t + 1..n - t).toSet().ifEmpty { setOf((n + 1) / 2) } } }
+private fun hot(b: Board, n: Int): Set<Int> { if (b.of == n && b.car in 1..n) return setOf(b.car); val t = if (b.half) n / 2 else (n + 2) / 3; return when (b.zone) { Board.Zone.FRONT -> (1..t).toSet(); Board.Zone.BACK -> (n - t + 1..n).toSet(); Board.Zone.MIDDLE -> (t + 1..n - t).toSet().ifEmpty { setOf((n + 1) / 2) } } }
 
 /**
  * La rame vue de côté, elle roule vers la droite. Les voitures où monter sont en couleur, une porte au-dessus :
@@ -144,7 +144,7 @@ fun Cars(b: Board, line: Line, modifier: Modifier = Modifier, sign: Tone? = null
                 glyph(Ic.Door, x - door / 2 + slide, 0.5.dp.toPx() + 3.2.dp.toPx() - up, door, tint.copy(alpha = enter.value))
             }
         }
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { for ((z, t) in listOf(Board.Zone.BACK to tr("Arrière", "Rear"), Board.Zone.MIDDLE to tr("Milieu", "Middle"), Board.Zone.FRONT to tr("Avant", "Front"))) { val me = b.zone == z; Txt(t, Modifier.weight(1f), if (me) Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) else Ui.t.small, if (me) ink else pale, 1, align = androidx.compose.ui.text.style.TextAlign.Center) } }
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { for ((z, t) in listOf(Board.Zone.BACK to tr("Arrière", "Rear"), Board.Zone.MIDDLE to tr("Milieu", "Middle"), Board.Zone.FRONT to tr("Avant", "Front"))) { val me = z in b; Txt(t, Modifier.weight(1f), if (me) Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) else Ui.t.small, if (me) ink else pale, 1, align = androidx.compose.ui.text.style.TextAlign.Center) } }
     }
 }
 

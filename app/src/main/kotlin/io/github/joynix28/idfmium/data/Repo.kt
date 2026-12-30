@@ -82,7 +82,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     })
 
     /** Là où personne ne publie la voiture : ce que le dessin des quais permet d'affirmer. Un TGV a ses places numérotées. En Île-de-France, une rame est courte ou longue ; ailleurs, elle peut tout être. */
-    private fun deck(l: Leg, way: Double?, goal: Pt, link: Boolean): Board? = if (way == null || l.mode != Mode.RER && l.mode != Mode.TRAIN) null else open.deck(l.to.pt, l.to.quay, l.to.platform, way, goal, if (!Geo.inIdf(l.to.pt)) listOf(50, 110, 220) else when (l.long) { true -> listOf(200, 225); false -> listOf(95, 130); null -> listOf(95, 130, 225) }, link)?.let { Board(zone = it) }
+    private fun deck(l: Leg, way: Double?, goal: Pt, link: Boolean): Board? = if (way == null || l.mode != Mode.RER && l.mode != Mode.TRAIN) null else open.deck(l.to.pt, l.to.quay, l.to.platform, way, goal, if (!Geo.inIdf(l.to.pt)) listOf(50, 110, 220) else when (l.long) { true -> listOf(200, 225); false -> listOf(95, 130); null -> listOf(95, 130, 225) }, link)
 
     /** Le cap d'un train quand il arrive, ou quand il part. */
     private fun way(p: List<Pt>, end: Boolean): Double? { if (p.size < 2) return null; val t = Track(p); val m = minOf(160.0, t.length); return if (end) Geo.bearing(t.at(t.length - m), t.at(t.length)) else Geo.bearing(t.at(0.0), t.at(m)) }
