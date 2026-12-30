@@ -189,8 +189,8 @@ object Open {
     private suspend fun trains(p: Pt, meters: Int, n: Int, at: Long?, modes: String = "REGIONAL_RAIL,REGIONAL_FAST_RAIL,$GREAT"): List<JsonElement> = attempt { parse(Http.get("$API/stoptimes?" + Http.q("center" to "%.3f,%.3f".format(java.util.Locale.ROOT, p.lat, p.lon), "radius" to meters, "n" to n, "mode" to modes, "time" to at?.let(Times::toIso), "language" to Lang.code), ttl = 900_000, timeout = 12_000)) }.getOrNull().all("stopTimes")
     private const val GREAT = "LONG_DISTANCE,HIGHSPEED_RAIL"
     /** Les gares d'une ville, la plus desservie d'abord : on compte les grands trains d'un matin de semaine, et les autres s'il n'en passe pas. */
-    suspend fun gates(p: Pt, limit: Int = 4): List<Place> { val ten = busy(10)
-        for (m in listOf(GREAT, "REGIONAL_RAIL,REGIONAL_FAST_RAIL")) { val l = trains(p, 8_000, 80, ten, m); if (l.isEmpty()) continue; val s = merge(l.mapNotNull { raw(it["place"]) }); val by = l.groupingBy { s.of[it["place"].stopId()] }.eachCount(); return s.places.sortedByDescending { by[it] ?: 0 }.take(limit) }; return emptyList() }
+    suspend fun gates(p: Pt, meters: Int, limit: Int = 4): List<Place> { val ten = busy(10)
+        for (m in listOf(GREAT, "REGIONAL_RAIL,REGIONAL_FAST_RAIL")) { val l = trains(p, meters, 80, ten, m); if (l.isEmpty()) continue; val s = merge(l.mapNotNull { raw(it["place"]) }); val by = l.groupingBy { s.of[it["place"].stopId()] }.eachCount(); return s.places.sortedByDescending { by[it] ?: 0 }.take(limit) }; return emptyList() }
     /** Les gares autour d'un point, la plus desservie d'abord. */
     private suspend fun rail(p: Pt): List<Place> = trains(p, 20_000, 40, null).map { it["place"] }.groupBy { it.str("name") }.values.sortedByDescending { it.size }.map { l -> l[0].spot().let { Place(l[0].str("name").orEmpty(), "", it.lat, it.lon, Kind.ADDRESS) } }
 

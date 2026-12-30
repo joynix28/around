@@ -67,7 +67,7 @@ object Graph {
         scope.launch(Dispatchers.IO) { delay(6_000); shelf.text("carnets.tsv", Fresh.HOME + "carnets.tsv", 1) { "#date" in it && it.count { c -> c == '\n' } > 5 }; mine = null }
         val keys = { vault.keys.value }; repo = Repo(first, keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })) { towns }; where = Locator(app)
         // Les arrêts sont prêts avant la première lettre tapée.
-        scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false); towns }
+        scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false) }
         scope.launch { delay(12_000); if (System.currentTimeMillis() - store.long("lot") > 86_400_000) refresh() }
         scope.launch(Dispatchers.Default) { Shortcuts.set(app) }
         scope.launch(Dispatchers.IO) { delay(20_000); repo.tidy(); io.github.joynix28.idfmium.widget.Widgets.showcase(app) }

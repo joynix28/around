@@ -34,7 +34,8 @@ import kotlinx.coroutines.flow.collectLatest
 class SearchPage(private val hint: String, private val stops: Boolean = false, private val here: Boolean = true, private val keep: Boolean = false, start: String = "", /** On cherche où aller : un trajet entier peut être tapé d'un trait. */ private val whereTo: Boolean = false, private val pick: (Place) -> Unit) : Page(), SearchActions {
     private var text by mutableStateOf(TextFieldValue(start, TextRange(start.length))); private var hits by mutableStateOf<Repo.Hits?>(null); private var asking by mutableStateOf(false); private var found by mutableStateOf<List<Place>>(emptyList()); private var askError by mutableStateOf<String?>(null); private val focus = FocusRequester(); private var job: Job? = null
     /** Un trajet entier écrit dans le champ : « Houilles vers Nation, demain 8 h 30 ». */ private var whole by mutableStateOf<Whole?>(null); private var reading: Job? = null
-    init { if (start.isNotEmpty()) look() }
+    // Les villes se lisent quand on va chercher, pas à chaque réveil d'un widget.
+    init { scope.launch(Dispatchers.Default) { Graph.towns }; if (start.isNotEmpty()) look() }
     fun set(t: String) { type(TextFieldValue(t, TextRange(t.length))) }
     private fun near() = Graph.where.fresh(1_800_000)?.pt ?: Nav.chart.seen?.takeIf { it.zoom > 9 }?.centre
     private fun read() { reading?.cancel(); val p = if (stops || !whereTo) null else Phrase.read(text.text, System.currentTimeMillis()); if (p == null) { whole = null; return }; whole = Whole(p.from, p.to, p.at, p.arrive, null, null, true)
