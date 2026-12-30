@@ -12,8 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.data.*
@@ -105,8 +108,8 @@ fun GroupRow(g: Group, now: Long, modifier: Modifier = Modifier) = Row(modifier.
     Badge(g.line, size = 25.dp); Txt(g.toward, Modifier.weight(1f), Ui.t.body, lines = Ui.line); g.next.take(2).forEachIndexed { i, d -> Wait(d, now, i == 0) }
 }
 
-/** « 4 min », « à quai », « 21:05 ». L'attente en direct est verte et porte ses ondes ; l'horaire théorique reste gris. */
+/** « 4 min », « à quai », « 21:05 ». L'attente en direct est verte et porte ses ondes ; l'horaire théorique reste gris ; un départ supprimé se barre, pour qu'on ne le prenne pas pour son voisin. */
 @Composable
 fun Wait(d: Departure, now: Long, main: Boolean) { val m = Times.left(d.time, now); val c = Ui.c
-    Row(Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { if (d.live && main && !d.cancelled) Live(size = 11.dp); Counted(when { d.cancelled -> tr("supprimé", "cancelled"); d.atStop && m <= 1 -> tr("à quai", "at stop"); m <= 0 -> tr("arrive", "due"); m < 60 -> if (main) "$m min" else "$m"; else -> d.hm }, if (main) Ui.t.item else Ui.t.label, when { d.cancelled -> c.bad; !main -> c.ink3; d.live -> c.live; else -> c.ink2 }) }
+    Row(if (d.cancelled) Modifier.clearAndSetSemantics { contentDescription = d.hm + ", " + tr("supprimé", "cancelled") } else Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { if (d.live && main && !d.cancelled) Live(size = 11.dp); Counted(when { d.atStop && m <= 1 -> tr("à quai", "at stop"); m <= 0 -> tr("arrive", "due"); m < 60 -> if (main) "$m min" else "$m"; else -> d.hm }, (if (main) Ui.t.item else Ui.t.label).let { if (d.cancelled) it.copy(textDecoration = TextDecoration.LineThrough) else it }, when { d.cancelled -> c.bad; !main -> c.ink3; d.live -> c.live; else -> c.ink2 }) }
 }

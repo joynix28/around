@@ -68,7 +68,7 @@ object Graph {
         scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false) }
         scope.launch { delay(12_000); if (System.currentTimeMillis() - store.long("lot") > 86_400_000) refresh() }
         scope.launch(Dispatchers.Default) { Shortcuts.set(app) }
-        scope.launch(Dispatchers.IO) { delay(20_000); repo.tidy() }
+        scope.launch(Dispatchers.IO) { delay(20_000); repo.tidy(); io.github.joynix28.idfmium.widget.Widgets.showcase(app) }
     }
 
     /** Prend les données ouvertes du moment, s'il y en a de plus récentes. @return true : elles ont changé. */

@@ -4,11 +4,13 @@ package io.github.joynix28.idfmium.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.appwidget.AppWidgetProviderInfo
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
@@ -19,6 +21,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import io.github.joynix28.idfmium.BuildConfig
 import io.github.joynix28.idfmium.Graph
 import io.github.joynix28.idfmium.R
 import io.github.joynix28.idfmium.core.*
@@ -31,6 +34,7 @@ import io.github.joynix28.idfmium.notify.Wake
 import io.github.joynix28.idfmium.system.Links
 import io.github.joynix28.idfmium.system.Store
 import io.github.joynix28.idfmium.ui.kit.*
+import io.github.joynix28.idfmium.ui.screen.Sample
 import io.github.joynix28.idfmium.ui.view.groups
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -50,21 +54,21 @@ enum class Dress { AUTO, DAY, NIGHT, BLACK, ENAMEL, WALLPAPER, CLEAR, SMOKE, BOA
     fun label() = when (this) { AUTO -> tr("Comme le téléphone", "Same as the phone"); DAY -> tr("Blanc", "White"); NIGHT -> tr("Nuit", "Night"); BLACK -> tr("Noir", "Black"); ENAMEL -> tr("Bleu émaillé", "Enamel blue"); WALLPAPER -> tr("Fond d'écran", "Wallpaper colours"); CLEAR -> tr("Verre clair", "Clear glass"); SMOKE -> tr("Verre fumé", "Smoked glass"); BOARD -> tr("Panneau de gare", "Station board"); LINE -> tr("Couleur de la ligne", "Line colour"); STRONG -> tr("Contraste fort", "High contrast") } }
 
 /** Les couleurs d'un widget. @param back opaque ou non. */
-class Coat(val back: Int, val ink: Int, val ink2: Int, val live: Int, val late: Int, val button: Int, val buttonInk: Int, val skin: Skin)
+class Coat(val back: Int, val ink: Int, val ink2: Int, val live: Int, val late: Int, val button: Int, val buttonInk: Int, val skin: Skin) { val bad get() = skin.bad.toArgb() }
 
 @Serializable class Shown(val at: Long, val journeys: List<Journey> = emptyList(), val departures: List<Departure> = emptyList(), val states: Map<String, Alert> = emptyMap(), val error: String? = null, val stale: Boolean = false)
 
 object Widgets {
     fun coat(c: Context, d: Dress, line: Line?): Coat {
         val night = c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        fun of(s: Skin, back: Color = s.card, ink: Color = s.ink, ink2: Color = s.ink2, live: Color = s.live, late: Color = s.late, button: Color = s.sunk, bi: Color = s.ink) = Coat(back.toArgb(), ink.toArgb(), ink2.toArgb(), live.toArgb(), late.toArgb(), button.toArgb(), bi.toArgb(), s.copy(card = back.copy(alpha = 1f), ink = ink, ink2 = ink2, ink3 = ink2, walk = ink2))
+        fun of(s: Skin, back: Color = s.card, ink: Color = s.ink, ink2: Color = s.ink2, live: Color = s.live, late: Color = s.late, button: Color = s.sunk, bi: Color = s.ink, bad: Color = s.bad) = Coat(back.toArgb(), ink.toArgb(), ink2.toArgb(), live.toArgb(), late.toArgb(), button.toArgb(), bi.toArgb(), s.copy(card = back.copy(alpha = 1f), ink = ink, ink2 = ink2, ink3 = ink2, walk = ink2, bad = bad))
         return when (d) {
             Dress.AUTO -> of(if (night) Night else Day); Dress.DAY -> of(Day); Dress.NIGHT -> of(Night); Dress.BLACK -> of(Night, Color.Black, button = Color(0xFF1C222B))
             Dress.ENAMEL -> of(Night, Color(0xFF12429B), Color.White, Color(0xFFC9D9F8), Color(0xFF7DF0B4), Color(0xFFFFC27A), Color(0x33FFFFFF), Color.White)
             Dress.WALLPAPER -> if (Build.VERSION.SDK_INT < 31) of(if (night) Night else Day, if (night) Color(0xFF1B2F55) else Color(0xFFDFE9FB)) else { val k = { x: Int -> Color(c.getColor(x)) }; if (night) of(Night, k(android.R.color.system_accent1_800), k(android.R.color.system_accent1_50), k(android.R.color.system_accent1_200), button = k(android.R.color.system_accent1_700), bi = k(android.R.color.system_accent1_50)) else of(Day, k(android.R.color.system_accent1_100), k(android.R.color.system_accent1_900), k(android.R.color.system_accent1_700), live = Color(0xFF00603A), button = k(android.R.color.system_accent1_200), bi = k(android.R.color.system_accent1_900)) }
             Dress.CLEAR -> of(Day, Color(0xB8FFFFFF), ink2 = Color(0xFF33445A), live = Color(0xFF00603A), button = Color(0x66FFFFFF)); Dress.SMOKE -> of(Night, Color(0x990A0F16), Color.White, Color(0xFFDCE5F0), button = Color(0x33FFFFFF), bi = Color.White)
             Dress.BOARD -> of(Night, Color(0xFF07152E), Color(0xFFFFFFFF), Color(0xFFA9BEE3), Color(0xFF6BF0AE), Color(0xFFFFD24A), Color(0xFF14305F), Color.White)
-            Dress.LINE -> { val l = line ?: return coat(c, Dress.ENAMEL, null); val ink = Color(l.ink); of(if (Tint.light(l.color) > 0.35) Day else Night, Color(l.color), ink, ink.copy(alpha = 0.78f), ink, ink, ink.copy(alpha = 0.16f), ink) }
+            Dress.LINE -> { val l = line ?: return coat(c, Dress.ENAMEL, null); val ink = Color(l.ink); of(if (Tint.light(l.color) > 0.35) Day else Night, Color(l.color), ink, ink.copy(alpha = 0.78f), ink, ink, ink.copy(alpha = 0.16f), ink, ink) }
             Dress.STRONG -> of(Night, Color.Black, Color.White, Color.White, Color(0xFFB6FF6A), Color(0xFFFFE14A), Color.White, Color.Black)
         }
     }
@@ -72,6 +76,9 @@ object Widgets {
     // --- Construire
 
     private fun RemoteViews.txt(id: Int, t: CharSequence?, color: Int) { if (t.isNullOrEmpty()) setViewVisibility(id, View.GONE) else { setViewVisibility(id, View.VISIBLE); setTextViewText(id, t); setTextColor(id, color) } }
+    private fun RemoteViews.art(id: Int, b: Bitmap?, words: String? = null) { if (b != null) { setImageViewBitmap(id, b); if (words != null) setContentDescription(id, words) }; setViewVisibility(id, if (b != null) View.VISIBLE else View.GONE) }
+    /** Une heure. Celle d'un départ supprimé se barre : le mot, posé entre deux heures, ferait douter de laquelle il parle. */
+    private fun RemoteViews.hour(id: Int, d: Departure?, color: Int, k: Coat) { val off = d?.cancelled == true; txt(id, d?.hm, if (off) k.bad else color); setInt(id, "setPaintFlags", Paint.ANTI_ALIAS_FLAG or if (off) Paint.STRIKE_THRU_TEXT_FLAG else 0); if (off) setContentDescription(id, d!!.hm + ", " + tr("supprimé", "cancelled")) }
     private fun RemoteViews.icon(id: Int, res: Int, color: Int) { setImageViewResource(id, res); setInt(id, "setColorFilter", color) }
 
     /** @param id 0 : un simple aperçu, sans bouton. */
@@ -81,12 +88,13 @@ object Widgets {
         root.setInt(R.id.bg, "setColorFilter", k.back or 0xFF000000.toInt()); root.setInt(R.id.bg, "setImageAlpha", k.back ushr 24)
         val title = when (f) { Family.TRIP -> look.trip?.title; Family.STOP, Family.BOARD, Family.COUNT, Family.LINE -> look.watch?.let { it.stop.name + (it.platform?.takeIf { w > 230 }?.let { v -> tr(" · voie ", " · plat. ") + v } ?: "") }; Family.TRAFFIC -> tr("Trafic", "Traffic"); else -> null }
         val slim = h < 96 || w < 120; val head = title != null && !(f == Family.LINE && h < 90)
-        root.setViewVisibility(R.id.head, if (head) View.VISIBLE else View.GONE); root.txt(R.id.title, title, k.ink)
+        root.setViewVisibility(R.id.head, if (head) View.VISIBLE else View.GONE); root.txt(R.id.title, title?.let { Words.brief(it, ((w - if (w > 190) 112 else 72) / 6.4f).toInt()) }, k.ink)
         root.txt(R.id.when_, if (busy) tr("actualisation", "refreshing") else s?.let { (if (it.stale) tr("dernier connu ", "last known ") else "") + Times.hm(it.at) }?.takeIf { w > 190 }, if (s?.stale == true) k.late else k.ink2); root.icon(R.id.refresh, R.drawable.ic_refresh, k.ink2)
         val empty = when { f.needs == Family.Need.TRIP && look.trip == null || (f.needs == Family.Need.STOP || f.needs == Family.Need.LINE) && look.watch == null -> tr("Touchez pour choisir quoi afficher", "Touch to choose what to show"); s == null && f.needs != Family.Need.NOTHING -> if (busy) tr("Recherche", "Searching") else tr("Touchez pour actualiser", "Touch to refresh"); s?.error != null && s.journeys.isEmpty() && s.departures.isEmpty() && f != Family.TRAFFIC -> s.error; else -> null }
         root.removeAllViews(R.id.content)
         val inner = if (empty != null) RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, empty, k.ink2) } else when (f) {
-            Family.TRIP -> trip(c, s!!, k, w, h, now); Family.COUNT -> count(c, look, s!!, k, w, h, now); Family.STOP -> stop(c, look, s!!, k, w, h, now); Family.BOARD -> board(c, look, s!!, k, w, h, now); Family.LINE -> line(c, look, s!!, k, w, h, now); Family.TRAFFIC -> traffic(c, look, s, k, w, h); Family.SEARCH -> search(c, k, w, id); Family.PLACES -> places(c, k, w, h, id)
+            Family.TRAFFIC -> traffic(c, look, s, k, w, h); Family.SEARCH -> search(c, k, w, id); Family.PLACES -> places(c, k, w, h, id)
+            else -> Frame(c, look, s!!, k, w, h, now).run { when (f) { Family.TRIP -> trip(); Family.COUNT -> count(); Family.STOP -> stop(); Family.BOARD -> board(); else -> line() } }
         }
         root.addView(R.id.content, inner)
         if (slim) root.setViewPadding(R.id.body, dp(c, 10), dp(c, 7), dp(c, 8), dp(c, 7))
@@ -99,53 +107,57 @@ object Widgets {
     private fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
     private fun config(c: Context, id: Int) = PendingIntent.getActivity(c, id, Intent(c, ConfigActivity::class.java).setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("idfmium://reglage/$id")), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun wait(d: Departure, now: Long) = if (d.cancelled) tr("supprimé", "cancelled") else d.hm
-    private fun color(d: Departure, k: Coat) = if (d.cancelled) k.skin.bad.toArgb() else if (d.late >= 2) k.late else if (d.live) k.live else k.ink
+    private fun color(d: Departure, k: Coat) = if (d.cancelled) k.bad else if (d.late >= 2) k.late else if (d.live) k.live else k.ink
 
-    private fun trip(c: Context, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
+    /** Ce qu'il faut pour remplir un widget : ce qu'il montre, ses couleurs, sa place en dp, l'heure qu'il est. */
+    private class Frame(val c: Context, val look: Store.Look, val s: Shown, val k: Coat, val w: Int, val h: Int, val now: Long)
+
+    private fun Frame.trip(): RemoteViews {
         val all = s.journeys.filter { it.start > now - 60_000 }; val j = all.firstOrNull { !it.cancelled && !it.broken } ?: all.firstOrNull() ?: return RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, tr("Ce trajet est passé. Touchez pour actualiser.", "This trip has gone. Touch to refresh."), k.ink2) }
         return RemoteViews(c.packageName, R.layout.w_trip).apply {
-            txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + j.leaves, if (j.cancelled) k.skin.bad.toArgb() else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + j.reaches, k.ink)
+            txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + j.leaves, if (j.cancelled) k.bad else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + j.reaches, k.ink)
             val room = w - 28; val tall = h >= 150
-            if (h >= 118 && room > 130) { setImageViewBitmap(R.id.strip, Ink.strip(c, j, room, k.skin, if (tall) 26 else 20)); setContentDescription(R.id.strip, say(j)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
+            art(R.id.strip, if (h >= 118 && room > 130) Ink.strip(c, j, room, k.skin, if (tall) 26 else 20) else null, say(j))
+            // Sur le quai, sans ouvrir l'application : quelle voie, et où se mettre.
+            val ride = j.rides.firstOrNull(); txt(R.id.lead, if (h < 186 || ride == null) null else listOfNotNull(ride.from.platform?.let { quay(ride.line, it) }, ride.board?.let { tr("montez ", "board ") + it.words() }).joinToString(" · ").let(Words::cap), k.ink)
             val more = all.filter { it !== j && !it.cancelled }.map { it.leaves }.distinct().filter { it != j.leaves }.take(3).joinToString("  "); val bad = j.alerts().filter { it.level <= Level.DISTURBED }.minByOrNull { it.level }
             txt(R.id.more, if (!tall && h >= 118) null else bad?.title ?: if (more.isEmpty()) null else tr("Ensuite  ", "Then  ") + more, if (bad != null) k.late else k.ink2)
         }
     }
 
     /** Les passages choisis. Un écran de gare suit les règles de celui de l'application : des trains, pas les bus de la place. */
-    private fun mine(look: Store.Look, s: Shown, now: Long) = Boards.pick(s.departures, look.watch, look.watch?.kind, now)
-    private fun none(c: Context, k: Coat) = RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, tr("Aucun passage annoncé", "No departure announced"), k.ink2) }
+    private fun Frame.mine() = Boards.pick(s.departures, look.watch, look.watch?.kind, now)
+    private fun Frame.none() = RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, tr("Aucun passage annoncé", "No departure announced"), k.ink2) }
 
     /** Le prochain départ en grand. @param rest ce qui l'entoure, d'après tous ceux qui roulent : il est le premier. */
-    private fun next(c: Context, look: Store.Look, s: Shown, k: Coat, now: Long, layout: Int, badge: Int, rest: RemoteViews.(List<Departure>) -> Unit): RemoteViews { val l = mine(look, s, now).filter { !it.cancelled }; val d = l.firstOrNull() ?: return none(c, k)
-        return RemoteViews(c.packageName, layout).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, badge)); txt(R.id.toward, d.toward, k.ink2); rest(l) } }
+    private fun Frame.next(layout: Int, badge: Int, rest: RemoteViews.(List<Departure>) -> Unit): RemoteViews { val l = mine().filter { !it.cancelled }; val d = l.firstOrNull() ?: return none()
+        return RemoteViews(c.packageName, layout).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, badge)); val row = layout == R.layout.w_line; val wide = w >= 230 && (row || h >= 130); txt(R.id.toward, Words.brief(d.toward, ((w - if (row && wide) 168 else 62) / 6.3f).toInt()), k.ink2); art(R.id.strip, if (wide) Ink.track(c, d.line, 92, 40, k.skin) else null); rest(l) } }
     /** Une rangée par départ, ou par ligne, autant qu'il en tient. */
-    private fun <T> rows(c: Context, k: Coat, l: List<T>, h: Int, tall: Int, layout: Int, line: (T) -> Line, rest: RemoteViews.(T) -> Unit): RemoteViews { if (l.isEmpty()) return none(c, k); val box = RemoteViews(c.packageName, R.layout.w_list)
+    private fun <T> Frame.rows(l: List<T>, tall: Int, layout: Int, line: (T) -> Line, rest: RemoteViews.(T) -> Unit): RemoteViews { if (l.isEmpty()) return none(); val box = RemoteViews(c.packageName, R.layout.w_list)
         for (x in l.take(((h - 50) / tall).coerceIn(1, 9))) box.addView(R.id.list, RemoteViews(c.packageName, layout).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, line(x), 22)); setContentDescription(R.id.badge, line(x).words()); rest(x) }); return box }
 
-    private fun count(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long) = next(c, look, s, k, now, R.layout.w_count, 26) { l -> val d = l[0]; val left = d.time - now
+    private fun Frame.count() = next(R.layout.w_count, 26) { l -> val d = l[0]; val left = d.time - now
             if (left in 0..5_400_000) { setChronometer(R.id.clock, SystemClock.elapsedRealtime() + left, null, true); if (Build.VERSION.SDK_INT >= 24) setChronometerCountDown(R.id.clock, true); setTextColor(R.id.clock, color(d, k)); setViewVisibility(R.id.clock, View.VISIBLE); setViewVisibility(R.id.big, View.GONE) } else { setViewVisibility(R.id.clock, View.GONE); txt(R.id.big, d.hm, color(d, k)) }
             txt(R.id.more, (listOf(d) + l.drop(1).take(if (w > 150) 2 else 1)).joinToString(" · ") { it.hm }.takeIf { h > 118 }, k.ink2)
     }
 
-    private fun stop(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long) = rows(c, k, groups(mine(look, s, now), now), h, 31, R.layout.w_row, { it.line }) { x -> txt(R.id.toward, x.toward, k.ink); val a = x.next[0]; txt(R.id.one, wait(a, now), color(a, k)); txt(R.id.two, x.next.getOrNull(1)?.takeIf { w > 220 }?.let { wait(it, now) }, k.ink2) }
+    private fun Frame.stop() = rows(groups(mine(), now), 31, R.layout.w_row, { it.line }) { x -> txt(R.id.toward, x.toward, k.ink)
+        // Le premier qui roule est en grand ; un départ supprimé avant lui reste écrit, barré.
+        val a = x.next.firstOrNull { !it.cancelled } ?: x.next[0]; val gone = x.next.firstOrNull { it.cancelled && it.time < a.time }; hour(R.id.zero, gone, k.bad, k); art(R.id.live, if (a.live && !a.cancelled) Ink.live(c, color(a, k)) else null); hour(R.id.one, a, color(a, k), k); hour(R.id.two, x.next.firstOrNull { it.time > a.time }?.takeIf { w > if (gone == null) 220 else 300 }, k.ink2, k) }
 
-    private fun board(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
+    private fun Frame.board(): RemoteViews {
         val sign = k.back == 0xFF07152E.toInt()
-        return rows(c, k, mine(look, s, now), h, 34, R.layout.w_board_row, { it.line }) { d -> txt(R.id.one, d.hm, if (d.cancelled) k.skin.bad.toArgb() else if (sign) 0xFFFFD24A.toInt() else color(d, k)); if (d.cancelled) setInt(R.id.one, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG); txt(R.id.toward, d.toward, k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else d.platform?.let { tr("voie ", "plat. ") + it } ?: if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.skin.bad.toArgb() else k.ink2) }
+        return rows(mine(), 34, R.layout.w_board_row, { it.line }) { d -> hour(R.id.one, d, if (sign) 0xFFFFD24A.toInt() else color(d, k), k); txt(R.id.toward, d.toward, if (d.cancelled) k.ink2 else k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.bad else k.late); art(R.id.track, d.platform?.takeIf { !d.cancelled }?.let { Ink.platform(c, it, k.ink) }, d.platform?.let { quay(d.line, it) }) }
     }
 
-    private fun line(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long) = next(c, look, s, k, now, R.layout.w_line, 28) { l -> val d = l[0]; val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) }
-            if (w >= 230) { setImageViewBitmap(R.id.strip, Ink.track(c, d.line, 92, 40, k.skin)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
-    }
+    private fun Frame.line() = next(R.layout.w_line, 28) { l -> val d = l[0]; val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) } }
 
     private fun traffic(c: Context, look: Store.Look, s: Shown?, k: Coat, w: Int, h: Int): RemoteViews {
         val ids = look.lines.ifEmpty { if (Graph.started) Graph.store.mine.value.lines else emptyList() }; val lines = ids.mapNotNull { Book[it] }.ifEmpty { Book.famous.filter { it.mode == Mode.METRO || it.mode == Mode.RER || it.mode == Mode.TRAIN && it.name.length == 1 } }
         val pairs = lines.map { it to s?.states?.get(it.id) }; val bad = pairs.filter { it.second != null && it.second!!.level <= Level.WORKS }
         return RemoteViews(c.packageName, R.layout.w_traffic).apply {
-            val room = h - 48 - 22; setImageViewBitmap(R.id.strip, Ink.grid(c, pairs, w - 28, room.coerceAtLeast(30), if (lines.size > 14) 24 else 30, k.skin)); setContentDescription(R.id.strip, if (bad.isEmpty()) tr("Aucune perturbation", "No disruption") else bad.joinToString(", ") { it.first.words() + " " + it.second!!.level.label() })
-            txt(R.id.more, s?.error ?: if (s == null) tr("Touchez pour actualiser", "Touch to refresh") else if (bad.isEmpty()) tr("Trafic normal", "Normal service") else bad.first().second!!.title, if (s == null || s.error != null) k.ink2 else if (bad.isEmpty()) k.live else k.late)
+            art(R.id.strip, Ink.grid(c, pairs, w - 28, (h - 78).coerceAtLeast(30), if (lines.size > 14) 24 else 30, k.skin), if (bad.isEmpty()) tr("Aucune perturbation", "No disruption") else bad.joinToString(", ") { it.first.words() + " " + it.second!!.level.label() })
+            txt(R.id.more, s?.error ?: if (s == null) tr("Touchez pour actualiser", "Touch to refresh") else if (bad.isEmpty()) tr("Trafic normal", "Normal service") else (if (bad.size > 1) count(bad.size, "ligne touchée", "line affected", "lignes touchées", "lines affected") + " · " else "") + bad.first().second!!.title, if (s == null || s.error != null) k.ink2 else if (bad.isEmpty()) k.live else k.late)
         }
     }
 
@@ -202,6 +214,10 @@ object Widgets {
     /** Quand revenir. Rien ne tourne entre-temps, et rien ne réveille le téléphone pour ça. */
     fun next(c: Context, now: Long): Long? = ids(c).filter { family(c, it)?.needs != Family.Need.NOTHING && (Graph.store.widget(it) != null || family(c, it) == Family.TRAFFIC) }.flatMap { listOfNotNull(due(it, now), gone(it, now)) }.minOrNull()?.coerceAtLeast(now + 60_000)
     suspend fun refresh(c: Context, all: Boolean) = coroutineScope { val now = System.currentTimeMillis(); val (due, rest) = ids(c).partition { all || due(it, now) <= now + 30_000 }; rest.forEach { draw(c, it) }; due.map { id -> async { attempt { one(c, id, false) } } }.awaitAll(); Unit }
+
+    /** Depuis Android 15, le téléphone montre dans son choix de widgets de vrais widgets, et non des images. Il n'en accepte que quelques-uns par heure : une fois par version suffit. */
+    fun showcase(c: Context) { if (Build.VERSION.SDK_INT < 35) return; val m = AppWidgetManager.getInstance(c); val now = System.currentTimeMillis()
+        for (f in Family.entries) { val k = "vitrine-${f.name}"; if (Graph.store.text(k) == BuildConfig.VERSION_NAME) continue; runCatching { if (m.setWidgetPreview(ComponentName(c, f.cls), AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, build(c, f, Sample.look(f, null, null), Sample.shown(f, now), 0, f.w, f.h))) Graph.store.text(k, BuildConfig.VERSION_NAME) else return } } }
 
     /** Demande au téléphone de poser ce widget sur l'écran d'accueil. */
     fun pin(c: Context, f: Family, look: Store.Look): Boolean = runCatching { val m = AppWidgetManager.getInstance(c); if (!m.isRequestPinAppWidgetSupported) return false; Graph.store.pending = look; val done = PendingIntent.getBroadcast(c, 77, Intent(c, Touch::class.java).setAction(Touch.PLACED), PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0); m.requestPinAppWidget(ComponentName(c, f.cls), null, done) }.getOrDefault(false)

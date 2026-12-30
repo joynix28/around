@@ -196,10 +196,7 @@ fun Badge(l: Line, modifier: Modifier = Modifier, size: Dp = 26.dp) {
 @Composable
 fun Live(modifier: Modifier = Modifier, size: Dp = 13.dp, color: Color = Ui.c.live) {
     val calm = Ui.feel.calm; val t = if (calm) 1f else rememberInfiniteTransition(label = "direct").animateFloat(0f, 1f, infiniteRepeatable(tween(1500), RepeatMode.Restart), label = "onde").value; val words = tr("en direct", "live")
-    Canvas(modifier.size(size).semantics { contentDescription = words }) {
-        val s = this.size.minDimension; val w = s * 0.15f; val o = Offset(s * 0.12f, s * 0.88f); drawCircle(color, s * 0.12f, o)
-        for (i in 1..2) { val r = s * (0.10f + 0.32f * i); val a = if (calm) 1f else (1f - kotlin.math.abs(t * 3f - i)).coerceIn(0.32f, 1f); drawArc(color.copy(alpha = color.alpha * a), -90f, 90f, false, Offset(o.x - r, o.y - r), Size(r * 2, r * 2), style = Stroke(w, cap = StrokeCap.Round)) }
-    }
+    Canvas(modifier.size(size).semantics { contentDescription = words }) { waves(color) { i -> if (calm) 1f else (1f - kotlin.math.abs(t * 3f - i)).coerceIn(0.32f, 1f) } }
 }
 
 /** La voie, comme sur un panneau de quai. */

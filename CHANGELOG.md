@@ -1,5 +1,16 @@
 # Versions
 
+## 1.6.7
+
+- **Widgets, revus un par un.**
+  - *Prochains passages* : un départ supprimé se barre à sa place, et le premier qui roule reste en grand. Avant, « 17:14 supprimé » laissait croire que c'était le bus de 17 h 14. Les heures en direct portent leurs ondes, comme dans l'application.
+  - *Écran de gare* : la voie dans son cadre, comme sur le quai, et le retard à côté.
+  - *Mon trajet* : la voie, et où monter dans le train.
+  - *Compte à rebours* : les noms longs s'abrègent (« Boissy-St-Léger ») au lieu d'être coupés. En grand, le véhicule roule sur sa ligne.
+  - *Trafic* : les plaques et le message se tiennent ensemble, avec le nombre de lignes touchées.
+  - Depuis Android 15, le téléphone les montre pour de vrai au moment de les choisir.
+- Dans l'application aussi, une attente supprimée se barre.
+
 ## 1.6.6
 
 - **Portugal : les bus du Minho ne disparaîtront pas le 1er janvier.** Guimarães, Barcelos, Famalicão et les vallées de l'Ave et du Cávado n'ont publié leurs horaires que jusqu'au 31 décembre, et ceux de l'année suivante n'arrivent d'ordinaire qu'au printemps. En attendant, l'application reprend ceux de jours comparables, vacances et fériés compris. Elle l'écrit partout où ces heures se lisent : « Horaires à confirmer ». Porto et Coimbra, qui publient quelques semaines à la fois, sont couverts de la même façon.

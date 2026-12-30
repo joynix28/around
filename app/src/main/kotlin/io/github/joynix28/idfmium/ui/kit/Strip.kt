@@ -15,7 +15,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextLayoutResult
@@ -82,6 +84,10 @@ fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp
     }
     mark?.let { drawCircle(c.card, h * 1.05f, it); drawCircle(c.accent, h * 0.75f, it) }
 }
+
+/** Le signe du direct : un point et deux ondes. @param beat l'éclat de chacune. */
+fun DrawScope.waves(color: Color, beat: (Int) -> Float = { 1f }) { val s = size.minDimension; val o = Offset(s * 0.12f, s * 0.88f); drawCircle(color, s * 0.12f, o)
+    for (i in 1..2) { val r = s * (0.10f + 0.32f * i); drawArc(color.copy(alpha = color.alpha * beat(i)), -90f, 90f, false, Offset(o.x - r, o.y - r), Size(r * 2, r * 2), style = Stroke(s * 0.15f, cap = StrokeCap.Round)) } }
 
 /** La plaque d'une ligne, dessinée. Rend sa largeur. */
 fun DrawScope.plate(l: Line, x: Float, y: Float, h: Float, t: Type, m: TextMeasurer, k: Float = 0.60f): Float {

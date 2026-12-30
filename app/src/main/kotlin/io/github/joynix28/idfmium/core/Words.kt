@@ -91,5 +91,8 @@ object Words {
     private val townFirst = Regex("^([\\p{Lu}' .-]{3,}) - (?=.*\\p{Ll})(.+)$")
     /** Le nom d'un arrêt, et sa ville quand elle est écrite avec : « TARBES - Verdun », « PISCINE (HAUTMONT) ». */
     fun stop(raw: String): Pair<String, String> { val s = raw.trim().replace(Regex("\\s+"), " ").replace(glued, ". "); townFirst.matchEntire(s)?.let { return links(title(it.groupValues[2])) to title(it.groupValues[1].trim()) }; val (n, t) = town(s); return links(title(n)) to title(t) }
+    /** Un nom dans peu de place : « Boissy-St-Léger », puis « Houilles » plutôt que « Houilles - Car… ». @param most en lettres. */
+    fun brief(s: String, most: Int): String { if (s.length <= most) return s; val x = s.replace(saint, "S$1"); return if (x.length <= most) x else x.substringBefore(" - ").takeIf { it.length > 3 } ?: x }
+    private val saint = Regex("\\bSain(te?)\\b")
     fun cap(s: String) = s.replaceFirstChar { it.uppercase() }
 }
