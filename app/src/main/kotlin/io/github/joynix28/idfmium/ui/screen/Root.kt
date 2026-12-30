@@ -36,22 +36,24 @@ import io.github.joynix28.idfmium.data.Look
 import io.github.joynix28.idfmium.guide.Guide
 import io.github.joynix28.idfmium.ui.kit.*
 import io.github.joynix28.idfmium.ui.map.ChartView
+import io.github.joynix28.idfmium.ui.map.night
 import io.github.joynix28.idfmium.widget.Ink
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+/** @param map la carte passe sous l'heure du téléphone : c'est elle, claire ou sombre, qui en décide l'encre. */
 @Composable
-fun AppTheme(content: @Composable () -> Unit) {
+fun AppTheme(map: Boolean = false, content: @Composable () -> Unit) {
     val p by Graph.store.prefs.collectAsState(); val c = LocalContext.current; val dark = when (p.look) { Look.AUTO -> isSystemInDarkTheme(); Look.DAY -> false; else -> true }; Lang.forced = p.language
     var skin = if (dark) Night else Day
     if (p.colors == Colors.WALLPAPER && Build.VERSION.SDK_INT >= 31) { val m = if (dark) dynamicDarkColorScheme(c) else dynamicLightColorScheme(c); skin = skin.copy(bg = if (dark) m.surface else m.surfaceContainer, card = if (dark) m.surfaceContainer else m.surfaceBright, sunk = if (dark) m.surfaceContainerHighest else m.surfaceContainerHighest, ink = m.onSurface, ink2 = m.onSurfaceVariant, rule = m.outlineVariant, accent = m.primary, onAccent = m.onPrimary, soft = m.primaryContainer, onSoft = m.onPrimaryContainer) }
     if (p.look == Look.BLACK) skin = skin.black(); if (p.strong) skin = skin.strong()
-    val v = LocalView.current; if (!v.isInEditMode) SideEffect { (v.context as? android.app.Activity)?.window?.let { w -> WindowCompat.getInsetsController(w, v).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } } }
+    val night = if (map && Nav.top.map) p.map.night(dark, Nav.chart.land) else dark; val v = LocalView.current; if (!v.isInEditMode) SideEffect { (v.context as? android.app.Activity)?.window?.let { w -> WindowCompat.getInsetsController(w, v).apply { isAppearanceLightStatusBars = !night; isAppearanceLightNavigationBars = !dark } } }
     Theme(skin, Ink.fonts, p.big, Feel(p.calm, p.simple, p.glass), content)
 }
 
 @Composable
-fun Root() = AppTheme {
+fun Root() = AppTheme(true) {
     val p by Graph.store.prefs.collectAsState(); val page = Nav.top; val insets = bars();  val chart = Nav.chart; val glass = p.glass && Build.VERSION.SDK_INT >= 31
     val layer = rememberGraphicsLayer(); val back = remember(glass) { if (glass) Backdrop(layer) else null }; val calm = p.calm; val sheer = rememberGraphicsLayer(); val front = remember(glass) { if (glass) Backdrop(sheer) else null }
     // La page qui défile sous la barre : le verre la suit.

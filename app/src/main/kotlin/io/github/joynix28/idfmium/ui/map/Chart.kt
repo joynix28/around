@@ -237,11 +237,14 @@ private fun network(only: String?, night: Boolean): String { network?.takeIf { i
 
 private fun circle(p: Pt, m: Double): String { val k = cos(Math.toRadians(p.lat)); return """{"type":"Polygon","coordinates":[[${(0..36).joinToString(",") { val a = Math.toRadians(it * 10.0); "[${num(p.lon + Math.sin(a) * m / 111_320 / k)},${num(p.lat + Math.cos(a) * m / 111_320)}]" }}]]}""" }
 
+/** Un fond sombre, où l'on écrit en clair : une photo aérienne l'est même de jour, la carte d'état-major jamais. */
+fun MapStyle.night(dark: Boolean, land: String) = if (land != "FR" && this != MapStyle.SATELLITE) dark else when (this) { MapStyle.SATELLITE, MapStyle.PAST -> true; MapStyle.OLD -> false; else -> dark }
+
 @Composable
 fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) {
     val c = LocalContext.current; val dark = Ui.c.dark; val prefs by Graph.store.prefs.collectAsState(); val server by Tiles.server; val owner = LocalLifecycleOwner.current
     var map by remember { mutableStateOf<MapLibreMap?>(null) }; var style by remember { mutableStateOf<Style?>(null) }
-    val night by rememberUpdatedState(if (prefs.map == MapStyle.OLD) false else dark || prefs.map == MapStyle.SATELLITE || prefs.map == MapStyle.PAST); val view = remember { MapLibre.getInstance(c); runCatching { org.maplibre.android.offline.OfflineManager.getInstance(c).setMaximumAmbientCacheSize(50L * 1_048_576, object : org.maplibre.android.offline.OfflineManager.FileSourceCallback { override fun onSuccess() {}; override fun onError(message: String) {} }) }; val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
+    val night by rememberUpdatedState(prefs.map.night(dark, s.land)); val view = remember { MapLibre.getInstance(c); runCatching { org.maplibre.android.offline.OfflineManager.getInstance(c).setMaximumAmbientCacheSize(50L * 1_048_576, object : org.maplibre.android.offline.OfflineManager.FileSourceCallback { override fun onSuccess() {}; override fun onError(message: String) {} }) }; val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
         MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(texture).compassEnabled(false).logoEnabled(false).attributionEnabled(true).maxZoomPreference(19.4).minZoomPreference(4.0).camera(CameraPosition.Builder().target(LatLng(h.lat, h.lon)).zoom(13.4).build())).apply { onCreate(null) } }
     LaunchedEffect(Unit) { Tiles.check() }
     DisposableEffect(owner) {

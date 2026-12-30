@@ -1,5 +1,9 @@
 # Versions
 
+## 1.6.12
+
+- Sur la vue du ciel et les photos de 1950, l'heure et la batterie du téléphone s'écrivent en blanc : elles se perdaient dans l'image.
+
 ## 1.6.11
 
 - Pendant un trajet, l'alerte « Votre trajet change » reste tant qu'elle dit vrai : jusqu'à l'étape suivante, ou jusqu'à ce que le problème soit réglé. Elle traînait un quart d'heure, même après l'arrivée.

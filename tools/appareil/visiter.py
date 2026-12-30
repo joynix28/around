@@ -35,8 +35,8 @@ def premier(attente=8):
 def demarrer(photo=None): tap("Démarrer", wait=5, must=False); photo and shot(photo); tap("Plus tard", must=False, wait=4)
 def arreter(photo=None): tap("Quitter", must=False, wait=2); photo and shot(photo); tap("Arrêter", exact=True, must=False, low=True)
 def cartes(nom, must=True):
-    """Prend une carte dans la rangée des vignettes, qui défile."""
-    for sens in ((900, 300), (900, 300), (300, 900), (300, 900)):
+    """Prend une carte dans la rangée des vignettes, qui défile et s'ouvre sur la carte choisie."""
+    for sens in ((900, 300),) * 2 + ((300, 900),) * 5:
         if tap(nom, exact=True, must=False, tries=1): return True
         sh(f"input swipe {sens[0]} 1320 {sens[1]} 1320 250"); time.sleep(1)
     return tap(nom, exact=True, must=must, tries=1)
@@ -121,7 +121,7 @@ def widgets():
         if famille in ("STOP", "BOARD"): swipe(1700, 1000); tap("Houilles - Carrières", must=False, wait=8, low=True)
         shot("widget-reglage"); tap("Poser sur l'écran", must=False, wait=5); shot("widget-poser"); any(tap(x, must=False, wait=4) for x in ("Add to home screen", "Add automatically", "Ajouter à l'écran"))
     sh("input keyevent 3"); time.sleep(25); shot("widget-pose"); sh("input swipe 900 1200 150 1200 200"); time.sleep(2); shot("widget-pose-2")
-def defiler(mot, fois=3, a=1700, b=700):
+def defiler(mot, fois=6, a=1700, b=700):
     """Descend jusqu'à voir ce mot."""
     for _ in range(fois):
         if find(mot): return

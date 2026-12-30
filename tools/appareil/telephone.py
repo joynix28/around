@@ -62,7 +62,9 @@ def wait(label, seconds=25):
     return False
 def text(s): sh("input text '" + s.replace(" ", "%s") + "'"); time.sleep(.6)
 def back(): sh("input keyevent 4"); time.sleep(1.2)
-def swipe(a=1700, b=700): sh(f"input swipe 540 {a} 540 {b} 320"); time.sleep(1)
+def swipe(a=1700, b=700):
+    """Fait défiler, sans élan. Un geste trop bref sur une machine chargée perd ses étapes : l'application ne voit qu'un doigt posé, puis levé."""
+    sh(f"input swipe 540 {a} 540 {b} 700"); time.sleep(1)
 def launch(extra=""): sh(f"am start -W -n {MAIN} {extra}"); time.sleep(3)
 def go(where, arg=""): sh(f"am start -n {MAIN} -a {PKG}.OUVRIR --es go {where}" + (f" --es arg '{arg}'" if arg else "")); time.sleep(3)
 def dark(on): sh("cmd uimode night " + ("yes" if on else "no")); time.sleep(3)
