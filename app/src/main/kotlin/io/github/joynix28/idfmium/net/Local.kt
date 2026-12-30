@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.joynix28.idfmium.net
 
+import io.github.joynix28.idfmium.core.Area
 import io.github.joynix28.idfmium.core.Geo
 import io.github.joynix28.idfmium.core.Pt
 import io.github.joynix28.idfmium.core.Times
@@ -238,12 +239,14 @@ object Local {
     /** La course entière d'un véhicule. */
     suspend fun trip(id: String): JsonElement? = find(id)?.let { (net, t) -> net.ride(t, 0, t.way.last) }
 
+    /** Un parcours de chaque ligne qui passe autour d'un point. */
+    private fun Net.passing(p: Pt, meters: Int): List<Way> = around(p, meters.toDouble()).flatMap { (x, _) -> calls[x].map { ways[it ushr 10] } }.distinctBy { it.route.id }
     /** Les lignes d'ici qui roulent aujourd'hui sur d'autres horaires que ceux de leur fiche. */
-    suspend fun strange(p: Pt, meters: Int): List<JsonElement> = here(p).filter { it.entry.live != null }.also { follow(it) }.flatMap { net -> net.around(p, meters.toDouble()).flatMap { (x, _) -> net.calls[x].map { net.ways[it ushr 10] } }.distinctBy { it.route.id }.filter { it.route.id in net.other }.map { net.run { obj(*said(it)) } } }
+    suspend fun strange(p: Pt, meters: Int): List<JsonElement> = here(p).filter { it.entry.live != null }.also { follow(it) }.flatMap { net -> net.passing(p, meters).filter { it.route.id in net.other }.map { net.run { obj(*said(it)) } } }
     /** Les lignes qui passent autour d'un point, qu'il en roule une maintenant ou non. */
-    suspend fun lines(p: Pt, meters: Int): List<JsonElement> = here(p).flatMap { net -> net.around(p, meters.toDouble()).flatMap { (x, _) -> net.calls[x].map { net.ways[it ushr 10] } }.distinctBy { it.route.id }.map { net.run { obj(*said(it)) } } }
+    suspend fun lines(p: Pt, meters: Int): List<JsonElement> = here(p).flatMap { net -> net.passing(p, meters).map { net.run { obj(*said(it)) } } }
     /** Les arrêts d'un morceau de carte. */
-    suspend fun stops(a: Pt, b: Pt): List<JsonElement> { val mid = Pt((a.lat + b.lat) / 2, (a.lon + b.lon) / 2); return here(mid).flatMap { net -> net.stops.indices.filter { i -> net.stops[i].pt.let { it.lat in minOf(a.lat, b.lat)..maxOf(a.lat, b.lat) && it.lon in minOf(a.lon, b.lon)..maxOf(a.lon, b.lon) } && net.calls[i].isNotEmpty() }.take(500).map { net.mark(it) } } }
+    suspend fun stops(a: Pt, b: Pt): List<JsonElement> { val z = Area(a, b); return here(z.mid).flatMap { net -> net.stops.indices.filter { i -> net.stops[i].pt in z && net.calls[i].isNotEmpty() }.take(500).map { net.mark(it) } } }
     private fun Net.mark(i: Int) = JsonObject(place(i) + mapOf("modes" to JsonArray(calls[i].map { ways[it ushr 10].route.mode }.distinct().map { JsonPrimitive(it) }), "importance" to JsonPrimitive(calls[i].size / 100.0)))
     /** Des arrêts d'après leur nom, dans les réseaux d'ici. */
     suspend fun named(text: String, near: Pt?): List<JsonElement> { if (near == null) return emptyList(); val t = Words.list(text); if (t.isEmpty()) return emptyList()
@@ -255,8 +258,8 @@ object Local {
     private fun Net.hop(x: Trip, n: Int, start: Long, end: Long, line: String): JsonObject { val w = x.way; val o = said(w); val late = x.plan(n)?.let { x.at(n) - it } ?: 0
         return obj(*o, "realTime" to if (x.real(n) != null) YES else NO, "trips" to JsonArray(listOf(obj(*o, "tripId" to s(number(x))))), "departure" to sec(start), "scheduledDeparture" to sec(start - late), "arrival" to sec(end), "scheduledArrival" to sec(end - late), "from" to place(w.stops[n - 1], x, n - 1, dep = true), "to" to place(w.stops[n], x, n, arr = true), "polyline" to s(line)) }
     /** Ce qui roule dans ce cadre, sur deux minutes. @param fine décimales des tracés. */
-    suspend fun hops(a: Pt, b: Pt, now: Long, fine: Int): List<JsonElement> { val mid = Pt((a.lat + b.lat) / 2, (a.lon + b.lon) / 2); val l = here(mid); if (l.isEmpty()) return emptyList(); follow(l)
-        return withContext(Dispatchers.Default) { if (pieces.size > 4_000) pieces.clear(); val out = ArrayList<JsonElement>(); val t0 = now / 1000 - 15; val t1 = t0 + 115; val la = minOf(a.lat, b.lat)..maxOf(a.lat, b.lat); val lo = minOf(a.lon, b.lon)..maxOf(a.lon, b.lon); val f = Math.pow(10.0, fine.toDouble()); fun seen(p: Pt) = p.lat in la && p.lon in lo
+    suspend fun hops(a: Pt, b: Pt, now: Long, fine: Int): List<JsonElement> { val z = Area(a, b); val l = here(z.mid); if (l.isEmpty()) return emptyList(); follow(l)
+        return withContext(Dispatchers.Default) { if (pieces.size > 4_000) pieces.clear(); val out = ArrayList<JsonElement>(); val t0 = now / 1000 - 15; val t1 = t0 + 115; val f = Math.pow(10.0, fine.toDouble()); fun seen(p: Pt) = p in z
             for (net in l) for ((wi, w) in net.ways.withIndex()) { if (w.stops.none { seen(net.stops[it].pt) }) continue; val list = net.moving[w].orEmpty()
                 fun piece(i: Int) = pieces.getOrPut("${net.entry.tag}$wi.$i.$fine") { val p = net.stops[w.stops[i]].pt; val q = net.stops[w.stops[i + 1]].pt; val track = if (w.line.size < 2) null else Track(w.line); val m = track?.snap(p); val n = track?.snap(q, m?.along ?: 0.0); encode(if (m == null || n == null || n.along - m.along < 5) listOf(p, q) else track.slice(m.along, n.along), f) }
                 fun near(n: Int) = seen(net.stops[w.stops[n - 1]].pt) || seen(net.stops[w.stops[n]].pt)

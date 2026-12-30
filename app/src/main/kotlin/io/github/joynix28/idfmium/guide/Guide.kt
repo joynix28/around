@@ -113,7 +113,7 @@ object Guide {
         val r = attempt { Graph.repo.renew(before) }
         r.onSuccess { j -> if (x !== g) return; if (j.made > before.made) { checked = now; trouble = null; Guidance.news(before, j, x.leg, now)?.let(::announce); x.update(j); Graph.store.ongoing(j) } else if (Graph.repo.prim.ready && before.rides.any { it.start in now - 120_000..now + 4_500_000 && it.from.zone != null }) trouble = tr("Dernière vérification des horaires : ${Times.ago(checked, now)}", "Times last checked ${Times.ago(checked, now)}") }.onFailure { trouble = it.say }
         val l = x.journey.legs.drop(x.leg).firstOrNull { it.ride }
-        others = if (l == null) emptyList() else attempt { Graph.repo.departures(l.from.place(), 25_000).departures }.getOrNull()?.let { all -> Graph.repo.others(l, all).filter { it.time > now - 20_000 && !it.cancelled && kotlin.math.abs(it.time - l.start) > 45_000 }.take(4) } ?: others
+        others = if (l == null) emptyList() else Graph.repo.others(l, now - 20_000, 4) ?: others
         tick()
     }
 

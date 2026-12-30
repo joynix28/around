@@ -55,8 +55,7 @@ fun TableView(s: TableState, now: Long, a: TableActions, pad: PaddingValues = Pa
     LaunchedEffect(t) { if (t != null && s.day == 0) { val i = t.hours.indexOfFirst { it.index >= hourNow }; if (i > 1) list.animateScrollToItem(i) } }
     UnderList(pad, list, 8.dp) {
         when {
-            t == null && s.error != null -> item { Failed(Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), s.error, a::retry) }
-            t == null -> items(5) { Ghost(72.dp) }
+            t == null -> pending(s.error, Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), 5, 72.dp, a::retry)
             t.rows.isEmpty() -> item { Empty(Ic.Calendar, tr("Rien ce jour-là", "Nothing that day"), if (s.until != null) tr("Ce réseau a publié ses horaires jusqu'au ${s.until}. La suite n'est pas encore connue.", "This network has published its times until ${s.until}. What follows is not known yet.") else tr("Aucun passage de cette ligne n'est publié pour ce jour. Elle ne roule peut-être pas, ou le réseau n'a pas encore publié ses horaires.", "No departure of this line is published for this day. It may not run, or the network has not published its times yet.")) }
             else -> {
                 item("bilan") { Rhythm(s.line, t, if (s.day == 0) hourNow else -1, clock) }

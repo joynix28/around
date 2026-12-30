@@ -144,25 +144,30 @@ def proto(b):
 def signe(x): return x - (1 << 64) if x >> 63 else x
 
 
-def lire_gtfs_rt(b):
-    """Les courses annoncées : leur numéro, et l'heure et le retard à chaque arrêt ; puis (ligne, arrêt, minute prévue) quand le retard est donné."""
-    courses, prevus = {}, set()
+def courses_gtfs(b):
+    """Les courses qu'un flux GTFS-RT annonce : leur ligne, leur numéro, puis l'heure et le retard à chaque arrêt."""
     for f, x in proto(b):
-        if f != 2: continue
-        for g, y in proto(x):
+        for g, y in proto(x) if f == 2 else ():
             if g != 3: continue
-            ligne, course, A = "", "", {}
+            ligne, course, A = "", "", []
             for h, z in proto(y):
                 if h == 1:
                     for k, w in proto(z):
                         if k == 1: course = w.decode()
-                        if k == 5: ligne = w.decode().removesuffix(":LOC")
+                        if k == 5: ligne = w.decode()
                 if h == 2:
                     q = dict(proto(z)); e = dict(proto(q[3] if 3 in q else q.get(2, b"")))
-                    if 4 in q: A[q[4].decode()] = (signe(e[2]) if 2 in e else None, signe(e[1]) if 1 in e else None)
-            if course: courses[course] = A
-            for arret, (t, d) in A.items():
-                if t and d is not None: prevus.add((ligne, arret, (t - d) // 60))
+                    if 4 in q: A.append((q[4].decode(), signe(e[2]) if 2 in e else None, signe(e[1]) if 1 in e else None))
+            yield ligne, course, A
+
+
+def lire_gtfs_rt(b):
+    """Les courses annoncées : leur numéro, et l'heure et le retard à chaque arrêt ; puis (ligne, arrêt, minute prévue) quand le retard est donné."""
+    courses, prevus = {}, set()
+    for ligne, course, L in courses_gtfs(b):
+        A = {a: (t, d) for a, t, d in L}
+        if course: courses[course] = A
+        prevus |= {(ligne.removesuffix(":LOC"), a, (t - d) // 60) for a, (t, d) in A.items() if t and d is not None}
     return courses, prevus
 
 
@@ -272,19 +277,8 @@ def vehicules(url, siri):
                 e = {nom(x): x.text for x in c}; t = e.get("ExpectedDepartureTime") or e.get("ExpectedArrivalTime"); A.append((nu(e.get("StopPointRef") or ""), datetime.datetime.fromisoformat(t).timestamp() if t else 0))
             if A: yield d.get("LineRef", ""), d.get("DatedVehicleJourneyRef", ""), A
         return
-    for f, x in proto(b):
-        for g, y in proto(x) if f == 2 else ():
-            if g != 3: continue
-            ligne, course, A = "", "", []
-            for h, z in proto(y):
-                if h == 1:
-                    for k, w in proto(z):
-                        if k == 1: course = w.decode()
-                        if k == 5: ligne = w.decode()
-                if h == 2:
-                    q = dict(proto(z)); e = dict(proto(q[3] if 3 in q else q.get(2, b"")))
-                    if 4 in q: A.append((nu(q[4].decode()), signe(e[2]) if 2 in e else 0))
-            if A: yield ligne, course, A
+    for ligne, course, L in courses_gtfs(b):
+        if L: yield ligne, course, [(nu(a), t or 0) for a, t, _ in L]
 
 
 def essayer_paires(url, P, siri=False):

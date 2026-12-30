@@ -177,8 +177,10 @@ class Ai(private val keys: () -> List<Key>, private val load: () -> String? = { 
         val m = r.all("choices").firstOrNull()["message"] ?: throw Fault(Fault.Kind.SERVER, 0, r.toString().take(200))
         val text = when (val x = m["content"]) { is JsonArray -> x.filter { it.str("type") == "text" }.joinToString("") { (it["text"] as? JsonPrimitive)?.content.orEmpty() }; is JsonPrimitive -> x.contentOrNull.orEmpty(); else -> "" }
         val calls = m.all("tool_calls").mapNotNull { c -> val f = c["function"]; val a = f["arguments"]; Call(f.str("name") ?: return@mapNotNull null, (a as? JsonObject) ?: runCatching { Jx.parseToJsonElement(a.text().orEmpty().ifEmpty { "{}" }) }.getOrNull() ?: JsonObject(emptyMap())) }
-        val said = clean(text); if (said.isEmpty() && calls.isEmpty()) throw Fault(Fault.Kind.SERVER, 0, "réponse vide"); return Bot(said, calls, by = s.service.id + s.model)
+        return answer(text, calls, null, s.service.id + s.model)
     }
+    /** Ce qu'une IA a répondu : du texte, des outils à appeler, ou les deux. Rien du tout n'est pas une réponse. */
+    private fun answer(text: String, calls: List<Call>, raw: JsonElement?, by: String): Bot { val said = clean(text); if (said.isEmpty() && calls.isEmpty()) throw Fault(Fault.Kind.SERVER, 0, "réponse vide"); return Bot(said, calls, raw, by) }
     /** Certains modèles ouverts montrent leur réflexion : elle ne regarde personne. */
     private fun clean(s: String) = s.replace(Regex("(?s)<think>.*?</think>"), "").replace("**", "").trim()
 
@@ -195,7 +197,7 @@ class Ai(private val keys: () -> List<Key>, private val load: () -> String? = { 
         val r = post(s, "${base(s.key)}/models/${s.model}:generateContent", body, buildJsonObject { putJsonObject("generationConfig") { putJsonObject("thinkingConfig") { put("thinkingLevel", "low") } } })
         val content = r.all("candidates").firstOrNull()["content"]; val parts = content.all("parts")
         val text = parts.filter { !it.yes("thought") }.mapNotNull { (it["text"] as? JsonPrimitive)?.content }.joinToString(""); val calls = parts.mapNotNull { it["functionCall"] }.map { Call(it.str("name").orEmpty(), it["args"] ?: JsonObject(emptyMap())) }
-        val said = clean(text); if (said.isEmpty() && calls.isEmpty()) throw Fault(Fault.Kind.SERVER, 0, "réponse vide"); return Bot(said, calls, content, me)
+        return answer(text, calls, content, me)
     }
     private fun user(text: String) = buildJsonObject { put("role", "user"); putJsonArray("parts") { addJsonObject { put("text", text) } } }
 

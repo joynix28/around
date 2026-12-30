@@ -33,7 +33,7 @@ class ConfigActivity : ComponentActivity() {
         fun done() { Graph.store.widget(id, look); setResult(Activity.RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)); Graph.scope.launch { runCatching { Widgets.one(applicationContext, id, true) }; Planner.set(applicationContext) }; finish() }
         Finder.open = { hint, stops, pick -> search = SearchPage(hint, stops, !stops) { p: Place -> search?.leave(); search = null; pick(p) } }
         setContent { AppTheme { val pad = bars(); val q = search
-            if (q != null) { BackHandler { q.leave(); search = null }; q.Show(pad) } else Column(Modifier.fillMaxSize().background(Ui.c.bg)) { Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding()).padding(horizontal = 20.dp, vertical = 14.dp)) { Txt(f.label(), style = Ui.t.head) }; Box(Modifier.weight(1f)) { Studio(f, look) { look = it } }; Box(Modifier.fillMaxWidth().background(Ui.c.card).padding(16.dp).padding(bottom = pad.calculateBottomPadding())) { MainButton(tr("Enregistrer", "Save"), Modifier.fillMaxWidth(), Ic.Check, enabled = complete(f, look)) { done() } } } } }
+            if (q != null) { BackHandler { q.leave(); search = null }; q.Show(pad) } else Column(Modifier.fillMaxSize().background(Ui.c.bg)) { Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding()).padding(horizontal = 20.dp, vertical = 14.dp)) { Txt(f.label(), style = Ui.t.head) }; Box(Modifier.weight(1f)) { Studio(f, look) { look = it } }; SaveBar(pad, complete(f, look)) { done() } } } }
     }
     override fun onDestroy() { if (isFinishing) Finder.open = null; super.onDestroy() }
 }
