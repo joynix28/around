@@ -14,6 +14,12 @@ data class Pt(val lat: Double, val lon: Double) {
     val valid get() = lat != 0.0 || lon != 0.0
 }
 
+/** Un morceau de carte, d'un coin à l'autre, dans n'importe quel ordre. */
+class Area(a: Pt, b: Pt) {
+    val low = Pt(minOf(a.lat, b.lat), minOf(a.lon, b.lon)); val high = Pt(maxOf(a.lat, b.lat), maxOf(a.lon, b.lon)); val mid = Pt((a.lat + b.lat) / 2, (a.lon + b.lon) / 2)
+    operator fun contains(p: Pt) = p.lat in low.lat..high.lat && p.lon in low.lon..high.lon
+}
+
 object Geo {
     private const val R = 6_371_008.8
 

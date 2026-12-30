@@ -153,6 +153,9 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         return null
     }
 
+    /** Les autres départs qui feraient l'affaire à la place de [l], relus à l'instant. Null quand on n'a pas pu les lire. @param from les premiers qui comptent. */
+    suspend fun others(l: Leg, from: Long, most: Int): List<Departure>? = attempt { departures(l.from.place(), 25_000).departures }.getOrNull()?.let { all -> others(l, all).filter { !it.cancelled && it.time > from && abs(it.time - l.start) > 45_000 }.take(most) }
+
     /** Les prochains véhicules qui font le même chemin que [l]. */
     fun others(l: Leg, all: List<Departure>): List<Departure> { val same = all.filter { it.line.id == l.line!!.id }; val q = same.filter { l.from.quay != null && it.quay == l.from.quay }; return (if (l.mode.road && q.isNotEmpty()) q else same).filter { Words.alike(l.toward, it.toward) > 0.45 || l.mission.isNotEmpty() && it.mission == l.mission || l.mode.road && q.isNotEmpty() }.sortedBy { it.time } }
 
@@ -252,7 +255,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         var s = hits.average().toFloat() + 0.22f * name.count { n -> t.any { Words.match(it, n) > 0.7f } } / name.size.coerceAtLeast(1) + (if (p.modes.any { it.heavy }) 0.13f else if (p.modes.any { it.rail }) 0.10f else 0f)
         // Un arrêt d'un autre pays passe après ceux d'ici, sauf s'il est nommé mieux qu'eux ; à Lisbonne, Belém n'est pas au Brésil.
         if (p.land != null && (near == null || Lands.french(near))) s -= 0.16f
-        if (near != null) { val km = Geo.meters(near, p.pt) / 1000; s += when { km < 1.5 -> 0.20f; km < 6 -> 0.15f; km < 20 -> 0.08f; km < 50 -> 0.03f; km < 400 -> 0f; km < 1_500 -> -0.05f; else -> -0.3f } }
+        if (near != null) { val m = Geo.meters(near, p.pt); s += closeness(m) - when { m < 400_000 -> 0f; m < 1_500_000 -> 0.05f; else -> 0.3f } }
         return if (p.key in known) s + 0.3f else s
     }
 

@@ -149,8 +149,11 @@ object Widgets {
         }
     }
 
+    /** Le fond d'un bouton : sa couleur, puis sa transparence. */
+    private fun RemoteViews.field(k: Coat) { setInt(R.id.field, "setColorFilter", k.button or 0xFF000000.toInt()); setInt(R.id.field, "setImageAlpha", k.button ushr 24) }
+
     private fun search(c: Context, k: Coat, w: Int, id: Int): RemoteViews = RemoteViews(c.packageName, R.layout.w_search).apply {
-        setInt(R.id.field, "setColorFilter", k.button or 0xFF000000.toInt()); setInt(R.id.field, "setImageAlpha", k.button ushr 24); icon(R.id.glass, R.drawable.ic_search, k.buttonInk); txt(R.id.text, tr("Où allons-nous ?", "Where to?"), k.buttonInk); icon(R.id.mic, R.drawable.ic_mic, k.buttonInk); icon(R.id.home, R.drawable.ic_home, k.ink); icon(R.id.work, R.drawable.ic_work, k.ink)
+        field(k); icon(R.id.glass, R.drawable.ic_search, k.buttonInk); txt(R.id.text, tr("Où allons-nous ?", "Where to?"), k.buttonInk); icon(R.id.mic, R.drawable.ic_mic, k.buttonInk); icon(R.id.home, R.drawable.ic_home, k.ink); icon(R.id.work, R.drawable.ic_work, k.ink)
         setViewVisibility(R.id.home, if (w > 235) View.VISIBLE else View.GONE); setViewVisibility(R.id.work, if (w > 335) View.VISIBLE else View.GONE)
         if (id > 0) { setOnClickPendingIntent(R.id.bar, Links.pending(c, Links.Go.NEW)); setOnClickPendingIntent(R.id.mic, Links.pending(c, Links.Go.MIC)); setOnClickPendingIntent(R.id.home, Links.pending(c, Links.Go.HOME)); setOnClickPendingIntent(R.id.work, Links.pending(c, Links.Go.WORK)) }
     }
@@ -158,7 +161,7 @@ object Widgets {
     private fun places(c: Context, k: Coat, w: Int, h: Int, id: Int): RemoteViews {
         val m = if (Graph.started) Graph.store.mine.value else Mine(); class B(val icon: Int, val name: String, val go: PendingIntent)
         val all = listOf(B(R.drawable.ic_home, tr("Maison", "Home"), Links.pending(c, Links.Go.HOME)), B(R.drawable.ic_work, tr("Travail", "Work"), Links.pending(c, Links.Go.WORK))) + m.places.take(4).map { B(if (it.kind == Kind.STOP) R.drawable.ic_train else R.drawable.ic_star_fill, it.name, Links.pending(c, Links.Go.TO, Links.of(it))) } + B(R.drawable.ic_search, tr("Nouveau trajet", "New trip"), Links.pending(c, Links.Go.NEW))
-        return RemoteViews(c.packageName, R.layout.w_row_of).apply { val n = (w / 78).coerceIn(1, 6); (if (all.size > n) all.take(n - 1) + all.last() else all).forEach { b -> addView(R.id.list, RemoteViews(c.packageName, R.layout.w_button).apply { setInt(R.id.field, "setColorFilter", k.button or 0xFF000000.toInt()); setInt(R.id.field, "setImageAlpha", k.button ushr 24); icon(R.id.glass, b.icon, k.buttonInk); txt(R.id.text, b.name.takeIf { h > 84 }, k.ink); if (id > 0) setOnClickPendingIntent(R.id.bar, b.go) }) } }
+        return RemoteViews(c.packageName, R.layout.w_row_of).apply { val n = (w / 78).coerceIn(1, 6); (if (all.size > n) all.take(n - 1) + all.last() else all).forEach { b -> addView(R.id.list, RemoteViews(c.packageName, R.layout.w_button).apply { field(k); icon(R.id.glass, b.icon, k.buttonInk); txt(R.id.text, b.name.takeIf { h > 84 }, k.ink); if (id > 0) setOnClickPendingIntent(R.id.bar, b.go) }) } }
     }
 
     // --- Mettre à jour

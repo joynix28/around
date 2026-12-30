@@ -11,7 +11,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.joynix28.idfmium.Graph
 import io.github.joynix28.idfmium.core.*
+import io.github.joynix28.idfmium.data.place
 import io.github.joynix28.idfmium.ui.kit.*
 import io.github.joynix28.idfmium.ui.map.Chart
 
@@ -19,6 +21,9 @@ import io.github.joynix28.idfmium.ui.map.Chart
 
 /** La page prend la carte pour elle : seuls ses arrêts et ses véhicules se touchent. */
 internal fun Chart.hold(vehicle: (Vehicle) -> Unit = {}) { clear(); onStop = { Nav.stop(it) }; onVehicle = vehicle; onPoint = {}; onPoi = {} }
+
+/** L'arrêt d'une course, tel que l'application le connaît quand elle le connaît. */
+internal fun Call.known(): Place = Graph.open.stops.find(zone)?.let(Graph.open.stops::place) ?: place()
 
 /** Revenir, en haut à gauche. */
 @Composable

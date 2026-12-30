@@ -104,9 +104,8 @@ class LinePage(private val l: Line, start: Int = 0, private val near: Place? = n
     }
     override fun back() { Nav.back() }
     override fun mine() { val on = l.id in Graph.store.mine.value.lines; Graph.store.keep { it.copy(lines = if (on) it.lines - l.id else it.lines + l.id) }; io.github.joynix28.idfmium.notify.Planner.set(Graph.app); if (!on) { Nav.tell(tr("Vous serez prévenu si la ligne est perturbée.", "You will be told if the line is disrupted.")); if (!io.github.joynix28.idfmium.notify.Notices.allowed(Graph.app) && android.os.Build.VERSION.SDK_INT >= 33) Phone.ask("android.permission.POST_NOTIFICATIONS") } }
-    private fun place(c: Call) = Graph.open.stops.find(c.zone)?.let(Graph.open.stops::place) ?: c.place()
-    override fun stop(c: Call) = Nav.open(StopPage(place(c)))
-    override fun times(c: Call, toward: String) = Nav.open(SheetPage(place(c), l, toward))
+    override fun stop(c: Call) = Nav.open(StopPage(c.known()))
+    override fun times(c: Call, toward: String) = Nav.open(SheetPage(c.known(), l, toward))
     override fun vehicle(v: Vehicle) { Nav.sheet = { VehicleSheet(v) } }
     override fun sheet(s: Places.Sheet) = Nav.open(PaperPage(Papers.Paper(s.name, s.url)))
     override fun map() = Nav.open(LineMapPage(l, near))

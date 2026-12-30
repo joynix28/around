@@ -3,6 +3,7 @@
 ## 1.6.4
 
 - **Grand texte** : à la page d'un arrêt, les heures se coupaient en deux et les destinations disparaissaient. Tout se lit, maintenant.
+- Encore dix-sept passages recopiés réunis en un seul. À chaque envoi, les écrans de l'application sont redessinés et comparés aux précédents, au point près : ce qui bouge sans qu'on l'ait voulu se voit aussitôt.
 
 ## 1.6.3
 

@@ -44,8 +44,7 @@ fun StopView(s: StopState, now: Long, a: StopActions, pad: PaddingValues = Paddi
         if (t != null) item("etat") { Fresh(t, s.busy, now, a::retry) }
         s.alerts.filter { s.only == null || it.first.id == s.only }.take(3).forEach { (l, x) -> item("al" + l.id + x.id) { AlertRow(l, x) { a.alert(x, l) } } }
         when {
-            t == null && s.error != null -> item { Failed(Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), s.error, a::retry) }
-            t == null -> items(4) { Ghost(96.dp) }
+            t == null -> pending(s.error, Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), 4, 96.dp, a::retry)
             else -> {
                 val all = t.departures.filter { (s.only == null || it.line.id == s.only) && (it.time > now - 30_000 || it.atStop) }
                 val (trains, rest) = all.partition { it.line.mode.heavy }

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package io.github.joynix28.idfmium.core
 
+/** Dans une recherche, ce que gagne un endroit d'être proche. */
+fun closeness(meters: Double): Float { val km = meters / 1000; return when { km < 1.5 -> 0.20f; km < 6 -> 0.15f; km < 20 -> 0.08f; km < 50 -> 0.03f; else -> 0f } }
+
 /**
  * Les quinze mille arrêts d'Île-de-France, cherchés sur le téléphone : réponse immédiate, sans réseau,
  * fautes de frappe comprises. Chaque mot distinct n'est comparé qu'une fois à ce qui est tapé.
@@ -84,7 +87,7 @@ class StopIndex(tsv: Sequence<String>) {
             s += 0.22f * (Integer.bitCount(seen).toFloat() / names.coerceAtLeast(1)); if (first) s += 0.05f; if (named == 0) s -= 0.18f
             if (r.modes and heavy != 0) s += 0.13f else if (r.modes and rail != 0) s += 0.10f
             s += 0.05f * (minOf(r.lines.size, 12) / 12f)
-            if (near != null) { val km = Geo.meters(near, r.pt) / 1000; s += when { km < 1.5 -> 0.20f; km < 6 -> 0.15f; km < 20 -> 0.08f; km < 50 -> 0.03f; else -> 0f } }
+            if (near != null) s += closeness(Geo.meters(near, r.pt))
             if (r.zone in known) s += 0.30f
             out += Hit(r, s)
         }
@@ -123,7 +126,7 @@ class Stations(tsv: Sequence<String>) {
     /** Le code de la gare qui est là, s'il y en a une. */
     fun uic(p: Pt, meters: Double = 420.0): String? = rows.asSequence().filter { Math.abs(it.lat - p.lat) < 0.006 && Math.abs(it.lon - p.lon) < 0.009 }.map { it to Geo.meters(p, Pt(it.lat, it.lon)) }.filter { it.second <= meters }.minByOrNull { it.second }?.first?.uic
     /** Celles d'un morceau de carte. */
-    fun inside(a: Pt, b: Pt, limit: Int): List<Place> = rows.asSequence().filter { it.lat in minOf(a.lat, b.lat)..maxOf(a.lat, b.lat) && it.lon in minOf(a.lon, b.lon)..maxOf(a.lon, b.lon) }.sortedByDescending { it.big }.take(limit).map { r -> Place(r.name, "", r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") }.toList()
+    fun inside(a: Pt, b: Pt, limit: Int): List<Place> = Area(a, b).let { z -> rows.asSequence().filter { Pt(it.lat, it.lon) in z } }.sortedByDescending { it.big }.take(limit).map { r -> Place(r.name, "", r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") }.toList()
 
     fun near(p: Pt, meters: Double): List<Place> = rows.filter { Geo.meters(p, Pt(it.lat, it.lon)) <= meters }.sortedBy { Geo.meters(p, Pt(it.lat, it.lon)) }.map { r -> Place(r.name, tr("Gare", "Station"), r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") }
 }

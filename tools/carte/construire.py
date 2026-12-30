@@ -36,9 +36,13 @@ def z(*p, base=1.0): return ["interpolate", ["exponential", base], ["zoom"], *p]
 NOM = ["coalesce", ["get", "name:fr"], ["get", "name"]]
 TUILES = "https://tiles.openfreemap.org"
 
+def borner(d, filtre, mini, maxi=None):
+    """Une couche, limitée à certains objets et à certaines échelles."""
+    return {**d, **{k: v for k, v in (("filter", filtre), ("minzoom", mini), ("maxzoom", maxi)) if v}}
+
 def fond(c, relief=True):
-    def f(i, couche, couleur, filtre=None, mini=None, **p): d = {"id": i, "type": "fill", "source": "monde", "source-layer": couche, "paint": {"fill-color": couleur, "fill-antialias": True, **p}}; d.update({"filter": filtre} if filtre else {}); d.update({"minzoom": mini} if mini else {}); return d
-    def l(i, couche, couleur, large, filtre=None, mini=None, maxi=None, cap="round", **p): d = {"id": i, "type": "line", "source": "monde", "source-layer": couche, "layout": {"line-cap": cap, "line-join": "round"}, "paint": {"line-color": couleur, "line-width": large, **p}}; d.update({"filter": filtre} if filtre else {}); d.update({"minzoom": mini} if mini else {}); d.update({"maxzoom": maxi} if maxi else {}); return d
+    def f(i, couche, couleur, filtre=None, mini=None, **p): d = {"id": i, "type": "fill", "source": "monde", "source-layer": couche, "paint": {"fill-color": couleur, "fill-antialias": True, **p}}; return borner(d, filtre, mini)
+    def l(i, couche, couleur, large, filtre=None, mini=None, maxi=None, cap="round", **p): d = {"id": i, "type": "line", "source": "monde", "source-layer": couche, "layout": {"line-cap": cap, "line-join": "round"}, "paint": {"line-color": couleur, "line-width": large, **p}}; return borner(d, filtre, mini, maxi)
     def dans(champ, *v): return ["in", ["get", champ], ["literal", list(v)]]
     def pas_tunnel(*g): return ["all", ["!=", ["get", "brunnel"], "tunnel"], *g]
     rues = ("minor", "service", "track"); moyennes = ("tertiary", "secondary"); grandes = ("primary", "trunk")
@@ -79,7 +83,7 @@ def fond(c, relief=True):
     return out
 
 def noms(c, lieux=True):
-    def s(i, couche, taille, couleur, police="Noto Sans Regular", filtre=None, mini=None, maxi=None, texte=NOM, layout=None, **p): d = {"id": i, "type": "symbol", "source": "monde", "source-layer": couche, "layout": {"text-field": texte, "text-font": [police], "text-size": taille, "text-max-width": 8, **(layout or {})}, "paint": {"text-color": couleur, "text-halo-color": c["halo"], "text-halo-width": 1.3, "text-halo-blur": 0.2, **p}}; d.update({"filter": filtre} if filtre else {}); d.update({"minzoom": mini} if mini else {}); d.update({"maxzoom": maxi} if maxi else {}); return d
+    def s(i, couche, taille, couleur, police="Noto Sans Regular", filtre=None, mini=None, maxi=None, texte=NOM, layout=None, **p): d = {"id": i, "type": "symbol", "source": "monde", "source-layer": couche, "layout": {"text-field": texte, "text-font": [police], "text-size": taille, "text-max-width": 8, **(layout or {})}, "paint": {"text-color": couleur, "text-halo-color": c["halo"], "text-halo-width": 1.3, "text-halo-blur": 0.2, **p}}; return borner(d, filtre, mini, maxi)
     ligne = {"symbol-placement": "line", "text-max-angle": 30, "text-padding": 6}
     out = [
         s("eau-nom", "water_name", z(10, 11, 16, 14), c["eau_texte"], "Noto Sans Italic", ["==", ["geometry-type"], "Point"], 11), s("eau-ligne", "waterway", 12, c["eau_texte"], "Noto Sans Italic", None, 13, layout={**ligne, "text-letter-spacing": 0.12, "symbol-spacing": 420}), s("lac-ligne", "water_name", 12, c["eau_texte"], "Noto Sans Italic", ["==", ["geometry-type"], "LineString"], 12, layout={**ligne, "text-letter-spacing": 0.12, "symbol-spacing": 420}),

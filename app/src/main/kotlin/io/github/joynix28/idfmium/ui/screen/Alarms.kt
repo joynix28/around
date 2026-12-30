@@ -34,6 +34,10 @@ import java.time.format.TextStyle
 @Composable
 fun Bar(title: String, pad: PaddingValues, end: @Composable () -> Unit = {}) = Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding()).padding(4.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Back, tr("Retour", "Back")) { Nav.back() }; Txt(title, Modifier.weight(1f).padding(start = 6.dp), Ui.t.head, lines = 1); end() }
 
+/** Garder ce que l'on vient de régler, toujours sous le pouce. */
+@Composable
+fun SaveBar(pad: PaddingValues, ready: Boolean, onSave: () -> Unit) = Box(Modifier.fillMaxWidth().background(Ui.c.card).padding(16.dp).padding(bottom = pad.calculateBottomPadding())) { MainButton(tr("Enregistrer", "Save"), Modifier.fillMaxWidth(), Ic.Check, enabled = ready, onClick = onSave) }
+
 private fun day(d: Int) = DayOfWeek.of(d).getDisplayName(TextStyle.SHORT, Lang.locale).removeSuffix(".")
 fun hour(m: Int) = "%d:%02d".format(m / 60, m % 60)
 fun days(s: Set<Int>) = when { s.size == 7 -> tr("tous les jours", "every day"); s == setOf(1, 2, 3, 4, 5) -> tr("du lundi au vendredi", "Monday to Friday"); s == setOf(6, 7) -> tr("le week-end", "at weekends"); else -> s.sorted().joinToString(", ") { day(it) } }
@@ -81,6 +85,6 @@ class AlarmPage(private val trip: Trip, private val old: Alarm? = null, start: I
                 Reliable()
                 QuietButton(if (testing) tr("Recherche en cours", "Searching") else tr("Essayer maintenant", "Try it now"), Modifier.fillMaxWidth(), Ic.Test, enabled = !testing) { testing = true; scope.launch { val ok = runCatching { Planner.trip(Graph.app, Planner.Check(a, System.currentTimeMillis(), System.currentTimeMillis(), true), true) }.getOrDefault(false); testing = false; Nav.tell(if (!Notices.allowed(Graph.app)) tr("Recherche faite, mais les notifications sont refusées.", "Search done, but notifications are denied.") else if (ok) tr("Notification envoyée", "Notification sent") else tr("La recherche a échoué. Vérifiez le départ et la connexion.", "The search failed. Check the start and the connection."), bad = !ok) } }
             }
-            Box(Modifier.fillMaxWidth().background(Ui.c.card).padding(16.dp).padding(bottom = pad.calculateBottomPadding())) { MainButton(tr("Enregistrer", "Save"), Modifier.fillMaxWidth(), Ic.Check, enabled = a.days.isNotEmpty()) { Graph.store.keep { m -> m.copy(alarms = m.alarms.filter { it.id != a.id } + a.copy(on = true)) }; Notices.channels(Graph.app); Planner.set(Graph.app); Nav.back(); val n = Planner.checks(a, System.currentTimeMillis()).firstOrNull(); Nav.tell(tr("C'est noté. Première vérification ", "Noted. First check ") + (n?.let { when_(it.at, System.currentTimeMillis()) } ?: "")); if (!Notices.allowed(Graph.app) && Build.VERSION.SDK_INT >= 33) Phone.ask("android.permission.POST_NOTIFICATIONS") } }
+            SaveBar(pad, a.days.isNotEmpty()) { Graph.store.keep { m -> m.copy(alarms = m.alarms.filter { it.id != a.id } + a.copy(on = true)) }; Notices.channels(Graph.app); Planner.set(Graph.app); Nav.back(); val n = Planner.checks(a, System.currentTimeMillis()).firstOrNull(); Nav.tell(tr("C'est noté. Première vérification ", "Noted. First check ") + (n?.let { when_(it.at, System.currentTimeMillis()) } ?: "")); if (!Notices.allowed(Graph.app) && Build.VERSION.SDK_INT >= 33) Phone.ask("android.permission.POST_NOTIFICATIONS") }
         } }
 }

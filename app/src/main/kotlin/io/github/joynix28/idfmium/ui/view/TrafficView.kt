@@ -4,6 +4,7 @@ package io.github.joynix28.idfmium.ui.view
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,6 +60,9 @@ private fun LineRow(l: Line, a: Alert?, onClick: () -> Unit) = Card(onClick = on
 class LineState(val line: Line, val alerts: List<Alert>?, val ways: List<Pair<String, List<Call>>>?, val vehicles: List<Vehicle>?, val sheets: List<Places.Sheet>?, val mine: Boolean, val at: Long, val errors: Map<String, String> = emptyMap(), val nokey: Boolean = false, /** Hors d'Île-de-France. */ val away: Boolean = false)
 interface LineActions { fun back(); fun mine(); fun stop(c: Call); /** La fiche horaire de la ligne à cet arrêt. */ fun times(c: Call, toward: String) {}; fun vehicle(v: Vehicle); fun sheet(s: Places.Sheet); fun map(); fun retry(); fun keys() }
 
+/** Les directions d'une ligne, à choisir. */
+private fun LazyListScope.ways(w: List<Pair<String, List<Call>>>, now: Int, onPick: (Int) -> Unit) = item { FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { w.forEachIndexed { i, x -> Chip("→ " + x.first, on = i == now) { onPick(i) } } } }
+
 @Composable
 fun LineView(s: LineState, now: Long, tab: Int, onTab: (Int) -> Unit, a: LineActions, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) {
     val l = s.line; val c = Ui.c; val color = c.line(l.color).color(); var way by remember { mutableIntStateOf(0) }
@@ -86,7 +90,7 @@ fun LineView(s: LineState, now: Long, tab: Int, onTab: (Int) -> Unit, a: LineAct
                 if (n != null) item { Row(Modifier.padding(horizontal = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Live(size = 12.dp); Txt(count(n.size, "véhicule en circulation", "vehicle running", "véhicules en circulation", "vehicles running") + tr(" · places estimées d'après les horaires en direct, ", " · positions estimated from live times, ") + Times.ago(s.at, now), style = Ui.t.small, color = c.ink3, lines = 2) } }
                 if (w == null) pending(s.errors["plan"], Ic.Route, tr("Plan indisponible", "Map unavailable"), 3, 120.dp, a::retry)
                 else if (w.isNotEmpty()) {
-                    val k = way.coerceIn(0, w.lastIndex); item { Row(Modifier.fillMaxWidth()) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { w.forEachIndexed { i, x -> Chip("→ " + x.first, on = i == k) { way = i } } } } }
+                    val k = way.coerceIn(0, w.lastIndex); ways(w, k) { way = it }
                     item { Card { Plan(l, w[k].second, n.orEmpty(), w[k].first, now, a) } }
                 }
             }
@@ -94,7 +98,7 @@ fun LineView(s: LineState, now: Long, tab: Int, onTab: (Int) -> Unit, a: LineAct
                 if (w == null) pending(s.errors["plan"], Ic.Clock, tr("Arrêts indisponibles", "Stops unavailable"), 3, 120.dp, a::retry)
                 else if (w.isNotEmpty()) { val k = way.coerceIn(0, w.lastIndex)
                     item { Txt(tr("Choisissez un arrêt : ses horaires, toute la journée, pour les trente prochains jours.", "Pick a stop: its times, all day long, for the next thirty days."), Modifier.padding(horizontal = 8.dp), Ui.t.label, c.ink2) }
-                    item { FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { w.forEachIndexed { i, x -> Chip("→ " + x.first, on = i == k) { way = i } } } }
+                    ways(w, k) { way = it }
                     item { Card { w[k].second.dropLast(1).forEachIndexed { i, x -> if (i > 0) Rule(16.dp); Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = { a.times(x, w[k].first) }).heightIn(min = 50.dp).padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Icon(Ic.Clock, null, Modifier.size(18.dp), color); Txt(x.name, Modifier.weight(1f), Ui.t.body, lines = 2); Icon(Ic.Next, null, Modifier.size(16.dp), c.ink3) } } } } } }
             else -> { val d = s.sheets; if (d == null) items(2) { Ghost(70.dp) } else if (d.isEmpty()) item { Empty(Ic.Doc, tr("Aucun document", "No document"), tr("Île-de-France Mobilités ne publie pas de fiche pour cette ligne.", "Île-de-France Mobilités publishes nothing for this line.")) } else item { Card { d.forEachIndexed { i, x -> if (i > 0) Rule(); Item(if (x.map) Ic.Map else Ic.Doc, x.name, note = if (x.map) tr("Plan de la ligne", "Line map") else tr("Fiche horaire, PDF", "Timetable, PDF"), onClick = { a.sheet(x) }) } } } }
         }
