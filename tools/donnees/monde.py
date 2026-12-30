@@ -136,7 +136,8 @@ def coeur(t):
 
 
 def coupe(t, bout):
-    """Ce qui se compare d'un numéro de course quand son habillage change d'un fichier à l'autre : les chiffres d'un bout."""
+    """Ce qui se compare d'un numéro de course quand son habillage change d'un fichier à l'autre : les chiffres d'un bout, ou, à la SNCB, tout sauf le tampon « :T3992197117 »."""
+    if bout == "train": return coeur(re.sub(r":T\d+$", "", t))
     c = re.match(r"\d+", t) if bout == "debut" else re.search(r"\d+$", t) if bout == "fin" else None; return c.group() if c else coeur(t)
 
 
@@ -214,7 +215,7 @@ def reconnaitre(courses, prevus, P, entiers):
     près sans un mot de retard, n'est pas du direct : l'application ne la montre pas comme telle, et elle ne compte pas ici.
     Dès qu'une seule course se reconnaît à son numéro entier, on ne le coupe pas : « 648:3 » et « 648:4 » sont deux départs."""
     mieux = 0, ""; exacts = {coeur(p[0]) for p in P}; entiers = entiers or any(coeur(t) in exacts for t in courses)
-    for bout in ("",) if entiers else ("", "debut", "fin"):
+    for bout in ("",) if entiers else ("", "train", "debut", "fin"):
         C = {coupe(t, bout): A for t, A in courses.items()}; ici = {coupe(p[0], bout) for p in P}
         if bout and (len(C) < len(courses) or len(ici) < len({p[0] for p in P}) or not ici or min(map(len, ici)) < 4): continue
         # Ligne par ligne, comme l'application : certains services numérotent autrement les courses d'une partie de leurs lignes.
@@ -402,14 +403,16 @@ def direct(vus, D, jeux):
 
 
 # Hors de France. Au Portugal, l'autorité des transports de Lisbonne rassemble le temps réel de bien des réseaux (GO Hub,
-# CC BY 4.0). En Belgique, le portail commun donne la place des bus wallons et l'attente à chaque arrêt de Bruxelles
+# CC BY 4.0). GTFS.be donne celui des trains belges, sans compte ni limite, à qui renseigne des voyageurs. En Belgique, le portail commun donne la place des bus wallons et l'attente à chaque arrêt de Bruxelles
 # (CC BY 4.0, cent demandes par jour sans compte). Au Pays basque, Open Data Euskadi publie celui de Moveuskadi (CC BY 4.0).
 # À Cordoue et à Venise, c'est le réseau lui-même.
-GO = "https://go.tmlmobilidade.pt/hub/api/v1/{}/eta/gtfs.pb"
+GO = "https://go.tmlmobilidade.pt/hub/api/v1/{}/eta/gtfs.pb"; GO_PLACE = GO.replace("eta", "vehicles/positions")
 TEC = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf"
 STIB = "https://api-management-discovery-production.azure-api.net/api/datasets/stibmivb/rt/WaitingTimes?where=pointid%20in%20({})"
 BASQUE = "https://opendata.euskadi.eus/transport/moveuskadi/{0}/gtfsrt_{0}_trip_updates.pb"
 DEHORS = [("pt-Comboios-de-Portugal(CP)", "EST", GO.format("0XJC9"), "GO Hub", [(38.744, -9.158)]), ("pt-Cascais-Próxima", "EST", GO.format("0XJC9"), "GO Hub", [(38.700, -9.418)]), ("pt-Madeira-SIGA", "EST", GO.format("CBBG5"), "GO Hub", [(32.648, -16.908)]), ("pt-Flaviamobil", "EST", GO.format("QCY2N"), "GO Hub", [(41.740, -7.470)]),
+          ("pt-Fergatus", "VP", GO_PLACE.format("0XJC9"), "GO Hub", [(38.7445, -9.1485), (38.666, -9.181), (38.530, -8.885)]),
+          ("be-sncb", "RT", "https://data.gtfs.be/rt/nmbssncb/tripupdates.pb", "GTFS.be", [(50.8355, 4.3363), (51.0357, 3.7106), (51.2172, 4.4211), (50.6245, 5.5665), (50.8815, 4.7150), (51.1970, 3.2170), (50.4045, 4.4385), (50.4690, 4.8620), (50.4535, 3.9420), (51.2280, 2.9250), (50.8240, 3.2640), (49.6800, 5.8090)]),
           ("be-stib", "STIB", STIB, "Belgian Mobility", [(50.847, 4.353)]), ("be-tec", "VP", TEC, "Belgian Mobility", [(50.411, 4.444), (50.633, 5.567), (50.464, 4.865), (50.454, 3.952), (50.606, 3.388), (50.745, 3.219), (50.479, 4.187), (50.589, 5.863), (50.669, 4.613), (50.261, 4.912), (50.000, 5.715), (49.683, 5.817)]),
           ("es-Transportes-Urbanos-de-Vitoria-(TUVISA)", "RT", BASQUE.format("tuvisa"), "Open Data Euskadi", [(42.847, -2.673)]), ("es-Euskotren", "RT", BASQUE.format("euskotren"), "Open Data Euskadi", [(42.847, -2.673), (43.263, -2.935)]), ("es-Metro-Bilbao", "PAIR", BASQUE.format("metro_bilbao"), "Open Data Euskadi", [(43.263, -2.935)]),
           ("es-Autobús-urbano-de-Córdoba", "RT", "https://api.aucorsa.es/GTFSRTapi/api/tripupdate", "AUCORSA", [(37.888, -4.779)]),
@@ -419,19 +422,22 @@ DEHORS = [("pt-Comboios-de-Portugal(CP)", "EST", GO.format("0XJC9"), "GO Hub", [
 def ailleurs(L, avant, jour):
     """Le temps réel des réseaux d'autres pays, lu chez eux. Essayé comme ceux de France : il doit retrouver de vraies courses."""
     for f, genre, u, _, points in DEHORS:
-        la, lo = points[0]; bout = ""
-        try:
-            S = json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode({"center": f"{la},{lo}", "radius": 1500, "exactRadius": "true", "n": 250, "window": 2400, "withAlerts": "false"}), attente=60))["stopTimes"]; P = []
-            for s in S:
-                x = s["place"]; prevu = x.get("scheduledDeparture") or x.get("scheduledArrival")
-                if not s.get("routeId", "").startswith(f + "_") or s.get("realTime") and genre != "PAIR" or not prevu: continue
-                P.append((s["tripId"][16 + len(f):], s["routeId"][len(f) + 1:], x.get("stopId", "")[len(f) + 1:], int(datetime.datetime.fromisoformat(prevu.replace("Z", "+00:00")).timestamp()), la, lo, s.get("routeShortName") or "", (s.get("routeShortName") or "").lower(), ((s.get("tripTo") or {}).get("stopId") or "")[len(f) + 1:], s.get("directionId"), s["tripId"]))
-            deja = sum(bool(s.get("realTime")) for s in S if s.get("routeId", "").startswith(f + "_"))
-            # Déjà suivi par Transitous ? Les véhicules y sont pris : chercher les autres à leur terminus n'inventerait que des erreurs.
-            if genre == "PAIR": n, tout, connus = essayer_paires(u, P); n = n if n >= 0.6 * tout and connus < 0.2 and deja < 0.05 * len(P) else 0
-            else: n, bout = essayer(genre, u, P)
-        except Exception as e: print("  temps réel illisible :", f, str(e)[:90]); n = 0
-        else: print(f"  {f:44} {genre:4} {n:5} passages reconnus sur {len(P)}", flush=True)
+        bout = ""; n = 0; P = []; deja = 0
+        # Un train toutes les vingt minutes : une seule gare ne suffit pas toujours à le voir passer.
+        for la, lo in points[:3]:
+            if n >= 3: break
+            try:
+                S = json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode({"center": f"{la},{lo}", "radius": 1500, "exactRadius": "true", "n": 250, "window": 2400, "withAlerts": "false"}), attente=60))["stopTimes"]
+                for s in S:
+                    x = s["place"]; prevu = x.get("scheduledDeparture") or x.get("scheduledArrival")
+                    if not s.get("routeId", "").startswith(f + "_") or s.get("realTime") and genre != "PAIR" or not prevu: continue
+                    P.append((s["tripId"][16 + len(f):], s["routeId"][len(f) + 1:], x.get("stopId", "")[len(f) + 1:], int(datetime.datetime.fromisoformat(prevu.replace("Z", "+00:00")).timestamp()), la, lo, s.get("routeShortName") or "", (s.get("routeShortName") or "").lower(), ((s.get("tripTo") or {}).get("stopId") or "")[len(f) + 1:], s.get("directionId"), s["tripId"]))
+                deja += sum(bool(s.get("realTime")) for s in S if s.get("routeId", "").startswith(f + "_"))
+                # Déjà suivi par Transitous ? Les véhicules y sont pris : chercher les autres à leur terminus n'inventerait que des erreurs.
+                if genre == "PAIR": n, tout, connus = essayer_paires(u, P); n = n if n >= 0.6 * tout and connus < 0.2 and deja < 0.05 * len(P) else 0
+                else: n, bout = essayer(genre, u, P)
+            except Exception as e: print("  temps réel illisible :", f, str(e)[:90])
+        print(f"  {f:44} {genre:4} {n:5} passages reconnus sur {len(P)}", flush=True)
         for a, o in points:
             if n >= 3: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", jour.isoformat()] + [bout][:len(bout)])
             elif (f, "") in avant and (jour - datetime.date.fromisoformat(avant[f, ""][6])).days < 45: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", avant[f, ""][6]])
@@ -458,7 +464,13 @@ VOISINS = [("Portugal", "PT", PORTUGAL),
     ("Italie", "IT", [("Turin", 45.0628, 7.6785), ("Milan", 45.4642, 9.1900), ("Gênes", 44.4168, 8.9210), ("Vintimille", 43.7920, 7.6080), ("Aoste", 45.7370, 7.3200), ("Rome", 41.9010, 12.5010), ("Florence", 43.7760, 11.2480), ("Bologne", 44.5060, 11.3420), ("Venise", 45.4820, 12.2310), ("Venise", 45.4382, 12.3185), ("Naples", 40.8530, 14.2720), ("Vérone", 45.4290, 10.9820), ("Cuneo", 44.3890, 7.5480)])]
 # Ce qui se voit de chaque réseau dont le temps réel se lit chez lui.
 CHEZ = {"STIB": "En direct, l'attente à chaque arrêt", "VP": "En direct pour les bus suivis, d'après leur position"}
-CHEZ_EUX = {"es-Euskotren": "En direct pour les trams de Bilbao et Vitoria ; horaires pour les trains"}
+CHEZ_EUX = {"es-Euskotren": "En direct pour les trams de Bilbao et Vitoria ; horaires pour les trains", "pt-Fergatus": "En direct pour les trains suivis, d'après leur position", "be-sncb": "En direct pour les trains suivis"}
+
+
+# Où roulent les réseaux que le téléphone lit lui-même.
+CARNETS_AILLEURS = {"STCP": "Porto", "SMTUC": "Coimbra", "SIT Região de Coimbra": "Coimbra et ses environs", "Busway CIRA": "Aveiro et ses environs", "Linhas do Tâmega e Sousa": "Penafiel, Amarante, Paredes",
+    "Ave Mobilidade": "Guimarães, Fafe, Vizela, Cabeceiras de Basto", "Guimabus": "Guimarães, Vizela", "TUBA Barcelos": "Barcelos", "MobiAve": "Famalicão, Santo Tirso, Trofa", "Mov Cávado": "Braga, Barcelos, Esposende, Amares, Vila Verde",
+    "Mobilis": "Leiria", "Rodoviária do Lis": "Leiria, Pombal, Batalha, Porto de Mós, Marinha Grande", "POMBUS": "Pombal", "CIM Terras de Trás-os-Montes": "Bragance, Mirandela, Macedo, Miranda do Douro"}
 
 
 def voisin(points, code):
@@ -480,7 +492,7 @@ def voisin(points, code):
         part = round(100 * v / n); e, q = (CHEZ_EUX.get(f) or CHEZ.get(hub[f][0], "En direct pour les véhicules suivis"), hub[f][1]) if f in hub and part < 30 else (f"En direct, {max(1, part)} % des passages", "Transitous") if v else ("Horaires. Pas de temps réel pour l'instant", "")
         T.append((-n, nom, ", ".join(ou[:5]), e, q))
     T = sorted(T)[:26]; index = os.path.join(ASSETS, "donnees", "carnets.tsv"); C = {c[1]: len(c) > 13 for c in (l.rstrip("\n").split("\t") for l in open(index, encoding="utf-8")) if c[2:3] == [code]} if os.path.exists(index) else {}
-    for n in C: T.append((0, n, {"STCP": "Porto", "SMTUC": "Coimbra", "SIT Região de Coimbra": "Coimbra et ses environs", "Busway CIRA": "Aveiro et ses environs", "Linhas do Tâmega e Sousa": "Penafiel, Amarante, Paredes"}.get(n, ""), "En direct, d'après la position de chaque bus" if C[n] else "Horaires, lus par le téléphone lui-même", "Ville de Porto" if C[n] else ""))
+    for n in C: T.append((0, n, CARNETS_AILLEURS.get(n, ""), "En direct, d'après la position de chaque bus" if C[n] else "Horaires, lus par le téléphone lui-même", {"STCP": "Ville de Porto"}.get(n, "SMTUC") if C[n] else ""))
     return [f"| {n} | {o} | {e} | {q} |" for _, n, o, e, q in sorted(T)]
 
 

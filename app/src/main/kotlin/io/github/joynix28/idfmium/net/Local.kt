@@ -165,10 +165,15 @@ object Local {
 
     /** Relit les positions, trois fois par minute au plus. */
     private suspend fun follow(l: List<Net>) { for (net in l) { val u = net.entry.live ?: continue; withTimeoutOrNull(4_000) { net.gate.withLock { val now = System.currentTimeMillis(); if (now - net.asked > 20_000) { net.asked = now
-        attempt { parse(Http.get(u, timeout = 6_000)) }.onSuccess { r -> withContext(Dispatchers.Default) { net.read((r as? JsonArray).orEmpty(), now) } }.onFailure { if (now - net.good > 90_000) net.forget() } } } } } }
-    /** Les entités de la plateforme de Porto : le numéro de la course, la position, le cap, l'heure du relevé. */
-    private fun Net.read(l: List<JsonElement>, now: Long) { val known = HashMap<String, Spot>(); val move = HashMap<Way, ArrayList<Trip>>(); val lines = HashSet<String>(); var strange = 0; var sure = 0
-        for (e in l) { val id = e.all("annotations").firstNotNullOfOrNull { it.text()?.substringAfter("nr_viagem:", "")?.ifEmpty { null } } ?: continue; val t = Times.iso(e.str("observationDateTime"))?.div(1000) ?: continue; if (now / 1000 - t > 240) continue; val c = e["location"].all("coordinates").mapNotNull { it.text()?.toDoubleOrNull() }; if (c.size < 2) continue; val p = Pt(c[1], c[0]); val cap = e.num("heading")
+        attempt { val b = Http.bytes(u, timeout = 6_000); withContext(Dispatchers.Default) { sights(b, now) } }.onSuccess { l -> withContext(Dispatchers.Default) { net.read(l, now) } }.onFailure { if (now - net.good > 90_000) net.forget() } } } } } }
+    /** Un véhicule aperçu. @param id sa course. @param cap où il va, en degrés. @param at l'heure du relevé, en secondes. */
+    private class Sight(val id: String, val pt: Pt, val cap: Double?, val at: Long)
+    /** À Porto, les entités de la plateforme de la ville ; à Coimbra, la place des bus en GTFS-RT. */
+    private fun sights(b: ByteArray, now: Long): List<Sight> = if (b.firstOrNull() != '['.code.toByte()) Direct.cars(b, now).cars.values.map { Sight(it.id, it.pt, it.cap, it.at / 1000) } else (parse(String(b, Charsets.UTF_8)) as? JsonArray).orEmpty().mapNotNull { e ->
+        val id = e.all("annotations").firstNotNullOfOrNull { it.text()?.substringAfter("nr_viagem:", "")?.ifEmpty { null } } ?: return@mapNotNull null; val c = e["location"].all("coordinates").mapNotNull { it.text()?.toDoubleOrNull() }
+        if (c.size < 2) null else Sight(id, Pt(c[1], c[0]), e.num("heading"), Times.iso(e.str("observationDateTime"))?.div(1000) ?: return@mapNotNull null) }
+    private fun Net.read(l: List<Sight>, now: Long) { val known = HashMap<String, Spot>(); val move = HashMap<Way, ArrayList<Trip>>(); val lines = HashSet<String>(); var strange = 0; var sure = 0
+        for (e in l) { val id = e.id; val t = e.at; val p = e.pt; val cap = e.cap; if (now / 1000 - t > 240) continue
             // La même course roule chaque jour : c'est celle dont l'heure est la plus proche.
             val x = byId[id]?.let { (r, k) -> listOf(day(t), day(t).minusDays(1)).filter { on(r, it) }.map { Booked(r, k, it, base(it)) }.minByOrNull { abs(t - it.plan(0)) } }
             if (x != null) { sure++; lines += x.way.route.id; val y = spot(x, p, t, cap) ?: continue; known["${x.run.n}.${x.k}.${x.day}"] = y; move.getOrPut(x.way) { ArrayList() } += Booked(x.run, x.k, x.day, x.base, y) }
