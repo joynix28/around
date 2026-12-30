@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
@@ -115,7 +116,7 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
                 val soon = o.journeys.drop(1).filter { !it.cancelled }.take(3).joinToString(" · ") { x -> (x.rides.firstOrNull()?.leaves ?: x.leaves) }
                 Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Txt(buildAnnotatedString { withStyle(SpanStyle(color = c.ink)) { append(Words.cap(first.line!!.words()) + tr(" à ", " at ") + first.leaves) }; append(" · ${first.from.name}"); if (first.late >= 2) withStyle(SpanStyle(color = c.late)) { append("  +${first.late} min") } }, style = Ui.t.label, color = c.ink2, lines = 1)
+                        Txt(buildAnnotatedString { withStyle(SpanStyle(color = c.ink)) { append(Words.cap(first.line!!.words()) + tr(" à ", " at ")) }; withStyle(SpanStyle(color = if (first.was != null && first.late > 0) c.late else c.ink)) { append(first.leaves) }; first.was?.let { append(" "); withStyle(SpanStyle(color = c.ink3, textDecoration = TextDecoration.LineThrough)) { append(it) } }; append(" · ${first.from.name}") }, style = Ui.t.label, color = c.ink2, lines = 1)
                         if (soon.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + soon, Modifier.padding(top = 2.dp), Ui.t.label, c.ink3, 1)
                     }
                     first.from.platform?.let { Platform(it, line = first.line) }

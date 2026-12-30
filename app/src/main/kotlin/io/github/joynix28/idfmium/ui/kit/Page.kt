@@ -15,9 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
@@ -33,9 +40,13 @@ fun TopRow(onBack: () -> Unit, title: String? = null, actions: @Composable RowSc
 @Composable
 fun PageTop(pad: PaddingValues, onBack: () -> Unit, title: String? = null, bottom: Dp = 0.dp, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding(), bottom = bottom)) { TopRow(onBack, title, actions); content() }
 
+/** Ce qui défile s'efface sous l'heure du téléphone, qui reste lisible. */
+@Composable
+fun Modifier.veiled(pad: PaddingValues): Modifier { val bg = Ui.c.bg; return fillMaxSize().background(bg).drawWithContent { drawContent(); val h = pad.calculateTopPadding().toPx() * 1.2f; if (h > 0) drawRect(Brush.verticalGradient(0f to bg, 0.72f to bg.copy(alpha = 0.94f), 1f to bg.copy(alpha = 0f), endY = h), size = Size(size.width, h)) } }
+
 /** Une page qui défile, entre l'heure du téléphone et ses onglets. */
 @Composable
-fun PageList(pad: PaddingValues, content: LazyListScope.() -> Unit) = LazyColumn(Modifier.fillMaxSize().background(Ui.c.bg), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = pad.calculateTopPadding() + 12.dp, bottom = pad.calculateBottomPadding() + 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+fun PageList(pad: PaddingValues, content: LazyListScope.() -> Unit) = LazyColumn(Modifier.veiled(pad), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = pad.calculateTopPadding() + 12.dp, bottom = pad.calculateBottomPadding() + 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
 
 /** Ce qui défile sous le haut d'une page. */
 @Composable
@@ -45,9 +56,15 @@ fun UnderList(pad: PaddingValues, state: LazyListState = rememberLazyListState()
 @Composable
 fun SheetColumn(space: Dp = 14.dp, bottom: Dp = 20.dp, keyboard: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().then(if (keyboard) Modifier.imePadding() else Modifier).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = bottom), Arrangement.spacedBy(space), content = content)
 
-/** Une rangée qui défile du doigt quand elle dépasse. */
+/** Une rangée qui défile du doigt quand elle dépasse. @param start où elle s'ouvre, pour montrer d'emblée ce qui est choisi. */
 @Composable
-fun Sliding(pad: PaddingValues, modifier: Modifier = Modifier, space: Dp = 8.dp, align: Alignment.Vertical = Alignment.Top, content: @Composable RowScope.() -> Unit) = Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(pad), Arrangement.spacedBy(space), align, content)
+fun Sliding(pad: PaddingValues, modifier: Modifier = Modifier, space: Dp = 8.dp, align: Alignment.Vertical = Alignment.Top, start: Dp = 0.dp, content: @Composable RowScope.() -> Unit) = Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState(with(LocalDensity.current) { start.coerceAtLeast(0.dp).roundToPx() })).padding(pad), Arrangement.spacedBy(space), align, content)
+
+/** Une heure, et sous elle celle qui était prévue, barrée. Un départ supprimé se barre lui-même. @param late d'une minute ou plus, sinon en avance. */
+@Composable
+fun Hour(hm: String, was: String?, late: Boolean, modifier: Modifier = Modifier, style: TextStyle = Ui.t.item, small: TextStyle = Ui.t.small, off: Boolean = false, ink: Color = Ui.c.ink, pale: Color = Ui.c.ink3, lateInk: Color = Ui.c.late, badInk: Color = Ui.c.bad, align: Alignment.Horizontal = Alignment.Start) = Column(modifier, horizontalAlignment = align) {
+    Txt(hm, style = if (off) style.copy(textDecoration = TextDecoration.LineThrough) else style, color = if (off) badInk else if (was == null) ink else if (late) lateInk else Ui.c.live)
+    if (was != null) Txt(was, Modifier.clearAndSetSemantics { contentDescription = tr("au lieu de ", "instead of ") + was }, small.copy(textDecoration = TextDecoration.LineThrough), pale) }
 
 /** Garder, ou ne plus garder. */
 @Composable

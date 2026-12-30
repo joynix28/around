@@ -109,6 +109,7 @@ Until␣	Fino a␣
 just now	proprio ora
 {1} s ago	{1} s fa
 {1} min ago	{1} min fa
+{1} min late	{1} min di ritardo
 Trains	Treni
 Buses	Bus
 All	Tutto
@@ -231,6 +232,7 @@ Checked at␣	Controllato alle␣
 coming up,␣	in arrivo,␣
 Go home	Torna a casa
 Back	Indietro
+instead of␣	invece di␣
 Try again	Riprova
 live	in diretta
 Plat.	Bin.
@@ -685,7 +687,6 @@ Since␣	Da␣
 Stops concerned:␣	Fermate interessate:␣
 All about␣	Tutto su␣
 Cancel	Annulla
-{1} min late	{1} min di ritardo
 scheduled time	orario previsto
 stop before you	fermata prima di te
 stops before you	fermate prima di te

@@ -109,6 +109,7 @@ Until␣	Até␣
 just now	agora mesmo
 {1} s ago	há {1} s
 {1} min ago	há {1} min
+{1} min late	{1} min de atraso
 Trains	Comboios
 Buses	Autocarros
 All	Tudo
@@ -231,6 +232,7 @@ Checked at␣	Verificado às␣
 coming up,␣	em breve,␣
 Go home	Ir para casa
 Back	Voltar
+instead of␣	em vez de␣
 Try again	Tentar de novo
 live	em direto
 Plat.	Linha
@@ -685,7 +687,6 @@ Since␣	Desde␣
 Stops concerned:␣	Paragens afetadas:␣
 All about␣	Tudo sobre␣
 Cancel	Cancelar
-{1} min late	{1} min de atraso
 scheduled time	horário previsto
 stop before you	paragem antes de si
 stops before you	paragens antes de si

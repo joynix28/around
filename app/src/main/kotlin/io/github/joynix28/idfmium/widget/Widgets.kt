@@ -78,7 +78,9 @@ object Widgets {
     private fun RemoteViews.txt(id: Int, t: CharSequence?, color: Int) { if (t.isNullOrEmpty()) setViewVisibility(id, View.GONE) else { setViewVisibility(id, View.VISIBLE); setTextViewText(id, t); setTextColor(id, color) } }
     private fun RemoteViews.art(id: Int, b: Bitmap?, words: String? = null) { if (b != null) { setImageViewBitmap(id, b); if (words != null) setContentDescription(id, words) }; setViewVisibility(id, if (b != null) View.VISIBLE else View.GONE) }
     /** Une heure. Celle d'un départ supprimé se barre : le mot, posé entre deux heures, ferait douter de laquelle il parle. */
-    private fun RemoteViews.hour(id: Int, d: Departure?, color: Int, k: Coat) { val off = d?.cancelled == true; txt(id, d?.hm, if (off) k.bad else color); setInt(id, "setPaintFlags", Paint.ANTI_ALIAS_FLAG or if (off) Paint.STRIKE_THRU_TEXT_FLAG else 0); if (off) setContentDescription(id, d!!.hm + ", " + tr("supprimé", "cancelled")) }
+    private fun RemoteViews.hour(id: Int, d: Departure?, color: Int, k: Coat) { val off = d?.cancelled == true; struck(id, d?.hm, if (off) k.bad else color, if (off) d!!.hm + ", " + tr("supprimé", "cancelled") else null) }
+    /** @param words ce que dit le texte quand il est barré ; rien quand il ne l'est pas. */
+    private fun RemoteViews.struck(id: Int, t: String?, color: Int, words: String?) { txt(id, t, color); setInt(id, "setPaintFlags", Paint.ANTI_ALIAS_FLAG or if (words != null) Paint.STRIKE_THRU_TEXT_FLAG else 0); if (words != null) setContentDescription(id, words) }
     private fun RemoteViews.icon(id: Int, res: Int, color: Int) { setImageViewResource(id, res); setInt(id, "setColorFilter", color) }
 
     /** @param id 0 : un simple aperçu, sans bouton. */
@@ -148,7 +150,9 @@ object Widgets {
 
     private fun Frame.board(): RemoteViews {
         val sign = k.back == 0xFF07152E.toInt()
-        return rows(mine(), 34, R.layout.w_board_row, { it.line }) { d -> hour(R.id.one, d, if (sign) 0xFFFFD24A.toInt() else color(d, k), k); txt(R.id.toward, Words.brief(d.toward, ((w - if (d.cancelled || d.late >= 2) 200 else 150) / 7.2f).toInt()), if (d.cancelled) k.ink2 else k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.bad else k.late); art(R.id.track, d.platform?.takeIf { !d.cancelled }?.let { Ink.platform(c, it, k.ink) }, d.platform?.let { quay(d.line, it) }) }
+        return rows(mine(), 34, R.layout.w_board_row, { it.line }) { d -> val late = d.was != null && d.late > 0; hour(R.id.one, d, if (sign) (if (late) 0xFFFFA24A else 0xFFFFD24A).toInt() else if (late) k.late else color(d, k), k); txt(R.id.toward, Words.brief(d.toward, ((w - if (d.cancelled || d.was != null) 200 else 150) / 7.2f).toInt()), if (d.cancelled) k.ink2 else k.ink)
+            // La vraie heure devant ; celle qui était prévue, barrée, derrière.
+            if (d.cancelled) struck(R.id.two, tr("supprimé", "cancelled"), k.bad, null) else struck(R.id.two, d.was, k.ink2, d.was?.let { tr("au lieu de ", "instead of ") + it }); art(R.id.track, d.platform?.takeIf { !d.cancelled }?.let { Ink.platform(c, it, k.ink) }, d.platform?.let { quay(d.line, it) }) }
     }
 
     private fun Frame.line() = next(R.layout.w_line, 28) { l -> val d = l[0]; val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) } }

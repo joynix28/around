@@ -63,11 +63,15 @@ object Words {
     private val entity = Regex("&(#x?[0-9a-fA-F]+|[a-zA-Z]+);")
     private val named = mapOf("nbsp" to " ", "amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "eacute" to "é", "egrave" to "è", "agrave" to "à", "ecirc" to "ê", "ccedil" to "ç", "ocirc" to "ô", "icirc" to "î", "ucirc" to "û", "acirc" to "â", "euml" to "ë", "rsquo" to "’", "laquo" to "«", "raquo" to "»", "ndash" to "–", "mdash" to "–", "hellip" to "…", "euro" to "€", "deg" to "°")
 
+    private val arrows = Regex("[➔➘-➯➱-➾►▶▸]\\uFE0F?"); private val pictures = Regex("[[\\p{So}\\p{Cn}\\p{Cs}\\uFE0F\\u200D]&&[^°№©®™]]")
+    /** Sans les petits dessins que des réseaux collent à leurs annonces : la couleur et l'icône du message disent déjà ce qu'il vaut. */
+    fun bare(s: String) = s.replace(arrows, "→").replace(pictures, "")
+
     /** Le texte d'un message, sans ses balises, paragraphes gardés. */
     fun fromHtml(s: String): String {
         var t = s.replace(Regex("(?i)<br\\s*/?>|</p>|</div>|</li>|</h\\d>|</tr>"), "\n").replace(Regex("(?i)<li[^>]*>"), "• ").replace(Regex("<[^>]+>"), "")
         repeat(2) { t = entity.replace(t) { m -> val k = m.groupValues[1]; if (k[0] == '#') (if (k.length > 1 && k[1] in "xX") k.substring(2).toIntOrNull(16) else k.substring(1).toIntOrNull())?.let { c -> if (c in 32..0xFFFF) c.toChar().toString() else " " } ?: " " else named[k] ?: m.value } }
-        return t.replace('\u00A0', ' ').lines().map { it.trim().replace(Regex("[ \\t]+"), " ") }.fold(ArrayList<String>()) { l, x -> if (x.isNotEmpty() || l.lastOrNull()?.isNotEmpty() == true) l += x; l }.joinToString("\n").trim()
+        return bare(t).replace('\u00A0', ' ').lines().map { it.trim().replace(Regex("[ \\t]+"), " ") }.fold(ArrayList<String>()) { l, x -> if (x.isNotEmpty() || l.lastOrNull()?.isNotEmpty() == true) l += x; l }.joinToString("\n").trim()
     }
 
     /** « Nation (Paris) » → « Nation », « Paris ». */
@@ -95,4 +99,5 @@ object Words {
     fun brief(s: String, most: Int): String { if (s.length <= most) return s; val x = s.replace(saint, "S$1"); return if (x.length <= most) x else x.substringBefore(" - ").takeIf { it.length > 3 } ?: x }
     private val saint = Regex("\\bSain(te?)\\b")
     fun cap(s: String) = s.replaceFirstChar { it.uppercase() }
+    fun late(n: Int) = tr("retard $n min", "$n min late")
 }

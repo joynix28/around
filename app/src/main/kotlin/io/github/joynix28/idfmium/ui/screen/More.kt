@@ -47,7 +47,7 @@ class MorePage : Page() {
     override val tab get() = 3
     @Composable
     override fun Show(pad: PaddingValues) { val p by Graph.store.prefs.collectAsState(); val m by Graph.store.mine.collectAsState(); Graph.vault.keys.collectAsState(); val c = Graph.app; Phone.turn
-        Column(Modifier.fillMaxSize().background(Ui.c.bg).verticalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = pad.calculateTopPadding() + 12.dp, bottom = 24.dp + pad.calculateBottomPadding()), Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.veiled(pad).verticalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = pad.calculateTopPadding() + 12.dp, bottom = 24.dp + pad.calculateBottomPadding()), Arrangement.spacedBy(4.dp)) {
             Txt(tr("Plus", "More"), Modifier.padding(start = 6.dp, bottom = 10.dp), Ui.t.hero)
             val ok = Graph.repo.prim.ready; Card { Item(Ic.KeyFill, tr("Clés d'accès", "Access keys"), note = if (ok) tr("Île-de-France Mobilités est connecté", "Île-de-France Mobilités is connected") else tr("Celle d'Île-de-France Mobilités ajoute la source officielle, gratuite", "The Île-de-France Mobilités one adds the official source, for free"), tile = if (ok) Hue.GREEN else Hue.BLUE) { Nav.open(KeysPage()) } }
             Title(tr("À vous", "Yours"))

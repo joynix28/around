@@ -66,8 +66,8 @@ private val HOUR @Composable get() = Ui.t.strong.ems(3.6f); private val RAIL = 3
 
 @Composable
 private fun StopLine(c: Call, time: Long, above: Color?, below: Color?, last: Boolean = false, plan: Long? = null, onClick: (() -> Unit)? = null, extra: @Composable () -> Unit = {}) = Row((if (onClick != null) Modifier.tap(give = 1f, onClick = onClick) else Modifier).fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 12.dp)) {
-    val ink = Ui.c.ink; val card = Ui.c.card; val late = plan != null && kotlin.math.abs(time - plan) >= 60_000
-    Column(Modifier.width(HOUR).padding(top = 9.dp), horizontalAlignment = Alignment.End) { Txt(Times.hm(time, c.clock), style = Ui.t.strong.copy(fontWeight = FontWeight.Bold), color = if (late) (if (time > plan!!) Ui.c.late else Ui.c.live) else ink); if (late) Txt(Times.hm(plan!!, c.clock), style = Ui.t.small.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough), color = Ui.c.ink3) }
+    val ink = Ui.c.ink; val card = Ui.c.card
+    Hour(Times.hm(time, c.clock), before(time, plan, c.clock), time > (plan ?: 0), Modifier.width(HOUR).padding(top = 9.dp), Ui.t.strong.copy(fontWeight = FontWeight.Bold), align = Alignment.End)
     Box(Modifier.width(RAIL).fillMaxHeight().drawBehind { val x = size.width / 2; val y = 20.dp.toPx(); val w = 9.dp.toPx(); if (above != null) drawLine(above, Offset(x, 0f), Offset(x, y), w); if (below != null) drawLine(below, Offset(x, y), Offset(x, size.height), w); drawCircle(ink, 8.dp.toPx(), Offset(x, y)); drawCircle(card, 4.6.dp.toPx(), Offset(x, y)) })
     Column(Modifier.weight(1f).padding(top = 8.dp, bottom = if (last) 16.dp else 8.dp), Arrangement.spacedBy(2.dp)) { Txt(c.name, style = Ui.t.item); if (c.town.isNotEmpty() && Words.alike(c.town, c.name) < 0.9) Txt(c.town, style = Ui.t.small, color = Ui.c.ink3); extra() }
 }

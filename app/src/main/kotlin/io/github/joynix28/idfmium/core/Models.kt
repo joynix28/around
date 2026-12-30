@@ -116,6 +116,7 @@ data class Leg(
     val minutes get() = Math.round((end - start) / 60_000.0).toInt()
     /** Retard au départ, en minutes. */
     val late get() = if (!live) 0 else Math.round((start - planStart) / 60_000.0).toInt()
+    val was get() = if (live && !cancelled) before(start, planStart, from.clock) else null
     /** L'heure de départ et celle d'arrivée, chacune à la montre de l'endroit. */
     val leaves get() = Times.hm(start, from.clock)
     val reaches get() = Times.hm(end, to.clock)
@@ -162,7 +163,10 @@ data class Departure(
     val hm get() = Times.hm(time, clock)
     /** Minutes de retard, négatives en avance. */
     val late get() = if (plan == null || !live) 0 else Math.round((time - plan) / 60_000.0).toInt()
+    val was get() = if (live && !cancelled) before(time, plan, clock) else null
 }
+/** L'heure prévue, quand la vraie en diffère d'une minute ou plus. Elle s'écrit barrée à côté : « 18:28, + 11 min » laisserait croire qu'il faut encore les ajouter. */
+fun before(time: Long, plan: Long?, clock: String?): String? = plan?.takeIf { kotlin.math.abs(time - it) >= 60_000 }?.let { Times.hm(it, clock) }
 
 /** Un véhicule en circulation. @param estimated sa place est calculée d'après ses horaires en direct. */
 data class Vehicle(val id: String, val line: Line, val pt: Pt, val heading: Double, val toward: String, val mission: String, val next: String, val nextTime: Long?, val late: Int, val calls: List<Call> = emptyList())

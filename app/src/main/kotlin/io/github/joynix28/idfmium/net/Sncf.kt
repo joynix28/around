@@ -44,9 +44,9 @@ object Sncf {
     /** Des travaux annoncés pour un autre mois, un conseil de voyage : rien sur ce train-là. */
     private fun idle(n: Note): Boolean { val x = n.french.lowercase(); return "bagages" in x && "oublie" in x || ("travaux" in x || "opérations programmées" in x) && ("prévu" in x || "programmé" in x) && "en cours" !in x }
 
-    private val tags = Regex("<[^>]*>"); private val names = Regex("&(nbsp|amp|lt|gt|quot|#39|rsquo);"); private val odd = Regex("[\\p{So}\\p{Cn}\\p{Cs}\\uFE0F]"); private val gaps = Regex("[\\s\\u00a0]+"); private val hole = Regex(" (?=[.,])")
+    private val tags = Regex("<[^>]*>"); private val names = Regex("&(nbsp|amp|lt|gt|quot|#39|rsquo);"); private val gaps = Regex("[\\s\\u00a0]+"); private val hole = Regex(" (?=[.,])")
     /** Une gare criée en majuscules. */ private val loud = Regex("(?<![\\p{L}\\d])\\p{Lu}[\\p{Lu}'’]{3,}(?:[ -]\\p{Lu}[\\p{Lu}'’]*)*(?![\\p{L}\\d])"); private val marks = setOf("SNCF", "INOUI", "OUIGO", "REMI", "CONNECT", "SNCF CONNECT", "REGIO", "TRAIN", "TERZOU", "INFO")
-    private fun clean(s: String) = s.replace(names) { when (it.groupValues[1]) { "nbsp" -> " "; "amp" -> "&"; "lt" -> "<"; "gt" -> ">"; "quot" -> "\""; else -> "'" } }.replace(tags, " ").replace(odd, "").replace(gaps, " ").replace(hole, "").replace(loud) { if (it.value in marks) it.value else Words.title(it.value) }.trim(' ', ':', '-')
+    private fun clean(s: String) = s.replace(names) { when (it.groupValues[1]) { "nbsp" -> " "; "amp" -> "&"; "lt" -> "<"; "gt" -> ">"; "quot" -> "\""; else -> "'" } }.replace(tags, " ").let(Words::bare).replace(gaps, " ").replace(hole, "").replace(loud) { if (it.value in marks) it.value else Words.title(it.value) }.trim(' ', ':', '-')
     private val cause = Regex("(?:Cause|Motif|Motivo|Causa|Grund|Ursache|Oorzaak|Reden|Reason)\\s*:\\s*([^.]{6,140}?)(?=\\.| Pour |$)"); private val empty = Regex("info|données supplémentaires|Weitere|Mehr|More|Más|Maggiori|Meer|Plus de", RegexOption.IGNORE_CASE)
     /** Une ligne qui dit l'essentiel. « Plus d'information » n'apprend rien : la première phrase du message, ou la cause, prend sa place. */
     private fun title(summary: String, short: String, body: String): String = say(summary, short, body).replace(polite, "")

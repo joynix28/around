@@ -35,7 +35,9 @@ object Notices {
     }
     fun allowed(c: Context) = NotificationManagerCompat.from(c).areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
     @SuppressLint("MissingPermission") fun post(c: Context, id: Int, n: Notification) { if (allowed(c)) runCatching { NotificationManagerCompat.from(c).notify(id, n) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) } }
-    fun clearGuide(c: Context) = NotificationManagerCompat.from(c).cancel(GUIDE_ID)
+    fun clearGuide(c: Context) { NotificationManagerCompat.from(c).cancel(GUIDE_ID); clearNews(c) }
+    /** Ce qui avait changé ne compte plus : l'annonce ne traîne pas dans les notifications. */
+    fun clearNews(c: Context) = NotificationManagerCompat.from(c).cancel(NEWS_ID)
 
     /** Ce qui se voit dans la notification : elle n'est refaite que si cela change. */
     fun key(s: Guide.State): String { val q = s.cue; val m = Times.left(q.until, System.currentTimeMillis()); return "${q.leg}${q.phase}${q.title}${q.text}$m${q.hops}${q.turn}${if (q.phase == Phase.WALK) q.turnIn / 20 else 0}${(q.progress * 60).toInt()}${s.news}${s.journey.end / 60_000}${coming(s)}" }
@@ -64,7 +66,7 @@ object Notices {
 
     private fun big(c: Context, channel: String, title: String, body: String) = NotificationCompat.Builder(c, channel).setSmallIcon(R.drawable.ic_note).setColor(0xFF12429B.toInt()).setContentTitle(title).setContentText(body.lineSequence().first()).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setPriority(NotificationCompat.PRIORITY_HIGH)
 
-    private fun row(j: Journey) = "${j.leaves} → ${j.reaches}, ${Times.span(j.minutes)} : " + j.rides.joinToString(", ") { it.line!!.words() } + if (j.cancelled) tr(" (supprimé)", " (cancelled)") else j.rides.firstOrNull { it.late >= 2 }?.let { " (${it.line!!.name} +${it.late} min)" }.orEmpty()
+    private fun row(j: Journey) = "${j.leaves} → ${j.reaches}, ${Times.span(j.minutes)} : " + j.rides.joinToString(", ") { it.line!!.words() } + if (j.cancelled) tr(" (supprimé)", " (cancelled)") else j.rides.firstOrNull { it.late >= 2 }?.let { " (${it.line!!.name} : ${Words.late(it.late)})" }.orEmpty()
 
     /** L'heure de partir, ou un problème sur un trajet surveillé. */
     fun trip(c: Context, a: Alarm, l: List<Journey>, words: List<String>, soon: Boolean) {

@@ -109,6 +109,7 @@ Until␣	Bis␣
 just now	gerade eben
 {1} s ago	vor {1} s
 {1} min ago	vor {1} min
+{1} min late	{1} min Verspätung
 Trains	Züge
 Buses	Busse
 All	Alle
@@ -231,6 +232,7 @@ Checked at␣	Geprüft um␣
 coming up,␣	demnächst,␣
 Go home	Nach Hause
 Back	Zurück
+instead of␣	statt␣
 Try again	Erneut versuchen
 live	live
 Plat.	Gleis
@@ -685,7 +687,6 @@ Since␣	Seit␣
 Stops concerned:␣	Betroffene Haltestellen:␣
 All about␣	Alles über␣
 Cancel	Abbrechen
-{1} min late	{1} min Verspätung
 scheduled time	laut Fahrplan
 stop before you	Haltestelle vor Ihnen
 stops before you	Haltestellen vor Ihnen

@@ -109,6 +109,7 @@ Until␣	Tot␣
 just now	zojuist
 {1} s ago	{1} s geleden
 {1} min ago	{1} min geleden
+{1} min late	{1} min vertraging
 Trains	Treinen
 Buses	Bussen
 All	Alles
@@ -231,6 +232,7 @@ Checked at␣	Gecontroleerd om␣
 coming up,␣	binnenkort,␣
 Go home	Naar huis
 Back	Terug
+instead of␣	in plaats van␣
 Try again	Opnieuw proberen
 live	live
 Plat.	Spoor
@@ -685,7 +687,6 @@ Since␣	Sinds␣
 Stops concerned:␣	Betrokken haltes:␣
 All about␣	Alles over␣
 Cancel	Annuleren
-{1} min late	{1} min vertraging
 scheduled time	volgens dienstregeling
 stop before you	halte voor jou
 stops before you	haltes voor jou

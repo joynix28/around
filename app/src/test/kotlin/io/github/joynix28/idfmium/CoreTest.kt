@@ -52,6 +52,14 @@ class CoreTest {
     }
     @Test fun `fautes de frappe`() { assertEquals(1, Words.typos("nation", "natoin", 2)); assertEquals(0f, Words.match("nation", "opera")); assertTrue(Words.match("nanntere", "nanterre") > 0.5f) }
     @Test fun `texte des messages`() { assertEquals("Période : dès 23h15.\nLe trafic est interrompu.", Words.fromHtml("<p>P&#233;riode : d&egrave;s 23h15.<br>Le trafic&nbsp;est interrompu.</p>")) }
+    @Test fun `une annonce sans ses petits dessins`() {
+        assertEquals("Ligne 12 - travaux", Words.fromHtml("\u26A0\uFE0F\uD83D\uDE8D Ligne 12 - travaux")); assertEquals("Nation → Étoile, quai n°5 ©", Words.fromHtml("Nation \u279C Étoile, quai n°5 ©"))
+    }
+    @Test fun `l'heure prévue ne se montre que si la vraie en diffère`() {
+        val t = 1_798_650_000_000L; fun d(late: Long, live: Boolean = true, off: Boolean = false) = Departure(Line("x", "A", Mode.RER, -1, -1), "Nation", t + late, t, live, off, clock = "Europe/Paris")
+        assertEquals(Times.hm(t, "Europe/Paris"), d(660_000).was); assertEquals(Times.hm(t + 660_000, "Europe/Paris"), d(660_000).hm); assertEquals(Times.hm(t, "Europe/Paris"), d(-120_000).was)
+        for (x in listOf(d(0), d(40_000), d(660_000, live = false), d(660_000, off = true))) assertNull(x.was)
+    }
     @Test fun `noms de rue du service de l'État`() { assertEquals("Avenue du Général de Gaulle", Places.street("AV DU GAL DE GAULLE")); assertEquals("Rue Louis Bleriot", Places.street("R LOUIS BLERIOT")) }
     @Test fun `polylignes`() { val p = Geo.decode("_p~iF~ps|U_ulLnnqC_mqNvxq`@"); assertEquals(38.5, p[0].lat, 1e-6); assertEquals(-126.453, p[2].lon, 1e-6) }
     @Test fun `le contraste des indices`() { for (l in Book.famous) assertTrue(l.words(), Tint.contrast(l.color, l.ink) > 2.5) }

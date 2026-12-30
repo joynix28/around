@@ -93,7 +93,7 @@ fun CoverView(s: CoverState, a: CoverActions, pad: PaddingValues = PaddingValues
     val lands = remember(all) { all.cities.groupingBy { it.land }.eachCount().entries.sortedWith(compareBy({ NEAR.indexOf(it.key).let { i -> if (i < 0) 99 else i } }, { -it.value })).map { it.key } }
     val cities = remember(all, z) { all.cities.filter { (z.land == null || it.land == z.land) && (z.region == null || it.region == z.region) } }
     val nets = remember(all, z) { if (z.land == "FR") all.networks.filter { z.region == null && it.regions.isEmpty() || z.region != null && z.region in it.regions } else emptyList() }; val whole = z.land == "FR" && z.region == null
-    LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 28.dp)) {
+    LazyColumn(Modifier.veiled(pad), contentPadding = PaddingValues(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 28.dp)) {
         item("haut") { TopRow(a::back)
             Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(4.dp)) { Txt(tr("Où ça marche", "Where it works"), style = Ui.t.hero)
                 Txt(tr("${all.networks.count { it.served }} réseaux en France, ${all.cities.size} villes vérifiées dans ${lands.size} pays. Sans clé, sans compte.", "${all.networks.count { it.served }} networks in France, ${all.cities.size} towns checked in ${lands.size} countries. No key, no account."), style = Ui.t.body, color = c.ink2) } }
