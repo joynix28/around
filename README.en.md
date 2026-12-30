@@ -7,6 +7,8 @@
     <img src="https://img.shields.io/badge/Android-8%20and%20later-0E9A63" alt="Android 8 and later">
     <img src="https://img.shields.io/badge/languages-7-8B2FA8" alt="Seven languages">
     <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFBE00" alt="MIT licence"></a>
+    <a href="https://github.com/joynix28/around/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjoynix28%2Faround%2Fmain%2Fdocs%2Fcompteurs%2Ftelechargements.json&label=downloads" alt="Number of downloads"></a>
+    <a href="https://hits.sh/github.com/joynix28/around/"><img src="https://hits.sh/github.com/joynix28/around.svg?label=views&color=12429B" alt="Number of views"></a>
   </p>
   <p><a href="https://github.com/joynix28/around/releases/latest"><b>Download the APK</b></a> · <a href="#install">Install</a> · <a href="#the-île-de-france-key">The Île-de-France key</a> · <a href="#write-to-us">Write to us</a> · <a href="README.md">Français</a></p>
 </div>

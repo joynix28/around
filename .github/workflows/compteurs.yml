@@ -1,0 +1,25 @@
+name: Compteurs
+
+# Combien de fois l'application a été téléchargée, toutes versions réunies. Seuls les APK comptent : chaque téléphone
+# relit aussi sha256.txt tous les jours pour savoir s'il est à jour, et ce n'est pas un téléchargement.
+# Le badge du README lit docs/compteurs/telechargements.json. Les vues, elles, sont comptées par hits.sh.
+on:
+  schedule: [{ cron: '47 4 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: compteurs }
+jobs:
+  compteurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compter et publier
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          n="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].assets[] | select(.name | endswith(".apk")) | .download_count' | awk '{ s += $1 } END { print s + 0 }')"
+          printf '{ "schemaVersion": 1, "label": "téléchargements", "message": "%s", "color": "EB3B52" }\n' "$n" | tee docs/compteurs/telechargements.json
+          git add docs/compteurs; if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Compteurs du $(date +%F) [skip ci]"
+          git pull -q --rebase; git push -q

@@ -7,6 +7,8 @@
     <img src="https://img.shields.io/badge/Android-8%20et%20plus-0E9A63" alt="Android 8 et plus">
     <img src="https://img.shields.io/badge/langues-7-8B2FA8" alt="Sept langues">
     <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFBE00" alt="Licence MIT"></a>
+    <a href="https://github.com/joynix28/around/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjoynix28%2Faround%2Fmain%2Fdocs%2Fcompteurs%2Ftelechargements.json" alt="Nombre de téléchargements"></a>
+    <a href="https://hits.sh/github.com/joynix28/around/"><img src="https://hits.sh/github.com/joynix28/around.svg?label=vues&color=12429B" alt="Nombre de vues"></a>
   </p>
   <p><a href="https://github.com/joynix28/around/releases/latest"><b>Télécharger l'APK</b></a> · <a href="#installer">Installer</a> · <a href="#la-clé-dîle-de-france">La clé d'Île-de-France</a> · <a href="#nous-écrire">Nous écrire</a> · <a href="README.en.md">English</a></p>
 </div>
