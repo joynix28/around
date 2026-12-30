@@ -82,6 +82,8 @@ object Ui {
     val t @Composable get() = LocalType.current
     val feel @Composable get() = LocalFeel.current
     val wide @Composable get() = LocalWide.current
+    /** Une ligne ; trois en grand texte, où une destination coupée ne dit plus où l'on va. */
+    val line @Composable get() = if (LocalType.current.big * androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 3 else 1
 }
 
 @Composable

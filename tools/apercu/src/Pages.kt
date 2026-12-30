@@ -17,9 +17,9 @@ import io.github.joynix28.idfmium.ui.kit.*
 import io.github.joynix28.idfmium.ui.view.*
 
 /** Deux fois la même page, de jour et de nuit. */
-private fun both(n: String, h: Int = 915, f: @androidx.compose.runtime.Composable () -> Unit) { picture(n, h = h, skin = Day, content = f); picture("$n-nuit", h = h, skin = Night, content = f) }
+fun both(n: String, h: Int = 915, f: @androidx.compose.runtime.Composable () -> Unit) { picture(n, h = h, skin = Day, content = f); picture("$n-nuit", h = h, skin = Night, content = f) }
 private val mine by lazy { Mine(home = Real.houilles.copy(name = "Maison", detail = "Houilles", kind = Kind.ADDRESS), work = Real.nation.copy(name = "Travail", detail = "Nation", kind = Kind.POI), places = listOf(Real.republique), trips = listOf(Trip("a", "Nation", Real.houilles, Real.nation)), watches = listOf(Watch("w", Real.houilles, "C01742")), recents = listOf(Real.nation, Real.stop("71370"), Place("12 Rue de la Paix", "75002 Paris", 48.869, 2.331, Kind.ADDRESS)), lines = listOf("C01739", "C01742")) }
-private val bars = PaddingValues(top = 34.dp, bottom = 20.dp)
+val bars = PaddingValues(top = 34.dp, bottom = 20.dp)
 
 /** Des trajets inventés, minute par minute à partir de [Real.then]. */
 private fun at(name: String, m: Int, lat: Double = 48.85) = (Real.then + m * 60_000L).let { Call(name, lat, 2.35, arr = it, dep = it, arrPlan = it, depPlan = it) }

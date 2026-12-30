@@ -77,9 +77,9 @@ fun Fresh(t: Table, busy: Boolean, now: Long, onAgain: () -> Unit) = Row(Modifie
 @Composable
 private fun TrainRow(d: Departure, now: Long, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 9.dp).semantics(true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     val c = Ui.c; val m = Times.left(d.time, now)
-    Column(Modifier.width(48.dp)) { Txt(d.hm, style = Ui.t.item.copy(textDecoration = if (d.cancelled) TextDecoration.LineThrough else null), color = if (d.cancelled) c.bad else if (d.late >= 1) c.late else c.ink); if (d.late >= 1 && !d.cancelled) Txt("+${d.late} min", style = Ui.t.small, color = c.late) }
+    Column(Modifier.width(Ui.t.item.ems(3f))) { Txt(d.hm, style = Ui.t.item.copy(textDecoration = if (d.cancelled) TextDecoration.LineThrough else null), color = if (d.cancelled) c.bad else if (d.late >= 1) c.late else c.ink); if (d.late >= 1 && !d.cancelled) Txt("+${d.late} min", style = Ui.t.small, color = c.late) }
     Badge(d.line, size = 26.dp)
-    Column(Modifier.weight(1f)) { Txt(d.toward, style = Ui.t.strong, lines = 1); val bits = listOfNotNull(d.mission.ifEmpty { null }, d.long?.let { if (it) tr("long", "long") else tr("court", "short") }); if (d.cancelled) Txt(tr("Supprimé", "Cancelled"), style = Ui.t.label, color = c.bad) else if (bits.isNotEmpty()) Txt(bits.joinToString(" · "), style = Ui.t.small, color = c.ink3) }
+    Column(Modifier.weight(1f)) { Txt(d.toward, style = Ui.t.strong, lines = Ui.line); val bits = listOfNotNull(d.mission.ifEmpty { null }, d.long?.let { if (it) tr("long", "long") else tr("court", "short") }); if (d.cancelled) Txt(tr("Supprimé", "Cancelled"), style = Ui.t.label, color = c.bad) else if (bits.isNotEmpty()) Txt(bits.joinToString(" · "), style = Ui.t.small, color = c.ink3) }
     if (!d.cancelled) { d.platform?.let { Platform(it, words = false, line = d.line) }; Row(Modifier.widthIn(min = 52.dp), Arrangement.spacedBy(3.dp, Alignment.End), Alignment.CenterVertically) { if (d.live) Live(size = 10.dp); Counted(if (d.atStop) tr("à quai", "at stop") else if (m <= 0) tr("arrive", "due") else if (m < 60) "$m min" else "", Ui.t.label, if (d.live) c.live else c.ink2) } }
 }
 

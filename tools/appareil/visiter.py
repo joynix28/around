@@ -136,7 +136,9 @@ def nuit():
     if premier(10): shot("nuit-trajet")
     dark(False)
 def grand():
-    sh("settings put system font_scale 1.6"); time.sleep(2); fermer(); time.sleep(3); shot("grand-accueil"); go("NEW"); text("bastille"); time.sleep(3); shot("grand-recherche"); sh("settings put system font_scale 1.0")
+    sh("settings put system font_scale 1.6"); time.sleep(2); fermer(); time.sleep(3); shot("grand-accueil"); go("NEW"); text("bastille"); time.sleep(3); shot("grand-recherche"); tap("Paris 11e", exact=True, must=False, wait=3); expect("trajets en grand texte", "Partez", seconds=45); time.sleep(2); shot("grand-resultats")
+    if premier(): shot("grand-trajet"); demarrer(); shot("grand-guidage"); tap("J'y suis", must=False, wait=4); shot("grand-guidage-attente"); arreter()
+    onglet("Horaires", 5); tap("Houilles - Carrières-sur-Seine", exact=True, must=False, wait=9); shot("grand-arret"); back(); sh("settings put system font_scale 1.0")
 def langues():
     for c in ("de-DE", "es-ES", "it-IT", "nl-NL", "pt-PT", "en-GB"):
         sh(f"cmd locale set-app-locales {PKG} --locales {c}"); time.sleep(2); launch(); time.sleep(6); shot("langue-" + c[:2])

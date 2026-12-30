@@ -6,6 +6,7 @@ name: Compilation
 #   publier   sur « main », quand versionName change dans app/build.gradle.kts
 #   essais    les calculs : guidage, horaires, classement des trajets, conseils, chaque fiche du dépôt
 #   qualite   pas de code recopié, pas de phrase sans traduction, des tables et des outils en bon état
+#   ecrans    chaque écran dessiné sans téléphone, de jour, de nuit et en grand texte ; ceux qui ont changé sont montrés, avant et après
 #   ouverture l'APK installée et ouverte sur cinq versions d'Android
 #   visite    chaque écran touché et photographié, en cinq visites simultanées : à chaque version, ou avec [photos] dans le message
 #   retirer   une version dont un essai échoue cesse aussitôt d'être « la dernière » : personne d'autre ne la reçoit
@@ -33,7 +34,7 @@ jobs:
           else changes="$(git diff --name-only "$AVANT" HEAD)"; version="$(git diff "$AVANT" HEAD -- app/build.gradle.kts | grep -c '^+ *versionName' || true)"; fi
           echo "$changes"; code=false; visite=false
           # Un README, une image ou un journal ne changent rien à l'application.
-          if grep -qE '^(app/|gradle|gradlew|build\.gradle|settings\.gradle|\.github/|tools/appareil/)' <<< "$changes"; then code=true; fi
+          if grep -qE '^(app/|gradle|gradlew|build\.gradle|settings\.gradle|\.github/|tools/appareil/|tools/apercu/)' <<< "$changes"; then code=true; fi
           if [ "$QUOI" = workflow_dispatch ] || [ "$version" != 0 ] || grep -qF '[photos]' <<< "$MESSAGE"; then visite=true; code=true; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"; echo "visite=$visite" >> "$GITHUB_OUTPUT"; echo "Application à refaire : $code. Visite des écrans : $visite." >> "$GITHUB_STEP_SUMMARY"
 
@@ -62,6 +63,37 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: essais, path: app/build/reports/tests/, if-no-files-found: ignore }
+
+  # Des trajets écrits d'avance, toujours les mêmes : si une image bouge, c'est que le code l'a fait bouger, voulu ou non.
+  ecrans:
+    needs: tri
+    if: needs.tri.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Dessiner
+        run: |
+          ldconfig -p | grep -q libGL.so.1 || sudo apt-get install -y -qq libgl1
+          chmod +x gradlew && SORTIE="$PWD/apres" ./gradlew -p tools/apercu -q apercu -Pargs=temoin
+      - name: Comparer avec le dernier dessin de main
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for r in $(gh run list --workflow build.yml --branch main --limit 12 --json databaseId --jq '.[].databaseId'); do
+            if [ "$r" != "$GITHUB_RUN_ID" ] && gh run download "$r" --name ecrans --dir avant 2> /dev/null; then echo "Comparés à l'exécution $r." | tee -a "$GITHUB_STEP_SUMMARY"; break; fi
+          done
+          python3 -c 'import PIL' 2> /dev/null || pip install --quiet --break-system-packages pillow
+          python3 tools/qualite/images.py avant apres ecarts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ecrans, path: apres/, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ecrans-changes, path: ecarts/, if-no-files-found: ignore }
 
   apk:
     needs: tri

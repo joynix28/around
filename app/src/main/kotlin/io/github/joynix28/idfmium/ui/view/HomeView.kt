@@ -89,7 +89,7 @@ fun TripCard(t: Trip, s: TripNow?, now: Long, a: HomeActions, modifier: Modifier
 @Composable
 fun StopCard(p: Place, meters: Int?, s: StopNow?, now: Long, modifier: Modifier = Modifier, w: Watch? = null, onClick: () -> Unit) = Card(modifier, onClick = onClick) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Txt(p.name, Modifier.weight(1f), Ui.t.item, lines = 1); if (s?.busy == true) Spinner(size = 14.dp) else if (meters != null) Row(Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { Icon(Ic.Walk, tr("à pied", "on foot"), Modifier.size(14.dp), Ui.c.ink3); Txt("${(meters * 1.25 / 72).toInt().coerceAtLeast(1)} min", style = Ui.t.label, color = Ui.c.ink2) } }
+        Row(verticalAlignment = Alignment.CenterVertically) { Txt(p.name, Modifier.weight(1f), Ui.t.item, lines = Ui.line); if (s?.busy == true) Spinner(size = 14.dp) else if (meters != null) Row(Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { Icon(Ic.Walk, tr("à pied", "on foot"), Modifier.size(14.dp), Ui.c.ink3); Txt("${(meters * 1.25 / 72).toInt().coerceAtLeast(1)} min", style = Ui.t.label, color = Ui.c.ink2) } }
         val rows = s?.table?.departures.orEmpty().filter { (w?.line == null || it.line.id == w.line) && (w?.toward == null || Words.alike(it.toward, w.toward) > 0.6) }.let { groups(it, now) }.take(if (w != null) 3 else 4)
         if (rows.isEmpty()) { Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { p.lines.mapNotNull { Book[it] }.take(7).forEach { Badge(it, size = 22.dp) }; if (s?.error != null) Txt(s.error, Modifier.padding(start = 4.dp), Ui.t.small, Ui.c.ink3, 1) else if (s?.table != null) Txt(tr("Aucun passage annoncé", "No departure announced"), Modifier.padding(start = 4.dp), Ui.t.small, Ui.c.ink3, 1) } }
         else rows.forEach { g -> GroupRow(g, now, Modifier.padding(top = 9.dp)) }
@@ -102,7 +102,7 @@ fun groups(l: List<Departure>, now: Long): List<Group> = l.filter { it.time > no
 
 @Composable
 fun GroupRow(g: Group, now: Long, modifier: Modifier = Modifier) = Row(modifier.fillMaxWidth().semantics(true) {}, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-    Badge(g.line, size = 25.dp); Txt(g.toward, Modifier.weight(1f), Ui.t.body, lines = 1); g.next.take(2).forEachIndexed { i, d -> Wait(d, now, i == 0) }
+    Badge(g.line, size = 25.dp); Txt(g.toward, Modifier.weight(1f), Ui.t.body, lines = Ui.line); g.next.take(2).forEachIndexed { i, d -> Wait(d, now, i == 0) }
 }
 
 /** « 4 min », « à quai », « 21:05 ». L'attente en direct est verte et porte ses ondes ; l'horaire théorique reste gris. */

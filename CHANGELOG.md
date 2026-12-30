@@ -1,5 +1,9 @@
 # Versions
 
+## 1.6.4
+
+- **Grand texte** : à la page d'un arrêt, les heures se coupaient en deux et les destinations disparaissaient. Tout se lit, maintenant.
+
 ## 1.6.3
 
 - **Bruxelles en direct, véhicule par véhicule** : métros, trams et bus de la STIB se suivent maintenant d'arrêt en arrêt, avec leur retard. Avant, l'application ne connaissait que l'attente à quelques arrêts.

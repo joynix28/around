@@ -107,6 +107,10 @@ fun Txt(text: String, modifier: Modifier = Modifier, style: TextStyle = Ui.t.bod
 @Composable
 fun Txt(text: androidx.compose.ui.text.AnnotatedString, modifier: Modifier = Modifier, style: TextStyle = Ui.t.body, color: Color = Ui.c.ink, lines: Int = Int.MAX_VALUE, align: TextAlign? = null) = Text(text, modifier, color, style = style, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = align)
 
+/** Une largeur qui suit la taille du texte : [n] fois celle de ses lettres. Une colonne d'heures de largeur fixe les coupe en deux en grand texte. */
+@Composable
+fun TextStyle.ems(n: Float): Dp = with(androidx.compose.ui.platform.LocalDensity.current) { (fontSize * n).toDp() }
+
 @Composable
 fun Title(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) = Row(modifier.fillMaxWidth().padding(start = 4.dp, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     Txt(text, Modifier.weight(1f).semantics { heading() }, Ui.t.head)
