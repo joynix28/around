@@ -8,19 +8,25 @@ Le téléphone en déduit l'avant, le milieu ou l'arrière du train (data/OpenDa
 de l'endroit où le train s'arrête, de sa longueur, ou du quai.
 
 Mesuré le 30 décembre 2026 sur les RER A et B, dont la RATP publie la bonne voiture sortie par sortie, avec le code même
-de l'application (essai DeckTest) : 68 conseils justes sur 70 quand la longueur du train est connue, 39 sur 39 quand elle
+de l'application (essai DeckTest) : 72 conseils justes sur 74 quand la longueur du train est connue, 43 sur 43 quand elle
 ne l'est pas, car il parle alors moins. Dans le métro de Paris, trop peu dessiné sous terre, la même méthode ne tombe
 juste que trois fois sur quatre, et la meilleure essayée 89 fois sur 100 : elle ne sert donc à aucun métro.
 
-Il faut osmium-tool et pyosmium. Les extraits viennent d'OpenStreetMap France, une fois par semaine.
+Il faut osmium-tool et pyosmium. Les extraits viennent d'OpenStreetMap France.
 """
-import collections, math, os, subprocess, sys, tempfile, urllib.request
+import collections, datetime, math, os, subprocess, sys, tempfile, urllib.request
 import construire; construire.CACHE = None  # ses arguments ne sont pas les nôtres
 
 ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = os.path.join(ICI, "../../app/src/main/assets/donnees/portes.tsv")
 AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
-EXTRAITS = "https://download.openstreetmap.fr/extracts/europe/france/{}-latest.osm.pbf"
-TERRITOIRES = ["ile_de_france", "rhone_alpes/rhone", "provence_alpes_cote_d_azur/bouches_du_rhone", "nord_pas_de_calais/nord", "midi_pyrenees/haute_garonne", "bretagne/ille_et_vilaine"]
+EXTRAITS = "https://download.openstreetmap.fr/extracts/europe/{}-latest.osm.pbf"
+# L'Île-de-France et les départements où ses trains finissent (Creil, Crépy, Château-Thierry, Montargis, Malesherbes, Dreux, Gisors),
+# les grandes villes de France, puis les gares des pays voisins où les voies finissent.
+TERRITOIRES = ["france/" + x for x in """ile_de_france picardie/oise picardie/aisne haute_normandie/eure centre/eure_et_loir centre/loiret
+    nord_pas_de_calais/nord rhone_alpes/rhone provence_alpes_cote_d_azur/bouches_du_rhone midi_pyrenees/haute_garonne bretagne/ille_et_vilaine aquitaine/gironde
+    pays_de_la_loire/loire_atlantique alsace/bas_rhin languedoc_roussillon/herault provence_alpes_cote_d_azur/alpes_maritimes rhone_alpes/isere
+    haute_normandie/seine_maritime centre/indre_et_loire""".split()] + """portugal/lisbon spain/comunitat_valenciana switzerland/zurich
+    switzerland/lucerne switzerland/basel_stadt italy/lazio italy/lombardia italy/toscana italy/veneto italy/piemonte""".split()
 GARDER = ["w/railway=platform", "r/railway=platform", "w/highway=steps,footway,corridor,path,pedestrian,elevator", "n/highway=elevator", "n/railway=train_station_entrance,buffer_stop"]
 A_PIED = {"steps", "footway", "corridor", "path", "pedestrian", "elevator"}
 LAT = math.pi / 180 * 6_371_000
@@ -153,11 +159,17 @@ def quais(h):
             for q in pres(p):
                 s = q.place(p)
                 if q.cote(p) <= 14 and (-25 <= s <= 25 or q.long - 25 <= s <= q.long + 25): q.fins.add(0 if s < q.long / 2 else 1)
-    # Un vrai terminus : au moins trois quais finissent du même côté, et le hall est là, au bout.
+    # Un vrai terminus : quatre quais au moins, et la plupart de ceux du dehors, finissent du même côté, presque aucun de l'autre ;
+    # le hall est là, au bout. Ailleurs, un heurtoir n'est que celui d'une voie de garage : on l'oublie.
+    dehors = [(o, o.centre(), (o.cap + (180 if o.fins == {0} else 0)) % 360 if len(o.fins) == 1 else None) for o in out if not o.niveaux or max(o.niveaux) >= 0]; bouts = []
+    for q, c, w in dehors:
+        if w is None: continue
+        def vers_la(d, tour): return [v is not None and abs((v - w - tour + 180) % 360 - 180) < 25 for o, x, v in dehors if abs((o.cap - q.cap + 90) % 180 - 90) < 25 and metres(x, c) < d]
+        ici = vers_la(180, 0)
+        if sum(ici) >= 4 and sum(ici) > 0.5 * len(ici) and sum(vers_la(450, 180)) <= 0.2 * sum(vers_la(450, 0)): bouts.append(q)
     for q in out:
-        if len(q.fins) != 1: continue
-        k = next(iter(q.fins)); c = q.centre(); freres = sum(1 for o in out if o.fins == {k} and abs((o.cap - q.cap + 90) % 180 - 90) < 25 and metres(o.centre(), c) < 180)
-        if freres >= 3: q.issues.append((k * q.long, "H"))
+        if any(q is b for b in bouts): q.issues.append((next(iter(q.fins)) * q.long, "H"))
+        else: q.fins = set()
     return out
 
 
@@ -184,20 +196,41 @@ def extrait(nom, dossier):
     subprocess.run(["osmium", "tags-filter", "-O", "-o", petit, gros, *GARDER], check=True); os.remove(gros); return petit
 
 
-def principal(sources):
+def recolte(nom, dossier, cache, gares):
+    petit = os.path.join(cache or "", nom.replace("/", "_") + "-f.pbf"); l = quais(lire(petit if cache and os.path.exists(petit) else extrait(nom, dossier))); bouts = {id(q): q.centre() for q in l if any(g == "H" for _, g in q.issues)}
+    if nom.startswith("france/"): return sorted({ligne(q, gares) for q in l})
+    # Hors de France, rien ne permet de juger le reste du dessin : seuls comptent les quais où la voie finit. Leurs voisins font taire l'application.
+    return sorted({x if id(q) in bouts else (*x[:6], "", x[7]) for q in l if any(metres(q.centre(), c) < 700 for c in bouts.values()) for x in [ligne(q, gares)]})
+
+
+def connus(l): return sum(bool(x[6]) for x in l)
+
+
+def principal(cache=None):
+    """@param cache un dossier d'extraits déjà filtrés, pour essayer sans rien télécharger."""
     # Tant qu'un train n'est pas suivi, on ne connaît que sa gare : « z » et le numéro de celle dont dépend chaque quai.
-    lignes = set(); gares = {str(a["arrid"]): str(a["zdaid"]) for a in construire.jeu("arrets") if a.get("zdaid")}
+    gares = {str(a["arrid"]): str(a["zdaid"]) for a in construire.jeu("arrets") if a.get("zdaid")}; avant, table, nom = {}, {}, None
     if len(gares) < 10_000: sys.exit("Arrêts d'Île-de-France incomplets : la table d'avant est gardée")
+    if os.path.exists(SORTIE):
+        for x in open(SORTIE, encoding="utf-8"):
+            if x.startswith("## "): nom = x[3:].strip(); avant[nom] = []
+            elif nom and x[0] != "#": avant[nom].append(tuple(x.rstrip("\n").split("\t")))
+    # L'Île-de-France chaque semaine, le reste une semaine sur quatre : un quai ne bouge guère, et des bénévoles tiennent ce serveur.
+    semaine = datetime.date.today().isocalendar()[1]
     with tempfile.TemporaryDirectory() as d:
-        for nom in sources:
-            h = lire(nom if os.path.exists(nom) else extrait(nom, d)); l = quais(h); r = {ligne(q, gares) for q in l}; lignes |= r; print(f"{nom} : {len(r)} quais, {sum(bool(x[6]) for x in r)} dont on connaît les issues", flush=True)
-            if len(r) < 50: sys.exit(f"{nom} est presque vide : la table d'avant est gardée")
-    avant = sum(1 for x in open(SORTIE, encoding="utf-8") if x[:1] not in "#\n" and x.split("\t")[6]) if os.path.exists(SORTIE) else 0
-    apres = sum(bool(x[6]) for x in lignes)
-    if apres < 0.7 * avant: sys.exit(f"{apres} quais au lieu de {avant} : la table d'avant est gardée")
+        for i, nom in enumerate(TERRITOIRES):
+            vieux = avant.get(nom, []); neuf = []
+            if vieux and i and i % 4 != semaine % 4 and not cache: table[nom] = vieux; continue
+            try: neuf = recolte(nom, d, cache, gares)
+            except Exception as e: print(f"{nom} : {e}")
+            # Une panne, ou une récolte bien plus maigre que la précédente : ce territoire garde ses quais d'avant.
+            if connus(neuf) < 0.7 * connus(vieux): print(f"{nom} : {connus(neuf)} quais au lieu de {connus(vieux)}, ceux d'avant sont gardés"); neuf = vieux
+            if neuf: table[nom] = neuf
+            print(f"{nom} : {len(neuf)} quais, {connus(neuf)} dont on connaît les issues", flush=True)
     with open(SORTIE, "w", encoding="utf-8") as f:
-        f.write("# quai de train : latitude, longitude, cap de son axe, longueur, numéros officiels (z : sa gare), voies, places de ses issues en mètres depuis son début, bout où la voie finit (< début, > fin). © OpenStreetMap, ODbL\n"); f.writelines("\t".join(x) + "\n" for x in sorted(lignes))
-    print(len(lignes), "quais,", apres, "avec leurs issues")
+        f.write("# quai de train : latitude, longitude, cap de son axe, longueur, numéros officiels (z : sa gare), voies, places de ses issues en mètres depuis son début, bout où la voie finit (< début, > fin). © contributeurs OpenStreetMap, ODbL\n")
+        for nom, l in table.items(): f.write(f"## {nom}\n"); f.writelines("\t".join(x) + "\n" for x in l)
+    print(sum(map(len, table.values())), "quais,", sum(map(connus, table.values())), "avec leurs issues")
 
 
-if __name__ == "__main__": principal(sys.argv[1:] or TERRITOIRES)
+if __name__ == "__main__": principal(*sys.argv[1:2])
