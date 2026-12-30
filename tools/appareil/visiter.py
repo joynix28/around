@@ -97,6 +97,11 @@ def fiche():
 def trafic():
     go("TRAFFIC"); time.sleep(16); shot("trafic"); swipe(); shot("trafic-2"); go("LINE", "C01742"); time.sleep(6); shot("ligne"); tap("En direct", must=False, wait=9); shot("ligne-direct"); tap("Voir sur la carte", must=False, wait=11); shot("ligne-carte"); back(); back()
     onglet("Plus"); tap("Plans officiels", wait=8); shot("plans"); tap("Plan Métro", wait=9, must=False); shot("plan-metro"); sh("input tap 540 1100; input tap 540 1100"); time.sleep(3); shot("plan-metro-gros")
+def recherche():
+    """Une ville lointaine et ses gares, un magasin et sa rue, puis un trajet où le seul bus permis est celui de la gare."""
+    go("NEW"); text("lisbonne"); expect("une ville et ses gares", "Lisboa Oriente", "Entrecampos", seconds=20); time.sleep(3); shot("cherche-ville")
+    go("NEW"); text("lidl tarbes"); expect("un magasin et sa ville", "65000 Tarbes", seconds=20); time.sleep(4); shot("cherche-magasin")
+    chercher("nation", "Paris 11e"); p = find("Options"); p and sh(f"input swipe 900 {p[1]} 100 {p[1]} 300"); time.sleep(1); tap("Bus de quartier", exact=True, must=False, wait=3); expect("trajets avec le bus de quartier seulement", "Partez", seconds=45); time.sleep(2); shot("bus-de-quartier")
 def partout():
     """Où ça marche : la France, une région, un pays voisin."""
     onglet("Plus"); tap("Où ça marche", wait=6); shot("partout"); swipe(); shot("partout-regions"); defiler("Occitanie"); tap("Occitanie", wait=4); shot("partout-region"); swipe(700, 1900); swipe(700, 1900); tap("Belgique", exact=True, must=False, wait=4); shot("partout-belgique"); back()
@@ -147,6 +152,6 @@ def langues():
     sh(f"cmd locale set-app-locales {PKG} --locales fr-FR"); time.sleep(2); launch()
 
 # Chacune tient en une dizaine de minutes : sur GitHub, elles se font en même temps, chacune sur son téléphone.
-VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (horaires, fiche, trafic, partout), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues)}
+VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (recherche, horaires, fiche, trafic, partout), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues)}
 for f in (bienvenue, *(f for k, l in VISITES.items() if len(sys.argv) < 4 or k in sys.argv[3:] for f in l)): part(f)
 sys.exit(fin())
