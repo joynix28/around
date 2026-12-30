@@ -110,8 +110,8 @@ def partout():
 def version(): return (re.search(r"versionName=(\S+)", sh(f"dumpsys package {t.PKG}")) or [0, "?"])[1]
 def prendre(nom, fait):
     """Prend la version que propose la page des mises à jour, et laisse Android l'installer. @param fait dit si elle est en place."""
-    swipe(700, 1900); tap("Mettre à jour", exact=True, wait=2); shot(nom + "-en-route"); expect("le fichier vérifié", "Autoriser", "Installer", seconds=300); shot(nom + "-accord")
-    if tap("Autoriser", exact=True, must=False, wait=5): shot(nom + "-android"); tap("Allow from this source", wait=3); back(); time.sleep(5)
+    swipe(700, 1900); tap("Mettre à jour", exact=True, wait=2); shot(nom + "-en-route"); expect("le fichier vérifié", "Autoriser", "Installer", "Do you want to", seconds=300); shot(nom + "-accord")
+    if tap("Autoriser", exact=True, must=False, tries=1, wait=5): shot(nom + "-android"); tap("Allow from this source", wait=3); back(); time.sleep(5)
     if not regard(r"^(?i:update|install)$"): tap("Installer", exact=True, must=False, wait=5)
     shot(nom + "-installateur"); tap("Update", exact=True, must=False, tries=1, wait=20) or tap("Install", exact=True, wait=20); fin = time.time() + 90
     while not fait() and time.time() < fin: time.sleep(4)
@@ -124,24 +124,26 @@ def demenager():
     """D'une version d'avant la 1.8 au nouvel Around, qui a un autre nom de paquet : ce que l'on y avait mis doit suivre, puis l'ancienne s'en aller."""
     ancien, nouveau = t.PKG, "io.github.joynix28.around"; la = lambda p: f"package:{p}\n" in sh("pm list packages joynix28").replace("\r", "") + "\n"
     # De quoi emporter : une adresse, une clé qui n'ouvre rien, un widget.
-    go("PLACE_HOME"); text("Houilles"); time.sleep(6); tap("Houilles - Carrières", wait=4); go("KEYS"); defiler("Coller la clé ici"); tap("Coller la clé ici"); text("essai-demenagement-4321"); tap("Enregistrer", exact=True, wait=4); expect("la clé rangée", "4321"); shot("avant-cles")
+    go("PLACE_HOME"); text("Houilles"); time.sleep(6); tap("Houilles - Carrières", wait=4); go("KEYS"); defiler("Coller la clé ici"); tap("Coller la clé ici"); text("essai-demenagement-4321"); swipe(1300, 700); tap("Enregistrer", exact=True, wait=4); cle = expect("la clé rangée", "4321"); shot("avant-cles")
     go("WIDGETS", "SEARCH"); defiler("Blanc", 4, 1900, 900); tap("Blanc", exact=True, must=False, wait=5); tap("Poser sur l'écran", must=False, wait=5); any(tap(x, must=False, tries=1, wait=4) for x in ("Add to home screen", "Add automatically", "Ajouter à l'écran"))
     avant = version(); go("UPDATE"); expect("ce qui change", "Ce qui change", seconds=30); shot("avant-page"); prendre("passage", lambda: version() != avant); print("version :", avant, "→", version()); launch(); time.sleep(6); shot("passage-accueil")
     # Personne d'autre que le nouvel Around ne lit ce qu'elle garde.
     if "tout" in sh(f"content call --uri content://{ancien}.demenagement --method prendre 2>&1"): problems.append("l'ancienne application confie tout à n'importe qui")
     go("UPDATE"); expect("le nouvel Around proposé", "Pour Android", seconds=40); shot("nouvel-page"); prendre("nouvel", lambda: la(nouveau)); shot("nouvel-installe")
     if not la(nouveau): problems.append("le nouvel Around ne s'est pas installé"); return
-    conduire(nouveau); sh(f"cmd locale set-app-locales {nouveau} --locales fr-FR"); launch()
+    conduire(nouveau); sh(f"cmd locale set-app-locales {nouveau} --locales fr-FR"); tap("Open", exact=True, must=False, tries=2, wait=6) or launch()
     if not wait("Tout est là", 60): problems.append("reprise ratée : rien ne dit « Tout est là »")
     shot("reprise")
-    for mot in ("1 lieu", "1 clé d'accès", "Vos réglages"): expect("ce qui a suivi", mot)
+    # Ce que la 1.7.2 avait bien rangé doit être là.
+    for mot in ("1 lieu", "Vos réglages", *["1 clé d'accès"][:cle]):
+        if not wait(mot, 8): problems.append(f"reprise ratée : « {mot} » n'a pas suivi")
     swipe(); shot("reprise-widgets"); swipe(700, 1900); tap("Enlever l'ancienne application", wait=5); shot("reprise-enlever"); tap("OK", exact=True, wait=8); fin = time.time() + 60
     while la(ancien) and time.time() < fin: time.sleep(3)
     if la(ancien): problems.append("l'ancienne application est toujours là")
     expect("l'ancienne partie", "plus qu'un Around"); shot("reprise-finie"); defiler("Poser", 3); tap("Poser", exact=True, must=False, wait=5); any(tap(x, must=False, tries=1, wait=6) for x in ("Add to home screen", "Add automatically", "Ajouter à l'écran")); shot("reprise-pose")
     swipe(700, 1900); tap("Continuer", exact=True, wait=5); shot("reprise-accord")
     for x in ("While using the app", "Allow"): tap(x, exact=True, must=False, wait=3)
-    time.sleep(8); shot("reprise-accueil"); go("KEYS"); expect("la clé reprise", "4321"); shot("reprise-cles"); go("HOME"); expect("la maison reprise", "Houilles", seconds=40); shot("reprise-maison")
+    time.sleep(8); shot("reprise-accueil"); go("KEYS"); cle and expect("la clé reprise", "4321"); shot("reprise-cles"); go("HOME"); expect("la maison reprise", "Houilles", seconds=40); shot("reprise-maison")
 def france():
     """Ailleurs en France, sans aucune clé : ce qui passe, la carte, un trajet écrit d'un trait."""
     aller(LILLE, 14); shot("lille-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=12); shot("lille-carte")

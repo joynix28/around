@@ -41,9 +41,9 @@ def tree():
             except ET.ParseError: pass
         time.sleep(1)
     return []
-def find(label, exact=False, low=False):
+def find(label, exact=False, low=False, noeuds=None):
     want = label.lower(); hits = []
-    for e in tree():
+    for e in tree() if noeuds is None else noeuds:
         for a in ("text", "content-desc"):
             v = re.sub(r"[\u00a0\u202f]", " ", e.get(a, "").replace("\u200b", "")).lower()
             if v == want or not exact and want in v:
@@ -78,7 +78,12 @@ def dark(on): sh("cmd uimode night " + ("yes" if on else "no")); time.sleep(3)
 def ici(lat, lon): adb("emu", "geo", "fix", f"{lon:.5f}", f"{lat:.5f}")
 def expect(what, *labels, seconds=12):
     """L'un de ces mots doit paraître. Sinon, une photo et un problème de plus."""
-    if any(wait(l, seconds if k == 0 else 1) for k, l in enumerate(labels)): return True
+    fin = time.time() + seconds
+    while True:
+        vu = tree()
+        if any(find(l, noeuds=vu) for l in labels): return True
+        if time.time() > fin: break
+        time.sleep(1.2)
     problems.append(f"{what} : rien qui dise « {labels[0]} » (photo {n})"); shot("manque-" + re.sub(r"\W+", "-", what)[:24]); return False
 def part(f):
     t0 = time.time()
