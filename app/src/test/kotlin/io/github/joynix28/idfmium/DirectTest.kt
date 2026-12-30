@@ -181,8 +181,13 @@ class DirectTest {
 
     /** En Belgique, un train ne dit que les gares où son retard change ; un tampon s'ajoute à son numéro, et la voie à ses gares. */
     @Test fun a_belgian_train_only_tells_where_its_delay_changes() = runBlocking { val m = 60_000L; val id = "88____:007::8831005:8891405:13:1441"
-        both(feed(now, trip("$id:T123", "", stop("8831005_2", now - 7 * m, 180), stop("8812005_4", now + 30 * m, 0)), trip("$id:2:T4", "", stop("8896008_1", now + 60 * m, 0))), emptyMap(), cut = "train")
+        both(feed(now, trip("$id:T123", "", stop("8831005_2", now - 7 * m, 180), stop("8812005_4", now + 30 * m, 0)), trip("$id:2:T4", "", stop("8896008_1", now + 60 * m, 0))), emptyMap(), cut = "partiel")
         val r = Direct.stops(listOf(row(id, "IC", "8814001", now + 5 * m), row(id, "IC", "8812005", now + 30 * m), row("$id:2", "IC", "8814001", now + 5 * m))); assertEquals(3, r.size); assertTrue(r[0].yes("realTime")); assertEquals("ses trois minutes de retard tiennent jusqu'à la gare suivante", now + 8 * m, time(r[0])); assertTrue(r[1].yes("realTime")); assertEquals(now + 30 * m, time(r[1])); assertFalse("rien de dit avant cette gare : l'horaire prévu, pas un train déjà passé", r[2].yes("realTime")) }
+
+    /** En Flandre, un bus ne donne d'heure qu'aux arrêts qu'il vient de passer ; pour les autres, le réseau dit « pas de données ». */
+    @Test fun a_flemish_bus_keeps_its_last_known_delay() = runBlocking { val m = 60_000L
+        both(feed(now, trip("late", "1", stop("A", now - 3 * m, 360), stop("B", now - m, 420), stop("C", null, null, 2), stop("D", null, null, 2)), trip("waiting", "1", stop("A", now + 9 * m, 0), stop("C", null, null, 2)), trip("early", "1", stop("A", now - m, -200), stop("C", null, null, 2))), emptyMap(), cut = "partiel")
+        val r = Direct.stops(listOf(row("late", "1", "D", now + 5 * m), row("waiting", "1", "C", now + 15 * m), row("early", "1", "C", now + 15 * m))); assertEquals(now + 12 * m, time(r[0])); assertTrue(r[0].yes("realTime")); assertFalse("il n'est pas parti : rien n'est mesuré", r[1].yes("realTime")); assertEquals("en avance, il attendra : une minute au plus", now + 14 * m, time(r[2])) }
 
     @Test fun a_train_that_does_not_name_its_next_stop_is_found_between_two() { val m = 60_000L; val a = Pt(38.5, -8.9); val plan = (0..4).map { Direct.Planned("F$it", Geo.move(a, 0.0, it * 5_000.0), now + (it * 5 - 8) * m, now + (it * 5 - 8) * m) }
         // Fertagus : la place du train, rien d'autre. À mi-chemin entre F1 et F2, il a une demi-minute de retard.

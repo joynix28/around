@@ -41,7 +41,7 @@ object Direct {
         /** Ses numéros de course ne sont pas ceux de la fiche. */ val paired get() = this == PAIR || this == ETP
         /** Le numéro d'un arrêt, tel que ce service l'écrit. */ fun stop(id: String) = if (paired) nu(id) else if (this == STAR) id.substringAfterLast('-') else id }
 
-    /** @param feed son nom chez Transitous. @param head le début de ses numéros de course, quand plusieurs réseaux partagent un flux. @param cut ce qui se compare de ces numéros : « debut » ou « fin », les chiffres d'un bout, quand le reste change d'un fichier à l'autre ; « train », sans le tampon « :T3992197117 » de la SNCB. */
+    /** @param feed son nom chez Transitous. @param head le début de ses numéros de course, quand plusieurs réseaux partagent un flux. @param cut ce qui se compare de ces numéros : « debut » ou « fin », les chiffres d'un bout, quand le reste change d'un fichier à l'autre ; « partiel », tout sauf le tampon « :T3992197117 » de la SNCB, pour un réseau qui ne parle que de quelques arrêts : voir [Trip.some]. */
     data class Source(val feed: String, val head: String, val kind: Kind, val url: String, val pt: Pt, val cut: String = "")
 
     /** La liste, refaite et essayée chaque semaine : direct.tsv. */
@@ -55,7 +55,7 @@ object Direct {
 
     /** Un arrêt annoncé. @param late son retard, en millisecondes. @param how 1 : pas desservi, 2 : on n'en sait rien. @param rank son rang dans la course, le seul repère quand il n'a pas de numéro. */
     class Stop(val id: String, val arr: Long?, val dep: Long?, val late: Long?, val how: Int = 0, val rank: Int = -1) { val time get() = dep ?: arr; val plan get() = late?.let { l -> time?.minus(l) } }
-    /** @param sure faux quand son heure est juste, mais que son retard ne l'est peut-être pas : un autre départ prévu lui irait presque aussi bien. @param some vrai quand il ne dit que les gares où son retard change : une gare tue avant elles n'est pas une gare passée. */
+    /** @param sure faux quand son heure est juste, mais que son retard ne l'est peut-être pas : un autre départ prévu lui irait presque aussi bien. @param some vrai quand il ne parle que de quelques arrêts : à la SNCB, ceux où son retard change ; chez De Lijn, ceux qu'il vient de passer. Se taire sur les autres ne veut pas dire qu'il y est passé, ni qu'on n'en sait rien. */
     class Trip(val id: String, val line: String, val day: String?, val off: Boolean, val late: Long?, val sure: Boolean = true, val some: Boolean = false, stops: () -> List<Stop>) { val stops: List<Stop> by lazy(stops) }
     /** Un véhicule vu sur la route. @param stop l'arrêt où il est, si [held], ou vers lequel il roule ; vide quand personne ne le dit. @param rank le rang de cet arrêt dans sa course. */
     class Car(val id: String, val day: String?, val stop: String, val rank: Int, val held: Boolean, val pt: Pt, val at: Long, val cap: Double? = null)
@@ -77,7 +77,7 @@ object Direct {
 
     private val wrapped = Regex("^[^:]*:(?:Service|Vehicle)Journey:(.+?)(?::LOC)?$"); private val hub = Regex("^\\[\\w+]\\[\\w+]|^op\\d_"); private val train = Regex("^(\\d{1,6})_20\\d{6}$"); private val lap = Regex(":T\\d+$")
     /** « CA_TULLE:VehicleJourney:155 » et « CA_TULLE:ServiceJourney:155:LOC » sont la même course. Un train portugais garde son numéro quand la date de sa fiche change. */
-    fun core(s: String, cut: String): String = when (cut) { "debut" -> s.takeWhile(Char::isDigit); "fin" -> s.takeLastWhile(Char::isDigit); "train" -> core(lap.replace(s, "")); else -> "" }.ifEmpty { core(s) }
+    fun core(s: String, cut: String): String = when (cut) { "debut" -> s.takeWhile(Char::isDigit); "fin" -> s.takeLastWhile(Char::isDigit); "partiel" -> core(lap.replace(s, "")); else -> "" }.ifEmpty { core(s) }
     fun core(s: String): String { val t = if (s.startsWith("[") || s.startsWith("op")) hub.replaceFirst(s, "") else s; return (wrapped.find(t) ?: train.find(t))?.groupValues?.get(1).let { it ?: t }.replace(':', '-') }
     private fun bare(s: String) = s.removeSuffix(":LOC")
     /** Ce qui reste d'un numéro d'arrêt ou de ligne une fois l'habillage ôté : « NAVINEO:StopPoint:BP:0355:LOC » et « 0355 » sont le même arrêt. */
@@ -108,7 +108,7 @@ object Direct {
 
     private fun update(u: Proto, cut: String): Trip { var id = ""; var line = ""; var day: String? = null; var how = 0; var late: Long? = null; val at = ArrayList<Proto>()
         u.each { f, v, m -> when (f) { 1 -> m?.each { g, w, x -> when (g) { 1 -> id = x!!.text(); 3 -> day = x!!.text(); 4 -> how = w.toInt(); 5 -> line = x!!.text() } }; 2 -> at += m!!; 5 -> late = v.toInt() * 1000L } }
-        val rail = cut == "train"; return Trip(core(id, cut), bare(line), day?.takeIf { it.length == 8 }, how == 3 || how == 7, late, some = rail) { at.mapNotNull { stop(it, rail) } } }
+        val some = cut == "partiel"; return Trip(core(id, cut), bare(line), day?.takeIf { it.length == 8 }, how == 3 || how == 7, late, some = some) { at.mapNotNull { stop(it, some) } } }
 
     /**
      * Des heures calculées se trompent toujours dans le même sens : elles croient le bus plus rapide que son horaire. Or un
@@ -118,9 +118,9 @@ object Direct {
         val next = timed.firstOrNull { it.time!! > now - 90_000 } ?: return null; if (next.late!! !in -420_000L..5_400_000L || timed[0].time!! < now - 600_000 && timed.last().time!! < now) return null
         val l = t.stops.map { s -> val e = s.late; if (s.time == null || e == null || e >= -EARLY || s.time!! - now < 300_000 && e >= -300_000) s else Stop(s.id, s.arr?.minus(e), s.dep?.minus(e), 0, s.how) }; return Trip(t.id, t.line, t.day, t.off, t.late) { l } }
 
-    /** @param rail « 8814001_5 » est la voie 5 de la gare 8814001. */
-    private fun stop(p: Proto, rail: Boolean): Stop? { var id = ""; var how = 0; var rank = -1; val time = arrayOfNulls<Long>(2); val late = arrayOfNulls<Long>(2)
-        p.each { f, v, m -> when (f) { 2, 3 -> m?.each { g, w, _ -> if (g == 1) late[f - 2] = w.toInt() * 1000L else if (g == 2) time[f - 2] = w * 1000 }; 1 -> rank = v.toInt(); 4 -> id = m!!.text().let { if (rail) it.substringBefore('_') else it }; 5 -> how = v.toInt() } }
+    /** @param quay « 8814001_5 » est la voie 5 de la gare 8814001. */
+    private fun stop(p: Proto, quay: Boolean): Stop? { var id = ""; var how = 0; var rank = -1; val time = arrayOfNulls<Long>(2); val late = arrayOfNulls<Long>(2)
+        p.each { f, v, m -> when (f) { 2, 3 -> m?.each { g, w, _ -> if (g == 1) late[f - 2] = w.toInt() * 1000L else if (g == 2) time[f - 2] = w * 1000 }; 1 -> rank = v.toInt(); 4 -> id = m!!.text().let { if (quay) it.substringBefore('_') else it }; 5 -> how = v.toInt() } }
         return if (id.isEmpty() && rank < 0) null else Stop(id, time[0], time[1], late[1] ?: late[0], if (how == 0 && time[0] == null && time[1] == null && late[0] == null && late[1] == null) 2 else how, rank) }
 
     /** La place des véhicules, en GTFS-RT. */
@@ -319,7 +319,11 @@ object Direct {
     /** L'heure annoncée à cet arrêt : la sienne, sinon le dernier retard connu avant lui. Rien si l'on n'en sait rien. */
     private fun seen(t: List<Trip>, stop: String, arr: Long?, dep: Long?): Seen? { val ref = dep ?: arr ?: return null; val all = t.flatMap { it.stops }
         val s = (all.filter { it.id == stop }.ifEmpty { all.filter { same(it.id, stop) } }).minByOrNull { abs((it.plan ?: it.time ?: ref) - ref) }
-        if (s != null) { if (s.how == 1) return Seen(null, null, true); if (s.how == 2) return null
+        if (s != null) { if (s.how == 1) return Seen(null, null, true)
+            if (s.how == 2) { if (t.none { it.some }) return null
+                // Son dernier retard connu tient pour la suite. Pas encore parti, il n'en a pas ; et une avance fond avant l'arrêt.
+                val known = all.filter { it.how == 0 && it.late != null && it.time != null }; val now = System.currentTimeMillis(); if (known.all { it.late == 0L && it.time!! > now + 60_000 }) return null
+                val l = known.filter { it.plan!! <= ref }.maxByOrNull { it.plan!! }?.late?.coerceAtLeast(-EARLY) ?: return null; return Seen(arr?.plus(l), dep?.plus(l), false) }
             val shift = s.late ?: ((s.time ?: return null) - if (s.dep != null) ref else arr ?: ref); if (abs(shift) > 10_800_000) return null
             // L'heure de la fiche, à la seconde près, sans un mot de retard : elle est recopiée, pas mesurée. Ce n'est pas du direct.
             if (s.late == null && shift == 0L) return null

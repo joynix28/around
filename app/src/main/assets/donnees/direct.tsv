@@ -10,18 +10,27 @@ arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1	CA_DU_
 arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1	CA_ROCHEFORT_OCEAN:	ET	https://api.okina.fr/gateway/nam/realtime/anshar/ws/services/?datasetId=CA_ROCHEFORT_OCEAN	45.943	-0.968	2026-12-30
 astrobus-lisieux-normandie		RT	https://proxy.transport.data.gouv.fr/resource/astrobus-lisieux-gtfs-rt-trip-update	49.147	0.234	2026-12-30
 base-de-donnees-multimodale-des-reseaux-de-transport-public-normands		RT	https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update	48.680	-0.306	2026-12-30
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	49.680	5.809	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.404	4.439	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.453	3.942	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.469	4.862	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.624	5.566	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.824	3.264	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.836	4.336	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.882	4.715	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.036	3.711	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.197	3.217	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.217	4.421	2026-12-30	train
-be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.228	2.925	2026-12-30	train
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	50.828	3.265	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	50.847	4.353	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	50.880	4.700	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	50.931	5.332	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	51.026	4.478	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	51.054	3.717	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	51.209	3.225	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	51.219	4.402	2026-12-30	partiel
+be-delijn		RT	https://data.gtfs.be/rt/delijn/tripupdates.pb	51.230	2.920	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	49.680	5.809	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.404	4.439	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.453	3.942	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.469	4.862	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.624	5.566	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.824	3.264	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.836	4.336	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	50.882	4.715	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.036	3.711	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.197	3.217	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.217	4.421	2026-12-30	partiel
+be-sncb		RT	https://data.gtfs.be/rt/nmbssncb/tripupdates.pb	51.228	2.925	2026-12-30	partiel
 be-stib		STIB	https://api-management-discovery-production.azure-api.net/api/datasets/stibmivb/rt/WaitingTimes?where=pointid%20in%20({})	50.847	4.353	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	49.683	5.817	2026-12-30
 be-tec		VP	https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf	50.000	5.715	2026-12-30
