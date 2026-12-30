@@ -2,6 +2,7 @@
 #date	2026-12-30
 aveiro-busway	Busway CIRA	PT	40.148	-8.849	41.045	-8.171	2026-12-02	2027-09-30	123217	Europe/Lisbon	GO Hub, TML, CC BY 4.0	8efc5625
 cars-region-loire-lignes-19-et-32	Cars Région Loire - lignes 19 et 32	FR	45.425	4.040	45.612	4.281	2026-12-01	2028-02-04	5604	Europe/Paris	transport.data.gouv.fr	2c6dc986
+castelo-branco	Mobicab	PT	39.681	-7.740	40.060	-7.296	2026-12-30	2027-01-27	9824	Europe/Lisbon	Município de Castelo Branco, CC BY 4.0	e08803cd
 coimbra-sit	SIT Região de Coimbra	PT	39.862	-8.899	40.643	-7.704	2026-12-01	2027-07-31	443853	Europe/Lisbon	GO Hub, TML, CC BY 4.0	d7f45dc9
 coimbra-smtuc	SMTUC	PT	40.108	-8.551	40.349	-8.354	2026-12-16	2027-01-30	148952	Europe/Lisbon	SMTUC, gtfs.smtuc.pt	0294f8cc	https://gtfs-api.smtuc.pt/api/vehicle-positions
 corsica-linea	Corsica Linea	FR	36.752	3.062	43.404	10.297	2026-12-29	2027-10-03	6639	Europe/Paris	transport.data.gouv.fr	d63b9e15

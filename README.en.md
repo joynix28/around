@@ -78,7 +78,7 @@ And the trains of SNCF, Eurostar, FlixBus and BlaBlaCar Bus. Of all the French n
 
 Andorra, Australia, Austria, Belgium, Brazil, Bulgaria, Canada, Croatia, Czechia, Denmark, Estonia, Finland, Germany, Greece, Hungary, Iceland, Ireland, Italy, Japan, Latvia, Lithuania, Luxembourg, Monaco, the Netherlands, New Zealand, Norway, Poland, Portugal, Romania, Serbia, Slovakia, Slovenia, Spain, Sweden, Switzerland, the United Kingdom, the United States.
 
-Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. So is Portugal, with trains, Lisbon and Porto live. In Spain and Italy, many cities are live, such as Bilbao, Vitoria, Córdoba, Málaga, Venice or Verona; others only have their timetables, and a few networks are still missing, such as the Madrid metro. [What is live, network by network](docs/temps-reel.md#portugal), in French.
+Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. So is Portugal, from the Minho to the Algarve, with trains, Lisbon, Porto and Coimbra live. In Belgium, everything is live: trains, Brussels, and the buses of Flanders and Wallonia. In Spain and Italy, many cities are live, such as Bilbao, Vitoria, Córdoba, Málaga, Venice or Verona; others only have their timetables, such as Madrid's buses. Its metro is missing: its timetable is no longer public. [What is live, network by network](docs/temps-reel.md#portugal), in French.
 
 Four maps to choose from everywhere: the app's own, two from Carto, and the aerial view. The country's official map is also shown in Switzerland, Germany, Belgium, the Netherlands, Spain and Austria; in France, the IGN one, with aerial photos of today and of 1950.
 
@@ -171,7 +171,7 @@ Paste a message or a file that holds all your keys: the app recognises, files an
 - **Vehicle positions are estimated** from their live times when the network does not publish them.
 - **The car to board** comes from RATP for the whole Paris metro and for RER A and B. For the other trains of Île-de-France, and those around Lille, Lyon, Marseille, Rennes and Toulouse, the app works it out itself from the platforms and stairs drawn in OpenStreetMap. Checked against RATP's own answers, it is right 97 times out of 100. When it cannot be sure, it says nothing rather than guess.
 - **Outside Île-de-France**, live times come from Transitous, or from the network itself when Transitous does not have them. Some networks publish none: [the list, network by network](docs/temps-reel.md) (in French).
-- **When Transitous does not have a network**, the phone reads its official timetable itself and works out departures and trips on its own: Antibes, the shuttles of Courchevel, Les 2 Alpes or Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… These timetables are read again every morning.
+- **When Transitous does not have a network**, the phone reads its official timetable itself and works out departures and trips on its own: Antibes, the shuttles of Courchevel, Les 2 Alpes or Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Guimarães, Leiria, Madrid… These timetables are rebuilt every night.
 - **Timetables in Île-de-France** were compared minute by minute with the official files: 462 of 469 stop and line pairs are identical. The C1 cable car, the Montmartre funicular and a few evening or on-demand lines are incomplete.
 - **A key allows 1,000 requests a day** to each Île-de-France Mobilités service. The app counts them and slows down by itself when few are left.
 

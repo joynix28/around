@@ -151,7 +151,7 @@ object Local {
     // --- Le prendre, le garder
 
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val nets = object : LinkedHashMap<String, Deferred<Net?>>(8, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Deferred<Net?>>?) = size > 7 }
+    private val nets = object : LinkedHashMap<String, Deferred<Net?>>(8, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Deferred<Net?>>?) = size > 10 }
     private val failed = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private fun key(e: Entry) = "${e.file}${e.mark}"
     private fun ask(e: Entry): Deferred<Net?>? = synchronized(nets) { nets[key(e)] ?: if (System.currentTimeMillis() - (failed[e.file] ?: 0) < 60_000) null else work.async { val n = attempt { load(e)?.let { b -> read(e, GZIPInputStream(b.inputStream()).bufferedReader().lineSequence()) } }.getOrNull(); if (n == null) { failed[e.file] = System.currentTimeMillis(); synchronized(nets) { nets.remove(key(e)) } }; n }.also { nets[key(e)] = it } }

@@ -496,7 +496,7 @@ CHEZ_EUX = {"es-Euskotren": "En direct pour les trams de Bilbao et Vitoria ; hor
 
 # Où roulent les réseaux que le téléphone lit lui-même.
 CARNETS_AILLEURS = {"STCP": "Porto", "SMTUC": "Coimbra", "SIT Região de Coimbra": "Coimbra et ses environs", "Busway CIRA": "Aveiro et ses environs", "Linhas do Tâmega e Sousa": "Penafiel, Amarante, Paredes",
-    "Ave Mobilidade": "Guimarães, Fafe, Vizela, Cabeceiras de Basto", "Guimabus": "Guimarães, Vizela", "TUBA Barcelos": "Barcelos", "MobiAve": "Famalicão, Santo Tirso, Trofa", "Mov Cávado": "Braga, Barcelos, Esposende, Amares, Vila Verde",
+    "Ave Mobilidade": "Guimarães, Fafe, Vizela, Cabeceiras de Basto", "Guimabus": "Guimarães, Vizela", "TUBA Barcelos": "Barcelos", "MobiAve": "Famalicão, Santo Tirso, Trofa", "Mobicab": "Castelo Branco", "Mov Cávado": "Braga, Barcelos, Esposende, Amares, Vila Verde",
     "Mobilis": "Leiria", "Rodoviária do Lis": "Leiria, Pombal, Batalha, Porto de Mós, Marinha Grande", "POMBUS": "Pombal", "CIM Terras de Trás-os-Montes": "Bragance, Mirandela, Macedo, Miranda do Douro", "EMT Madrid": "Madrid", "Metro Ligero": "Madrid, Pozuelo, Boadilla, Parla"}
 
 
