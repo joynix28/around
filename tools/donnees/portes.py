@@ -16,9 +16,9 @@ Il faut osmium-tool et pyosmium. Les extraits viennent d'OpenStreetMap France, u
 """
 import collections, math, os, subprocess, sys, tempfile, urllib.request
 import construire; construire.CACHE = None  # ses arguments ne sont pas les nôtres
+from commun import AGENT, DONNEES, table
 
-ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = os.path.join(ICI, "../../app/src/main/assets/donnees/portes.tsv")
-AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
+SORTIE = os.path.join(DONNEES, "portes.tsv")
 EXTRAITS = "https://download.openstreetmap.fr/extracts/europe/france/{}-latest.osm.pbf"
 TERRITOIRES = ["ile_de_france", "rhone_alpes/rhone", "provence_alpes_cote_d_azur/bouches_du_rhone", "nord_pas_de_calais/nord", "midi_pyrenees/haute_garonne", "bretagne/ille_et_vilaine"]
 GARDER = ["w/railway=platform", "r/railway=platform", "w/highway=steps,footway,corridor,path,pedestrian,elevator", "n/highway=elevator", "n/railway=train_station_entrance,buffer_stop"]
@@ -192,7 +192,7 @@ def principal(sources):
         for nom in sources:
             h = lire(nom if os.path.exists(nom) else extrait(nom, d)); l = quais(h); r = {ligne(q, gares) for q in l}; lignes |= r; print(f"{nom} : {len(r)} quais, {sum(bool(x[6]) for x in r)} dont on connaît les issues", flush=True)
             if len(r) < 50: sys.exit(f"{nom} est presque vide : la table d'avant est gardée")
-    avant = sum(1 for x in open(SORTIE, encoding="utf-8") if x[:1] not in "#\n" and x.split("\t")[6]) if os.path.exists(SORTIE) else 0
+    avant = sum(1 for x in table(SORTIE) if len(x) > 6 and x[6])
     apres = sum(bool(x[6]) for x in lignes)
     if apres < 0.7 * avant: sys.exit(f"{apres} quais au lieu de {avant} : la table d'avant est gardée")
     with open(SORTIE, "w", encoding="utf-8") as f:
