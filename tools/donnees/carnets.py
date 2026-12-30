@@ -9,7 +9,7 @@ et lit lui-même (voir net/Local.kt).
 """
 import collections, concurrent.futures, csv, datetime, gzip, io, json, os, re, sys, zipfile, zlib
 import commun
-from commun import encoder, lire, propre, simplifier, table
+from commun import defaut, encoder, lire, propre, simplifier, table
 
 SORTIE = os.path.join(commun.RACINE, "donnees", "carnets"); INDEX = os.path.join(commun.DONNEES, "carnets.tsv")
 CLES = "0123456789abcdefghijklmnopqrstuvwxyz"
@@ -292,16 +292,20 @@ def tout(choix):
         if choix and not any(simple(x) in f or simple(x) in simple(nom) for x in choix):
             if f in avant: L[f] = avant[f]
             continue
-        try: r = ecrire(os.path.join(SORTIE, f + ".gz"), nom, Gtfs(b if isinstance(b := ou(), bytes) else lire(b)), numeros, pays=pays, regulier=f in AILLEURS)
+        chemin = os.path.join(SORTIE, f + ".gz"); hier = open(chemin, "rb").read() if os.path.exists(chemin) else None
+        try: r = ecrire(chemin, nom, Gtfs(b if isinstance(b := ou(), bytes) else lire(b)), numeros, pays=pays, regulier=f in AILLEURS)
         except Exception as e: r = f"{type(e).__name__} {str(e)[:90]}"
         if isinstance(r, tuple):
-            r, suite = r; empreinte = zlib.crc32(open(os.path.join(SORTIE, f + ".gz"), "rb").read()); fin = [VIVANTS.get(f, ""), suite]
+            r, suite = r; b = open(chemin, "rb").read(); fin = [VIVANTS.get(f, ""), suite]
             while fin and not fin[-1]: fin.pop()
-            L[f] = [f, nom, pays] + r + [credit, f"{empreinte:08x}"] + fin
-        else:
-            # Une panne d'un matin ne retire pas un réseau dont les horaires valent encore.
-            print("  laissé :", nom, "|", r, flush=True)
-            if f in avant and max(avant[f][8], *avant[f][14:]) >= datetime.date.today().isoformat(): L[f] = avant[f]
+            l = [f, nom, pays] + r + [credit, f"{zlib.crc32(b):08x}"] + fin; r = defaut(l, b)
+            if not r: L[f] = l; continue
+            # Un carnet bancal n'empêche pas les autres de partir : le sien reste celui d'hier.
+            if hier is None: os.remove(chemin)
+            else: open(chemin, "wb").write(hier)
+        # Une panne d'un matin ne retire pas un réseau dont les horaires valent encore.
+        print("  laissé :", nom, "|", r, flush=True)
+        if f in avant and max([avant[f][8], *avant[f][14:]]) >= datetime.date.today().isoformat(): L[f] = avant[f]
     lignes = ["\t".join(L[f]) for f in sorted(L)]
     # Rien n'a changé : la liste garde sa date, et le dépôt son calme.
     if ["\t".join(c) for c in table(INDEX)] == lignes: print("rien de neuf"); return

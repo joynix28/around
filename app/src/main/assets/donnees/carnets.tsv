@@ -16,6 +16,7 @@ le-bus	Le Bus	FR	49.341	0.498	49.358	0.548	2026-12-01	2027-12-31	1678	Europe/Par
 leiria-mobilis	Mobilis	PT	39.701	-8.848	39.789	-8.753	2026-12-01	2027-12-31	11311	Europe/Lisbon	CIM Região de Leiria, CC BY 4.0	52ed4a10
 leiria-pombus	POMBUS	PT	39.868	-8.713	39.967	-8.579	2026-12-02	2027-07-30	16526	Portugal	CIM Região de Leiria, CC BY 4.0	ec30173a
 leiria-region	Rodoviária do Lis	PT	39.458	-9.069	40.161	-8.067	2026-12-01	2027-12-31	257873	Europe/Lisbon	CIM Região de Leiria, CC BY 4.0	121c96ee
+leiria-tumg	TUMG	PT	39.698	-9.030	39.880	-8.888	2026-12-01	2026-09-15	11854	Europe/Paris	CIM Região de Leiria, CC BY 4.0	c0be7c1c		2027-03-13
 lineotim	Linéotim	FR	48.441	-3.969	48.712	-3.588	2026-12-30	2027-12-31	21190	Europe/Paris	transport.data.gouv.fr	a07cde32
 madrid-emt	EMT Madrid	ES	40.332	-3.837	40.537	-3.542	2026-12-05	2027-12-31	628591	Europe/Madrid	Powered by EMT de Madrid, CRTM	d586ff88
 madrid-ligero	Metro Ligero	ES	40.222	-3.904	40.508	-3.651	2026-12-07	2027-12-10	3711	Europe/Madrid	Powered by CRTM	93d378ff

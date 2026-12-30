@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Ce que partagent les outils de ce dossier : prendre une adresse, remettre un texte au propre, lire et écrire une table,
 alléger un tracé et le coder comme le lit le téléphone."""
-import gzip, math, os, time, unicodedata, urllib.request
+import datetime, gzip, math, os, time, unicodedata, urllib.request, zlib
 
 ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.join(ICI, "..", ".."); ASSETS = os.path.join(RACINE, "app", "src", "main", "assets"); DONNEES = os.path.join(ASSETS, "donnees")
 AGENT = {"User-Agent": "Around-donnees/2.0 (+https://github.com/joynix28/around; github-appdev@short-link.fr)"}
@@ -68,3 +68,14 @@ def simplifier(pts, tol, ferme=False):
             if d > pire: pire, qui = d, i
         if qui > 0: garder.add(qui); pile += [(a, qui), (qui, b)]
     return [pts[i] for i in sorted(garder)]
+
+
+def defaut(c, b):
+    """Ce qui empêche de donner aux téléphones ce carnet, ou rien. @param c sa ligne de la liste ; @param b son fichier."""
+    if len(b) != int(c[9]) or f"{zlib.crc32(b):08x}" != c[12]: return "ce n'est pas le fichier annoncé"
+    t = gzip.decompress(b).decode().split("\n"); genres = {x.split("\t", 1)[0] for x in t}
+    if t[0] != "V\t1" or not {"N", "S", "L", "P", "T", "C", "R"} <= genres: return f"incomplet, {sorted(genres)}"
+    # Le dernier jour publié, puis celui jusqu'où l'on reconduit : un réseau en retard sur sa fiche peut n'avoir plus que des jours reconduits.
+    for x in (c[7], c[8], *c[14:]): datetime.date.fromisoformat(x)
+    if not c[7] <= max([c[8], *c[14:]]): return "finit avant de commencer"
+    if len(c) > 14 and not c[8] < c[14]: return "reconduit avant d'être fini"

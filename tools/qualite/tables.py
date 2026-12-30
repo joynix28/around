@@ -4,9 +4,11 @@
 
 Une table abîmée ne se verrait qu'au téléphone. Un robot les refait chaque nuit et chaque semaine : ce contrôle passe avant lui.
 """
-import ast, datetime, glob, gzip, os, re, sys, zlib
+import ast, glob, os, re, sys
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); DONNEES = os.path.join(RACINE, "app/src/main/assets/donnees"); CARNETS = os.path.join(RACINE, "donnees/carnets")
+sys.path.insert(0, os.path.join(RACINE, "tools", "donnees"))
+from commun import defaut
 # table : (colonnes admises, lignes au moins, rang de la clé unique, rang de la latitude)
 TABLES = {"affluence": ({4}, 500, 0, None), "arrets": ({8}, 14_000, 0, 3), "carnets": ({13, 14, 15}, 30, 0, 3), "confort": ({4}, 100, None, 1), "direct": ({7, 8}, 90, None, 4), "doubles": ({4}, 5, None, None), "gares": ({5}, 3_500, 0, 2),
           "lignes": ({10}, 1_900, 0, None), "portes": ({8}, 1_500, None, 0), "quais": ({3}, 50, 0, None), "rails": ({2}, 1_200, None, None), "reseaux": ({14}, 380, None, 4), "sorties": ({5}, 900, 0, 3), "villes": ({10}, 600, None, 3), "voitures": ({5}, 4_000, None, None)}
@@ -34,13 +36,8 @@ def carnets():
     L = {c[0]: c for c in lire("carnets")}; ici = {os.path.basename(f)[:-3] for f in glob.glob(CARNETS + "/*.gz")}
     for f in sorted(set(L) ^ ici): faux.append(f"carnet {f} : " + ("sans fichier" if f in L else "absent de la liste"))
     for f in sorted(set(L) & ici):
-        b = open(os.path.join(CARNETS, f + ".gz"), "rb").read(); c = L[f]
-        if len(b) != int(c[9]) or f"{zlib.crc32(b):08x}" != c[12]: faux.append(f"carnet {f} : ce n'est pas le fichier annoncé")
-        t = gzip.decompress(b).decode().split("\n"); genres = {x.split("\t", 1)[0] for x in t}
-        if t[0] != "V\t1" or not {"N", "S", "L", "P", "T", "C", "R"} <= genres: faux.append(f"carnet {f} : incomplet, {sorted(genres)}")
-        if not c[7] <= c[8]: faux.append(f"carnet {f} : finit avant de commencer")
-        if len(c) > 14 and not c[8] < c[14]: faux.append(f"carnet {f} : reconduit avant d'être fini")
-        datetime.date.fromisoformat(c[8])
+        x = defaut(L[f], open(os.path.join(CARNETS, f + ".gz"), "rb").read())
+        if x: faux.append(f"carnet {f} : {x}")
     print(len(L), "carnets")
 
 
