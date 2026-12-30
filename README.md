@@ -94,7 +94,7 @@ Quatre cartes au choix partout : celle de l'application, deux de Carto, et la vu
 | Retards et voies des trains | Le flux ouvert de la SNCF, et Île-de-France Mobilités avec votre clé | Toutes les 45 secondes à deux minutes |
 | La liste des réseaux, de leurs villes et de ce qui est en direct | Un robot, qui essaie chaque réseau | Chaque semaine |
 
-**Une fiche officielle change-t-elle tous les jours ?** Rarement : le réseau la refait quand ses horaires changent. Fin décembre 2026, sur 500 fiches françaises, 23 dataient de la veille, la moitié du mois, les plus calmes de l'été. L'application les relit quand même chaque nuit, pour ne manquer aucun changement.
+**Une fiche officielle change-t-elle tous les jours ?** Rarement : le réseau la refait quand ses horaires changent. Fin décembre 2026, sur 500 fiches françaises, 23 dataient de la veille, la moitié de moins d'un mois, 85 % de moins de six mois. L'application les relit quand même chaque nuit, pour ne manquer aucun changement.
 
 **Pourquoi pas du direct partout ?** Certains réseaux suivent leurs bus, mais gardent cette information pour leur site, derrière une clé privée : Annecy, Limoges, Pau… L'application n'utilise que ce qui est ouvert à tous. Là, elle montre l'heure prévue, et le dit. [La liste, réseau par réseau](docs/temps-reel.md).
 

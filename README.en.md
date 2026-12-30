@@ -94,7 +94,7 @@ Four maps to choose from everywhere: the app's own, two from Carto, and the aeri
 | Train delays and platforms | The SNCF open feed, and Île-de-France Mobilités with your key | Every 45 seconds to two minutes |
 | The list of networks, their towns and what is live | A robot that tries each network | Every week |
 
-**Does an official timetable change every day?** Seldom: a network rebuilds it when its times change. At the end of December 2026, out of 500 French timetables, 23 were a day old, half were from the past month, the quietest from the summer. The app still reads them again every night, so as not to miss a change.
+**Does an official timetable change every day?** Seldom: a network rebuilds it when its times change. At the end of December 2026, out of 500 French timetables, 23 were a day old, half were less than a month old, and 85% less than six months. The app still reads them again every night, so as not to miss a change.
 
 **Why not live everywhere?** Some networks track their buses but keep that information for their own website, behind a private key: Annecy, Limoges, Pau… The app only uses what is open to everyone. There, it shows the scheduled time, and says so. [The list, network by network](docs/temps-reel.md).
 
