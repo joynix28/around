@@ -109,7 +109,11 @@ def ecrire(chemin, nom, g, numeros=False, garde=None):
         t = h["trip_id"]
         if t in T and h["stop_id"] in S: H[t].append((int(h["stop_sequence"]), h["stop_id"], secondes(h.get("arrival_time")), secondes(h.get("departure_time")), h.get("pickup_type") or "0", h.get("drop_off_type") or "0"))
     F = collections.defaultdict(list)
-    for f in g.rangs("frequencies.txt"): F[f["trip_id"]].append((secondes(f["start_time"]), secondes(f["end_time"]), int(f["headway_secs"])))
+    for f in g.rangs("frequencies.txt"):
+        if f["trip_id"] in T: F[f["trip_id"]].append((secondes(f["start_time"]), secondes(f["end_time"]), int(f["headway_secs"])))
+    # À Madrid, chaque départ est déjà écrit un par un ; la fréquence ne fait que le décrire. La suivre le compterait vingt fois.
+    pareils = collections.Counter((T[t]["route_id"], T[t]["service_id"], T[t].get("direction_id"), T[t].get("shape_id"), x) for t, l in F.items() for x in l)
+    if pareils and sum(pareils.values()) > 2 * len(pareils): F.clear()
     formes = collections.defaultdict(list); utiles = {t.get("shape_id") for t in T.values()} - {None, ""}
     for p in g.rangs("shapes.txt"):
         if p["shape_id"] in utiles: formes[p["shape_id"]].append((int(float(p["shape_pt_sequence"])), float(p["shape_pt_lat"]), float(p["shape_pt_lon"])))
@@ -195,6 +199,8 @@ def minho(id, mot=""):
 
 
 GO, CC0, CCBY = "GO Hub, TML", "CC0", "CC BY 4.0"
+# Le consortium des transports de Madrid publie ses fiches une à une ; celle du métro n'est plus publique depuis décembre 2026.
+def crtm(id): return lambda: f"https://crtm.maps.arcgis.com/sharing/rest/content/items/{id}/data"
 SMTUC = "https://gtfs-api.smtuc.pt/api/"
 # Les bus de Porto disent où ils sont, sur la plateforme ouverte de la ville ; ceux de Coimbra, en GTFS-RT, au service public de leur réseau.
 VIVANTS = {"porto-stcp": "https://broker.fiware.urbanplatform.portodigital.pt/v2/entities?q=vehicleType==bus&limit=1000&options=keyValues&attrs=location,annotations,observationDateTime", "coimbra-smtuc": SMTUC + "vehicle-positions"}
@@ -204,6 +210,8 @@ AILLEURS = {
     "coimbra-smtuc": ("SMTUC", "PT", lambda: SMTUC + "static/", "SMTUC, gtfs.smtuc.pt", True),
     "coimbra-sit": ("SIT Região de Coimbra", "PT", go("SIT Metropolitano da Região de Coimbra"), f"{GO}, {CCBY}", False),
     "aveiro-busway": ("Busway CIRA", "PT", go("CIRA Busway"), f"{GO}, {CCBY}", False),
+    "madrid-emt": ("EMT Madrid", "ES", crtm("868df0e58fca47e79b942902dffd7da0"), "Powered by EMT de Madrid, CRTM", False),
+    "madrid-ligero": ("Metro Ligero", "ES", crtm("aaed26cc0ff64b0c947ac0bc3e033196"), "Powered by CRTM", False),
     "minho-ave": ("Ave Mobilidade", "PT", minho("d4d6e951-1fb5-45f7-a36f-5484cc79a95d"), f"Minho Access Point, {CCBY}", False),
     "minho-guimabus": ("Guimabus", "PT", minho("ee6d46e4-9f19-4f4a-ab93-1a3cd69df349"), f"Minho Access Point, {CCBY}", False),
     "minho-barcelos": ("TUBA Barcelos", "PT", minho("1842a15c-1aec-4f65-8e29-e57c8b4cbd74"), f"Minho Access Point, {CCBY}", False),

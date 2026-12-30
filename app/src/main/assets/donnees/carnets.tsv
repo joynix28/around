@@ -16,6 +16,8 @@ leiria-mobilis	Mobilis	PT	39.701	-8.848	39.789	-8.753	2026-12-01	2027-12-31	1131
 leiria-pombus	POMBUS	PT	39.868	-8.713	39.967	-8.579	2026-12-02	2027-07-30	16526	Portugal	CIM Região de Leiria, CC BY 4.0	ec30173a
 leiria-region	Rodoviária do Lis	PT	39.458	-9.069	40.161	-8.067	2026-12-01	2027-12-31	257873	Europe/Lisbon	CIM Região de Leiria, CC BY 4.0	121c96ee
 lineotim	Linéotim	FR	48.441	-3.969	48.712	-3.588	2026-12-30	2027-12-31	21190	Europe/Paris	transport.data.gouv.fr	a07cde32
+madrid-emt	EMT Madrid	ES	40.332	-3.837	40.537	-3.542	2026-12-05	2027-12-31	628591	Europe/Madrid	Powered by EMT de Madrid, CRTM	d586ff88
+madrid-ligero	Metro Ligero	ES	40.222	-3.904	40.508	-3.651	2026-12-07	2027-12-10	3711	Europe/Madrid	Powered by CRTM	93d378ff
 minho-ave	Ave Mobilidade	PT	41.175	-8.766	41.824	-7.736	2026-12-02	2026-12-31	191240	Europe/Lisbon	Minho Access Point, CC BY 4.0	1a9494a2
 minho-barcelos	TUBA Barcelos	PT	41.415	-8.756	41.654	-8.512	2026-12-02	2026-12-31	61239	Europe/Lisbon	Minho Access Point, CC BY 4.0	f811cd27
 minho-cavado-l1	Mov Cávado	PT	41.175	-8.832	41.767	-8.293	2026-12-02	2026-12-31	44100	Europe/Lisbon	Minho Access Point, CC BY 4.0	f31c9204
