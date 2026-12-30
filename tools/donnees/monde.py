@@ -9,11 +9,11 @@
 Rien n'est affirmé d'après une liste : une ville où aucun véhicule ne passe disparaît de la carte.
 Sources et licences : voir NOTICE.md.
 """
-import collections, concurrent.futures, csv, datetime, io, json, math, os, re, sys, time, urllib.parse, zipfile
+import collections, concurrent.futures, datetime, io, json, math, os, re, sys, time, urllib.parse, zipfile
 import xml.etree.ElementTree as ET
 
 import commun
-from commun import ASSETS, DONNEES, ICI, RACINE, ecrire, encoder, propre, simple, simplifier, table
+from commun import ASSETS, DONNEES, ICI, RACINE, ecrire, encoder, simple, simplifier, table
 
 LANGUES = ("FR", "EN", "ES", "IT", "DE", "NL", "PT")
 # Combien de villes par pays : les voisins d'abord, puis le reste de l'Europe.

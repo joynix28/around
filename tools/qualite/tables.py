@@ -4,11 +4,11 @@
 
 Une table abîmée ne se verrait qu'au téléphone. Un robot les refait chaque nuit et chaque semaine : ce contrôle passe avant lui.
 """
-import datetime, glob, gzip, os, re, sys, zlib
+import ast, datetime, glob, gzip, os, re, sys, zlib
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); DONNEES = os.path.join(RACINE, "app/src/main/assets/donnees"); CARNETS = os.path.join(RACINE, "donnees/carnets")
 # table : (colonnes admises, lignes au moins, rang de la clé unique, rang de la latitude)
-TABLES = {"affluence": ({4}, 500, 0, None), "arrets": ({8}, 14_000, 0, 3), "carnets": ({13, 14}, 30, 0, 3), "confort": ({4}, 100, None, 1), "direct": ({7, 8}, 90, None, 4), "doubles": ({4}, 5, None, None), "gares": ({5}, 3_500, 0, 2),
+TABLES = {"affluence": ({4}, 500, 0, None), "arrets": ({8}, 14_000, 0, 3), "carnets": ({13, 14, 15}, 30, 0, 3), "confort": ({4}, 100, None, 1), "direct": ({7, 8}, 90, None, 4), "doubles": ({4}, 5, None, None), "gares": ({5}, 3_500, 0, 2),
           "lignes": ({10}, 1_900, 0, None), "portes": ({8}, 1_500, None, 0), "quais": ({3}, 50, 0, None), "rails": ({2}, 1_200, None, None), "reseaux": ({14}, 380, None, 4), "sorties": ({5}, 900, 0, 3), "villes": ({10}, 600, None, 3), "voitures": ({5}, 4_000, None, None)}
 faux = []
 
@@ -39,6 +39,7 @@ def carnets():
         t = gzip.decompress(b).decode().split("\n"); genres = {x.split("\t", 1)[0] for x in t}
         if t[0] != "V\t1" or not {"N", "S", "L", "P", "T", "C", "R"} <= genres: faux.append(f"carnet {f} : incomplet, {sorted(genres)}")
         if not c[7] <= c[8]: faux.append(f"carnet {f} : finit avant de commencer")
+        if len(c) > 14 and not c[8] < c[14]: faux.append(f"carnet {f} : reconduit avant d'être fini")
         datetime.date.fromisoformat(c[8])
     print(len(L), "carnets")
 
@@ -55,11 +56,23 @@ def adresses():
             if len(c) > k and not OUVERTES.match(c[k]) and re.search(r"(?i)(api|subscription)[-_]?key=[^&{]{8}|token=[^&{]{8}", c[k]): faux.append(f"{nom} : {c[0]} porte une clé dans son adresse")
 
 
+def trop_tot(arbre):
+    """Un nom du fichier, repris plus bas dans une fonction pour autre chose, y est inconnu avant : Python ne le dit qu'en courant."""
+    dehors = {a.asname or a.name for n in arbre.body if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names} | {n.name for n in arbre.body if isinstance(n, ast.FunctionDef)}
+    for f in [n for n in ast.walk(arbre) if isinstance(n, ast.FunctionDef)]:
+        poses = {}
+        for n in ast.walk(f):
+            nom = n.name if isinstance(n, ast.FunctionDef) and n is not f else n.id if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) else None
+            if nom in dehors: poses[nom] = min(poses.get(nom, n.lineno), n.lineno)
+        yield from (f"{n.id} sert ligne {n.lineno}, avant d'être posé ligne {poses[n.id]}" for n in ast.walk(f) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.lineno < poses.get(n.id, 0))
+
+
 def outils():
     P = [f for f in glob.glob(RACINE + "/tools/**/*.py", recursive=True)]
     for f in P:
-        try: compile(open(f, encoding="utf-8").read(), f, "exec")
-        except SyntaxError as e: faux.append(f"{os.path.relpath(f, RACINE)} : {e}")
+        court = os.path.relpath(f, RACINE)
+        try: faux.extend(f"{court} : {x}" for x in trop_tot(ast.parse(open(f, encoding="utf-8").read(), f)))
+        except SyntaxError as e: faux.append(f"{court} : {e}")
     print(len(P), "outils")
     try: import yaml
     except ImportError: return

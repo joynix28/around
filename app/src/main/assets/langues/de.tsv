@@ -148,6 +148,8 @@ The service is unavailable right now.	Der Dienst ist gerade nicht verfügbar.
 Something went wrong.	Etwas ist schiefgelaufen.
 Today's timetable is not published	Der heutige Fahrplan ist nicht veröffentlicht
 This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong.	Dieses Netz fährt heute nach einem anderen Fahrplan als dem veröffentlichten. Die Live-Zeiten sind sicher: Sie kommen von der Position jedes Busses. Die anderen können falsch sein.
+Times to be confirmed	Zeiten noch nicht bestätigt
+{1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} hat seine Zeiten nur bis zum {2} veröffentlicht. Bis die nächsten erscheinen, nutzt die App die derselben Tage vor diesem Datum. Sie ändern sich selten, prüfen Sie sie aber vor einer wichtigen Fahrt.
 Chosen point	Gewählter Punkt
 January	Januar
 February	Februar
@@ -227,6 +229,8 @@ leave in {1} min	in {1} min losgehen
 No trip found.	Keine Verbindung gefunden.
 Checked at␣	Geprüft um␣
 Go home	Nach Hause
+Back	Zurück
+Try again	Erneut versuchen
 live	live
 Plat.	Gleis
 Bay	Steig
@@ -238,7 +242,7 @@ Rear	Hinten
 Middle	Mitte
 Front	Vorne
 Map	Karte
-Back	Zurück
+Save	Speichern
 every day	jeden Tag
 Monday to Friday	Montag bis Freitag
 at weekends	am Wochenende
@@ -258,10 +262,10 @@ Arrive at␣	Ankunft um␣
 Leaving at␣	Abfahrt um␣
 Next check␣	Nächste Prüfung␣
 Turn on	Aktivieren
-Go where?	Wohin?
-Leave from where?	Von wo?
 Which trip?	Welcher Weg?
 Another trip	Ein anderer Weg
+Go where?	Wohin?
+Leave from where?	Von wo?
 Watch this trip	Diesen Weg überwachen
 Delete	Löschen
 Arrive by	Ankunft bis
@@ -283,7 +287,6 @@ Try it now	Jetzt testen
 Search done, but notifications are denied.	Suche erledigt, aber Benachrichtigungen sind nicht erlaubt.
 Notification sent	Benachrichtigung gesendet
 The search failed. Check the start and the connection.	Die Suche ist fehlgeschlagen. Prüfen Sie Start und Verbindung.
-Save	Speichern
 Noted. First check␣	Notiert. Erste Prüfung␣
 Understanding your question	Ich verstehe Ihre Frage
 understood on the phone,␣	auf dem Telefon verstanden,␣
@@ -369,7 +372,6 @@ On the map	Auf der Karte
 Go there	Hinfahren
 Leave from here	Von hier starten
 Lines unavailable	Linien nicht verfügbar
-Try again	Erneut versuchen
 No line known here.	Hier ist keine Linie bekannt.
 line	Linie
 lines	Linien
@@ -763,13 +765,13 @@ Notifications	Benachrichtigungen
 Time to leave, a cancelled train, the next step on the lock screen.	Zeit zum Losgehen, ein Zugausfall, der nächste Schritt auf dem Sperrbildschirm.
 Your addresses	Ihre Adressen
 To go home or to work in one touch. You can also do it later.	Für den Weg nach Hause oder zur Arbeit mit einem Tippen. Das geht auch später.
-Add the address	Adresse hinzufügen
 Work or school	Arbeit oder Schule
 Large text, strong contrast, essentials only	Große Schrift, starker Kontrast, nur das Wichtigste
 Begin	Beginnen
 Let's go	Los geht's
 Add my key	Meinen Schlüssel hinzufügen
 Continue	Weiter
+Add the address	Adresse hinzufügen
 Allowed	Erlaubt
 When?	Wann?
 Now	Jetzt
@@ -923,8 +925,8 @@ Searching with Google Maps	Suche mit Google Maps
 Search “{1}” with Google Maps	„{1}“ mit Google Maps suchen
 Place not found: add the town	Ort nicht erkannt: Stadt hinzufügen
 See the trips	Verbindungen ansehen
-Remove from my stops	Aus meinen Haltestellen entfernen
 Add to my stops	Zu meinen Haltestellen hinzufügen
+Remove from my stops	Aus meinen Haltestellen entfernen
 Timetable	Fahrplan
 Times unavailable	Zeiten nicht verfügbar
 The network announces nothing in the coming hours.	Das Netz meldet für die nächsten Stunden nichts.
@@ -967,8 +969,8 @@ Find a bus or another line	Bus oder andere Linie suchen
 normal service	normaler Betrieb
 ␣in places	␣stellenweise
 See on the map	Auf der Karte ansehen
-Remove from my lines	Aus meinen Linien entfernen
 Follow this line	Diese Linie merken
+Remove from my lines	Aus meinen Linien entfernen
 Live	Live
 Maps	Pläne
 Times	Zeiten

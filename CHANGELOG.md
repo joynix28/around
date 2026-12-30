@@ -1,5 +1,12 @@
 # Versions
 
+## 1.6.6
+
+- **Portugal : les bus du Minho ne disparaîtront pas le 1er janvier.** Guimarães, Barcelos, Famalicão et les vallées de l'Ave et du Cávado n'ont publié leurs horaires que jusqu'au 31 décembre, et ceux de l'année suivante n'arrivent d'ordinaire qu'au printemps. En attendant, l'application reprend ceux de jours comparables, vacances et fériés compris. Elle l'écrit partout où ces heures se lisent : « Horaires à confirmer ». Porto et Coimbra, qui publient quelques semaines à la fois, sont couverts de la même façon.
+- Une navette de ski ou de plage, elle, s'arrête bien à la fin de sa saison.
+- La page d'un arrêt dit maintenant aussi quand un réseau roule sur d'autres horaires que ceux qu'il a publiés. Cela ne se lisait que sur la page de la ligne.
+- Castelo Branco : la relecture de chaque semaine échouait en silence. Elle remarche, et le contrôle automatique sait reconnaître cette erreur.
+
 ## 1.6.5
 
 - **Une annonce pour demain ne perturbe plus le trajet d'aujourd'hui.** Un réseau publie souvent la veille ce qui n'arrivera que plus tard : « Étoile non desservie le 31/12 à partir de 14 h », « Tempête Eric le 1er janvier ». L'application lit maintenant le jour et l'heure écrits dans l'annonce, et la range dans « À venir » jusque-là.
@@ -36,8 +43,6 @@
 - **La Belgique en direct** : les trains de la SNCB, et en Flandre les bus et les trams de De Lijn. Bruxelles et la Wallonie l'étaient déjà.
 - **Madrid** : les 237 lignes de bus de l'EMT et le métro léger. Le métro manque encore : sa fiche horaire n'est plus publique.
 - Autour d'une grande ville, jusqu'à dix réseaux lus par le téléphone tiennent ensemble.
-
-Les cinq réseaux du Minho n'ont publié leurs horaires que jusqu'au 31 décembre. Ils disparaîtront de l'application le lendemain, et reviendront tout seuls dès que la suite sera parue.
 
 ## 1.5.10
 

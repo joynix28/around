@@ -21,10 +21,11 @@ class CarnetsTest {
         Lang.forced = "fr"; Http.carrier = { _, _, _ -> 503 to "" }; val mute = ArrayList<String>(); assertTrue("${all.size} fiches", all.size >= 30)
         for (e in all) { Local.table = { listOf(e) }; val b = File(root, "donnees/carnets/${e.file}.gz").readBytes(); Local.load = { b }; val today = LocalDate.now(e.zone)
             // Une fiche d'été ou d'hiver dort hors de sa saison : on la lit alors dans sa première semaine.
-            val days = (0L..7L).map { maxOf(today, e.from).plusDays(it) }.filter { it <= e.to }
+            // Une fiche reconduite doit donner ses heures avant comme après son dernier jour publié.
+            val spans = listOf(maxOf(today, e.from)) + if (e.to > e.sure) listOf(e.sure.plusDays(4)) else emptyList()
             val stops = GZIPInputStream(b.inputStream()).bufferedReader().readLines().filter { it.startsWith("S\t") }.map { it.split('\t') }; val some = stops.filterIndexed { i, _ -> i % maxOf(1, stops.size / 12) == 0 }
-            val seen = some.flatMap { s -> val p = Pt(s[3].toDouble(), s[4].toDouble()); days.flatMap { d -> Open.sheet("${e.tag}_${s[1]}", p, d, e.zone.id) } }
+            for (first in spans) { val days = (0L..7L).map(first::plusDays).filter { it <= e.to }; val seen = some.flatMap { s -> val p = Pt(s[3].toDouble(), s[4].toDouble()); days.flatMap { d -> Open.sheet("${e.tag}_${s[1]}", p, d, e.zone.id) } }
             if (days.isNotEmpty() && seen.isEmpty()) mute += "${e.file} (${some.size} arrêts, ${days.first()} à ${days.last()})"
-            for (d in seen.take(200)) { assertTrue("${e.file} : un passage sans ligne", d.line.name.isNotEmpty()); assertTrue("${e.file} : un passage sans destination", d.toward.isNotEmpty()) } }
+            for (d in seen.take(200)) { assertTrue("${e.file} : un passage sans ligne", d.line.name.isNotEmpty()); assertTrue("${e.file} : un passage sans destination", d.toward.isNotEmpty()) } } }
         assertEquals("fiches muettes", emptyList<String>(), mute) }
 }

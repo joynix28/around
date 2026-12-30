@@ -40,7 +40,7 @@ class Timetable(all: List<Departure>, clock: String?) {
 }
 
 /** @param ways où l'on va, quai par quai. @param day jours après aujourd'hui. @param until dernier jour publié par le réseau, quand on le connaît. */
-class TableState(val line: Line, val stop: Place, val ways: List<String>, val way: Int, val day: Int, val table: Timetable?, val error: String? = null, val until: String? = null)
+class TableState(val line: Line, val stop: Place, val ways: List<String>, val way: Int, val day: Int, val table: Timetable?, val error: String? = null, val until: String? = null, /** Pourquoi ces heures-là peuvent être fausses. */ val doubt: Alert? = null)
 interface TableActions { fun back(); fun way(i: Int); fun day(i: Int); fun open(d: Departure); fun retry() }
 
 @Composable
@@ -58,6 +58,7 @@ fun TableView(s: TableState, now: Long, a: TableActions, pad: PaddingValues = Pa
             t == null -> pending(s.error, Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), 5, 72.dp, a::retry)
             t.rows.isEmpty() -> item { Empty(Ic.Calendar, tr("Rien ce jour-là", "Nothing that day"), if (s.until != null) tr("Ce réseau a publié ses horaires jusqu'au ${s.until}. La suite n'est pas encore connue.", "This network has published its times until ${s.until}. What follows is not known yet.") else tr("Aucun passage de cette ligne n'est publié pour ce jour. Elle ne roule peut-être pas, ou le réseau n'a pas encore publié ses horaires.", "No departure of this line is published for this day. It may not run, or the network has not published its times yet.")) }
             else -> {
+                s.doubt?.let { x -> item("doute") { Notice(x.level, x.title, x.text, lines = 8) } }
                 item("bilan") { Rhythm(s.line, t, if (s.day == 0) hourNow else -1, clock) }
                 t.hours.forEach { h -> item("h${h.index}") { HourRow(h, t, s.line, if (s.day == 0) now else 0L, s.day == 0 && h.index == hourNow, a) } }
                 if (t.marks.isNotEmpty()) item("notes") { Card { Column(Modifier.padding(16.dp), Arrangement.spacedBy(7.dp)) { t.marks.forEach { (to, k) -> Row(Modifier, Arrangement.spacedBy(10.dp)) { Txt("$k", Modifier.width(16.dp), Ui.t.strong.copy(fontWeight = FontWeight.Bold), c.accent); Txt(tr("vers ", "to ") + to, Modifier.weight(1f), Ui.t.label) } } } } }

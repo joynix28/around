@@ -45,6 +45,12 @@ class LocalTest {
         val r = Open.run(d.trip!!, a)!!; assertEquals(listOf("Arrêt A", "Arrêt B", "Arrêt C"), r.calls.map { it.name }); assertEquals(at(monday, 8, 10), r.calls.last().arr)
         assertEquals(listOf("8:00", "8:30", "0:10"), Open.sheet(d.quay!!, a, monday, "Europe/Lisbon").filter { it.line.name == "1" }.map { it.hm }) }
 
+    @Test fun a_finished_timetable_is_carried_over_and_says_so() = runBlocking { val e = Local.Entry("ville${System.nanoTime()}", "Ville", "PT", far(-200.0, -500.0), far(3_200.0, 3_200.0), monday, LocalDate.of(2099, 1, 1), 0, zone, "", "x", sure = monday); Local.table = { listOf(e) }
+        suspend fun trip(d: LocalDate) = Local.plan(a, spots[2].second, at(d, 7, 50), false, 900.0, 1.2, 2).firstNotNullOf { Open.journey(it, null, null) }
+        assertFalse("le dernier jour publié, tout est sûr", trip(monday).alerts().any { it.unsure }); val x = trip(monday.plusDays(1)).alerts().first { it.unsure }; assertEquals("Horaires à confirmer", x.title); assertTrue(x.text, Times.date(monday) in x.text)
+        // Une application plus ancienne lit la même liste et s'arrête au dernier jour publié ; celle-ci continue.
+        val l = Local.entries(sequenceOf("f\tN\tPT\t1\t2\t3\t4\t2026-12-01\t2026-12-31\t9\tEurope/Lisbon\tc\tm\t\t2027-06-29", "g\tN\tPT\t1\t2\t3\t4\t2026-12-01\t2026-12-31\t9\tEurope/Lisbon\tc\tm")); assertEquals(listOf("2027-06-29", "2026-12-31"), l.map { "${it.to}" }); assertEquals(listOf("2026-12-31", "2026-12-31"), l.map { "${it.sure}" }) }
+
     @Test fun a_change_with_a_short_walk_is_found() = runBlocking { val to = spots[4].second
         val l = Local.plan(a, to, at(monday, 7, 40), false, 1_400.0, 1.15, 3).mapNotNull { Open.journey(it, null, null) }; val j = l.first(); assertEquals(l.joinToString { it.leaves + it.reaches + it.rides.map { r -> r.line!!.name } }, listOf("1", "2"), j.rides.map { it.line!!.name })
         // Descendu à 8 h 10, à cent mètres : le tram de 8 h 11 est déjà parti, celui de 8 h 45 est le bon, et le bus de 8 h 30 suffit.

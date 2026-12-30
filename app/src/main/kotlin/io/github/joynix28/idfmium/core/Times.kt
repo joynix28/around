@@ -46,6 +46,9 @@ object Times {
         }
     }
 
+    /** « 31 décembre 2026 », « 31 December 2026 » : un jour, en entier. */
+    fun date(d: LocalDate): String = d.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(Lang.locale))
+
     /** « 14:00 », « demain 14:00 », « ven. 2 janv. 14:00 » : le jour ne s'écrit que s'il n'est pas celui d'aujourd'hui. */
     fun point(t: Long, now: Long, clock: String? = null): String = (if (day(t, clock) == day(now, clock)) "" else dayLabel(t, now, clock) + " ") + hm(t, clock)
     fun until(t: Long, now: Long, clock: String? = null): String = (if (Lang.french && day(t, clock).toEpochDay() - day(now, clock).toEpochDay() > 1) "Jusqu'au " else tr("Jusqu'à ", "Until ")) + point(t, now, clock)

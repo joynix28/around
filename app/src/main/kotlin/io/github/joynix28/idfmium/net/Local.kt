@@ -36,7 +36,7 @@ import kotlin.math.cos
  */
 object Local {
     /** @param a coin bas du territoire. @param b coin haut. @param to dernier jour de la fiche : au-delà, elle ne dit plus rien. */
-    class Entry(val file: String, val name: String, val land: String, val a: Pt, val b: Pt, val from: LocalDate, val to: LocalDate, val bytes: Int, val zone: ZoneId, val credit: String, val mark: String, /** Où lire la place de ses véhicules, quand la ville la publie. */ val live: String? = null) {
+    class Entry(val file: String, val name: String, val land: String, val a: Pt, val b: Pt, val from: LocalDate, val to: LocalDate, val bytes: Int, val zone: ZoneId, val credit: String, val mark: String, /** Où lire la place de ses véhicules, quand la ville la publie. */ val live: String? = null, /** Le dernier jour publié par le réseau lui-même : passé ce jour, sa fiche est reconduite en attendant la suite. */ val sure: LocalDate = to) {
         val tag get() = HEAD + file
         fun has(p: Pt, margin: Double = 0.03) = p.lat in a.lat - margin..b.lat + margin && p.lon in a.lon - margin * 1.4..b.lon + margin * 1.4
     }
@@ -45,7 +45,7 @@ object Local {
     /** Le fichier d'un réseau, gardé dans le téléphone ou pris dans le dépôt. */
     @Volatile var load: suspend (Entry) -> ByteArray? = { null }
 
-    fun entries(l: Sequence<String>): List<Entry> = l.filter { it.isNotEmpty() && it[0] != '#' }.map { it.split('\t') }.mapNotNull { c -> runCatching { Entry(c[0], c[1], c[2], Pt(c[3].toDouble(), c[4].toDouble()), Pt(c[5].toDouble(), c[6].toDouble()), LocalDate.parse(c[7]), LocalDate.parse(c[8]), c[9].toInt(), ZoneId.of(c[10]), c.getOrElse(11) { "" }, c.getOrElse(12) { c[9] }, c.getOrNull(13)?.takeIf { it.startsWith("https://") }) }.getOrNull() }.toList()
+    fun entries(l: Sequence<String>): List<Entry> = l.filter { it.isNotEmpty() && it[0] != '#' }.map { it.split('\t') }.mapNotNull { c -> runCatching { Entry(c[0], c[1], c[2], Pt(c[3].toDouble(), c[4].toDouble()), Pt(c[5].toDouble(), c[6].toDouble()), LocalDate.parse(c[7]), LocalDate.parse(c.getOrNull(14) ?: c[8]), c[9].toInt(), ZoneId.of(c[10]), c.getOrElse(11) { "" }, c.getOrElse(12) { c[9] }, c.getOrNull(13)?.takeIf { it.startsWith("https://") }, LocalDate.parse(c[8])) }.getOrNull() }.toList()
 
     // --- Un réseau, tel qu'il est lu
 
@@ -196,6 +196,8 @@ object Local {
         // Le même véhicule, une minute plus tard : le chemin qu'il a fait dit à quelle allure la ville roule. Ceux qui n'ont pas bougé comptent aussi.
         val now = since(o); before.put(id, now to sec)?.let { (s, t) -> val gone = sec - t; val made = now - s; if (gone in 40..400 && made in -30..900) { spentReal = spentReal * 0.998 + gone; spentPlan = spentPlan * 0.998 + made } }; if (before.size > 2_000) before.clear()
         return Free(id, d, w, o, a, if (a > rule[i] + 40) i + 1 else i, now, sec, pace) }
+    /** À cet instant, la fiche publiée de cette ligne est finie, et l'application la reconduit : de quel réseau, et depuis quand. */
+    fun carried(line: String, at: Long): Pair<String, LocalDate>? = if (!mine(line)) null else table().firstOrNull { line.startsWith(it.tag + "_") }?.let { e -> (e.name to e.sure).takeIf { Times.day(at, e.zone.id) > e.sure } }
     /** Un de ces réseaux passe-t-il par ici ? */
     fun near(p: Pt) = table().any { live(it) && it.has(p) }
 

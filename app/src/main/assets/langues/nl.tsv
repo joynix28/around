@@ -148,6 +148,8 @@ The service is unavailable right now.	De dienst is nu niet beschikbaar.
 Something went wrong.	Er ging iets mis.
 Today's timetable is not published	De dienstregeling van vandaag is niet gepubliceerd
 This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong.	Dit net rijdt vandaag volgens een andere dienstregeling dan de gepubliceerde. De livetijden kloppen: ze komen van de positie van elke bus. De andere kunnen onjuist zijn.
+Times to be confirmed	Tijden nog te bevestigen
+{1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} heeft zijn tijden maar tot {2} gepubliceerd. Tot de volgende verschijnen, gebruikt de app die van dezelfde dagen vóór die datum. Ze veranderen zelden, maar controleer ze voor een belangrijke reis.
 Chosen point	Gekozen punt
 January	januari
 February	februari
@@ -227,6 +229,8 @@ leave in {1} min	vertrek over {1} min
 No trip found.	Geen reis gevonden.
 Checked at␣	Gecontroleerd om␣
 Go home	Naar huis
+Back	Terug
+Try again	Opnieuw proberen
 live	live
 Plat.	Spoor
 Bay	Perron
@@ -238,7 +242,7 @@ Rear	Achter
 Middle	Midden
 Front	Voor
 Map	Kaart
-Back	Terug
+Save	Opslaan
 every day	elke dag
 Monday to Friday	maandag tot en met vrijdag
 at weekends	in het weekend
@@ -258,10 +262,10 @@ Arrive at␣	Aankomen om␣
 Leaving at␣	Vertrekken om␣
 Next check␣	Volgende controle␣
 Turn on	Aanzetten
-Go where?	Waarheen?
-Leave from where?	Waarvandaan?
 Which trip?	Welke reis?
 Another trip	Een andere reis
+Go where?	Waarheen?
+Leave from where?	Waarvandaan?
 Watch this trip	Deze reis bewaken
 Delete	Verwijderen
 Arrive by	Aankomen voor
@@ -283,7 +287,6 @@ Try it now	Nu proberen
 Search done, but notifications are denied.	Gezocht, maar meldingen zijn geweigerd.
 Notification sent	Melding verstuurd
 The search failed. Check the start and the connection.	Het zoeken is mislukt. Controleer het vertrekpunt en de verbinding.
-Save	Opslaan
 Noted. First check␣	Genoteerd. Eerste controle␣
 Understanding your question	Ik lees je vraag
 understood on the phone,␣	begrepen op de telefoon,␣
@@ -369,7 +372,6 @@ On the map	Op de kaart
 Go there	Ga erheen
 Leave from here	Vanaf hier vertrekken
 Lines unavailable	Lijnen niet beschikbaar
-Try again	Opnieuw proberen
 No line known here.	Geen lijn bekend op deze plek.
 line	lijn
 lines	lijnen
@@ -763,13 +765,13 @@ Notifications	Meldingen
 Time to leave, a cancelled train, the next step on the lock screen.	Tijd om te gaan, een uitgevallen trein, de volgende stap op het vergrendelscherm.
 Your addresses	Je adressen
 To go home or to work in one touch. You can also do it later.	Om met één tik naar huis of naar het werk te gaan. Het kan ook later.
-Add the address	Adres toevoegen
 Work or school	Werk of school
 Large text, strong contrast, essentials only	Grote tekst, sterk contrast, alleen het belangrijkste
 Begin	Beginnen
 Let's go	Aan de slag
 Add my key	Mijn sleutel toevoegen
 Continue	Verder
+Add the address	Adres toevoegen
 Allowed	Toegestaan
 When?	Wanneer?
 Now	Nu
@@ -923,8 +925,8 @@ Searching with Google Maps	Zoeken met Google Maps
 Search “{1}” with Google Maps	“{1}” zoeken met Google Maps
 Place not found: add the town	Plek niet gevonden: voeg de plaats toe
 See the trips	De reizen bekijken
-Remove from my stops	Uit mijn haltes halen
 Add to my stops	Aan mijn haltes toevoegen
+Remove from my stops	Uit mijn haltes halen
 Timetable	Dienstregeling
 Times unavailable	Tijden niet beschikbaar
 The network announces nothing in the coming hours.	Het netwerk meldt niets voor de komende uren.
@@ -967,8 +969,8 @@ Find a bus or another line	Een bus of andere lijn zoeken
 normal service	normale dienst
 ␣in places	␣op sommige plaatsen
 See on the map	Bekijk op de kaart
-Remove from my lines	Uit mijn lijnen halen
 Follow this line	Deze lijn volgen
+Remove from my lines	Uit mijn lijnen halen
 Live	Live
 Maps	Kaarten
 Times	Tijden

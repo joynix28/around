@@ -125,9 +125,11 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
             val seats = j.rides.filter { it.board != null }
             if (seats.isNotEmpty() && !Ui.feel.simple) FlowRow(Modifier.padding(top = 9.dp), Arrangement.spacedBy(10.dp), Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) { Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ic.Door, null, Modifier.size(15.dp), c.accent); Txt(tr("Montez", "Board"), style = Ui.t.label, color = c.ink) }; seats.take(3).forEach { l -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Badge(l.line!!, size = 18.dp); MiniCars(l.board!!, l.line); Txt(l.board.words(), style = Ui.t.label, color = c.ink2) } } }
             val bad = j.alerts().filter { it.level.ordinal <= Level.WORKS.ordinal }.minByOrNull { it.level.ordinal }
-            if (tags.isNotEmpty() || bad != null) FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(6.dp), Arrangement.spacedBy(6.dp)) {
+            val unsure = j.alerts().firstOrNull { it.unsure }
+            if (tags.isNotEmpty() || bad != null || unsure != null) FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(6.dp), Arrangement.spacedBy(6.dp)) {
                 tags.forEach { Tagged(it) }
                 if (bad != null) Tagged(bad.level.label() + (j.legs.firstOrNull { l -> bad in l.alerts }?.line?.let { " · ${it.words()}" } ?: ""), bad.level.tint(), bad.level.back(), bad.level.icon())
+                if (unsure != null) Tagged(unsure.title, unsure.level.tint(), unsure.level.back(), unsure.level.icon())
             }
         }
     }

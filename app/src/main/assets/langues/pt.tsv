@@ -148,6 +148,8 @@ The service is unavailable right now.	O serviço está indisponível de momento.
 Something went wrong.	Algo correu mal.
 Today's timetable is not published	O horário de hoje não está publicado
 This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong.	Esta rede circula hoje com um horário diferente do que publicou. Os tempos em direto são seguros: vêm da posição de cada autocarro. Os outros podem estar errados.
+Times to be confirmed	Horários por confirmar
+{1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} só publicou os seus horários até {2}. Enquanto não saem os seguintes, a aplicação usa os dos mesmos dias antes dessa data. Mudam pouco, mas confirme antes de uma viagem importante.
 Chosen point	Ponto escolhido
 January	janeiro
 February	fevereiro
@@ -227,6 +229,8 @@ leave in {1} min	saia em {1} min
 No trip found.	Nenhum trajeto encontrado.
 Checked at␣	Verificado às␣
 Go home	Ir para casa
+Back	Voltar
+Try again	Tentar de novo
 live	em direto
 Plat.	Linha
 Bay	Cais
@@ -238,7 +242,7 @@ Rear	Atrás
 Middle	Meio
 Front	Frente
 Map	Mapa
-Back	Voltar
+Save	Guardar
 every day	todos os dias
 Monday to Friday	de segunda a sexta
 at weekends	ao fim de semana
@@ -258,10 +262,10 @@ Arrive at␣	Chegar às␣
 Leaving at␣	Sair às␣
 Next check␣	Próxima verificação␣
 Turn on	Ativar
-Go where?	Ir para onde?
-Leave from where?	Sair de onde?
 Which trip?	Que trajeto?
 Another trip	Outro trajeto
+Go where?	Ir para onde?
+Leave from where?	Sair de onde?
 Watch this trip	Vigiar este trajeto
 Delete	Eliminar
 Arrive by	Chegar antes de
@@ -283,7 +287,6 @@ Try it now	Experimentar agora
 Search done, but notifications are denied.	Pesquisa feita, mas as notificações estão recusadas.
 Notification sent	Notificação enviada
 The search failed. Check the start and the connection.	A pesquisa falhou. Verifique a partida e a ligação.
-Save	Guardar
 Noted. First check␣	Anotado. Primeira verificação␣
 Understanding your question	A perceber o seu pedido
 understood on the phone,␣	compreendido no telefone,␣
@@ -369,7 +372,6 @@ On the map	No mapa
 Go there	Ir para lá
 Leave from here	Sair daqui
 Lines unavailable	Linhas indisponíveis
-Try again	Tentar de novo
 No line known here.	Nenhuma linha conhecida aqui.
 line	linha
 lines	linhas
@@ -763,13 +765,13 @@ Notifications	Notificações
 Time to leave, a cancelled train, the next step on the lock screen.	A hora de sair, um comboio suprimido, o próximo passo no ecrã de bloqueio.
 Your addresses	As suas moradas
 To go home or to work in one touch. You can also do it later.	Para ir para casa ou para o trabalho com um toque. Também pode fazê-lo mais tarde.
-Add the address	Adicionar a morada
 Work or school	Trabalho ou escola
 Large text, strong contrast, essentials only	Texto grande, contraste forte, só o essencial
 Begin	Começar
 Let's go	Vamos lá
 Add my key	Adicionar a minha chave
 Continue	Continuar
+Add the address	Adicionar a morada
 Allowed	Permitida
 When?	Quando?
 Now	Agora
@@ -923,8 +925,8 @@ Searching with Google Maps	A procurar com o Google Maps
 Search “{1}” with Google Maps	Procurar «{1}» com o Google Maps
 Place not found: add the town	Lugar não reconhecido: acrescente a cidade
 See the trips	Ver os trajetos
-Remove from my stops	Remover das minhas paragens
 Add to my stops	Adicionar às minhas paragens
+Remove from my stops	Remover das minhas paragens
 Timetable	Horário
 Times unavailable	Horários indisponíveis
 The network announces nothing in the coming hours.	A rede não anuncia nada nas próximas horas.
@@ -967,8 +969,8 @@ Find a bus or another line	Procurar um autocarro ou outra linha
 normal service	serviço normal
 ␣in places	␣em alguns pontos
 See on the map	Ver no mapa
-Remove from my lines	Remover das minhas linhas
 Follow this line	Seguir esta linha
+Remove from my lines	Remover das minhas linhas
 Live	Em direto
 Maps	Mapas
 Times	Horários

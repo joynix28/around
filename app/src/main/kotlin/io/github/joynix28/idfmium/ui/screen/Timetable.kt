@@ -23,7 +23,7 @@ class SheetPage(private val p: Place, private val l: Line, private val toward: S
             attempt { val q = quays ?: Graph.repo.quays(p, l).also { all -> quays = all; toward?.let { t -> all.indices.maxByOrNull { i -> all[i].toward.maxOfOrNull { Words.alike(it, t) } ?: 0.0 }?.let { way = it } } }
                 val k = q.getOrNull(way); val d = if (k == null) emptyList() else Graph.repo.sheet(p, l, k, Times.day(System.currentTimeMillis(), p.clock).plusDays(day.toLong())); withContext(Dispatchers.Default) { Timetable(d, p.clock) } }
                 .onSuccess { table = it }.onFailure { error = it.say } }
-        TableView(TableState(l, p, quays.orEmpty().map { it.words }, way, day, table, error, Graph.cover.until(l)), now, this, pad)
+        TableView(TableState(l, p, quays.orEmpty().map { it.words }, way, day, table, error, Graph.cover.until(l), io.github.joynix28.idfmium.net.Open.carried(l, Times.day(now, p.clock).plusDays(day.toLong()).atTime(12, 0).atZone(Times.zone(p.clock)).toInstant().toEpochMilli())), now, this, pad)
     }
     override fun back() { Nav.back() }
     override fun way(i: Int) { way = i }

@@ -148,6 +148,8 @@ The service is unavailable right now.	El servicio no está disponible ahora mism
 Something went wrong.	Algo ha fallado.
 Today's timetable is not published	El horario de hoy no está publicado
 This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong.	Esta red circula hoy con un horario distinto del que ha publicado. Las horas en directo son seguras: vienen de la posición de cada autobús. Las demás pueden ser erróneas.
+Times to be confirmed	Horarios por confirmar
+{1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} solo ha publicado sus horarios hasta el {2}. Mientras llegan los siguientes, la aplicación usa los de los mismos días antes de esa fecha. Cambian poco, pero compruébelos antes de un viaje importante.
 Chosen point	Punto elegido
 January	enero
 February	febrero
@@ -227,6 +229,8 @@ leave in {1} min	sal en {1} min
 No trip found.	No se ha encontrado ningún trayecto.
 Checked at␣	Comprobado a las␣
 Go home	Ir a casa
+Back	Volver
+Try again	Reintentar
 live	en directo
 Plat.	Vía
 Bay	Andén
@@ -238,7 +242,7 @@ Rear	Detrás
 Middle	Centro
 Front	Delante
 Map	Mapa
-Back	Volver
+Save	Guardar
 every day	todos los días
 Monday to Friday	de lunes a viernes
 at weekends	los fines de semana
@@ -258,10 +262,10 @@ Arrive at␣	Llegar a las␣
 Leaving at␣	Salir a las␣
 Next check␣	Próxima comprobación␣
 Turn on	Activar
-Go where?	¿Ir adónde?
-Leave from where?	¿Salir de dónde?
 Which trip?	¿Qué trayecto?
 Another trip	Otro trayecto
+Go where?	¿Ir adónde?
+Leave from where?	¿Salir de dónde?
 Watch this trip	Vigilar este trayecto
 Delete	Eliminar
 Arrive by	Llegar antes de
@@ -283,7 +287,6 @@ Try it now	Probar ahora
 Search done, but notifications are denied.	Búsqueda hecha, pero las notificaciones están denegadas.
 Notification sent	Notificación enviada
 The search failed. Check the start and the connection.	La búsqueda ha fallado. Comprueba el origen y la conexión.
-Save	Guardar
 Noted. First check␣	Anotado. Primera comprobación␣
 Understanding your question	Entendiendo tu pregunta
 understood on the phone,␣	entendido en el teléfono,␣
@@ -369,7 +372,6 @@ On the map	En el mapa
 Go there	Ir allí
 Leave from here	Salir de aquí
 Lines unavailable	Líneas no disponibles
-Try again	Reintentar
 No line known here.	Ninguna línea conocida aquí.
 line	línea
 lines	líneas
@@ -763,13 +765,13 @@ Notifications	Notificaciones
 Time to leave, a cancelled train, the next step on the lock screen.	La hora de salir, un tren cancelado, el siguiente paso en la pantalla de bloqueo.
 Your addresses	Tus direcciones
 To go home or to work in one touch. You can also do it later.	Para ir a casa o al trabajo con un toque. También puedes hacerlo más tarde.
-Add the address	Añadir la dirección
 Work or school	Trabajo o escuela
 Large text, strong contrast, essentials only	Texto grande, mucho contraste, solo lo esencial
 Begin	Empezar
 Let's go	Vamos
 Add my key	Añadir mi clave
 Continue	Continuar
+Add the address	Añadir la dirección
 Allowed	Permitido
 When?	¿Cuándo?
 Now	Ahora
@@ -923,8 +925,8 @@ Searching with Google Maps	Buscando con Google Maps
 Search “{1}” with Google Maps	Buscar «{1}» con Google Maps
 Place not found: add the town	Lugar no reconocido: añade la ciudad
 See the trips	Ver los trayectos
-Remove from my stops	Quitar de mis paradas
 Add to my stops	Añadir a mis paradas
+Remove from my stops	Quitar de mis paradas
 Timetable	Horario
 Times unavailable	Horarios no disponibles
 The network announces nothing in the coming hours.	La red no anuncia nada en las próximas horas.
@@ -967,8 +969,8 @@ Find a bus or another line	Buscar un bus u otra línea
 normal service	servicio normal
 ␣in places	␣en algunos tramos
 See on the map	Ver en el mapa
-Remove from my lines	Quitar de mis líneas
 Follow this line	Seguir esta línea
+Remove from my lines	Quitar de mis líneas
 Live	En directo
 Maps	Planos
 Times	Horarios

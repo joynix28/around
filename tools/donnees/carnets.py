@@ -49,9 +49,51 @@ class Gtfs:
         except UnicodeDecodeError: return False
 
 
-def dates_de(g):
-    """Les jours de chaque service."""
+def paques(an):
+    a, b, c = an % 19, an // 100, an % 100; h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30; l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7; m = (a + 11 * h + 22 * l) // 451
+    return datetime.date(an, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
+
+
+# Les jours fériés : ceux de date fixe, puis ceux qui suivent Pâques, en jours.
+FERIES = {"PT": ("1-1 4-25 5-1 6-10 8-15 10-5 11-1 12-1 12-8 12-25", (-2, 0, 60)), "ES": ("1-1 1-6 5-1 8-15 10-12 11-1 12-6 12-8 12-25", (-2, 0)), "FR": ("1-1 5-1 5-8 7-14 8-15 11-1 11-11 12-25", (1, 39, 50))}
+
+
+def feries(pays, an):
+    fixes, mobiles = FERIES[pays]; return {**{datetime.date(an, *map(int, x.split("-"))): x for x in fixes.split()}, **{paques(an) + datetime.timedelta(days=n): n for n in mobiles}}
+
+
+def reconduire(J, pays, courte=45, longue=180):
+    """Beaucoup de réseaux publient leur année, puis la suivante des mois plus tard : au portail du Minho, celle de 2026
+    est arrivée en mai. Leurs bus roulent pourtant dès janvier. Passé le dernier jour, on reprend le même jour de l'année
+    d'avant, ou des dernières semaines ; l'application le dit partout où ces heures se lisent. Rend le nouveau dernier jour."""
+    roule = collections.defaultdict(set); un = datetime.timedelta(days=1)
+    for s, D in J.items():
+        for d in D: roule[d].add(s)
+    debut, fin = min(roule), max(roule); F = {d: n for an in range(debut.year - 1, fin.year + 2) for d, n in feries(pays, an).items()}
+    calme = lambda d: (d.month, d.day) >= (12, 19) or (d.month, d.day) <= (1, 3) or d.month in (7, 8)
+    def pareil(d):
+        """Le jour connu qui ressemble le plus à celui-ci."""
+        if d in F:
+            meme = next((x for x, n in F.items() if n == F[d] and x.year == d.year - 1), None)
+            if meme and debut <= meme <= fin: return meme
+            # Noël et le jour de l'an se ressemblent : là où des bus roulent, ce sont les deux jours où il y en a le moins.
+            froids = ("1-1", "12-25"); passes = [x for x, n in F.items() if debut <= x <= fin and (n in froids) == (F[d] in froids)]
+            return max(passes) if passes else max((x for x in roule if x.weekday() == 6), default=None)
+        an = d - datetime.timedelta(days=364)
+        if debut <= an <= fin and an not in F: return an
+        l = [x for k in range(60) for x in [fin - un * ((fin.weekday() - d.weekday()) % 7 + 7 * k)] if debut <= x and x not in F]
+        return next((x for x in l if calme(x) == calme(d)), l[0] if l else None)
+    suite = [fin + un * n for n in range(1, (longue if (fin - debut).days >= 200 else courte) + 1)]
+    for d in suite:
+        x = pareil(d)
+        for s in roule.get(x, ()): J[s].add(d)
+    return suite[-1]
+
+
+def dates_de(g, tout=False):
+    """Les jours de chaque service. @param tout ceux d'avant aussi, pour comparer les années."""
     J = collections.defaultdict(set); d8 = lambda s: datetime.date(int(s[:4]), int(s[4:6]), int(s[6:8])); noms = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"); hier = (datetime.date.today() - datetime.timedelta(days=2)).replace(day=1); loin = hier + datetime.timedelta(days=430)
+    if tout: hier -= datetime.timedelta(days=400)
     for c in g.rangs("calendar.txt"):
         a, b = max(d8(c["start_date"]), hier), min(d8(c["end_date"]), loin); jours = [c.get(n) == "1" for n in noms]
         while a <= b:
@@ -66,10 +108,15 @@ def dates_de(g):
     return J
 
 
-def ecrire(chemin, nom, g, numeros=False, garde=None):
-    """Un réseau, dans l'ordre où le téléphone le lit. Rend sa fiche pour l'index, ou une raison de ne pas le garder."""
+def ecrire(chemin, nom, g, numeros=False, garde=None, pays="FR", regulier=False):
+    """Un réseau, dans l'ordre où le téléphone le lit. Rend sa fiche pour l'index, ou une raison de ne pas le garder.
+    @param regulier il roule toute l'année : sa fiche finie, on la reconduit. Une navette de saison, jamais."""
     # Compté depuis le premier du mois : le fichier ne change que si le réseau change.
-    jour = datetime.date.today() - datetime.timedelta(days=1); J = {s: d for s, d in dates_de(g).items() if d and max(d) >= jour}; T = {t["trip_id"]: t for t in g.rangs("trips.txt") if J.get(t["service_id"]) and (garde is None or garde(t["route_id"]))}
+    jour = datetime.date.today() - datetime.timedelta(days=1); J = dates_de(g, regulier); officiel = max((max(d) for d in J.values() if d), default=jour)
+    if regulier:
+        if officiel < jour + datetime.timedelta(days=45): reconduire(J, pays)
+        premier = (jour - datetime.timedelta(days=1)).replace(day=1); J = {s: {x for x in d if x >= premier} for s, d in J.items()}
+    J = {s: d for s, d in J.items() if d and max(d) >= jour}; T = {t["trip_id"]: t for t in g.rangs("trips.txt") if J.get(t["service_id"]) and (garde is None or garde(t["route_id"]))}
     if not T: return "aucun service à venir"
     R = {r["route_id"]: r for r in g.rangs("routes.txt")}; S = {s["stop_id"]: s for s in g.rangs("stops.txt")}; agence = next(iter(g.rangs("agency.txt")), {})
     H = collections.defaultdict(list)
@@ -107,7 +154,7 @@ def ecrire(chemin, nom, g, numeros=False, garde=None):
         else: departs = [temps[0]]
         for x in departs: courses[iden, c["service_id"]].append((x, t))
     if not courses: return "aucune course lisible"
-    services = {s: i for i, s in enumerate(sorted({s for _, s in courses}))}; jours = set().union(*(J[s] for s in services)); debut = min(jours); fin = max(jours)
+    services = {s: i for i, s in enumerate(sorted({s for _, s in courses}))}; jours = set().union(*(J[s] for s in services)); debut = min(jours); fin = max(jours); officiel = min(officiel, fin)
     arrets = {s: i for i, s in enumerate(sorted({s for m in motifs for s in m[3]}))}; lignes = {r: i for i, r in enumerate(sorted({m[0] for m in motifs}))}
     out = ["V\t1", "\t".join(["N", propre(nom), agence.get("agency_timezone") or "Europe/Paris", propre(agence.get("agency_url")), debut.isoformat(), fin.isoformat()])]
     for s in arrets: a = S[s]; out.append("\t".join(["S", s, propre(a.get("stop_name")), f"{float(a['stop_lat']):.5f}", f"{float(a['stop_lon']):.5f}", propre(a.get("platform_code"))]).rstrip("\t"))
@@ -126,8 +173,8 @@ def ecrire(chemin, nom, g, numeros=False, garde=None):
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
     if not os.path.exists(chemin) or open(chemin, "rb").read() != b: open(chemin, "wb").write(b)
     la = [float(S[s]["stop_lat"]) for s in arrets]; lo = [float(S[s]["stop_lon"]) for s in arrets]
-    print(f"  {nom[:44]:44} {len(b) // 1000:4} ko, {len(lignes)} lignes, {len(arrets)} arrêts, {sum(len(l) for l in courses.values())} courses, {len(motifs)} parcours, {len(durees)} durées, du {debut} au {fin}", flush=True)
-    return [f"{min(la):.3f}", f"{min(lo):.3f}", f"{max(la):.3f}", f"{max(lo):.3f}", debut.isoformat(), fin.isoformat(), str(len(b)), agence.get("agency_timezone") or "Europe/Paris"]
+    print(f"  {nom[:44]:44} {len(b) // 1000:4} ko, {len(lignes)} lignes, {len(arrets)} arrêts, {sum(len(l) for l in courses.values())} courses, {len(motifs)} parcours, {len(durees)} durées, du {debut} au {officiel}" + (f", reconduit jusqu'au {fin}" if fin > officiel else ""), flush=True)
+    return [f"{min(la):.3f}", f"{min(lo):.3f}", f"{max(la):.3f}", f"{max(lo):.3f}", debut.isoformat(), officiel.isoformat(), str(len(b)), agence.get("agency_timezone") or "Europe/Paris"], fin.isoformat() if fin > officiel else ""
 
 
 # --- Où prendre chaque réseau
@@ -180,10 +227,10 @@ def castelo_branco():
             for a in r["circulations"]: e = a["stage"]; S[e["id"]] = [e["id"], e["name"], e["position"]["lat"], e["position"]["lon"]]; H.append([f"{l}-{c}", a["sequence"], e["id"]] + [f"{t // 3600}:{t // 60 % 60:02}:{t % 60:02}" for t in (a["arrivalTime"], a["departureTime"])])
     b = io.BytesIO(); jours = sorted({frozenset(d) for d in roule.values()}, key=sorted)
     with zipfile.ZipFile(b, "w") as z:
-        def table(nom, tete, rangs): o = io.StringIO(); csv.writer(o).writerows([tete.split()] + rangs); z.writestr(nom + ".txt", o.getvalue())
-        table("agency", "agency_id agency_name agency_url agency_timezone", [["1", "Mobicab", "https://mobicab.pt", "Europe/Lisbon"]]); table("stops", "stop_id stop_name stop_lat stop_lon", list(S.values()))
-        table("routes", "route_id route_short_name route_long_name route_type route_color", [[l["id"], l["nameShort"], l["name"], 3, l.get("color") or ""] for l in L]); table("trips", "route_id service_id trip_id direction_id", [[l, jours.index(frozenset(d)), f"{l}-{c}", sens] for (l, c, sens), d in roule.items()])
-        table("stop_times", "trip_id stop_sequence stop_id arrival_time departure_time", H); table("calendar_dates", "service_id date exception_type", [[i, f"{d:%Y%m%d}", 1] for i, J in enumerate(jours) for d in sorted(J)])
+        def poser(nom, tete, rangs): o = io.StringIO(); csv.writer(o).writerows([tete.split()] + rangs); z.writestr(nom + ".txt", o.getvalue())
+        poser("agency", "agency_id agency_name agency_url agency_timezone", [["1", "Mobicab", "https://mobicab.pt", "Europe/Lisbon"]]); poser("stops", "stop_id stop_name stop_lat stop_lon", list(S.values()))
+        poser("routes", "route_id route_short_name route_long_name route_type route_color", [[l["id"], l["nameShort"], l["name"], 3, l.get("color") or ""] for l in L]); poser("trips", "route_id service_id trip_id direction_id", [[l, jours.index(frozenset(d)), f"{l}-{c}", sens] for (l, c, sens), d in roule.items()])
+        poser("stop_times", "trip_id stop_sequence stop_id arrival_time departure_time", H); poser("calendar_dates", "service_id date exception_type", [[i, f"{d:%Y%m%d}", 1] for i, J in enumerate(jours) for d in sorted(J)])
     return b.getvalue()
 
 
@@ -245,18 +292,21 @@ def tout(choix):
         if choix and not any(simple(x) in f or simple(x) in simple(nom) for x in choix):
             if f in avant: L[f] = avant[f]
             continue
-        try: r = ecrire(os.path.join(SORTIE, f + ".gz"), nom, Gtfs(b if isinstance(b := ou(), bytes) else lire(b)), numeros)
+        try: r = ecrire(os.path.join(SORTIE, f + ".gz"), nom, Gtfs(b if isinstance(b := ou(), bytes) else lire(b)), numeros, pays=pays, regulier=f in AILLEURS)
         except Exception as e: r = f"{type(e).__name__} {str(e)[:90]}"
-        if isinstance(r, list): empreinte = zlib.crc32(open(os.path.join(SORTIE, f + ".gz"), "rb").read()); L[f] = [f, nom, pays] + r + [credit, f"{empreinte:08x}"] + ([VIVANTS[f]] if f in VIVANTS else [])
+        if isinstance(r, tuple):
+            r, suite = r; empreinte = zlib.crc32(open(os.path.join(SORTIE, f + ".gz"), "rb").read()); fin = [VIVANTS.get(f, ""), suite]
+            while fin and not fin[-1]: fin.pop()
+            L[f] = [f, nom, pays] + r + [credit, f"{empreinte:08x}"] + fin
         else:
             # Une panne d'un matin ne retire pas un réseau dont les horaires valent encore.
             print("  laissé :", nom, "|", r, flush=True)
-            if f in avant and avant[f][8] >= datetime.date.today().isoformat(): L[f] = avant[f]
+            if f in avant and max(avant[f][8], *avant[f][14:]) >= datetime.date.today().isoformat(): L[f] = avant[f]
     lignes = ["\t".join(L[f]) for f in sorted(L)]
     # Rien n'a changé : la liste garde sa date, et le dépôt son calme.
     if ["\t".join(c) for c in table(INDEX)] == lignes: print("rien de neuf"); return
     with open(INDEX, "w", encoding="utf-8", newline="\n") as s:
-        s.write("# Réseaux que l'application lit elle-même : fichier, nom, pays, latitude et longitude du coin bas puis du coin haut, premier et dernier jour, octets, fuseau, crédit, empreinte, puis où lire la place de ses véhicules.\n#date\t" + datetime.date.today().isoformat() + "\n")
+        s.write("# Réseaux que l'application lit elle-même : fichier, nom, pays, latitude et longitude du coin bas puis du coin haut, premier et dernier jour, octets, fuseau, crédit, empreinte, où lire la place de ses véhicules, puis jusqu'où sa fiche est reconduite quand la suite n'est pas parue.\n#date\t" + datetime.date.today().isoformat() + "\n")
         for l in lignes: s.write(l + "\n")
     for x in os.listdir(SORTIE) if os.path.isdir(SORTIE) else []:
         if x.endswith(".gz") and x[:-3] not in L: os.remove(os.path.join(SORTIE, x))

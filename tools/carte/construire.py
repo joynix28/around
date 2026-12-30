@@ -45,7 +45,7 @@ def fond(c, relief=True):
     def l(i, couche, couleur, large, filtre=None, mini=None, maxi=None, cap="round", **p): d = {"id": i, "type": "line", "source": "monde", "source-layer": couche, "layout": {"line-cap": cap, "line-join": "round"}, "paint": {"line-color": couleur, "line-width": large, **p}}; return borner(d, filtre, mini, maxi)
     def dans(champ, *v): return ["in", ["get", champ], ["literal", list(v)]]
     def pas_tunnel(*g): return ["all", ["!=", ["get", "brunnel"], "tunnel"], *g]
-    rues = ("minor", "service", "track"); moyennes = ("tertiary", "secondary"); grandes = ("primary", "trunk")
+    moyennes = ("tertiary", "secondary"); grandes = ("primary", "trunk")
     out = [
         {"id": "fond", "type": "background", "paint": {"background-color": c["fond"]}},
         f("ville", "landuse", c["ville"], dans("class", "residential", "suburb", "neighbourhood"), **{"fill-opacity": z(8, 0.4, 12, 1)}),

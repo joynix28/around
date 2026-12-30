@@ -148,6 +148,8 @@ The service is unavailable right now.	Il servizio al momento non è disponibile.
 Something went wrong.	Qualcosa è andato storto.
 Today's timetable is not published	L'orario di oggi non è pubblicato
 This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong.	Questa rete circola oggi con un orario diverso da quello che ha pubblicato. Gli orari in tempo reale sono sicuri: vengono dalla posizione di ogni autobus. Gli altri possono essere sbagliati.
+Times to be confirmed	Orari da confermare
+{1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} ha pubblicato i suoi orari solo fino al {2}. In attesa dei prossimi, l'app usa quelli degli stessi giorni prima di quella data. Cambiano di rado, ma verificateli prima di un viaggio importante.
 Chosen point	Punto scelto
 January	gennaio
 February	febbraio
@@ -227,6 +229,8 @@ leave in {1} min	parti tra {1} min
 No trip found.	Nessun percorso trovato.
 Checked at␣	Controllato alle␣
 Go home	Torna a casa
+Back	Indietro
+Try again	Riprova
 live	in diretta
 Plat.	Bin.
 Bay	Banchina
@@ -238,7 +242,7 @@ Rear	Coda
 Middle	Centro
 Front	Testa
 Map	Mappa
-Back	Indietro
+Save	Salva
 every day	ogni giorno
 Monday to Friday	dal lunedì al venerdì
 at weekends	nel fine settimana
@@ -258,10 +262,10 @@ Arrive at␣	Arrivare alle␣
 Leaving at␣	Partire alle␣
 Next check␣	Prossimo controllo␣
 Turn on	Attiva
-Go where?	Andare dove?
-Leave from where?	Partire da dove?
 Which trip?	Quale percorso?
 Another trip	Un altro percorso
+Go where?	Andare dove?
+Leave from where?	Partire da dove?
 Watch this trip	Sorveglia questo percorso
 Delete	Elimina
 Arrive by	Arrivare entro
@@ -283,7 +287,6 @@ Try it now	Prova adesso
 Search done, but notifications are denied.	Ricerca fatta, ma le notifiche sono negate.
 Notification sent	Notifica inviata
 The search failed. Check the start and the connection.	La ricerca non è riuscita. Controlla la partenza e la connessione.
-Save	Salva
 Noted. First check␣	Fatto. Primo controllo␣
 Understanding your question	Cerco di capire la domanda
 understood on the phone,␣	capito sul telefono,␣
@@ -369,7 +372,6 @@ On the map	Sulla mappa
 Go there	Vai lì
 Leave from here	Parti da qui
 Lines unavailable	Linee non disponibili
-Try again	Riprova
 No line known here.	Nessuna linea conosciuta qui.
 line	linea
 lines	linee
@@ -763,13 +765,13 @@ Notifications	Notifiche
 Time to leave, a cancelled train, the next step on the lock screen.	L'ora di partire, un treno soppresso, il prossimo passo sulla schermata di blocco.
 Your addresses	I tuoi indirizzi
 To go home or to work in one touch. You can also do it later.	Per tornare a casa o andare al lavoro con un tocco. Puoi farlo anche più tardi.
-Add the address	Aggiungi l'indirizzo
 Work or school	Lavoro o scuola
 Large text, strong contrast, essentials only	Testo grande, contrasto forte, solo l'essenziale
 Begin	Inizia
 Let's go	Andiamo
 Add my key	Aggiungi la mia chiave
 Continue	Continua
+Add the address	Aggiungi l'indirizzo
 Allowed	Consentita
 When?	Quando?
 Now	Adesso
@@ -923,8 +925,8 @@ Searching with Google Maps	Ricerca con Google Maps
 Search “{1}” with Google Maps	Cerca «{1}» con Google Maps
 Place not found: add the town	Luogo non riconosciuto: aggiungi la città
 See the trips	Vedi i percorsi
-Remove from my stops	Togli dalle mie fermate
 Add to my stops	Aggiungi alle mie fermate
+Remove from my stops	Togli dalle mie fermate
 Timetable	Orario
 Times unavailable	Orari non disponibili
 The network announces nothing in the coming hours.	La rete non annuncia nulla nelle prossime ore.
@@ -967,8 +969,8 @@ Find a bus or another line	Cerca un bus o un'altra linea
 normal service	servizio regolare
 ␣in places	␣in alcuni punti
 See on the map	Vedi sulla mappa
-Remove from my lines	Togli dalle mie linee
 Follow this line	Segui questa linea
+Remove from my lines	Togli dalle mie linee
 Live	In diretta
 Maps	Mappe
 Times	Orari
