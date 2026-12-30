@@ -107,7 +107,7 @@ class Navitia(private val base: String, private val source: Source, private val 
         val title = Words.fromHtml(of("titre", "title") ?: msgs.minByOrNull { it.str("text")?.length ?: 9999 }.str("text").orEmpty()); val body = Words.fromHtml(of("moteur", "web", "app") ?: msgs.maxByOrNull { it.str("text")?.length ?: 0 }.str("text").orEmpty())
         val works = "travaux" in Words.plain(d.str("cause").orEmpty() + " " + d.str("category").orEmpty()); val lift = d.all("tags").any { "ascenseur" in Words.plain(it.text().orEmpty()) } || Prim.isLift(title)
         val level = when { lift -> Level.LIFT; Prim.isLighter(title) -> Level.INFO; d["severity"].str("effect") == "NO_SERVICE" -> Level.BLOCKED; d["severity"].str("effect") in setOf("SIGNIFICANT_DELAYS", "REDUCED_SERVICE", "DETOUR", "MODIFIED_SERVICE") -> if (works) Level.WORKS else Level.DISTURBED; works -> Level.WORKS; else -> Level.INFO }
-        val periods = d.all("application_periods").map { listOf(Times.navitia(it.str("begin")) ?: 0L, Times.navitia(it.str("end")) ?: Long.MAX_VALUE) }
+        val periods = Dated.periods(title, body, d.all("application_periods").map { listOf(Times.navitia(it.str("begin")) ?: 0L, Times.navitia(it.str("end")) ?: Long.MAX_VALUE) })
         return Alert(d.str("disruption_id") ?: d.str("id").orEmpty(), title.ifEmpty { d["severity"].str("name").orEmpty() }.lineSequence().first().take(200), if (body == title) "" else body, level, periods, updated = Times.navitia(d.str("updated_at")) ?: 0)
     }
 

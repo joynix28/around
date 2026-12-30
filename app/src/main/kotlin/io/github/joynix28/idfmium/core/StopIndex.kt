@@ -112,21 +112,22 @@ class StopIndex(tsv: Sequence<String>) {
 
 /** Les gares du reste de la France. */
 class Stations(tsv: Sequence<String>) {
-    private class Row(val uic: String, val name: String, val words: List<String>, val lat: Double, val lon: Double, val big: Boolean)
+    private class Row(val uic: String, val name: String, val words: List<String>, val lat: Double, val lon: Double, val big: Boolean) { val pt get() = Pt(lat, lon); fun place(what: String = tr("Gare", "Station")) = Place(name, what, lat, lon, Kind.STOP, "SNCF:$uic", modes = listOf(Mode.TRAIN), via = "SNCF") }
     private val rows = tsv.filter { it.isNotEmpty() && it[0] != '#' }.mapNotNull { l -> val c = l.split('\t'); if (c.size < 4) null else Row(c[0], c[1], Words.list(c[1]), c[2].toDouble(), c[3].toDouble(), c.getOrNull(4) == "1") }.toList()
 
     fun search(q: String, limit: Int = 6): List<Pair<Place, Float>> {
         val t = Words.list(q).filter { it != "gare" && it != "train" && it != "tgv" }.ifEmpty { return emptyList() }
         return rows.mapNotNull { r ->
             val s = t.map { x -> r.words.maxOfOrNull { w -> Words.match(x, w) } ?: 0f }; if (s.any { it == 0f }) return@mapNotNull null
-            Place(r.name, tr("Gare", "Station"), r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") to (s.average().toFloat() + 0.2f * t.size.coerceAtMost(r.words.size) / r.words.size + if (r.big) 0.16f else 0f)
+            r.place() to (s.average().toFloat() + 0.2f * t.size.coerceAtMost(r.words.size) / r.words.size + if (r.big) 0.16f else 0f)
         }.sortedByDescending { it.second }.take(limit)
     }
 
     /** Le code de la gare qui est là, s'il y en a une. */
     fun uic(p: Pt, meters: Double = 420.0): String? = rows.asSequence().filter { Math.abs(it.lat - p.lat) < 0.006 && Math.abs(it.lon - p.lon) < 0.009 }.map { it to Geo.meters(p, Pt(it.lat, it.lon)) }.filter { it.second <= meters }.minByOrNull { it.second }?.first?.uic
     /** Celles d'un morceau de carte. */
-    fun inside(a: Pt, b: Pt, limit: Int): List<Place> = Area(a, b).let { z -> rows.asSequence().filter { Pt(it.lat, it.lon) in z } }.sortedByDescending { it.big }.take(limit).map { r -> Place(r.name, "", r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") }.toList()
+    fun inside(a: Pt, b: Pt, limit: Int): List<Place> = Area(a, b).let { z -> rows.asSequence().filter { it.pt in z } }.sortedByDescending { it.big }.take(limit).map { it.place("") }.toList()
 
-    fun near(p: Pt, meters: Double): List<Place> = rows.filter { Geo.meters(p, Pt(it.lat, it.lon)) <= meters }.sortedBy { Geo.meters(p, Pt(it.lat, it.lon)) }.map { r -> Place(r.name, tr("Gare", "Station"), r.lat, r.lon, Kind.STOP, "SNCF:" + r.uic, modes = listOf(Mode.TRAIN), via = "SNCF") }
+    /** De la plus proche à la plus lointaine. « Tarbes Boulevard Martinet » est l'arrêt des cars, à deux pas de « Tarbes » : la gare, c'est elle. */
+    fun near(p: Pt, meters: Double): List<Place> { val l = rows.filter { Geo.meters(p, it.pt) <= meters }; return l.filterNot { r -> l.any { r.name.startsWith(it.name + " ") && Geo.meters(it.pt, r.pt) < 600 } }.sortedBy { Geo.meters(p, it.pt) }.map { it.place() } }
 }

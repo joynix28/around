@@ -123,11 +123,12 @@ private fun Rail(now: Int, insets: PaddingValues, over: List<Backdrop>) { val go
 private fun Tabs(now: Int, bottom: androidx.compose.ui.unit.Dp, over: List<Backdrop>) { val going by Guide.state.collectAsState(); val simple = Ui.feel.simple; val calm = Ui.feel.calm; val all = tabs()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (going != null && now != 0) Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).widthIn(max = 520.dp).fillMaxWidth().clip(Round).background(Ui.c.accent).tap { Nav.open(LivePage()) }.padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Icon(Ic.Here, null, Modifier.size(20.dp), Ui.c.onAccent); Txt(going!!.cue.title, Modifier.weight(1f), Ui.t.strong, Ui.c.onAccent, 1); Icon(Ic.Next, null, Modifier.size(16.dp), Ui.c.onAccent) }
-        if (simple) Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = bottom).height(72.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), i == now) { Nav.tab(i) } } }
+        @Composable fun Tabs(modifier: Modifier, lit: Boolean) = Row(modifier, Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), lit && i == now) { Nav.tab(i) } } }
+        if (simple) Tabs(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = bottom).height(72.dp), true)
         else { val shape = RoundedCornerShape(32.dp); val slide by sliding(now); val soft = Ui.c.soft
             Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = bottom + 8.dp).widthIn(max = 520.dp).fillMaxWidth().height(64.dp).shadow(16.dp, shape, clip = false, ambientColor = Color(0x26000000), spotColor = Color(0x3A000000)).glass(shape, Ui.c.card, 32.dp, over, 16.dp, if (Ui.c.dark) 0.70f else 0.74f)) {
                 Canvas(Modifier.matchParentSize().padding(5.dp)) { val w = size.width / all.size; drawRoundRect(soft.copy(alpha = 0.92f), androidx.compose.ui.geometry.Offset(w * slide, 0f), androidx.compose.ui.geometry.Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
-                Row(Modifier.matchParentSize().padding(horizontal = 5.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), false) { Nav.tab(i) } } }
+                Tabs(Modifier.matchParentSize().padding(horizontal = 5.dp), false)
             } }
     }
 }

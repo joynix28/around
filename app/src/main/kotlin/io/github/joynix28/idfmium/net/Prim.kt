@@ -81,7 +81,7 @@ class Prim(private val keys: Ring) {
         val by = HashMap<String, MutableList<Alert>>()
         for (d in r.all("disruptions")) {
             val id = d.str("id") ?: continue; val title = Words.fromHtml(d.str("title").orEmpty()); val text = Words.fromHtml(d.str("message").orEmpty()); val works = d.str("cause") == "TRAVAUX"; val short = d.str("shortMessage").orEmpty()
-            val periods = d.all("applicationPeriods").map { listOf(Times.navitia(it.str("begin")) ?: 0L, Times.navitia(it.str("end")) ?: Long.MAX_VALUE) }
+            val periods = Dated.periods(title, text, d.all("applicationPeriods").map { listOf(Times.navitia(it.str("begin")) ?: 0L, Times.navitia(it.str("end")) ?: Long.MAX_VALUE) })
             val lift = isLift(title)
             // Un arrêt fermé ne coupe pas une ligne : la gravité d'un message local ne dépasse pas « perturbé ».
             fun level(all: Boolean) = when { lift -> Level.LIFT; isLighter(title) -> Level.INFO; d.str("severity") == "BLOQUANTE" && all && !works -> Level.BLOCKED; works -> Level.WORKS; d.str("severity") == "INFORMATION" || d.str("cause") == "INFORMATION" -> Level.INFO; else -> Level.DISTURBED }

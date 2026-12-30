@@ -366,8 +366,10 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     /** Sa fiche horaire à ce quai, ce jour-là. */
     suspend fun sheet(p: Place, l: Line, q: Quay, day: java.time.LocalDate): List<Departure> { val rail = l.mode.heavy && q.way != null; return Open.sheet(q.id, p.pt, day, p.clock, rail).filter { it.line.id == l.id && (it.way == q.way || !rail && (q.way == null || it.way == null)) } }
 
+    /** De quel zoom, et avec quelle finesse, regarder une ligne entière : un métro se voit de loin, un bus de près. */
+    fun mesh(l: Line) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4
     /** Tout ce qui roule sur une ligne, sans clé : ce que le service ouvert voit dans son cadre, réduit à elle. */
-    suspend fun hops(l: Line): List<Open.Hop> { val s = open.stops.on(l); if (s.isEmpty()) return emptyList(); val (z, fine) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4
+    suspend fun hops(l: Line): List<Open.Hop> { val s = open.stops.on(l); if (s.isEmpty()) return emptyList(); val (z, fine) = mesh(l)
         // Des tracés grossiers suffisent, dix fois plus légers : les vraies voies sont dans le téléphone.
         val h = Open.hops(Pt(s.minOf { it.lat }.toDouble() - 0.004, s.minOf { it.lon }.toDouble() - 0.004), Pt(s.maxOf { it.lat }.toDouble() + 0.004, s.maxOf { it.lon }.toDouble() + 0.004), z, System.currentTimeMillis(), fine).filter { it.line.id == l.id }
         return withContext(Dispatchers.Default) { h.map { it.along(open.rails.along(l.id, listOf(it.from.pt, it.to.pt))) } } }

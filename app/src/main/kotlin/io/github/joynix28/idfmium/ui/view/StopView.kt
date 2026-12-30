@@ -42,7 +42,7 @@ fun StopView(s: StopState, now: Long, a: StopActions, pad: PaddingValues = Paddi
     UnderList(pad) {
         val t = s.table
         if (t != null) item("etat") { Fresh(t, s.busy, now, a::retry) }
-        s.alerts.filter { s.only == null || it.first.id == s.only }.take(3).forEach { (l, x) -> item("al" + l.id + x.id) { AlertRow(l, x) { a.alert(x, l) } } }
+        s.alerts.filter { s.only == null || it.first.id == s.only }.shared().take(3).forEach { (l, x) -> item("al" + l.first().id + x.id) { AlertRow(l, x) { a.alert(x, l.first()) } } }
         when {
             t == null -> pending(s.error, Ic.Clock, tr("Horaires indisponibles", "Times unavailable"), 4, 96.dp, a::retry)
             else -> {

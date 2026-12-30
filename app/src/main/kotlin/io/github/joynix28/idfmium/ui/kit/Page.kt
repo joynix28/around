@@ -58,10 +58,10 @@ fun StarButton(on: Boolean, add: String, remove: String, onClick: () -> Unit) = 
 fun LineTitle(l: Line, title: String, note: String, modifier: Modifier = Modifier, size: Dp = 44.dp, style: TextStyle = Ui.t.head, lines: Int = Int.MAX_VALUE, noteLines: Int = 2, end: @Composable RowScope.() -> Unit = {}) = Row(modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
     Badge(l, size = size); Column(Modifier.weight(1f)) { Txt(title, style = style, lines = lines); if (note.isNotEmpty()) Txt(note, style = Ui.t.label, color = Ui.c.ink3, lines = noteLines) }; end() }
 
-/** Ce qui touche une ligne, d'un trait : sa plaque, de quoi il s'agit, et à quel point. */
+/** Ce qui touche une ligne ou plusieurs, d'un trait : leurs plaques, de quoi il s'agit, et à quel point. */
 @Composable
-fun AlertRow(l: Line, a: Alert, modifier: Modifier = Modifier, glyph: Dp = 17.dp, onClick: () -> Unit) = Row(modifier.fillMaxWidth().clip(Soft).background(a.level.back()).tap(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-    Badge(l, size = 24.dp); Txt(a.title, Modifier.weight(1f), Ui.t.label, lines = 2); Icon(a.level.icon(), a.level.label(), Modifier.size(glyph), a.level.tint()) }
+fun AlertRow(l: List<Line>, a: Alert, modifier: Modifier = Modifier, glyph: Dp = 17.dp, onClick: () -> Unit) = Row(modifier.fillMaxWidth().clip(Soft).background(a.level.back()).tap(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+    FlowRow(Modifier.widthIn(max = 92.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) { l.forEach { Badge(it, size = 24.dp) } }; Txt(a.title, Modifier.weight(1f), Ui.t.label, lines = 2); Icon(a.level.icon(), a.level.label(), Modifier.size(glyph), a.level.tint()) }
 
 /** Ce qui manque, pourquoi, et de quoi réessayer. */
 @Composable

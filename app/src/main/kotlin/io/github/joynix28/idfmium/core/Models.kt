@@ -93,9 +93,13 @@ enum class Level {
 @Serializable
 data class Alert(val id: String, val title: String, val text: String, val level: Level, val periods: List<List<Long>> = emptyList(), val lines: List<String> = emptyList(), val whole: Boolean = true, val stops: List<String> = emptyList(), val updated: Long = 0) {
     fun active(now: Long) = periods.isEmpty() || periods.any { now >= it[0] && now <= it[1] }
+    /** Une annonce qui touche un trajet : elle court pendant qu'il roule, ou elle court maintenant et il part bientôt, car un réseau prolonge souvent la sienne. */
+    fun during(start: Long, end: Long, now: Long) = active(start) || active(end) || active(now) && now in start - 7_200_000..end
     /** Le prochain début, s'il n'est pas encore passé. */
     fun next(now: Long): Long? = periods.map { it[0] }.filter { it > now }.minOrNull()
 }
+/** Une tempête touche dix lignes, et chacune l'annonce : elle ne se lit qu'une fois, avec toutes ses lignes. */
+fun List<Pair<Line, Alert>>.shared(): List<Pair<List<Line>, Alert>> = groupBy { it.second.title to it.second.level }.values.map { g -> g.map { it.first } to g.first().second }
 
 @Serializable
 data class Leg(

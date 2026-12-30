@@ -33,5 +33,5 @@ val W = object : TableActions { override fun back() {}; override fun way(i: Int)
     Column(Modifier.background(Ui.c.card).padding(top = 16.dp, bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(true, H, Modifier.padding(horizontal = 16.dp)); Shortcuts(s.mine, H) }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) { homeItems(s, now, H) } }
 @Composable fun TripPage(s: DetailState, now: Long) = LazyColumn(Modifier.fillMaxSize().background(Ui.c.card), contentPadding = PaddingValues(top = 20.dp)) { item { DetailHead(s, now, D); Spacer(Modifier.height(14.dp)) }; detailSteps(s, now, D) }
-@Composable fun GuidePage(s: LiveState, now: Long) = Box(Modifier.fillMaxSize().background(Color(0xFFDDE6DC))) { LiveSign(s, now, Modifier.padding(12.dp).padding(top = 28.dp))
+@Composable fun GuidePage(s: LiveState, now: Long, gps: Boolean = false) = Box(Modifier.fillMaxSize().background(Color(0xFFDDE6DC))) { Column { LiveSign(s, now, Modifier.padding(12.dp).padding(top = 28.dp)); if (gps) GpsChip(s.gps, s.fix, s.cue.phase == Phase.RIDE, Modifier.padding(start = 12.dp)) {} }
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(vertical = 18.dp)) { LivePanel(s, now, V) } }

@@ -1,5 +1,12 @@
 # Versions
 
+## 1.6.5
+
+- **Une annonce pour demain ne perturbe plus le trajet d'aujourd'hui.** Un réseau publie souvent la veille ce qui n'arrivera que plus tard : « Étoile non desservie le 31/12 à partir de 14 h », « Tempête Eric le 1er janvier ». L'application lit maintenant le jour et l'heure écrits dans l'annonce, et la range dans « À venir » jusque-là.
+- La même annonce sur dix lignes ne se lit plus dix fois : une seule, avec toutes ses lignes.
+- « La gare » mène à la gare, pas à l'arrêt de cars qui porte presque son nom à côté.
+- Grand texte : sur Android 14 et après, les heures à cinq chiffres se coupaient encore.
+
 ## 1.6.4
 
 - **Grand texte** : à la page d'un arrêt, les heures se coupaient en deux et les destinations disparaissaient. Tout se lit, maintenant.
