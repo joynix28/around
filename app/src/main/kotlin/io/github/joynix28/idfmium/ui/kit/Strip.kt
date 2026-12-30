@@ -134,7 +134,7 @@ fun Cars(b: Board?, line: Line, modifier: Modifier = Modifier, sign: Tone? = nul
             }
             if (onPick != null) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(48.dp)) { for ((z, t) in listOf(Board.Zone.BACK to tr("La sortie était à l'arrière", "The exit was at the back"), Board.Zone.MIDDLE to tr("La sortie était au milieu", "The exit was in the middle"), Board.Zone.FRONT to tr("La sortie était à l'avant", "The exit was at the front"))) androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight().tap(t) { onPick(z) }) }
         }
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { for ((z, t) in listOf(Board.Zone.BACK to tr("Arrière", "Back"), Board.Zone.MIDDLE to tr("Milieu", "Middle"), Board.Zone.FRONT to tr("Avant", "Front"))) { val me = b?.zone == z; Txt(t, Modifier.weight(1f).then(if (onPick != null) Modifier.tap { onPick(z) } else Modifier), if (me) Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) else Ui.t.small, if (me) ink else pale, 1, align = androidx.compose.ui.text.style.TextAlign.Center) } }
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { for ((z, t) in listOf(Board.Zone.BACK to tr("Arrière", "Rear"), Board.Zone.MIDDLE to tr("Milieu", "Middle"), Board.Zone.FRONT to tr("Avant", "Front"))) { val me = b?.zone == z; Txt(t, Modifier.weight(1f).then(if (onPick != null) Modifier.tap { onPick(z) } else Modifier), if (me) Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) else Ui.t.small, if (me) ink else pale, 1, align = androidx.compose.ui.text.style.TextAlign.Center) } }
     }
 }
 

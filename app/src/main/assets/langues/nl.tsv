@@ -1,0 +1,962 @@
+# La phrase anglaise du code, une tabulation, sa traduction. {1} : ce qui change. ␣ : une espace au bord.
+You have arrived	Je bent er
+You have arrived.	Je bent er.
+then␣	dan␣
+␣at␣	␣om␣
+Leave at␣	Vertrek om␣
+␣on foot to␣	␣te voet naar␣
+Then␣	Dan␣
+Then you are there	Dan ben je er
+␣Then␣	␣Daarna␣
+In {1} metres,␣	Over {1} meter:␣
+You are reaching␣	Je nadert␣
+Walk to␣	Loop naar␣
+Straight on to␣	Rechtdoor tot␣
+towards␣	richting␣
+board␣	instappen␣
+cancelled	rijdt niet
+now	nu
+in {1} min	over {1} min
+at␣	om␣
+in one minute	over een minuut
+in {1} minutes	over {1} minuten
+Towards␣	Richting␣
+is coming	komt eraan
+towards	richting
+Then get off at␣	Daarna uitstappen bij␣
+{1} stops	{1} haltes
+1 stop	1 halte
+Change to␣	Overstap op␣
+Exit␣	Uitgang␣
+Get off at the next stop	Stap uit bij de volgende halte
+Get off in {1} stops	Stap over {1} haltes uit
+Get off at the next stop, {1}.	Stap uit bij de volgende halte, {1}.
+Get off in two stops, at {1}.	Stap over twee haltes uit, bij {1}.
+Get off at {1}, in {2} stops.	Stap uit bij {1}, over {2} haltes.
+␣towards␣	␣richting␣
+Then exit␣	Dan uitgang␣
+␣on foot	␣te voet
+Turn left	Sla linksaf
+Turn right	Sla rechtsaf
+Bear left	Houd links aan
+Bear right	Houd rechts aan
+Turn around	Keer om
+Take the stairs	Neem de trap
+Take the lift	Neem de lift
+You are there	Je bent er
+Straight on	Rechtdoor
+left	linksaf
+right	rechtsaf
+slightly left	flauw linksaf
+slightly right	flauw rechtsaf
+turn around	omkeren
+the stairs	de trap
+the lift	de lift
+you are there	ben je er
+straight on	rechtdoor
+{1} at {2} is cancelled.	{1} van {2} rijdt niet.
+{1} now leaves at {2}, not {3}.	{1} vertrekt om {2}, niet om {3}.
+Platform change:␣	Spoorwijziging:␣
+Delays break a connection.	Door vertraging mis je een aansluiting.
+Metro	Metro
+Train	Trein
+Tram	Tram
+Bus	Bus
+Coach	Streekbus
+Cable car	Kabelbaan
+Funicular	Kabelspoor
+Boat	Boot
+Bike	Fiets
+Walk	Te voet
+Transport	Vervoer
+metro␣	metro␣
+train␣	trein␣
+tram␣	tram␣
+bus␣	bus␣
+coach␣	bus␣
+cable car␣	kabelbaan␣
+funicular	kabelspoor
+at the front	vooraan
+in the middle	in het midden
+at the back	achteraan
+On demand: it only comes if you book it first	Op afroep: komt alleen als je vooraf reserveert
+Booking required	Reserveren verplicht
+Suspended	Gestremd
+Disrupted	Verstoord
+Works	Werkzaamheden
+Notice	Melding
+Lift	Lift
+platform␣	spoor␣
+bay␣	perron␣
+Station	Station
+today	vandaag
+tomorrow	morgen
+yesterday	gisteren
+Until␣	Tot␣
+just now	zojuist
+{1} s ago	{1} s geleden
+{1} min ago	{1} min geleden
+Trains	Treinen
+Buses	Bussen
+All	Alles
+to change to␣	om over te stappen op␣
+for exit␣	voor uitgang␣
+for the quickest way out	om het snelst buiten te zijn
+In 80 metres, turn right. Then metro 1, towards Château de Vincennes.	Sla over 80 meter rechtsaf. Dan metro 1, richting Château de Vincennes.
+Searching from here	Zoeken vanaf hier
+Times last checked {1}	Tijden laatst gecontroleerd: {1}
+It left without you	Hij is zonder jou vertrokken
+You are no longer on the planned trip	Je volgt de geplande reis niet meer
+A vehicle is cancelled	Er is een rit uitgevallen
+Delays break a connection	Door vertraging mis je een aansluiting
+You will get there after it leaves	Je komt aan na het vertrek
+{1}. Another trip arrives at {2}.	{1}. Een andere reis komt om {2} aan.
+New route.	Nieuwe route.
+My location	Mijn locatie
+Here is what I found.	Dit heb ik gevonden.
+I could not finish this search.	Ik kon deze zoekopdracht niet afmaken.
+No Internet connection.	Geen internetverbinding.
+The service is taking too long to answer.	De dienst doet er te lang over om te antwoorden.
+The access key is missing. Add it in More, Access keys.	De toegangssleutel ontbreekt. Voeg hem toe bij Meer, Toegangssleutels.
+The service refuses the access key.	De dienst weigert de toegangssleutel.
+This key has reached its request limit.	Deze sleutel heeft zijn limiet bereikt.
+This account has no credit: the service is paid, or the trial is over.	Dit account heeft geen tegoed: de dienst is betaald, of de proefperiode is voorbij.
+No result.	Geen resultaat.
+The service did not understand the request.	De dienst begreep de vraag niet.
+The service's bot protection blocks this connection. Try later or from another network.	De robotbeveiliging van de dienst blokkeert deze verbinding. Probeer het later of via een ander netwerk.
+Start and destination are the same place.	Vertrek en bestemming zijn dezelfde plek.
+The service is unavailable right now.	De dienst is nu niet beschikbaar.
+Something went wrong.	Er ging iets mis.
+Chosen point	Gekozen punt
+January	januari
+February	februari
+March	maart
+April	april
+May	mei
+June	juni
+July	juli
+August	augustus
+September	september
+October	oktober
+November	november
+December	december
+Free	Gratis
+Free trial, then paid	Gratis proefperiode, daarna betaald
+Paid	Betaald
+Live times for every bus, metro, RER, train and tram in Île-de-France, platforms and official trips. Without it, Île-de-France follows the timetable: a late metro does not show.	Live tijden van alle bussen, metro's, RER, treinen en trams in Île-de-France, de sporen en de officiële reizen. Zonder die sleutel volgt Île-de-France de dienstregeling: een metro met vertraging zie je dan niet.
+Create a free account on prim.iledefrance-mobilites.fr and confirm your e-mail address.	Maak een gratis account op prim.iledefrance-mobilites.fr en bevestig je e-mailadres.
+In your account, open “Mes jetons d'authentification”, then “Générer un jeton”.	Open in je account “Mes jetons d'authentification” en daarna “Générer un jeton”.
+Copy the token at once: the site shows it only once. A new token may cancel the old one.	Kopieer de token meteen: de site toont hem maar één keer. Een nieuwe kan de oude ongeldig maken.
+Optional. Trains all over France, their platforms and delays already show without a key. This one only adds SNCF's own planner as a backup.	Optioneel. Treinen in heel Frankrijk, hun sporen en vertragingen zie je al zonder sleutel. Deze voegt alleen de planner van de SNCF toe als reserve.
+The SNCF site that hands out keys is often down. If it does not open, skip it: you will miss nothing.	De SNCF-site die de sleutels geeft, ligt er vaak uit. Opent hij niet, sla hem dan over: je mist niets.
+If it opens, fill in the form with your e-mail address: the key comes by e-mail.	Opent hij wel, vul dan het formulier in met je e-mailadres: de sleutel komt per e-mail.
+The fastest: answers often come within a second. The free part is limited each day, model by model.	De snelste: het antwoord komt vaak binnen een seconde. Het gratis deel is per dag en per model beperkt.
+Open console.groq.com and sign in with Google, GitHub or an e-mail address.	Open console.groq.com en log in met Google, GitHub of een e-mailadres.
+In “API Keys”, touch “Create API Key” and give it a name.	Tik bij “API Keys” op “Create API Key” en geef hem een naam.
+Copy the key, which starts with gsk_. The site shows it only once.	Kopieer de sleutel, die met gsk_ begint. De site toont hem maar één keer.
+Can also look for a shop in Google Maps. With a free account, Google may read your questions to improve its services.	Kan ook een winkel zoeken in Google Maps. Met een gratis account mag Google je vragen lezen om zijn diensten te verbeteren.
+Open Google AI Studio and sign in with your Google account.	Open Google AI Studio en log in met je Google-account.
+Touch “Create API key”, then copy it.	Tik op “Create API key” en kopieer de sleutel.
+One key for the free models of several companies, a few dozen requests a day. A good backup.	Eén sleutel voor de gratis modellen van meerdere bedrijven, enkele tientallen vragen per dag. Een goede reserve.
+Open openrouter.ai and sign in.	Open openrouter.ai en log in.
+In “Keys”, touch “Create Key”, then copy the key, which starts with sk-or-.	Tik bij “Keys” op “Create Key” en kopieer de sleutel, die met sk-or- begint.
+Very fast too. The starting credit lasts one month.	Ook heel snel. Het starttegoed geldt een maand.
+Create an account on cloud.cerebras.ai.	Maak een account op cloud.cerebras.ai.
+Open “API Keys” and copy the key, which starts with csk-.	Open “API Keys” en kopieer de sleutel, die met csk- begint.
+The French AI. It needs a subscription or credit: a free account's key is refused.	De Franse AI. Je hebt een abonnement of tegoed nodig: de sleutel van een gratis account wordt geweigerd.
+Create an account on console.mistral.ai, then turn on pay-as-you-go or a plan.	Maak een account op console.mistral.ai en zet betalen per gebruik of een abonnement aan.
+In “API Keys”, create a key and copy it.	Maak bij “API Keys” een sleutel en kopieer hem.
+The ChatGPT models. A ChatGPT subscription is not enough: access is paid separately.	De modellen van ChatGPT. Een ChatGPT-abonnement is niet genoeg: de toegang betaal je apart.
+Open platform.openai.com and add credit.	Open platform.openai.com en voeg tegoed toe.
+In “API keys”, create a key and copy it.	Maak bij “API keys” een sleutel en kopieer hem.
+The Claude models. A Claude subscription is not enough: access is paid separately.	De Claude-modellen. Een Claude-abonnement is niet genoeg: de toegang betaal je apart.
+Open platform.claude.com and add credit.	Open platform.claude.com en voeg tegoed toe.
+The Grok models. Not to be confused with Groq.	De Grok-modellen. Niet te verwarren met Groq.
+Open console.x.ai and add credit.	Open console.x.ai en voeg tegoed toe.
+Create an API key and copy it.	Maak een API-sleutel en kopieer hem.
+Cheap. Your questions are processed in China.	Goedkoop. Je vragen worden in China verwerkt.
+Open platform.deepseek.com and add credit.	Open platform.deepseek.com en voeg tegoed toe.
+Another service	Andere dienst
+Any OpenAI-compatible service: give its address, which often ends in /v1.	Elke dienst die met OpenAI compatibel is: geef het adres, dat vaak op /v1 eindigt.
+Live guidance	Navigatie bezig
+The next step, always visible	De volgende stap, altijd zichtbaar
+Delays and cancellations	Vertragingen en uitval
+During a trip, when something changes	Onderweg, als er iets verandert
+Watched trips	Bewaakte reizen
+Time to leave, and problems on your trips	Tijd om te gaan, en problemen op je reizen
+My lines	Mijn lijnen
+When a line you follow is disrupted	Als een lijn die je volgt verstoord is
+Getting guidance ready	Navigatie wordt klaargezet
+Get off	Stap uit
+stops	haltes
+due	komt
+Arrived	Aangekomen
+Arrives␣	Aankomst␣
+I got off	Ik ben uitgestapt
+I am on board	Ik zit erin
+I am there	Ik ben er
+Stop	Stoppen
+Your trip changes	Je reis verandert
+␣(cancelled)	␣(rijdt niet)
+leave now	vertrek nu
+leave in {1} min	vertrek over {1} min
+No trip found.	Geen reis gevonden.
+Checked at␣	Gecontroleerd om␣
+Go home	Naar huis
+live	live
+Plat.	Spoor
+Expand or collapse	Uit- of inklappen
+bike	fiets
+walk	lopen
+Board␣	Instappen␣
+The exit was at the back	De uitgang was achteraan
+The exit was in the middle	De uitgang was in het midden
+The exit was at the front	De uitgang was vooraan
+Rear	Achter
+Middle	Midden
+Front	Voor
+Map	Kaart
+Back	Terug
+every day	elke dag
+Monday to Friday	maandag tot en met vrijdag
+at weekends	in het weekend
+Allow notifications	Meldingen toestaan
+Without them, nothing can tell you	Zonder meldingen kan niets je waarschuwen
+Allow background work	Werken op de achtergrond toestaan
+Xiaomi, Samsung and others put apps to sleep; this avoids a miss	Xiaomi, Samsung en andere laten apps slapen; dit voorkomt een gemiste melding
+Autostart	Automatisch starten
+A Xiaomi setting: turn Idfmium on in the list	Een instelling van Xiaomi: zet Idfmium aan in de lijst
+Tell me at the exact time	Waarschuw me op de exacte tijd
+Otherwise the alert may be a few minutes late	Anders kan de melding een paar minuten te laat komen
+Add	Toevoegen
+Leave without checking the time	Vertrek zonder op de klok te kijken
+Choose a trip, days and a time. Idfmium checks live times, then tells you when to leave and what has changed.	Kies een reis, dagen en een tijd. Idfmium controleert de live tijden en zegt wanneer je moet vertrekken en wat er veranderd is.
+Watch a trip	Een reis bewaken
+Arrive at␣	Aankomen om␣
+Leaving at␣	Vertrekken om␣
+Next check␣	Volgende controle␣
+Turn on	Aanzetten
+Go where?	Waarheen?
+Leave from where?	Waarvandaan?
+Which trip?	Welke reis?
+Another trip	Een andere reis
+Watch this trip	Deze reis bewaken
+Delete	Verwijderen
+Arrive by	Aankomen voor
+Leave around	Vertrekken rond
+Hour	Uur
+Minutes	Minuten
+Days	Dagen
+Tell me before leaving	Waarschuw me voor vertrek
+Check ahead	Vooraf controleren
+No	Nee
+Every {1} h	Elke {1} u
+One search only, just before leaving.	Eén zoekopdracht, vlak voor vertrek.
+From the evening before. You are only told about a problem: works, cancellation, delay.	Vanaf de avond ervoor. Je hoort het alleen als er iets is: werkzaamheden, uitval, vertraging.
+Only when there is a problem	Alleen als er iets is
+No notification when all is well	Geen melding als alles goed gaat
+Next checks:␣	Volgende controles:␣
+Searching	Aan het zoeken
+Try it now	Nu proberen
+Search done, but notifications are denied.	Gezocht, maar meldingen zijn geweigerd.
+Notification sent	Melding verstuurd
+The search failed. Check the start and the connection.	Het zoeken is mislukt. Controleer het vertrekpunt en de verbinding.
+Save	Opslaan
+Noted. First check␣	Genoteerd. Eerste controle␣
+Understanding your question	Ik lees je vraag
+understood on the phone,␣	begrepen op de telefoon,␣
+Without an AI key, I understand a trip (“Houilles to Nation, tomorrow 8:30, no bus”), a stop (“next train at Houilles”) or a line (“is the RER A running well?”). For anything else, a free Groq key is enough.	Zonder AI-sleutel begrijp ik een reis (“Houilles naar Nation, morgen 8:30, zonder bus”), een halte (“volgende trein in Houilles”) of een lijn (“rijdt de RER A goed?”). Voor de rest is een gratis Groq-sleutel genoeg.
+I do not know where you are. Allow location, or write “from somewhere to {1}”.	Ik weet niet waar je bent. Sta je locatie toe, of schrijf “van ergens naar {1}”.
+No departure announced at {1} right now.	Er is nu geen vertrek gemeld bij {1}.
+␣is coming now	␣komt er nu aan
+␣in {1} min	␣over {1} min
+, {1} min late	, {1} min vertraging
+, from the timetable.	, volgens de dienstregeling.
+␣is running normally.	␣rijdt normaal.
+Leave␣	Vertrek␣
+, on foot	, te voet
+␣then␣	␣daarna␣
+, arriving at␣	, aankomst om␣
+␣Board␣	␣Instappen␣
+␣Careful, a vehicle is cancelled.	␣Let op, er is een rit uitgevallen.
+The way back	De terugweg
+Later	Later
+Less walking	Minder lopen
+No bus	Zonder bus
+No metro	Zonder metro
+No RER	Zonder RER
+Tell me	Waarschuw me
+This is slow: asking {1} too	Dit duurt lang: ik vraag het ook aan {1}
+Preparing the answer	Ik maak het antwoord klaar
+limit reached	limiet bereikt
+no credit left	geen tegoed meer
+key refused	sleutel geweigerd
+no answer	geen antwoord
+no connection	geen verbinding
+overloaded, trying the next one	overbelast, ik ga naar de volgende
+home	thuis
+work	het werk
+here	hier
+Looking for trips to␣	Ik zoek reizen naar␣
+Checking departures at␣	Ik bekijk het vertrek bij␣
+Looking around you	Ik kijk om je heen
+Preparing the alert to␣	Ik maak de melding klaar voor␣
+Finding the right screen	Ik zoek het juiste scherm
+Checking traffic	Ik controleer het verkeer
+Checking line␣	Ik controleer lijn␣
+Looking for␣	Ik zoek␣
+trip found	reis gevonden
+trips found	reizen gevonden
+␣to␣	␣naar␣
+arrive before␣	aankomen voor␣
+around␣	rond␣
+Set up and turn on	Instellen en aanzetten
+Open	Openen
+Official maps	Officiële kaarten
+Metro, RER, night, area	Metro, RER, nacht, buurt
+Where it works	Waar het werkt
+Regions, networks, countries	Regio's, netwerken, landen
+For the home screen	Voor het startscherm
+Told before you leave	Gewaarschuwd voor vertrek
+Access keys	Toegangssleutels
+Live times and AI	Live tijden en AI
+Display	Weergave
+Theme, text size, simple mode	Thema, tekstgrootte, eenvoudige modus
+Guidance	Navigatie
+Voice, vibration, screen	Stem, trillen, scherm
+Traffic	Verkeer
+Every line	Alle lijnen
+Assistant	Assistent
+Keys and models	Sleutels en modellen
+Clear the conversation	Gesprek wissen
+Say where you are going, as you would to someone.	Zeg waar je heen gaat, zoals tegen iemand.
+Add an AI, for free	Een AI toevoegen, gratis
+A Groq key takes a minute. Without it, the assistant already understands a trip written simply.	Een Groq-sleutel maak je in een minuut. Zonder begrijpt de assistent al een eenvoudig geschreven reis.
+Your question and the times found go to the AI that answers. Times always come from the transport services, never from the AI.	Je vraag en de gevonden tijden gaan naar de AI die antwoordt. De tijden komen altijd van de vervoerders, nooit van de AI.
+See my AI keys	Mijn AI-sleutels bekijken
+Normal service	Normale dienst
+{1} is writing	{1} is aan het schrijven
+Your question	Je vraag
+Dictate	Dicteren
+Send	Versturen
+I need to be at {1} at 9 tomorrow, no bus	Ik moet morgen om 9 uur bij {1} zijn, zonder bus
+When is the next train at {1}?	Wanneer komt de volgende trein in {1}?
+Is the {1} running well?	Rijdt de {1} goed?
+Find a pharmacy near my home	Zoek een apotheek dicht bij mijn huis
+Lines around here	Lijnen in de buurt
+On the map	Op de kaart
+Go there	Ga erheen
+Leave from here	Vanaf hier vertrekken
+Lines unavailable	Lijnen niet beschikbaar
+Try again	Opnieuw proberen
+No line known here.	Geen lijn bekend op deze plek.
+line	lijn
+lines	lijnen
+network	netwerk
+networks	netwerken
+Right now	Op dit moment
+Other lines	Andere lijnen
+Location unknown: touch to choose a start.	Locatie onbekend: tik om een vertrekpunt te kiezen.
+Point on the map	Punt op de kaart
+A place to keep	Een plek om te bewaren
+Location not found yet.	Locatie nog niet gevonden.
+Find me	Mijn locatie tonen
+Choose the map	Kaart kiezen
+Put north up	Noorden boven zetten
+Departures	Vertrek
+A stop, a station, a line	Een halte, een station, een lijn
+My stops	Mijn haltes
+Around me	Bij mij in de buurt
+Allow location	Locatie toestaan
+To see nearby stops	Om haltes in de buurt te zien
+Main stations	Grote stations
+Station screen	Stationsscherm
+No key recognised in this text.	Geen sleutel herkend in deze tekst.
+These keys are already saved.	Deze sleutels zijn al opgeslagen.
+key saved	sleutel opgeslagen
+keys saved	sleutels opgeslagen
+This phone could not encrypt the key. Nothing was saved.	Deze telefoon kon de sleutel niet versleutelen. Er is niets opgeslagen.
+Working	Werkt
+␣· {1} requests left today	␣· vandaag nog {1} verzoeken
+No key needed	Zonder sleutel
+Paste all your keys at once	Plak al je sleutels in één keer
+A message, a note, a file: Idfmium recognises each key and files it. They stay encrypted on this phone.	Een bericht, een notitie, een bestand: Idfmium herkent elke sleutel en zet hem op zijn plek. Ze blijven versleuteld op deze telefoon.
+Paste or type here	Plak of typ hier
+Clear	Wissen
+No key recognised yet.	Nog geen sleutel herkend.
+Recognised:␣	Herkend:␣
+Paste	Plakken
+Nothing is copied yet.	Er is nog niets gekopieerd.
+A file	Een bestand
+This file does not open.	Dit bestand gaat niet open.
+Required	Nodig
+Optional	Optioneel
+Get a key	Een sleutel krijgen
+Add another key	Nog een sleutel toevoegen
+Model, if you want a given one	Model, als je een bepaald model wilt
+Paste the key here	Plak de sleutel hier
+Show	Tonen
+Checking	Controleren
+Paused	Gepauzeerd
+Saved	Opgeslagen
+Model	Model
+Best at the moment	Het beste van dit moment
+If it is overloaded, the others take over.	Is het overbelast, dan nemen de andere het over.
+Check now	Nu controleren
+Use this key	Deze sleutel gebruiken
+Open␣	Open␣
+Remove	Verwijderen
+Use AI in Idfmium	AI gebruiken in Idfmium
+Optional. Your questions go to the AI that answers.	Optioneel. Je vragen gaan naar de AI die antwoordt.
+Add a second AI from another provider: it will answer when this one is overloaded.	Voeg een tweede AI van een andere aanbieder toe: die antwoordt als deze overbelast is.
+The fastest one answers. If it is overloaded or slow, the next one takes over by itself.	De snelste antwoordt. Is die overbelast of traag, dan neemt de volgende het vanzelf over.
+Add an AI	Een AI toevoegen
+trips and departures in France and beyond	reizen en vertrektijden in Frankrijk en daarbuiten
+addresses, walking routes, aerial photos	adressen, looproutes, luchtfoto's
+map background	kaartachtergrond
+Île-de-France Mobilités open data	Open data van Île-de-France Mobilités
+lines, colours, stops, tracks, exits	lijnen, kleuren, haltes, tracés, uitgangen
+Business directory	Bedrijvengids
+shops, schools, companies	winkels, scholen, bedrijven
+available bikes	beschikbare fietsen
+More	Meer
+Île-de-France Mobilités is connected	Île-de-France Mobilités is verbonden
+Add the Île-de-France Mobilités one: without it, no live times for the region's metros, trams and buses	Voeg die van Île-de-France Mobilités toe: zonder die sleutel geen live tijden voor metro, tram en bus in de regio
+Yours	Voor jou
+Say where you are going	Zeg waar je heen gaat
+Already understands a written trip; a free key makes it smarter	Begrijpt al een geschreven reis; een gratis sleutel maakt hem slimmer
+Every region, every network, and the countries around	Alle regio's, alle netwerken en de buurlanden
+Metro, RER, night, area: readable offline	Metro, RER, nacht, buurt: ook offline te lezen
+Settings	Instellingen
+My default trips	Mijn standaardreizen
+Walking, modes, accessibility	Lopen, vervoer, toegankelijkheid
+My preferences	Mijn voorkeuren
+Voice, vibration, map direction	Stem, trillen, richting van de kaart
+denied	geweigerd
+Language	Taal
+phone's	van de telefoon
+Data and privacy	Gegevens en privacy
+Diagnostics	Diagnose
+Check each service	Elke dienst controleren
+Tell others about the app	Vertel anderen over de app
+Idfmium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	Idfmium: bussen, metro's, trams en treinen in heel Frankrijk en de buurlanden, in een vrije app zonder reclame.␣
+Write to us	Schrijf ons
+About	Over de app
+The phone's	Die van de telefoon
+Speak the steps aloud	Stappen hardop zeggen
+Music is lowered for one sentence	De muziek gaat even zachter
+Vibrate	Trillen
+Two pulses: left. One long: right. Three: get off	Twee keer: links. Eén lange: rechts. Drie keer: uitstappen
+Keep the screen on	Scherm aan houden
+Hear an example	Een voorbeeld horen
+Phone's voice	Stem van de telefoon
+Choose a more natural voice	Een natuurlijkere stem kiezen
+Keep north up	Noorden boven houden
+Otherwise the map turns with you as you walk	Anders draait de kaart met je mee als je loopt
+Guidance always starts. Without location, it follows live times and you move the steps forward with a touch. Underground, it carries on by itself.	De navigatie start altijd. Zonder locatie volgt ze de live tijden en zet jij de stappen verder met een tik. Onder de grond gaat ze vanzelf door.
+Disruptions on my lines	Storingen op mijn lijnen
+Follow a line with its star to be told	Volg een lijn met de ster om bericht te krijgen
+Sounds and importance	Geluiden en belang
+In the phone's settings	In de instellingen van de telefoon
+Theme	Thema
+Phone's	Van de telefoon
+Light	Licht
+Night	Nacht
+Black	Zwart
+Colours	Kleuren
+Wallpaper	Achtergrond
+Text size	Tekstgrootte
+Adds to the size chosen in the phone.	Komt boven op de grootte die op de telefoon is gekozen.
+Stronger contrast	Meer contrast
+Fewer animations	Minder animaties
+Frosted glass	Matglas
+The bottom bar and the map buttons	De balk onderaan en de knoppen op de kaart
+Simple mode	Eenvoudige modus
+Large text, contrast, and only the essentials on the home screen	Grote tekst, contrast en alleen het belangrijkste op het begin
+Stops and lines updated	Haltes en lijnen bijgewerkt
+You already have the latest data	Je hebt de nieuwste gegevens al
+Stops, lines and tracks	Haltes, lijnen en tracés
+Open data of␣	Open data van␣
+. Checked every day, by itself.	. Elke dag vanzelf gecontroleerd.
+running	bezig
+Refresh	Vernieuwen
+Your places, trips and settings stay on this phone. There is no account, no Idfmium server, no ads and no tracking.	Je plekken, reizen en instellingen blijven op deze telefoon. Er is geen account, geen Idfmium-server, geen reclame en geen tracking.
+Your location is only used to compute a trip or to guide you. It then goes to the service doing that, without your name.	Je locatie dient alleen om een reis te berekenen of je de weg te wijzen. Ze gaat dan naar de dienst die dat doet, zonder je naam.
+Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. An AI only if you add its key: it then receives your question and the times found.	Gebruikte diensten: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. Een AI alleen als je haar sleutel toevoegt: die krijgt dan je vraag en de gevonden tijden.
+Save to a file	Opslaan in een bestand
+Places, trips and settings. Never the keys.	Plekken, reizen en instellingen. Nooit de sleutels.
+Backup saved	Back-up opgeslagen
+Saving failed.	Opslaan is mislukt.
+Restore from a file	Terugzetten uit een bestand
+Everything is back	Alles is terug
+This file is not an Idfmium backup.	Dit bestand is geen back-up van Idfmium.
+Erase everything	Alles wissen
+Erase everything?	Alles wissen?
+Your places, trips, settings and keys will be removed from this phone.	Je plekken, reizen, instellingen en sleutels worden van deze telefoon verwijderd.
+Erase	Wissen
+Live departures	Live vertrek
+Trips	Reizen
+Vehicle positions	Positie van de voertuigen
+Trips everywhere else	Reizen overal elders
+Addresses	Adressen
+Walking routes	Looproutes
+Map background	Kaartachtergrond
+AI	AI
+key not added	sleutel niet toegevoegd
+Requests today	Verzoeken vandaag
+␣· {1} left	␣· nog {1}
+This phone	Deze telefoon
+Location	Locatie
+off	uit
+within {1} m	binnen {1} m
+waiting	wacht
+allowed	toegestaan
+Offline stop data	Haltegegevens offline
+Again	Opnieuw
+Share	Delen
+live times, trips, traffic, stops and lines	live tijden, reizen, verkeer, haltes en lijnen
+ODbL, Licence Ouverte, PRIM terms	ODbL, Licence Ouverte, voorwaarden van PRIM
+free service	vrije dienst
+stations, live trains, platforms and delays	stations, live treinen, sporen en vertragingen
+station boards, from SNCF open data	stationsborden, uit de open data van de SNCF
+where to board, toilets	waar instappen, toiletten
+stations in the rest of France	stations in de rest van Frankrijk
+addresses, walking routes, map, aerial photos of today and of 1950, 19th-century army map	adressen, looproutes, kaart, luchtfoto's van nu en van 1950, stafkaart uit de 19e eeuw
+map data	kaartgegevens
+map tiles	kaarttegels
+spare tiles	reservetegels
+official maps of the countries around	officiële kaarten van de buurlanden
+open data	open data
+aerial view outside France	luchtbeeld buiten Frankrijk
+borders and towns	grenzen en plaatsen
+public domain	publiek domein
+map engine	kaartmotor
+interface	interface
+language	programmeertaal
+typeface	lettertype
+icons	pictogrammen
+Version␣	Versie␣
+Public transport for all of France and the countries around it, in a free app. Made by joynix28. Not affiliated with Île-de-France Mobilités, RATP or SNCF.	Het openbaar vervoer in heel Frankrijk en de buurlanden, in een vrije app. Gemaakt door joynix28. Niet verbonden aan Île-de-France Mobilités, RATP of SNCF.
+MIT licence: copy, change, share, crediting joynix28.	MIT-licentie: kopieer, wijzig, deel, met vermelding van joynix28.
+The code on GitHub	De code op GitHub
+Check for an update	Zoeken naar een update
+You have the latest version.	Je hebt de nieuwste versie.
+Idfmium {1} is available.	Idfmium {1} is beschikbaar.
+Report a problem	Een probleem melden
+A question, an idea, a network, a company:␣	Een vraag, een idee, een netwerk, een bedrijf:␣
+All the licences	Alle licenties
+Data, services, libraries	Gegevens, diensten, bibliotheken
+Thanks to	Met dank aan
+Where to?	Waar gaan we heen?
+Home address	Thuisadres
+Home saved	Thuis opgeslagen
+Work address	Werkadres
+Work saved	Werk opgeslagen
+Shared point	Gedeeld punt
+This phone has no voice input. The keyboard's own works too.	Deze telefoon heeft geen spraakinvoer. Die van het toetsenbord werkt ook.
+Location is turned off on this phone.	Locatie staat uit op deze telefoon.
+Location is denied for Idfmium.	Locatie is geweigerd voor Idfmium.
+Added to your stops	Toegevoegd aan je haltes
+Traffic up to date	Verkeer bijgewerkt
+Line number, stop	Lijnnummer, halte
+You will be told if the line is disrupted.	Je krijgt bericht als de lijn verstoord is.
+Looking for vehicles	Voertuigen zoeken
+vehicle running	voertuig onderweg
+vehicles running	voertuigen onderweg
+, estimated positions	, geschatte posities
+The network does not say where this vehicle is.	Het netwerk zegt niet waar dit voertuig is.
+Looking for the vehicle	Voertuig zoeken
+stop before␣	halte voor␣
+stops before␣	haltes voor␣
+, next:␣	, volgende:␣
+Next stop:␣	Volgende halte:␣
+Has passed␣	Voorbij␣
+Trip finished	Rit afgelopen
+Position computed from its live times	Positie berekend uit de live tijden
+Position computed from the timetable: this network sends no live data	Positie berekend uit de dienstregeling: dit netwerk stuurt geen live gegevens
+Published by Île-de-France Mobilités. A map opened once stays readable offline.	Uitgegeven door Île-de-France Mobilités. Een kaart die je één keer opent, blijft offline leesbaar.
+Around here	Hier in de buurt
+The whole region	De hele regio
+Maps unavailable	Kaarten niet beschikbaar
+saved	bewaard
+This map does not open	Deze kaart gaat niet open
+Downloading	Downloaden
+Previous page	Vorige pagina
+Next page	Volgende pagina
+Open in another app	Openen in een andere app
+Go	Op weg
+Back to guidance	Terug naar de navigatie
+Keep	Bewaren
+Keep this place	Deze plek bewaren
+Its name: the pool, Grandma, the gym	De naam: het zwembad, oma, de sportschool
+Place kept	Plek bewaard
+This is home	Hier woon ik
+My work	Mijn werk
+Home	Thuis
+Work	Werk
+See departures	Vertrektijden bekijken
+Change the address	Adres wijzigen
+Rename	Naam wijzigen
+Trip name	Naam van de reis
+Watch and tell me	Bewaken en waarschuwen
+Every morning, or every 2 hours	Elke ochtend, of om de 2 uur
+Make a widget	Er een widget van maken
+Options for this trip	Opties voor deze reis
+Keep the way back too	Ook de terugweg bewaren
+This trip starts from your location: the way back has no end.	Deze reis begint bij je locatie: de terugweg heeft geen bestemming.
+Put first	Bovenaan zetten
+Since␣	Sinds␣
+, until further notice	, tot nader order
+Stops concerned:␣	Betrokken haltes:␣
+All about␣	Alles over␣
+Cancel	Annuleren
+{1} min late	{1} min vertraging
+scheduled time	volgens dienstregeling
+stop before you	halte voor jou
+stops before you	haltes voor jou
+␣(skipped)	␣(stopt niet)
+Follow it on the map	Volgen op de kaart
+Travel with this one	Met deze reizen
+See the line	De lijn bekijken
+Whole day	De hele dag
+next stop␣	volgende halte␣
+on time	op tijd
+The steps	De stappen
+From here, you can	Vanaf hier kun je
+The map	De kaart
+Aerial photos taken between 1950 and 1965, with today's lines.	Luchtfoto's van 1950 tot 1965, met de lijnen van nu.
+Army map drawn from 1820 to 1866, with today's lines.	Stafkaart getekend van 1820 tot 1866, met de lijnen van nu.
+Metro, RER, train and tram lines	Metro-, RER-, trein- en tramlijnen
+Live vehicles	Live voertuigen
+Positions computed from live times	Posities berekend uit de live tijden
+Buildings in relief	Gebouwen in reliëf
+Shared bikes	Deelfietsen
+Vélib', V'Lille, vélo STAR… around the centre of the map	Vélib', V'Lille, vélo STAR… rond het midden van de kaart
+Aerial	Luchtfoto
+Light IGN	IGN licht
+In 1950	In 1950
+In 1850	In 1850
+No shared bikes published here.	Hier zijn geen deelfietsen bekend.
+RER A: slow service	RER A: vertraagde dienst
+Touch a look to set it up and place it.	Tik op een uiterlijk om het in te stellen en te plaatsen.
+Place on the home screen	Op het startscherm zetten
+Your home screen does not allow placing it from here. Long-press it, then Widgets, Idfmium.	Je startscherm laat plaatsen vanaf hier niet toe. Houd het ingedrukt, dan Widgets, Idfmium.
+Look	Uiterlijk
+Which stop?	Welke halte?
+Find a stop	Een halte zoeken
+A stop or a station	Een halte of een station
+Show what?	Wat tonen?
+Which platform? (optional)	Welk spoor? (optioneel)
+Which line, which direction?	Welke lijn, welke richting?
+One line only? (optional)	Maar één lijn? (optioneel)
+Nothing announced right now: come back during the day to pick a line.	Er is nu niets gemeld: kom overdag terug om een lijn te kiezen.
+Which lines?	Welke lijnen?
+Timetable of which line?	Dienstregeling van welke lijn?
+The AI found nothing more.	De AI vond niets meer.
+Move the map	Verschuif de kaart
+The marker shows the chosen point	De markering toont het gekozen punt
+Choose this point	Dit punt kiezen
+Allow location, or choose a start.	Sta je locatie toe, of kies een vertrekpunt.
+Your location cannot be found. Choose a start.	Je locatie is niet te vinden. Kies een vertrekpunt.
+Leave from	Vertrekken van
+Go to	Gaan naar
+Trip removed	Reis verwijderd
+Undo	Ongedaan maken
+Trip kept on the home screen	Reis bewaard op het begin
+Watch	Bewaken
+Start	Starten
+Leave {1}, arrive {2} ({3})	Vertrek {1}, aankomst {2} ({3})
+• {1} min walk	• {1} min lopen
+This departure misses the next connection.	Met dit vertrek mis je de volgende overstap.
+Search again	Opnieuw zoeken
+Kept: board␣	Onthouden: instappen␣
+␣next time.	␣de volgende keer.
+Recentre	Centreren
+Turn the map the way you walk	Kaart in de looprichting draaien
+North stays up	Het noorden blijft boven
+The map turns with you	De kaart draait met je mee
+See the whole trip	De hele reis bekijken
+Stop guidance?	Navigatie stoppen?
+You can start it again from the trip.	Je kunt haar weer starten vanuit de reis.
+Following the new trip	De nieuwe reis wordt gevolgd
+No GPS signal, often underground. Guidance follows live times.	Geen GPS-signaal, vaak onder de grond. De navigatie volgt de live tijden.
+Approximate position. It sharpens in the open.	Positie bij benadering. In de open lucht wordt ze nauwkeuriger.
+Position precise to {1} m.	Positie tot op {1} m nauwkeurig.
+No other trip found.	Geen andere reis gevonden.
+All public transport, live	Al het vervoer, live
+Paris, Lille, Tarbes, Rennes… all of France and the countries around it, in one free app.	Parijs, Lille, Tarbes, Rennes… heel Frankrijk en de buurlanden, in één vrije app.
+The real times	De echte tijden
+Delays, cancellations and platforms, updated all the time. A scheduled time is always marked.	Vertragingen, uitval en sporen, steeds bijgewerkt. Een tijd uit de dienstregeling is altijd gemarkeerd.
+Door to door	Van deur tot deur
+The way on foot, the right carriage, the stop to get off at, aloud if you like.	De weg te voet, het juiste rijtuig, de halte waar je uitstapt, hardop als je wilt.
+Your station's screen	Het scherm van je station
+At home, before you go out.	Thuis, voor je vertrekt.
+Your trips are checked for you.	Je reizen worden voor je gecontroleerd.
+One key, to make it work	Eén sleutel, om het te laten werken
+Idfmium has no server: your phone talks directly to the transport services, with your own free key. Without the Île-de-France Mobilités one, live times for the region's metros, trams and buses do not work: only the timetables are left.	Idfmium heeft geen server: je telefoon praat rechtstreeks met de vervoersdiensten, met je eigen gratis sleutel. Zonder die van Île-de-France Mobilités werken de live tijden van metro, tram en bus in de regio niet: dan blijft alleen de dienstregeling over.
+The rest of France, traffic and the map work without any key. The assistant has its own, optional, explained in More, Access keys.	De rest van Frankrijk, het verkeer en de kaart werken zonder sleutel. De assistent heeft een eigen, optionele sleutel, uitgelegd bij Meer, Toegangssleutels.
+Two permissions, up to you	Twee toestemmingen, jij kiest
+Everything works without them, a little less well.	Alles werkt ook zonder, alleen iets minder goed.
+Your location	Je locatie
+To start from where you are and guide you street by street. Never read when you are not using the app.	Om te vertrekken van waar je bent en je straat voor straat te wijzen. Wordt nooit gelezen als je de app niet gebruikt.
+Notifications	Meldingen
+Time to leave, a cancelled train, the next step on the lock screen.	Tijd om te gaan, een uitgevallen trein, de volgende stap op het vergrendelscherm.
+Your addresses	Je adressen
+To go home or to work in one touch. You can also do it later.	Om met één tik naar huis of naar het werk te gaan. Het kan ook later.
+Add the address	Adres toevoegen
+Work or school	Werk of school
+Large text, strong contrast, essentials only	Grote tekst, sterk contrast, alleen het belangrijkste
+Begin	Beginnen
+Let's go	Aan de slag
+Add my key	Mijn sleutel toevoegen
+Continue	Verder
+Allowed	Toegestaan
+Allow	Toestaan
+When?	Wanneer?
+Now	Nu
+Leave at	Vertrekken om
+Search	Zoeken
+Trip options	Reisopties
+Apply	Toepassen
+Walk as little as possible	Zo weinig mogelijk lopen
+Avoid changes	Overstappen vermijden
+Wheelchair accessible	Toegankelijk met rolstoel
+Equipped stations and buses, broken lifts reported	Aangepaste stations en bussen, defecte liften gemeld
+I prefer	Ik heb liever
+Either	Maakt niet uit
+I walk	Ik loop
+Slowly	Rustig
+Normally	Normaal
+Fast	Snel
+Longest walk	Verste looproute
+Do not use	Niet gebruiken
+Reset	Herstellen
+Map of the towns where Idfmium works	Kaart van de plaatsen waar Idfmium werkt
+In town	In de stad
+Between towns	Tussen de steden
+Boats	Boten
+Cable cars and funiculars	Kabelbanen en kabelsporen
+Seasonal shuttles	Seizoenspendels
+School buses	Schoolbussen
+On demand	Op afroep
+Airports	Luchthavens
+All over France	Heel Frankrijk
+{1} networks in France, {2} towns checked in {3} countries. No key, no account.	{1} netwerken in Frankrijk, {2} gecontroleerde plaatsen in {3} landen. Geen sleutel, geen account.
+town checked	plaats gecontroleerd
+towns checked	plaatsen gecontroleerd
+{1} with live times	{1} met live tijden
+Towns	Plaatsen
+Tap a country or a region: its towns, its networks, and until when their times are published.	Tik op een land of regio: de plaatsen, de netwerken en tot wanneer hun tijden gepubliceerd zijn.
+French national access point for transport data, Transitous, GeoNames, IGN. Checked every week: a town where nothing runs any more disappears from here.	Frans nationaal toegangspunt voor vervoersgegevens, Transitous, GeoNames, IGN. Elke week gecontroleerd: een plaats waar niets meer rijdt, verdwijnt hier.
+stop	halte
+Published, but not served by Transitous yet	Gepubliceerd, maar nog niet bij Transitous
+Times published until␣	Tijden gepubliceerd tot␣
+␣␣arrives␣	␣␣aankomst␣
+Connection missed	Overstap gemist
+Leave now	Vertrek nu
+Leave in {1} min, at␣	Vertrek over {1} min, om␣
+Leaves␣	Vertrek␣
+Remove from my trips	Uit mijn reizen halen
+Keep this trip	Deze reis bewaren
+Stop watching	Niet meer bewaken
+Tell me about changes	Waarschuw me bij wijzigingen
+long train	lange trein
+short train	korte trein
+This one is cancelled. Pick another departure.	Deze rijdt niet. Kies een ander vertrek.
+The network's website	De website van het netwerk
+, car {1} of {2}	, rijtuig {1} van {2}
+Your own mark. Change it	Je eigen notitie. Wijzigen
+Other departures	Andere vertrektijden
+Take this one	Deze nemen
+Where is the exit? Touch the car, it is kept	Waar is de uitgang? Tik op het rijtuig, het wordt onthouden
+Ride␣	Fietsen:␣
+Walk␣	Lopen:␣
+Show the streets	De straten tonen
+Ask the assistant	Vraag het de assistent
+A place	Een plek
+Your Île-de-France Mobilités key is missing	Je sleutel van Île-de-France Mobilités ontbreekt
+Without it, metros, trams and buses in Île-de-France follow the timetable, not live times. It is free: touch to add it.	Zonder die sleutel volgen metro, tram en bus in Île-de-France de dienstregeling, niet de live tijden. Hij is gratis: tik om hem toe te voegen.
+Idfmium {1} is available	Idfmium {1} is beschikbaar
+Touch to download it from GitHub.	Tik om hem van GitHub te downloaden.
+My trips	Mijn reizen
+Lines	Lijnen
+See nearby stops	Haltes in de buurt
+Allow location for the next departures around you.	Sta je locatie toe voor de volgende vertrektijden om je heen.
+No stop nearby.	Geen halte in de buurt.
+Trip in progress	Reis bezig
+Edit	Bewerken
+Looking for the next departures	De volgende vertrektijden zoeken
+Nothing coming up	Er komt voorlopig niets
+Cancelled	Rijdt niet
+Leave in {1} min	Vertrek over {1} min
+on foot	te voet
+No departure announced	Geen vertrek gemeld
+at stop	aan de halte
+You are off the route	Je wijkt af van de route
+Working out a new way	Een nieuwe route wordt berekend
+It has left	Hij is vertrokken
+The next one is at␣	De volgende is om␣
+Looking for the next one	De volgende zoeken
+Arriving	Hij komt eraan
+leaves at␣	vertrekt om␣
+Recalculate now	Nu herberekenen
+Long train	Lange trein
+Short train	Korte trein
++{1} min late	+{1} min vertraging
+Precise GPS	GPS nauwkeurig
+Weak GPS	GPS zwak
+No GPS: timetable	Geen GPS: tijden
+Location is off	Locatie staat uit
+Location not allowed	Locatie niet toegestaan
+About your location	Over je locatie
+This trip arrives at␣	Deze reis komt aan om␣
+Looking for another trip	Een andere reis zoeken
+No other trip found yet	Nog geen andere reis gevonden
+Others	Andere
+Follow it	Volgen
+arrival, in␣	aankomst, over␣
+Mute	Stem uit
+Unmute	Stem aan
+Stop guidance	Navigatie stoppen
+Where was the exit? Touch the car, it is kept for next time	Waar was de uitgang? Tik op het rijtuig, het wordt onthouden voor de volgende keer
+At this pace you arrive {1} min too late.	In dit tempo kom je {1} min te laat.
+It is tight: walk faster.	Het wordt krap: loop door.
+Steps	Stappen
+Finish	Klaar
+Following your position	Volgt je positie
+Following the timetable	Volgt de tijden
+checked␣	gecontroleerd␣
+Leaving now	Nu vertrekken
+Arrive␣	Aankomen␣
+Leaving␣	Vertrekken␣
+Options	Opties
+Kept	Bewaard
+Few changes	Weinig overstappen
+No route	Geen reis
+These trips come from Transitous, a free service. Touch to add the key, free too, and get official times.	Deze reizen komen van Transitous, een vrije dienst. Tik om de sleutel toe te voegen, ook gratis, en de officiële tijden te krijgen.
+The official service did not answer.	De officiële dienst antwoordde niet.
+Nothing is running right now. First departure␣	Er rijdt nu niets. Eerste vertrek␣
+Earlier	Eerder
+Swap start and destination	Vertrek en bestemming omwisselen
+Change	Wijzigen
+Arrives first	Als eerste aan
+Shortest	Kortste
+Least walking	Minst lopen
+Direct	Rechtstreeks
+Fewest changes	Minst overstappen
+, in␣	, over␣
+: book first	: eerst reserveren
+Board	Instappen
+Pick on the map	Kies op de kaart
+“I need to be at Nation at 9 tomorrow, no bus”	“Ik moet morgen om 9 uur in Nation zijn, zonder bus”
+All in one line: “Houilles to Nation, tomorrow 8:30”	Alles in één regel: “Houilles naar Nation, morgen 8:30”
+My places	Mijn plekken
+Recent	Recent
+Stops and stations	Haltes en stations
+Addresses and places	Adressen en plekken
+Nothing found	Niets gevonden
+Add the town, or try with the address.	Voeg de plaats toe, of probeer het adres.
+Searching with Google Maps	Zoeken met Google Maps
+Search “{1}” with Google Maps	“{1}” zoeken met Google Maps
+Place not found: add the town	Plek niet gevonden: voeg de plaats toe
+See the trips	De reizen bekijken
+Remove from my stops	Uit mijn haltes halen
+Add to my stops	Aan mijn haltes toevoegen
+Timetable	Dienstregeling
+Times unavailable	Tijden niet beschikbaar
+The network announces nothing in the coming hours.	Het netwerk meldt niets voor de komende uren.
+At the station	Op het station
+Toilets.␣	Toiletten.␣
+Offline: last known times,␣	Offline: laatst bekende tijden,␣
+long	lang
+short	kort
+Very busy at this hour	Heel druk op dit uur
+Fairly busy at this hour	Vrij druk op dit uur
+Rather quiet at this hour	Vrij rustig op dit uur
+Usual crowds	Gebruikelijke drukte
+Close	Sluiten
+Plat.␣	Spoor␣
+Reading the board	Het bord wordt gelezen
+No departure announced.	Geen vertrek gemeld.
+Offline, last known times␣	Offline, laatst bekende tijden␣
+Updated␣	Bijgewerkt␣
+Nothing that day	Niets op die dag
+This network has published its times until {1}. What follows is not known yet.	Dit netwerk heeft zijn tijden gepubliceerd tot {1}. Wat daarna komt, is nog niet bekend.
+No departure of this line is published for this day. It may not run, or the network has not published its times yet.	Voor deze dag is geen vertrek van deze lijn gepubliceerd. Misschien rijdt ze niet, of heeft het netwerk zijn tijden nog niet gepubliceerd.
+to␣	naar␣
+Planned times, published by the network and served by Transitous. Tap a time to see the whole trip.	Geplande tijden, gepubliceerd door het netwerk en geleverd door Transitous. Tik op een tijd om de hele rit te zien.
+First	Eerste
+Last	Laatste
+Services	Ritten
+By day, one every {1} min or so	Overdag ongeveer om de {1} min
+By day, one every {1} to {2} min	Overdag om de {1} tot {2} min
+Find a line	Een lijn zoeken
+The key is needed here	Hier is de sleutel nodig
+Network status comes from Île-de-France Mobilités. Add your key, it is free.	De toestand van het netwerk komt van Île-de-France Mobilités. Voeg je sleutel toe, hij is gratis.
+Traffic unavailable	Verkeer niet beschikbaar
+All good	Alles rijdt
+line to watch	lijn om op te letten
+lines to watch	lijnen om op te letten
+of {1} metro, RER, train and tram lines	van {1} metro-, RER-, trein- en tramlijnen
+␣· official notices relayed by Transitous	␣· officiële meldingen via Transitous
+RER and trains	RER en treinen
+Tram and cable car	Tram en kabelbaan
+Find a bus or another line	Een bus of andere lijn zoeken
+normal service	normale dienst
+␣in places	␣op sommige plaatsen
+See on the map	Bekijk op de kaart
+Remove from my lines	Uit mijn lijnen halen
+Follow this line	Deze lijn volgen
+Live	Live
+Maps	Kaarten
+Times	Tijden
+Traffic and live vehicles come from Île-de-France Mobilités. Add your key, it is free.	Verkeer en live voertuigen komen van Île-de-France Mobilités. Voeg je sleutel toe, hij is gratis.
+Coming up	Binnenkort
+Lifts out of order	Defecte liften
+␣· positions estimated from live times,␣	␣· posities geschat uit de live tijden,␣
+Map unavailable	Kaart niet beschikbaar
+Stops unavailable	Haltes niet beschikbaar
+Pick a stop: its times, all day long, for the next thirty days.	Kies een halte: de tijden, de hele dag, voor de komende dertig dagen.
+No document	Geen document
+Île-de-France Mobilités publishes nothing for this line.	Île-de-France Mobilités publiceert niets voor deze lijn.
+Line map	Kaart van de lijn
+Timetable, PDF	Dienstregeling, PDF
+␣· and {1} more dates	␣· en nog {1} data
+Stops:␣	Haltes:␣
+Until further notice	Tot nader order
+Starting␣	Vanaf␣
+␣now	␣nu
+You asked	Je vraagt
+Loading	Laden
+My trip	Mijn reis
+Countdown	Aftellen
+Next departures	Volgende vertrektijden
+One line, one direction	Eén lijn, één richting
+The next departure, the trip drawn, and the following ones	Het volgende vertrek, de reis getekend, en die erna
+The next vehicle, second by second	Het volgende voertuig, seconde voor seconde
+Everything leaving a stop, line by line	Alles wat bij een halte vertrekt, lijn voor lijn
+The departure board, with platforms	Het vertrekbord, met sporen
+The next three, with the vehicle	De volgende drie, met het voertuig
+Your lines at a glance	Je lijnen in één oogopslag
+A new trip in one touch	Een nieuwe reis met één tik
+Go home, go to work, find your places	Naar huis, naar het werk, naar je plekken
+Same as the phone	Zoals de telefoon
+White	Wit
+Enamel blue	Emailleblauw
+Wallpaper colours	Achtergrondkleuren
+Clear glass	Helder glas
+Smoked glass	Rookglas
+Station board	Stationsbord
+Line colour	Lijnkleur
+High contrast	Hoog contrast
+␣· plat.␣	␣· spoor␣
+refreshing	vernieuwen
+last known␣	laatst bekend␣
+Touch to choose what to show	Tik om te kiezen wat je ziet
+Touch to refresh	Tik om te vernieuwen
+This trip has gone. Touch to refresh.	Deze reis is voorbij. Tik om te vernieuwen.
+Then␣␣	Daarna␣␣
+plat.␣	spoor␣
+No disruption	Geen storing
+New trip	Nieuwe reis
+Location unknown. Give this trip a fixed start.	Locatie onbekend. Geef deze reis een vast vertrekpunt.

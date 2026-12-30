@@ -30,7 +30,7 @@ sealed interface Want {
         private fun line(m: MatchResult): String = m.groupValues[3].ifEmpty { Words.plain(m.groupValues[1]).let { k -> if (k == "ligne" || k == "line" || k == "train") "" else "$k " } + m.groupValues[2] }.trim()
 
         fun read(text: String, now: Long): Want? {
-            var t = Words.fold(Regex("(?<=\\s)[àÀ](?=\\s)").replace(text.replace('’', '\''), "@")).trim().replace(polite, " ").replace(Regex("\\s+"), " ").trim(); if (t.length !in 4..160) return null
+            var t = Words.fold(Regex("(?<=\\s)[àÀ](?=\\s)").replace(Tongue.french(text).replace('’', '\''), "@")).trim().replace(polite, " ").replace(Regex("\\s+"), " ").trim(); if (t.length !in 4..160) return null
             // « Quand passe le prochain RER A à Nation ? »
             if (soon.containsMatchIn(t) && kind.containsMatchIn(t)) {
                 val l = named.find(t); val rest = (if (l != null) t.removeRange(l.range) else t).trim(' ', '?', '.', '!'); val at = Regex("(?i).*(?:@|\\b(?:a|au|aux|depuis|at|from|station|gare|arret))\\s+(.+)$").matchEntire(rest)?.groupValues?.get(1)?.trim(' ', '?', '.', '!').orEmpty()
@@ -44,7 +44,7 @@ sealed interface Want {
             val avoid = HashSet<Mode>(); Regex("(?i)[, ]*\\b(?:sans|no|without|pas de)\\s+(?:prendre\\s+)?(?:(?:le|de|du|the|any)\\s+)?((?:bus|metros?|rer|trains?|trams?|tramway)(?:\\s*(?:,|et|ni|ou|or|and)\\s*(?:(?:le|de)\\s+)?(?:bus|metros?|rer|trains?|trams?|tramway))*)\\b").findAll(t).toList().asReversed().forEach { m -> val w = Words.plain(m.groupValues[1]); for ((r, k) in modes) if (Regex("\\b(?:$r)\\b").containsMatchIn(w)) avoid += k; t = t.removeRange(m.range) }
             if (Mode.BUS in avoid) avoid += Mode.NIGHT; val walk = less.containsMatchIn(t); t = t.replace(less, "").trim(' ', ',', '.', '?', '!'); val due = must.containsMatchIn(t); val cut = intro.replace(t, "")
             val prep = Regex("(?i)^(?:à|a|au|aux|chez|to|at)\\s+"); val bare = cut != t || avoid.isNotEmpty() || walk
-            val p = (if (prep.containsMatchIn(cut)) Phrase.read("vers " + prep.replace(cut, ""), now) else Phrase.read(cut, now) ?: if (bare) Phrase.read("vers $cut", now) else null) ?: return null
+            val p = (if (prep.containsMatchIn(cut)) Phrase.parse("vers " + prep.replace(cut, ""), now) else Phrase.parse(cut, now) ?: if (bare) Phrase.parse("vers $cut", now) else null) ?: return null
             if (listOfNotNull(p.from, p.to).any { it.length > 45 || beyond.containsMatchIn(it) }) return null
             return Go(Phrase(p.from, p.to, p.at, p.arrive || due && p.at != null), avoid, walk)
         }

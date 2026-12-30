@@ -36,7 +36,7 @@ fun ResultsView(s: ResultsState, now: Long, a: ResultsActions, pad: PaddingValue
         Ends(s.from.name, s.to.name, a::back, a::from, a::to, a::swap, Modifier.padding(start = 4.dp, end = 8.dp, top = 6.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp)) {
             val w = s.wishes
-            Pick(when { w.at == null -> tr("Partir maintenant", "Leave now"); w.arrive -> tr("Arriver ", "Arrive ") + moment(w.at, now); else -> tr("Partir ", "Leave ") + moment(w.at, now) }, Ic.Clock, w.at != null, a::time)
+            Pick(when { w.at == null -> tr("Partir maintenant", "Leaving now"); w.arrive -> tr("Arriver ", "Arrive ") + moment(w.at, now, s.from.clock); else -> tr("Partir ", "Leaving ") + moment(w.at, now, s.from.clock) }, Ic.Clock, w.at != null, a::time)
             Pick(tr("Options", "Options") + if (w.changed > 0) " · ${w.changed}" else "", Ic.Sliders, w.changed > 0, a::wishes)
             Pick(if (s.saved) tr("Gardé", "Kept") else tr("Garder", "Keep"), if (s.saved) Ic.StarFill else Ic.Star, s.saved, null) { a.save() }
             Pick(tr("Moins de marche", "Less walking"), Ic.Walk, w.lessWalk, null) { a.set(w.copy(lessWalk = !w.lessWalk)) }
@@ -53,7 +53,7 @@ fun ResultsView(s: ResultsState, now: Long, a: ResultsActions, pad: PaddingValue
                 if (s.nokey) item("cle") { Notice(Level.DISTURBED, tr("Il manque votre clé Île-de-France Mobilités", "Your Île-de-France Mobilités key is missing"), tr("Ces trajets viennent de Transitous, un service libre. Touchez pour ajouter la clé, gratuite, et avoir les heures officielles.", "These trips come from Transitous, a free service. Touch to add the key, free too, and get official times."), lines = 4, onClick = a::keys) }
                 else s.why?.let { w -> item("panne") { Notice(Level.INFO, tr("Le service officiel n'a pas répondu.", "The official service did not answer."), w) } }
                 // La nuit : le dire, plutôt que de laisser croire qu'il n'y a que la marche.
-                val first = l.map { it.first }.filter { it.rides.isNotEmpty() && !it.cancelled }.minOfOrNull { it.start }; if (s.wishes.at == null && first != null && first - now > 5_400_000) item("nuit") { Notice(Level.INFO, tr("Plus rien ne passe pour l'instant. Premier départ ", "Nothing is running right now. First departure ") + moment(first, now) + ".") }
+                val first = l.map { it.first }.filter { it.rides.isNotEmpty() && !it.cancelled }.minOfOrNull { it.start }; if (s.wishes.at == null && first != null && first - now > 5_400_000) item("nuit") { Notice(Level.INFO, tr("Plus rien ne passe pour l'instant. Premier départ ", "Nothing is running right now. First departure ") + moment(first, now, s.from.clock) + ".") }
                 itemsIndexed(l, { _, o -> o.key }) { i, o -> OptionCard(o, now, i == 0, Modifier.animateItem(fadeInSpec = null).arrive(i), s.wishes.at != null) { a.open(o, it) } }
                 item("suite") { Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp)) { QuietButton(tr("Plus tôt", "Earlier"), Modifier.weight(1f), Ic.Up, !s.busy, a::earlier); QuietButton(tr("Plus tard", "Later"), Modifier.weight(1f), Ic.Down, !s.busy, a::later) } }
             }
@@ -61,7 +61,7 @@ fun ResultsView(s: ResultsState, now: Long, a: ResultsActions, pad: PaddingValue
     }
 }
 
-fun moment(t: Long, now: Long) = (if (Times.day(t) == Times.day(now)) "" else Times.dayLabel(t, now) + " ") + tr("à ", "at ") + Times.hm(t)
+fun moment(t: Long, now: Long, clock: String? = null) = (if (Times.day(t, clock) == Times.day(now, clock)) "" else Times.dayLabel(t, now, clock) + " ") + tr("à ", "at ") + Times.hm(t, clock)
 
 /** Un filtre posé sur la barre : il ne ressemble à un bouton que s'il est actif. */
 @Composable
@@ -97,12 +97,12 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
             val tags = o.tags.mapNotNull { when (it) { Tag.FIRST -> tr("Arrive en premier", "Arrives first"); Tag.FAST -> tr("Le plus court", "Shortest"); Tag.WALK -> tr("Le moins de marche", "Least walking"); Tag.DIRECT -> if (j.changes == 0) tr("Direct", "Direct") else tr("Le moins de changements", "Fewest changes") } }.take(2)
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    Txt(buildAnnotatedString { append(Times.hm(j.start)); withStyle(SpanStyle(color = c.ink3, fontWeight = FontWeight.Normal)) { append(" → ") }; append(Times.hm(j.end)) }, style = Ui.t.clock, color = if (j.cancelled) c.ink3 else c.ink)
+                    Txt(buildAnnotatedString { append(j.leaves); withStyle(SpanStyle(color = c.ink3, fontWeight = FontWeight.Normal)) { append(" → ") }; append(j.reaches) }, style = Ui.t.clock, color = if (j.cancelled) c.ink3 else c.ink)
                     Row(Modifier.padding(top = 1.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                         when {
                             j.cancelled -> Txt(tr("Supprimé", "Cancelled"), style = Ui.t.strong, color = c.bad)
                             j.broken -> Txt(tr("Correspondance manquée", "Connection missed"), style = Ui.t.strong, color = c.bad)
-                            planned || left > 90 -> Txt(Words.cap(Times.dayLabel(j.start, now)) + if (planned) "" else tr(", dans ", ", in ") + Times.span(left), style = Ui.t.strong, color = c.ink2)
+                            planned || left > 90 -> Txt(Words.cap(Times.dayLabel(j.start, now, j.clock)) + if (planned) "" else tr(", dans ", ", in ") + Times.span(left), style = Ui.t.strong, color = c.ink2)
                             else -> { if (j.live) Live(size = 12.dp); Counted(if (left <= 0) tr("Partez maintenant", "Leave now") else tr("Partez dans $left min", "Leave in $left min"), Ui.t.strong, if (j.live) c.live else c.ink2) }
                         }
                     }
@@ -114,14 +114,15 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
             }
             Strip(j, Modifier.padding(top = 14.dp))
             if (first != null) {
-                val soon = o.journeys.drop(1).filter { !it.cancelled }.take(3).joinToString(" · ") { Times.hm(it.start) }
+                val soon = o.journeys.drop(1).filter { !it.cancelled }.take(3).joinToString(" · ") { it.leaves }
                 Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Txt(buildAnnotatedString { withStyle(SpanStyle(color = c.ink)) { append(Words.cap(first.line!!.words()) + tr(" à ", " at ") + Times.hm(first.start)) }; append(" · ${first.from.name}"); if (first.late >= 2) withStyle(SpanStyle(color = c.late)) { append("  +${first.late} min") } }, style = Ui.t.label, color = c.ink2, lines = 1)
+                        Txt(buildAnnotatedString { withStyle(SpanStyle(color = c.ink)) { append(Words.cap(first.line!!.words()) + tr(" à ", " at ") + first.leaves) }; append(" · ${first.from.name}"); if (first.late >= 2) withStyle(SpanStyle(color = c.late)) { append("  +${first.late} min") } }, style = Ui.t.label, color = c.ink2, lines = 1)
                         if (soon.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + soon, Modifier.padding(top = 2.dp), Ui.t.label, c.ink3, 1)
                     }
                     first.from.platform?.let { Platform(it) }
                 }
+                j.rides.firstOrNull { it.book?.call == true }?.let { k -> Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Icon(Ic.Phone, null, Modifier.size(15.dp), c.late); Txt(Words.cap(k.line!!.words()) + tr(" : à réserver avant", ": book first"), style = Ui.t.label, color = c.late, lines = 1) } }
             }
             val seats = j.rides.filter { it.board != null }
             if (seats.isNotEmpty() && !Ui.feel.simple) FlowRow(Modifier.padding(top = 9.dp), Arrangement.spacedBy(10.dp), Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) { Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ic.Door, null, Modifier.size(15.dp), c.accent); Txt(tr("Montez", "Board"), style = Ui.t.label, color = c.ink) }; seats.take(3).forEach { l -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) { Badge(l.line!!, size = 18.dp); MiniCars(l.board!!, l.line); Txt(l.board.words(), style = Ui.t.label, color = c.ink2) } } }

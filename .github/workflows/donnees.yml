@@ -1,6 +1,7 @@
 name: Données ouvertes
 
-# Refait chaque lundi les arrêts, les lignes, les tracés et les sorties, à partir des données ouvertes.
+# Refait chaque lundi les arrêts, les lignes, les tracés et les sorties, à partir des données ouvertes,
+# puis vérifie, ville par ville, que des véhicules y passent encore, en France et ailleurs.
 # Les téléphones prennent le nouveau lot d'eux-mêmes, et la version suivante l'embarque.
 # Un jeu publié à moitié, ou un essai qui échoue, et rien ne change.
 on:
@@ -11,7 +12,7 @@ concurrency: { group: donnees }
 jobs:
   donnees:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -19,6 +20,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Refaire les fichiers
         run: python3 tools/donnees/construire.py
+      - name: Vérifier où l'application marche
+        run: python3 tools/donnees/monde.py || git checkout -- app/src/main/assets/donnees/reseaux.tsv app/src/main/assets/donnees/villes.tsv
       - name: Les essayer
         run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest
       - name: Les publier

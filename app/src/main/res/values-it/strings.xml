@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_home">Torna a casa</string>
+    <string name="w_trip">Il mio percorso</string>
+    <string name="w_trip_about">La prossima partenza di un percorso, con i suoi mezzi e le successive</string>
+    <string name="w_count">Conto alla rovescia</string>
+    <string name="w_count_about">Il prossimo mezzo di una linea, secondo per secondo</string>
+    <string name="w_stop">Prossimi passaggi</string>
+    <string name="w_stop_about">Tutto ciò che parte da una fermata, linea per linea</string>
+    <string name="w_board">Schermo di stazione</string>
+    <string name="w_board_about">Il tabellone delle partenze, come in stazione</string>
+    <string name="w_line">Una linea, una direzione</string>
+    <string name="w_line_about">I prossimi tre, con il disegno del mezzo</string>
+    <string name="w_traffic">Traffico</string>
+    <string name="w_traffic_about">Lo stato delle tue linee a colpo d\'occhio</string>
+    <string name="w_search">Ricerca</string>
+    <string name="w_search_about">Dove andiamo? Un nuovo percorso con un tocco</string>
+    <string name="w_places">I miei luoghi</string>
+    <string name="w_places_about">Tornare a casa, andare al lavoro, ritrovare i tuoi luoghi</string>
+    <string name="s_home">Torna a casa</string>
+    <string name="s_work">Lavoro</string>
+    <string name="s_search">Nuovo percorso</string>
+    <string name="s_traffic">Traffico</string>
+    <string name="w_refresh">Aggiorna</string>
+    <string name="w_mic">Detta</string>
+</resources>

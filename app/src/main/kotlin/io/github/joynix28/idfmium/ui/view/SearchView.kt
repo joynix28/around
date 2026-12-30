@@ -78,7 +78,7 @@ private fun WholeCard(w: Whole, onGo: () -> Unit) { val c = Ui.c; val now = Syst
         Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
             fun name(p: Place?, t: String) = p?.let { it.name + if (it.detail.isNotEmpty() && it.kind == Kind.STOP) ", ${it.detail}" else "" } ?: Words.cap(t)
             Txt(if (w.from == null) tr("Ma position", "My location") else name(w.a, w.from), style = Ui.t.strong, color = c.onAccent, lines = 1); Txt(name(w.b, w.to), style = Ui.t.item, color = c.onAccent, lines = 1)
-            if (w.at != null || !w.busy && !w.ready) Txt(if (!w.busy && !w.ready) tr("Lieu non reconnu : précisez la ville", "Place not found: add the town") else (if (w.arrive) tr("Arriver ", "Arrive ") else tr("Partir ", "Leave ")) + moment(w.at!!, now), style = Ui.t.label, color = c.onAccent.copy(alpha = 0.85f))
+            if (w.at != null || !w.busy && !w.ready) Txt(if (!w.busy && !w.ready) tr("Lieu non reconnu : précisez la ville", "Place not found: add the town") else (if (w.arrive) tr("Arriver ", "Arrive ") else tr("Partir ", "Leaving ")) + moment(w.at!!, now, w.a?.clock), style = Ui.t.label, color = c.onAccent.copy(alpha = 0.85f))
         }
         if (w.busy) Spinner(size = 20.dp, color = c.onAccent) else if (w.ready) Icon(Ic.Next, tr("Voir les trajets", "See the trips"), Modifier.size(22.dp), c.onAccent)
     } }

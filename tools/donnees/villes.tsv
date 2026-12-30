@@ -1,0 +1,799 @@
+# Villes interrogées chaque semaine : pays, région, nom (ou noms en sept langues), latitude, longitude, milliers d'habitants. geo.api.gouv.fr, GeoNames (CC BY 4.0), Natural Earth.
+FR	11	Paris	48.8564	2.3525	2103
+FR	93	Marseille	43.2965	5.3698	886
+FR	84	Lyon	45.7676	4.8350	519
+FR	76	Toulouse	43.6046	1.4442	514
+FR	93	Nice	43.6960	7.2714	357
+FR	52	Nantes	47.2184	-1.5545	327
+FR	76	Montpellier	43.5985	3.8968	310
+FR	44	Strasbourg	48.5734	7.7520	293
+FR	75	Bordeaux	44.8379	-0.5794	267
+FR	32	Lille	50.6304	3.0710	238
+FR	53	Rennes	48.1114	-1.6801	230
+FR	93	Toulon	43.1204	5.9325	179
+FR	44	Reims	49.2583	4.0315	177
+FR	84	Saint-Étienne	45.4402	4.3873	173
+FR	28	Le Havre	49.4943	0.1078	166
+FR	84	Villeurbanne	45.7665	4.8796	163
+FR	27	Dijon	47.3218	5.0416	161
+FR	52	Angers	47.4712	-0.5480	159
+FR	84	Grenoble	45.1864	5.7364	156
+FR	04	Saint-Denis	-20.8794	55.4478	155
+FR	76	Nîmes	43.8367	4.3602	151
+FR	93	Aix-en-Provence	43.5298	5.4474	149
+FR	84	Clermont-Ferrand	45.7797	3.0865	146
+FR	52	Le Mans	48.0075	0.1974	146
+FR	53	Brest	48.3913	-4.4850	142
+FR	24	Tours	47.3908	0.6894	139
+FR	32	Amiens	49.8941	2.2957	136
+FR	84	Annecy	45.8993	6.1294	132
+FR	75	Limoges	45.8263	1.2605	129
+FR	44	Metz	49.1196	6.1764	122
+FR	76	Perpignan	42.6994	2.8947	121
+FR	27	Besançon	47.2377	6.0239	118
+FR	28	Rouen	49.4434	1.1000	117
+FR	24	Orléans	47.9028	1.9093	116
+FR	28	Caen	49.1811	-0.3731	109
+FR	04	Saint-Paul	-21.0097	55.2696	108
+FR	44	Mulhouse	47.7505	7.3360	104
+FR	44	Nancy	48.6929	6.1837	103
+FR	32	Tourcoing	50.7240	3.1610	98
+FR	32	Roubaix	50.6910	3.1741	98
+FR	93	Avignon	43.9493	4.8053	92
+FR	75	Poitiers	46.5801	0.3412	89
+FR	32	Dunkerque	51.0377	2.3764	86
+FR	988	Nouméa	-22.3363	166.4076	85
+FR	04	Saint-Pierre	-21.3418	55.4778	85
+FR	11	Versailles	48.8012	2.1301	84
+FR	04	Le Tampon	-21.2782	55.5153	82
+FR	76	Béziers	43.3430	3.2138	81
+FR	75	Pau	43.2948	-0.3708	80
+FR	75	La Rochelle	46.1596	-1.1513	79
+FR	28	Cherbourg-en-Cotentin	49.6424	-1.6244	78
+FR	75	Mérignac	44.8450	-0.6565	78
+FR	93	Antibes	43.5813	7.1279	77
+FR	94	Ajaccio	41.9194	8.7391	76
+FR	02	Fort-de-France	14.6072	-61.0695	75
+FR	52	Saint-Nazaire	47.2733	-2.2139	74
+FR	93	Cannes	43.5514	7.0126	74
+FR	06	Mamoudzou	-12.7807	45.2324	71
+FR	11	Cergy	49.0525	2.0353	70
+FR	32	Calais	50.9526	1.8546	67
+FR	75	Pessac	44.8057	-0.6303	67
+FR	44	Colmar	48.0793	7.3583	66
+FR	11	Évry-Courcouronnes	48.6238	2.4295	66
+FR	84	Vénissieux	45.6971	4.8855	65
+FR	84	Valence	44.9333	4.8921	64
+FR	53	Quimper	47.9965	-4.1019	64
+FR	24	Bourges	47.0806	2.3989	64
+FR	93	La Seyne-sur-Mer	43.1021	5.8811	63
+FR	76	Montauban	44.0162	1.3526	62
+FR	32	Villeneuve-d'Ascq	50.6195	3.1318	62
+FR	03	Cayenne	4.9382	-52.3351	62
+FR	44	Troyes	48.2977	4.0740	62
+FR	84	Chambéry	45.5665	5.9207	59
+FR	75	Niort	46.3237	-0.4648	59
+FR	93	Fréjus	43.4330	6.7372	59
+FR	11	Sarcelles	48.9974	2.3783	59
+FR	04	Saint-André	-20.9604	55.6505	58
+FR	53	Lorient	47.7482	-3.3660	58
+FR	76	Narbonne	43.1839	3.0038	57
+FR	11	Meaux	48.9584	2.8780	56
+FR	93	Hyères	43.1197	6.1301	55
+FR	53	Vannes	47.6584	-2.7609	55
+FR	32	Beauvais	49.4296	2.0818	55
+FR	04	Saint-Louis	-21.2866	55.4092	54
+FR	52	La Roche-sur-Yon	46.6704	-1.4291	54
+FR	11	Chelles	48.8778	2.5901	54
+FR	03	Saint-Laurent-du-Maroni	5.5036	-54.0290	54
+FR	52	Cholet	47.0592	-0.8793	54
+FR	75	Bayonne	43.4934	-1.4752	54
+FR	93	Cagnes-sur-Mer	43.6637	7.1488	53
+FR	84	Vaulx-en-Velin	45.7785	4.9202	53
+FR	32	Saint-Quentin	49.8470	3.2871	52
+FR	11	Sartrouville	48.9411	2.1583	52
+FR	93	Arles	43.6768	4.6274	51
+FR	11	Massy	48.7309	2.2713	51
+FR	76	Albi	43.9273	2.1464	51
+FR	01	Les Abymes	16.2712	-61.5053	51
+FR	52	Saint-Herblain	47.2111	-1.6484	50
+FR	93	Grasse	43.6581	6.9247	50
+FR	52	Les Sables-d'Olonne	46.4969	-1.7844	49
+FR	52	Laval	48.0706	-0.7737	49
+FR	28	Évreux	49.0270	1.1515	49
+FR	84	Saint-Priest	45.6946	4.9356	49
+FR	93	Martigues	43.4055	5.0487	48
+FR	93	Aubagne	43.2924	5.5695	47
+FR	53	Saint-Malo	48.6515	-2.0228	47
+FR	24	Blois	47.5886	1.3371	47
+FR	75	Brive-la-Gaillarde	45.1595	1.5341	47
+FR	94	Bastia	42.7023	9.4519	46
+FR	75	Talence	44.8084	-0.5886	46
+FR	76	Alès	44.1251	4.0775	46
+FR	76	Carcassonne	43.2121	2.3529	46
+FR	11	Melun	48.5398	2.6608	45
+FR	27	Belfort	47.6377	6.8629	45
+FR	44	Charleville-Mézières	49.7601	4.7194	45
+FR	76	Sète	43.4020	3.6958	45
+FR	27	Chalon-sur-Saône	46.7806	4.8538	45
+FR	76	Tarbes	43.2331	0.0781	44
+FR	53	Saint-Brieuc	48.5137	-2.7641	44
+FR	93	Istres	43.5170	4.9898	44
+FR	93	Salon-de-Provence	43.6407	5.0990	44
+FR	84	Caluire-et-Cuire	45.7968	4.8422	43
+FR	52	Rezé	47.1906	-1.5692	43
+FR	11	Mantes-la-Jolie	48.9889	1.7153	43
+FR	32	Valenciennes	50.3578	3.5241	43
+FR	75	Anglet	43.4814	-1.5152	43
+FR	84	Bron	45.7338	4.9093	42
+FR	44	Châlons-en-Champagne	48.9566	4.3631	42
+FR	24	Châteauroux	46.8111	1.6914	42
+FR	32	Arras	50.2936	2.7788	42
+FR	44	Thionville	49.3577	6.1682	42
+FR	75	Villenave-d'Ornon	44.7829	-0.5717	42
+FR	76	Castres	43.6037	2.2419	42
+FR	84	Bourg-en-Bresse	46.2053	5.2248	42
+FR	93	Le Cannet	43.5766	7.0191	41
+FR	75	Angoulême	45.6485	0.1561	41
+FR	93	Gap	44.5587	6.0798	41
+FR	76	Colomiers	43.6109	1.3348	40
+FR	32	Wattrelos	50.7018	3.2156	40
+FR	93	Draguignan	43.5381	6.4632	40
+FR	32	Compiègne	49.4180	2.8263	40
+FR	84	Montélimar	44.5568	4.7496	40
+FR	32	Boulogne-sur-Mer	50.7252	1.6134	40
+FR	32	Douai	50.3678	3.0805	40
+FR	32	Marcq-en-Barœul	50.6732	3.0936	40
+FR	24	Chartres	48.4439	1.4891	38
+FR	84	Thonon-les-Bains	46.3733	6.4777	37
+FR	11	Franconville	48.9861	2.2299	37
+FR	84	Annemasse	46.1933	6.2341	37
+FR	44	Haguenau	48.8172	7.7876	36
+FR	32	Creil	49.2606	2.4728	36
+FR	84	Villefranche-sur-Saône	45.9888	4.7153	36
+FR	11	Sainte-Geneviève-des-Bois	48.6406	2.3269	35
+FR	84	Roanne	46.0344	4.0727	35
+FR	27	Mâcon	46.3033	4.8326	35
+FR	27	Auxerre	47.7960	3.5705	35
+FR	988	Dumbéa	-22.1337	166.4970	34
+FR	11	Trappes	48.7760	1.9994	34
+FR	84	Montluçon	46.3399	2.6066	33
+FR	27	Nevers	46.9879	3.1576	33
+FR	32	Lens	50.4288	2.8319	32
+FR	75	Agen	44.2031	0.6164	32
+FR	84	Aix-les-Bains	45.6886	5.9147	32
+FR	44	Épinal	48.1754	6.4502	32
+FR	06	Koungou	-12.7335	45.2037	32
+FR	84	Vienne	45.5262	4.8753	31
+FR	93	Carpentras	44.0556	5.0488	31
+FR	75	Mont-de-Marsan	43.8908	-0.5009	31
+FR	24	Dreux	48.7360	1.3709	31
+FR	11	Vigneux-sur-Seine	48.7002	2.4170	31
+FR	32	Cambrai	50.1762	3.2349	31
+FR	75	Châtellerault	46.8180	0.5466	31
+FR	93	Menton	43.7757	7.5029	30
+FR	84	Bourgoin-Jallieu	45.5938	5.2766	30
+FR	76	Agde	43.3134	3.4777	29
+FR	93	Orange	44.1375	4.8072	29
+FR	75	Périgueux	45.1838	0.7157	29
+FR	32	Maubeuge	50.2803	3.9671	28
+FR	28	Dieppe	49.9229	1.0777	28
+FR	32	Soissons	49.3837	3.3285	28
+FR	01	Le Gosier	16.2059	-61.4921	27
+FR	11	Rambouillet	48.6451	1.8197	27
+FR	988	Païta	-22.0651	166.2770	27
+FR	75	La Teste-de-Buch	44.6314	-1.1486	27
+FR	11	Bussy-Saint-Georges	48.8438	2.6982	27
+FR	75	Bergerac	44.8500	0.4849	27
+FR	27	Sens	48.1989	3.2829	27
+FR	11	Étampes	48.4345	2.1613	26
+FR	76	Lunel	43.6787	4.1322	26
+FR	52	Saumur	47.2601	-0.0756	26
+FR	84	Aurillac	44.9300	2.4455	26
+FR	76	Muret	43.4615	1.3307	26
+FR	52	Sèvremoine	47.1241	-0.9941	25
+FR	32	Hénin-Beaumont	50.4190	2.9467	25
+FR	93	Cavaillon	43.8355	5.0375	25
+FR	28	Alençon	48.4302	0.0820	25
+FR	75	Saintes	45.7441	-0.6337	25
+FR	988	Le Mont-Dore	-22.5171	166.7682	25
+FR	28	Vernon	49.0930	1.4855	25
+FR	32	Béthune	50.5307	2.6386	25
+FR	84	Vichy	46.1244	3.4284	25
+FR	24	Vierzon	47.2213	2.0698	25
+FR	75	Libourne	44.9144	-0.2453	25
+FR	03	Kourou	5.1581	-52.6427	24
+FR	27	Montbéliard	47.5102	6.7983	24
+FR	01	Petit-Bourg	16.1915	-61.5904	24
+FR	32	Laon	49.5651	3.6206	24
+FR	76	Rodez	44.3494	2.5760	23
+FR	27	Dole	47.0909	5.4893	23
+FR	75	Rochefort	45.9368	-0.9627	23
+FR	11	Deuil-la-Barre	48.9752	2.3284	23
+FR	01	Le Moule	16.3312	-61.3437	23
+FR	52	Challans	46.8448	-1.8792	22
+FR	44	Saint-Dizier	48.6376	4.9475	22
+FR	44	Saint-Louis	47.5860	7.5611	22
+FR	93	Manosque	43.8337	5.7823	22
+FR	84	Oyonnax	46.2576	5.6555	22
+FR	76	Auch	43.6469	0.5831	22
+FR	32	Abbeville	50.1058	1.8341	22
+FR	75	Villeneuve-sur-Lot	44.4103	0.7060	22
+FR	11	Montereau-Fault-Yonne	48.3848	2.9562	22
+FR	44	Épernay	49.0438	3.9587	22
+FR	75	Dax	43.7086	-1.0518	22
+FR	76	Millau	44.1006	3.0776	22
+FR	32	Hazebrouck	50.7228	2.5369	21
+FR	84	Voiron	45.3627	5.5915	21
+FR	02	Le Robert	14.6776	-60.9392	21
+FR	11	Ozoir-la-Ferrière	48.7616	2.6721	21
+FR	52	Montaigu-Vendée	46.9743	-1.3138	21
+FR	76	Plaisance-du-Touch	43.5642	1.2937	21
+FR	53	Concarneau	47.8709	-3.9195	20
+FR	44	Chaumont	48.1110	5.1395	20
+FR	32	Denain	50.3265	3.3945	20
+FR	27	Le Creusot	46.8054	4.4283	20
+FR	44	Forbach	49.1865	6.8954	20
+FR	27	Beaune	47.0259	4.8400	20
+FR	53	Lannion	48.7321	-3.4593	20
+FR	53	Fougères	48.3515	-1.2045	20
+FR	93	L'Isle-sur-la-Sorgue	43.9195	5.0507	20
+FR	44	Sarreguemines	49.1097	7.0705	20
+FR	76	Cahors	44.4468	1.4411	20
+FR	84	Albertville	45.6756	6.3926	19
+FR	75	Bressuire	46.8424	-0.4930	19
+FR	28	Lisieux	49.1459	0.2279	19
+FR	44	Sélestat	48.2592	7.4541	19
+FR	28	Saint-Lô	49.1161	-1.0909	19
+FR	75	Royan	45.6229	-1.0432	19
+FR	53	Vitré	48.1247	-1.2155	19
+FR	44	Saint-Dié-des-Vosges	48.2874	6.9478	19
+FR	84	Moulins	46.5661	3.3332	19
+FR	93	Sorgues	44.0070	4.8778	19
+FR	11	Brie-Comte-Robert	48.6945	2.6107	19
+FR	84	Riom	45.8940	3.1151	18
+FR	52	Pornic	47.1155	-2.1046	18
+FR	28	Louviers	49.2142	1.1687	18
+FR	84	Le Puy-en-Velay	45.0431	3.8835	18
+FR	93	Sanary-sur-Mer	43.1180	5.8019	18
+FR	75	Cognac	45.6978	-0.3260	18
+FR	24	Romorantin-Lanthenay	47.3586	1.7475	18
+FR	44	Lunéville	48.5921	6.4923	18
+FR	76	Bagnols-sur-Cèze	44.1619	4.6204	18
+FR	02	Ducos	14.5759	-60.9758	18
+FR	27	Pontarlier	46.9041	6.3542	18
+FR	93	Digne-les-Bains	44.0935	6.2353	17
+FR	93	Saint-Maximin-la-Sainte-Baume	43.4530	5.8632	17
+FR	06	Dzaoudzi	-12.7883	45.2725	17
+FR	84	Cluses	46.0603	6.5808	17
+FR	01	Capesterre-Belle-Eau	16.0424	-61.5647	17
+FR	52	Segré-en-Anjou Bleu	47.6863	-0.8740	17
+FR	28	Vire Normandie	48.8378	-0.8884	17
+FR	75	Marmande	44.4992	0.1664	17
+FR	84	Sallanches	45.9366	6.6305	17
+FR	28	Fécamp	49.7556	0.3811	17
+FR	84	Annonay	45.2400	4.6676	17
+FR	53	Lamballe-Armor	48.4687	-2.5171	17
+FR	52	La Baule-Escoublac	47.2827	-2.3950	16
+FR	44	Verdun	49.1589	5.3867	16
+FR	84	Valserhône	46.1076	5.8262	16
+FR	75	Cestas	44.7412	-0.6844	16
+FR	27	Lons-le-Saunier	46.6717	5.5586	16
+FR	52	Château-Gontier-sur-Mayenne	47.8261	-0.7071	16
+FR	93	Châteaurenard	43.8821	4.8556	16
+FR	76	Mauguio	43.6169	4.0091	16
+FR	52	Les Herbiers	46.8691	-1.0135	16
+FR	76	Pamiers	43.1148	1.6082	16
+FR	84	Rumilly	45.8671	5.9426	16
+FR	11	Mennecy	48.5668	2.4345	16
+FR	11	Coulommiers	48.8122	3.0838	16
+FR	53	Landerneau	48.4508	-4.2485	16
+FR	84	Saint-Julien-en-Genevois	46.1445	6.0812	16
+FR	76	Gaillac	43.9018	1.8967	16
+FR	84	Montbrison	45.6075	4.0630	16
+FR	84	Ambérieu-en-Bugey	45.9584	5.3596	15
+FR	75	Biscarrosse	44.3958	-1.1669	15
+FR	44	Toul	48.6761	5.8944	15
+FR	24	Vendôme	47.7935	1.0669	15
+FR	76	Beaucaire	43.8072	4.6443	15
+FR	44	Longwy	49.5145	5.7686	15
+FR	11	Fontainebleau	48.4047	2.7016	15
+FR	76	Castanet-Tolosan	43.5173	1.4986	15
+FR	53	Morlaix	48.5776	-3.8283	15
+FR	32	Senlis	49.2051	2.5834	15
+FR	84	Issoire	45.5451	3.2516	15
+FR	32	Château-Thierry	49.0461	3.4025	15
+FR	27	Vesoul	47.6198	6.1543	15
+FR	44	Romilly-sur-Seine	48.5193	3.7267	14
+FR	52	La Flèche	47.6959	-0.0747	14
+FR	24	Montargis	47.9980	2.7313	14
+FR	53	Dinan	48.4541	-2.0474	14
+FR	44	Saint-Avold	49.1043	6.7059	14
+FR	53	Pontivy	48.0645	-2.9678	14
+FR	44	Bar-le-Duc	48.7712	5.1623	14
+FR	52	Saint-Brevin-les-Pins	47.2475	-2.1678	14
+FR	84	Saint-Genis-Pouilly	46.2437	6.0253	14
+FR	28	Flers	48.7500	-0.5758	14
+FR	32	Saint-Omer	50.7519	2.2536	14
+FR	11	Persan	49.1508	2.2760	14
+FR	32	Crépy-en-Valois	49.2362	2.8901	14
+FR	76	Castelsarrasin	44.0398	1.1071	14
+FR	53	Auray	47.6665	-2.9836	14
+FR	44	Pont-à-Mousson	48.9031	6.0548	14
+FR	93	Sainte-Maxime	43.3101	6.6406	14
+FR	53	Douarnenez	48.0918	-4.3305	14
+FR	52	Fontenay-le-Comte	46.4656	-0.8061	14
+FR	93	Bollène	44.2804	4.7484	14
+FR	84	Belleville-en-Beaujolais	46.1095	4.7454	14
+FR	06	Tsingoni	-12.7902	45.1051	13
+FR	32	Méru	49.2362	2.1352	13
+FR	75	Thouars	46.9760	-0.2167	13
+FR	32	Caudry	50.1244	3.4102	13
+FR	84	Pierrelatte	44.3759	4.6993	13
+FR	28	Argentan	48.7440	-0.0164	13
+FR	24	Gien	47.6980	2.6248	13
+FR	84	Genas	45.7320	5.0057	13
+FR	75	Tulle	45.2658	1.7717	13
+FR	84	Bonneville	46.0778	6.4090	13
+FR	93	Cuers	43.2370	6.0728	13
+FR	44	Freyming-Merlebach	49.1469	6.8189	13
+FR	27	Autun	46.9510	4.2989	13
+FR	52	Saint-Hilaire-de-Riez	46.7203	-1.9459	13
+FR	32	Tergnier	49.6562	3.2917	13
+FR	32	Noyon	49.5802	3.0005	12
+FR	75	Tarnos	43.5404	-1.4604	12
+FR	75	Guéret	46.1694	1.8715	12
+FR	32	Berck	50.4082	1.5926	12
+FR	24	Amboise	47.4132	0.9843	12
+FR	11	Nemours	48.2667	2.6935	12
+FR	52	Mayenne	48.3063	-0.6208	12
+FR	24	Châteaudun	48.0704	1.3280	12
+FR	11	Moret-Loing-et-Orvanne	48.3732	2.8163	12
+FR	75	Andernos-les-Bains	44.7436	-1.1026	12
+FR	28	Bayeux	49.2763	-0.7025	12
+FR	75	Saint-André-de-Cubzac	44.9946	-0.4458	12
+FR	44	Obernai	48.4622	7.4816	12
+FR	93	Solliès-Pont	43.1929	6.0422	12
+FR	28	Granville	48.8376	-1.5971	12
+FR	84	Brignais	45.6751	4.7588	12
+FR	11	L'Isle-Adam	49.1123	2.2177	12
+FR	53	Quimperlé	47.8742	-3.5521	12
+FR	76	Mende	44.5177	3.5016	12
+FR	84	Aubenas	44.6209	4.3900	12
+FR	28	Gisors	49.2789	1.7778	12
+FR	32	Pont-Sainte-Maxence	49.3013	2.6049	12
+FR	52	Sablé-sur-Sarthe	47.8406	-0.3334	12
+FR	52	Châteaubriant	47.7209	-1.3761	12
+FR	44	Creutzwald	49.2050	6.6962	12
+FR	44	Sarrebourg	48.7340	7.0564	12
+FR	76	Castelnaudary	43.3173	1.9531	12
+FR	76	Saint-Gaudens	43.1069	0.7236	12
+FR	76	Saint-Cyprien	42.6174	3.0039	12
+FR	44	Cernay	47.8085	7.1785	12
+FR	28	Barentin	49.5455	0.9526	12
+FR	32	Somain	50.3592	3.2812	11
+FR	52	Baugé-en-Anjou	47.5403	-0.1011	11
+FR	76	Vauvert	43.6907	4.2752	11
+FR	84	Thiers	45.8557	3.5489	11
+FR	11	Provins	48.5602	3.2993	11
+FR	76	Pia	42.7440	2.9198	11
+FR	52	Ancenis-Saint-Géréon	47.3655	-1.1773	11
+FR	28	Bolbec	49.5740	0.4743	11
+FR	44	Maizières-lès-Metz	49.2104	6.1603	11
+FR	52	Pontchâteau	47.4368	-2.0896	11
+FR	44	Saverne	48.7411	7.3624	11
+FR	32	Fourmies	50.0182	4.0466	11
+FR	28	Yvetot	49.6164	0.7565	11
+FR	75	Saint-Junien	45.8871	0.9012	11
+FR	11	Dourdan	48.5291	2.0157	11
+FR	93	Briançon	44.8982	6.6436	11
+FR	84	La Roche-sur-Foron	46.0669	6.3120	11
+FR	24	Montlouis-sur-Loire	47.3882	0.8274	11
+FR	93	Le Luc	43.3945	6.3133	11
+FR	84	Tournon-sur-Rhône	45.0680	4.8322	11
+FR	76	Villefranche-de-Rouergue	44.3498	2.0354	11
+FR	44	Guebwiller	47.9093	7.2109	11
+FR	84	Guilherand-Granges	44.9326	4.8714	11
+FR	94	Porto-Vecchio	41.5914	9.2788	11
+FR	24	Issoudun	46.9477	1.9887	11
+FR	84	Tarare	45.8953	4.4337	10
+FR	11	Serris	48.8566	2.7860	10
+FR	28	Avranches	48.6869	-1.3616	10
+FR	76	Foix	42.9641	1.6054	9
+FR	53	Redon	47.6507	-2.0838	9
+FR	84	Privas	44.7352	4.5991	8
+FR	52	Clisson	47.0884	-1.2781	7
+FR	53	Paimpol	48.7798	-3.0488	7
+BE		Bruxelles|Brussels|Bruselas|Bruxelles|Brüssel|Brussel|Bruxelas	50.8505	4.3488	1019
+BE		Anvers|Antwerp|Amberes|Anversa|Antwerpen|Antwerpen|Antuérpia	51.2205	4.4003	529
+BE		Gand|Ghent|Gante|Gand|Gent|Gent|Gante	51.0500	3.7167	265
+BE		Charleroi	50.4114	4.4445	200
+BE		Liège|Liège|Lieja|Liegi|Lüttich|Luik|Liège	50.6337	5.5675	195
+BE		Anderlecht	50.8362	4.3145	160
+BE		Schaerbeek	50.8693	4.3774	132
+BE		Bruges|Bruges|Brujas|Bruges|Brügge|Brugge|Bruges	51.2089	3.2242	118
+BE		Namur|Namur|Namur|Namur|Namur|Namen|Namur	50.4669	4.8675	110
+BE		Leuven	50.8796	4.7009	101
+BE		Molenbeek-Saint-Jean	50.8499	4.3125	97
+BE		Mons|Mons|Mons|Mons|Mons|Bergen|Mons	50.4541	3.9523	95
+BE		Ixelles	50.8333	4.3667	86
+BE		Uccle	50.8023	4.3394	82
+BE		Deurne	51.2213	4.4660	78
+BE		Hasselt	50.9311	5.3378	77
+BE		Aalst	50.9360	4.0355	77
+BE		Mechelen	51.0257	4.4776	77
+BE		La Louvière	50.4866	4.1879	76
+BE		Kortrijk	50.8280	3.2649	73
+BE		Tournai	50.6071	3.3893	69
+BE		Ostend	51.2155	2.9270	69
+CH		Zurich|Zürich|Zúrich|Zurigo|Zürich|Zürich|Zurique	47.3667	8.5500	415
+CH		Genève|Geneva|Ginebra|Ginevra|Genf|Genève|Genebra	46.2022	6.1457	201
+CH		Bâle|Basel|Basilea|Basilea|Basel|Basel|Basileia	47.5584	7.5733	177
+CH		Lausanne|Lausanne|Lausana|Losanna|Lausanne|Lausanne|Lausana	46.5160	6.6328	139
+CH		Berne|Bern|Berna|Berna|Bern|Bern|Berna	46.9481	7.4474	121
+CH		Winterthur	47.5056	8.7241	111
+CH		Lucerne|Lucerne|Lucerna|Lucerna|Luzern|Luzern|Lucerna	47.0505	8.3064	81
+CH		Saint-Gall|St. Gallen|San Galo|San Gallo|St. Gallen|Sankt Gallen|São Galo	47.4239	9.3748	75
+CH		Lugano	46.0101	8.9600	63
+CH		Bienne|Biel/Bienne|Biena|Bienne|Biel/Bienne|Biel/Bienne|Bienna	47.1371	7.2461	55
+CH		Thun	46.7512	7.6217	43
+CH		Bellinzone|Bellinzona|Bellinzona|Bellinzona|Bellinzona|Bellinzona|Bellinzona	46.1928	9.0170	43
+CH		Köniz	46.9244	7.4146	41
+CH		Fribourg|Fribourg|Friburgo|Friburgo|Freiburg im Üechtland|Fribourg|Friburgo	46.8024	7.1513	38
+CH		La Chaux-de-Fonds	47.0999	6.8259	37
+CH		Schaffhouse|Schaffhausen|Schaffhausen|Sciaffusa|Schaffhausen|Schaffhausen|Schaffhausen	47.6973	8.6349	36
+CH		Coire|Chur|Coira|Coira|Chur|Chur|Coira	46.8499	9.5329	35
+CH		Rapperswil	47.2256	8.8223	34
+CH		Uster	47.3471	8.7209	34
+CH		Sion|Sion|Sion|Sion|Sitten|Sion|Sion	46.2274	7.3556	34
+CH		Neuchâtel|Neuchâtel|Neuchâtel|Neuchâtel|Neuenburg|Neuchâtel|Neuchâtel	46.9918	6.9310	33
+CH		Emmen	47.0782	8.2733	30
+LU		Luxembourg|Luxembourg|Luxemburgo|Lussemburgo|Luxemburg|Luxemburg|Luxemburgo	49.6098	6.1327	76
+LU		Esch-sur-Alzette	49.4958	5.9806	36
+LU		Dudelange	49.4806	6.0875	18
+DE		Berlin|Berlin|Berlín|Berlino|Berlin|Berlijn|Berlim	52.5244	13.4105	3426
+DE		Hambourg|Hamburg|Hamburgo|Amburgo|Hamburg|Hamburg|Hamburgo	53.5507	9.9930	1973
+DE		Munich|Munich|Múnich|Monaco di Baviera|München|München|Munique	48.1374	11.5755	1505
+DE		Cologne|Cologne|Colonia|Colonia|Köln|Keulen|Colónia	50.9333	6.9500	1024
+DE		Francfort|Frankfurt|Fráncfort|Francoforte|Frankfurt|Frankfurt|Frankfurt	50.1155	8.6842	650
+DE		Düsseldorf	51.2232	6.7793	618
+DE		Stuttgart|Stuttgart|Stuttgart|Stoccarda|Stuttgart|Stuttgart|Estugarda	48.7823	9.1770	612
+DE		Essen	51.4566	7.0123	593
+DE		Dortmund	51.5149	7.4660	588
+DE		Dresde|Dresden|Dresde|Dresda|Dresden|Dresden|Dresden	51.0509	13.7383	564
+DE		Brême|Bremen|Bremen|Brema|Bremen|Bremen|Bremen	53.0758	8.8072	546
+DE		Nuremberg|Nuremberg|Núremberg|Norimberga|Nürnberg|Neurenberg|Nuremberga	49.4542	11.0775	515
+DE		Hanovre|Hanover|Hannover|Hannover|Hannover|Hannover|Hanover	52.3705	9.7332	515
+DE		Leipzig|Leipzig|Leipzig|Lipsia|Leipzig|Leipzig|Leipzig	51.3396	12.3713	504
+DE		Duisbourg|Duisburg|Duisburgo|Duisburg|Duisburg|Duisburg|Duisburgo	51.4325	6.7652	504
+DE		Bochum	51.4817	7.2165	385
+DE		Wuppertal	51.2563	7.1482	360
+DE		Bielefeld	52.0333	8.5333	331
+DE		Bonn|Bonn|Bonn|Bonn|Bonn|Bonn|Bona	50.7344	7.0955	330
+DE		Münster	51.9624	7.6257	308
+DE		Mannheim	49.4891	8.4669	307
+DE		Augsbourg|Augsburg|Augsburgo|Augusta|Augsburg|Augsburg|Augsburgo	48.3715	10.8985	301
+DE		Wiesbaden	50.0860	8.2444	288
+DE		Karlsruhe	49.0094	8.4044	283
+DE		Gelsenkirchen	51.5051	7.0965	270
+DE		Aachen	50.7766	6.0834	265
+DE		Mönchengladbach	51.1854	6.4417	261
+DE		Kiel	54.3213	10.1349	252
+DE		Chemnitz	50.8357	12.9292	247
+DE		Brunswick|Brunswick|Brunswick|Braunschweig|Braunschweig|Braunschweig|Brunsvique	52.2659	10.5267	244
+DE		Magdebourg|Magdeburg|Magdeburgo|Magdeburgo|Magdeburg|Magdeburg|Magdeburgo	52.1313	11.6319	244
+DE		Krefeld	51.3364	6.5538	237
+DE		Halle (Saale)	51.4816	11.9795	237
+DE		Fribourg-en-Brisgau|Freiburg im Breisgau|Friburgo de Brisgovia|Friburgo in Brisgovia|Freiburg im Breisgau|Freiburg im Breisgau|Freiburg im Breisgau	47.9959	7.8522	237
+DE		Mayence|Mainz|Maguncia|Magonza|Mainz|Mainz|Mainz	49.9819	8.2801	222
+DE		Oberhausen	51.4781	6.8625	219
+DE		Erfurt|Erfurt|Érfurt|Erfurt|Erfurt|Erfurt|Erfurt	50.9773	11.0354	218
+DE		Lübeck|Lübeck|Lübeck|Lubecca|Lübeck|Lübeck|Lübeck	53.8689	10.6873	212
+DE		Hagen	51.3608	7.4717	198
+DE		Rostock	54.0887	12.1405	198
+DE		Cassel|Kassel|Kassel|Kassel|Kassel|Kassel|Kassel	51.3167	9.5000	197
+DE		Potsdam	52.3989	13.0657	184
+NL		Rotterdam|Rotterdam|Róterdam|Rotterdam|Rotterdam|Rotterdam|Roterdão	51.9225	4.4792	868
+NL		Amsterdam|Amsterdam|Ámsterdam|Amsterdam|Amsterdam|Amsterdam|Amesterdão	52.3740	4.8897	741
+NL		La Haye|The Hague|La Haya|L'Aia|Den Haag|Den Haag|Haia	52.0767	4.2986	474
+NL		Utrecht	52.0908	5.1222	376
+NL		Groningue|Groningen|Groninga|Groninga|Groningen|Groningen|Groninga	53.2192	6.5667	244
+NL		Eindhoven	51.4408	5.4778	235
+NL		Tilburg	51.5555	5.0913	221
+NL		Breda	51.5866	4.7760	184
+NL		Nijmegen	51.8425	5.8528	177
+NL		Almere Stad	52.3702	5.2141	176
+NL		Haarlem	52.3808	4.6368	162
+NL		Arnhem|Arnhem|Arnhem|Arnhem|Arnheim|Arnhem|Arnhem	51.9800	5.9111	162
+NL		Bois-le-Duc|'s-Hertogenbosch|Bolduque|'s-Hertogenbosch|'s-Hertogenbosch|'s-Hertogenbosch|'s-Hertogenbosch	51.6992	5.3042	160
+NL		Enschede	52.2183	6.8958	153
+NL		Zaanstad	52.4531	4.8136	140
+NL		Amersfoort	52.1550	5.3875	139
+NL		Apeldoorn	52.2100	5.9694	136
+NL		Hoofddorp	52.3025	4.6889	132
+NL		Zwolle	52.5125	6.0944	129
+NL		Leeuwarden	53.2027	5.8097	124
+IT		Rome|Rome|Roma|Roma|Rom|Rome|Roma	41.8919	12.5113	2318
+IT		Milan|Milan|Milán|Milano|Mailand|Milaan|Milão	45.4643	9.1895	1371
+IT		Naples|Naples|Nápoles|Napoli|Neapel|Napels|Nápoles	40.8522	14.2681	909
+IT		Turin|Turin|Turín|Torino|Turin|Turijn|Turim	45.0705	7.6868	847
+IT		Palerme|Palermo|Palermo|Palermo|Palermo|Palermo|Palermo	38.1166	13.3636	648
+IT		Gênes|Genoa|Génova|Genova|Genua|Genua|Génova	44.4048	8.9444	580
+IT		Bologne|Bologna|Bolonia|Bologna|Bologna|Bologna|Bolonha	44.4938	11.3387	394
+IT		Florence|Florence|Florencia|Firenze|Florenz|Florence|Florença	43.7792	11.2463	367
+IT		Bari	41.1207	16.8698	316
+IT		Catane|Catania|Catania|Catania|Catania|Catanië|Catânia	37.4922	15.0704	311
+IT		Vérone|Verona|Verona|Verona|Verona|Verona|Verona	45.4385	10.9938	258
+IT		Messine|Messina|Messina|Messina|Messina|Messina|Messina	38.1939	15.5526	219
+IT		Trieste|Trieste|Trieste|Trieste|Triest|Triëst|Trieste	45.6495	13.7768	204
+IT		Padua	45.4080	11.8859	203
+IT		Brescia	45.5356	10.2147	200
+IT		Tarente|Taranto|Tarento|Taranto|Tarent|Tarente|Tarento	40.4644	17.2471	198
+IT		Parme|Parma|Parma|Parma|Parma|Parma|Parma	44.7993	10.3262	198
+IT		Prato	43.8805	11.0970	195
+IT		Modène|Modena|Módena|Modena|Modena|Modena|Módena	44.6478	10.9254	184
+IT		Reggio de Calabre|Reggio Calabria|Regio de Calabria|Reggio Calabria|Reggio Calabria|Reggio Calabria|Reggio di Calabria	38.1105	15.6613	182
+IT		Reggio nell'Emilia	44.6983	10.6312	171
+IT		Livourne|Livorno|Livorno|Livorno|Livorno|Livorno|Livorno	43.5443	10.3262	157
+IT		Cagliari	39.2305	9.1192	149
+IT		Rimini	44.0575	12.5653	148
+IT		Mestre	45.4917	12.2454	147
+IT		Foggia	41.4584	15.5519	137
+IT		Ferrare|Ferrara|Ferrara|Ferrara|Ferrara|Ferrara|Ferrara	44.8380	11.6206	132
+IT		Acilia-Castel Fusano-Ostia Antica	41.7634	12.3308	129
+IT		Salerne|Salerno|Salerno|Salerno|Salerno|Salerno|Salerno	40.6754	14.7933	125
+IT		Monza	45.5800	9.2725	124
+IT		Syracuse|Syracuse|Siracusa|Siracusa|Syrakus|Syracuse|Siracusa	37.0754	15.2866	121
+IT		Bergame|Bergamo|Bérgamo|Bergamo|Bergamo|Bergamo|Bérgamo	45.6960	9.6672	121
+IT		Trente|Trento|Trento|Trento|Trient|Trente|Trento	46.0679	11.1211	120
+IT		Pérouse|Perugia|Perugia|Perugia|Perugia|Perugia|Perúgia	43.1122	12.3888	120
+IT		Pescara	42.4584	14.2028	119
+IT		Forlì	44.2218	12.0414	116
+IT		Vicenza	45.5467	11.5475	111
+IT		Terni	42.5633	12.6433	111
+IT		Pise|Pisa|Pisa|Pisa|Pisa|Pisa|Pisa	43.7085	10.4036	109
+IT		Bolzano|Bolzano|Bolzano|Bolzano|Bozen|Bozen|Bolzano	46.4907	11.3398	107
+IT		Piacenza	45.0524	9.6934	103
+IT		Novare|Novara|Novara|Novara|Novara|Novara|Novara	45.4469	8.6212	101
+IT		Arezzo	43.4628	11.8807	100
+IT		Udine	46.0693	13.2371	100
+IT		Andria	41.2312	16.2980	99
+IT		Cesena	44.1391	12.2431	97
+IT		La Spezia	44.1030	9.8238	93
+IT		Barletta	41.3143	16.2816	93
+ES		Madrid	40.4165	-3.7026	3255
+ES		Barcelone|Barcelona|Barcelona|Barcellona|Barcelona|Barcelona|Barcelona	41.3888	2.1590	1686
+ES		Valence|Valencia|Valencia|Valencia|Valencia|Valencia|Valência	39.4739	-0.3797	824
+ES		Saragosse|Zaragoza|Zaragoza|Saragozza|Saragossa|Zaragoza|Saragoça	41.6561	-0.8773	686
+ES		Séville|Seville|Sevilla|Siviglia|Sevilla|Sevilla|Sevilha	37.3828	-5.9732	686
+ES		Malaga|Málaga|Málaga|Malaga|Málaga|Málaga|Málaga	36.7202	-4.4203	592
+ES		Murcie|Murcia|Murcia|Murcia|Murcia|Murcia|Múrcia	37.9870	-1.1300	471
+ES		Palma de Majorque|Palma de Mallorca|Palma de Mallorca|Palma di Maiorca|Palma|Palma de Mallorca|Palma de Maiorca	39.5694	2.6502	438
+ES		Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas	28.1018	-15.4157	383
+ES		Alicante	38.3452	-0.4815	348
+ES		Bilbao|Bilbao|Bilbao|Bilbao|Bilbao|Bilbao|Bilbau	43.2627	-2.9253	347
+ES		Cordoue|Córdoba|Córdoba|Cordova|Córdoba|Córdoba|Córdova	37.8916	-4.7728	325
+ES		Valladolid	41.6554	-4.7235	300
+ES		Vigo	42.2328	-8.7226	293
+ES		Gijón	43.5357	-5.6615	271
+ES		Vitoria-Gasteiz|Vitoria-Gasteiz|Vitoria|Vitoria|Vitoria-Gasteiz|Vitoria-Gasteiz|Vitoria-Gasteiz	42.8500	-2.6727	257
+ES		L'Hospitalet de Llobregat	41.3597	2.1003	257
+ES		La Corogne|A Coruña|La Coruña|La Coruña|A Coruña|A Coruña|Corunha	43.3713	-8.3960	250
+ES		Elche	38.2622	-0.7011	234
+ES		Grenade|Granada|Granada|Granada|Granada|Granada|Granada	37.1882	-3.6067	233
+ES		Ciudad Lineal	40.4451	-3.6513	228
+ES		Oviedo	43.3603	-5.8448	220
+ES		Terrassa	41.5667	2.0167	218
+ES		Badalona	41.4500	2.2474	217
+ES		Carthagène|Cartagena|Cartagena|Cartagena|Cartagena|Cartagena|Cartagena	37.6020	-0.9840	213
+ES		Jerez de la Frontera	36.6865	-6.1361	212
+ES		Sabadell	41.5433	2.1094	211
+ES		Santa Cruz de Ténérife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife	28.4682	-16.2546	211
+ES		Pampelune|Pamplona|Pamplona|Pamplona|Pamplona|Pamplona|Pamplona	42.8169	-1.6432	208
+ES		Móstoles	40.3223	-3.8650	207
+ES		Almería|Almería|Almería|Almería|Almería|Almería|Almeria	36.8381	-2.4597	196
+ES		Alcalá de Henares	40.4821	-3.3600	193
+ES		Fuenlabrada	40.2842	-3.7942	190
+ES		Leganés	40.3272	-3.7635	188
+ES		Getafe	40.3057	-3.7330	187
+ES		Saint-Sébastien|Donostia-San Sebastián|San Sebastián|San Sebastián|Donostia/San Sebastián|San Sebastian|San Sebastián	43.3128	-1.9750	185
+ES		Castelló de la Plana|Castelló de la Plana|Castellón de la Plana|Castellón de la Plana|Castellón de la Plana|Castellón de la Plana|Castelló de la Plana	39.9857	-0.0493	183
+ES		Burgos	42.3411	-3.7018	176
+ES		Santander	43.4659	-3.8049	173
+ES		Albacete	38.9942	-1.8564	173
+ES		Alcorcón	40.3458	-3.8249	172
+ES		Marbella	36.5154	-4.8858	156
+ES		Logrogne|Logroño|Logroño|Logroño|Logroño|Logroño|Logroño	42.4661	-2.4512	151
+ES		La Laguna	28.4853	-16.3201	150
+ES		Badajoz	38.8779	-6.9706	150
+ES		Salamanque|Salamanca|Salamanca|Salamanca|Salamanca|Salamanca|Salamanca	40.9688	-5.6639	144
+ES		Huelva	37.2664	-6.9400	144
+ES		Tarragone|Tarragona|Tarragona|Tarragona|Tarragona|Tarragona|Tarragona	41.1191	1.2454	141
+PT		Lisbonne|Lisbon|Lisboa|Lisbona|Lissabon|Lissabon|Lisboa	38.7251	-9.1498	517
+PT		Porto|Porto|Oporto|Porto|Porto|Porto|Porto	41.1485	-8.6110	252
+PT		Braga	41.5514	-8.4231	193
+PT		Amadora	38.7538	-9.2308	178
+PT		Coimbra|Coimbra|Coímbra|Coimbra|Coimbra|Coimbra|Coimbra	40.2069	-8.4200	140
+PT		Leiria|Leiria|Leiría|Leiria|Leiria|Leiria|Leiria	39.7436	-8.8071	128
+PT		Setúbal	38.5244	-8.8882	118
+PT		Funchal	32.6657	-16.9255	105
+PT		Viseu	40.6617	-7.9090	103
+PT		Queluz	38.7566	-9.2545	103
+PT		Cacém	38.7670	-9.2979	93
+PT		Aveiro	40.6457	-8.6464	80
+PT		Vila Nova de Gaia	41.1240	-8.6124	70
+PT		Faro	37.0187	-7.9272	70
+PT		Algueirão	38.7976	-9.3437	66
+PT		Loures	38.8309	-9.1684	66
+PT		Felgueiras	41.3681	-8.1940	58
+PT		Rio de Mouro	38.7661	-9.3280	54
+GB		Londres|London|Londres|Londra|London|Londen|Londres	51.5085	-0.1257	8961
+GB		Birmingham	52.4814	-1.8998	1157
+GB		Glasgow	55.8651	-4.2576	626
+GB		Manchester|Manchester|Mánchester|Manchester|Manchester|Manchester|Manchester	53.4809	-2.2374	568
+GB		Sheffield	53.3830	-1.4659	556
+GB		Leeds	53.7965	-1.5478	536
+GB		Édimbourg|Edinburgh|Edimburgo|Edimburgo|Edinburgh|Edinburgh|Edimburgo	55.9521	-3.1965	514
+GB		Liverpool	53.4106	-2.9779	496
+GB		Bristol|Bristol|Brístol|Bristol|Bristol|Bristol|Bristol	51.4552	-2.5966	479
+GB		Cardiff	51.4800	-3.1800	372
+GB		Leicester	52.6386	-1.1317	368
+GB		Bradford	53.7939	-1.7521	366
+GB		Belfast	54.5968	-5.9254	348
+GB		Coventry	52.4066	-1.5122	345
+GB		Birkenhead	53.3934	-3.0148	325
+GB		Nottingham	52.9536	-1.1505	323
+GB		Islington	51.5362	-0.1030	319
+GB		Reading	51.4562	-0.9711	318
+GB		Kingston-upon-Hull|Kingston upon Hull|Kingston upon Hull|Kingston upon Hull|Kingston upon Hull|Kingston upon Hull|Kingston upon Hull	53.7446	-0.3352	314
+GB		Preston	53.7628	-2.7045	313
+GB		Swansea	51.6208	-3.9432	300
+GB		Newcastle upon Tyne	54.9733	-1.6140	300
+GB		Southend-on-Sea	51.5378	0.7143	295
+GB		Brighton	50.8284	-0.1395	283
+GB		Derby	52.9228	-1.4766	270
+GB		Southampton	50.9040	-1.4043	269
+GB		Wolverhampton	52.5855	-2.1230	263
+GB		Plymouth	50.3715	-4.1430	260
+GB		Stoke-on-Trent	53.0042	-2.1854	258
+GB		Milton Keynes	52.0417	-0.7558	256
+GB		City of Westminster	51.4975	-0.1357	247
+GB		Northampton	52.2500	-0.8833	245
+GB		Oldham	53.5405	-2.1183	237
+GB		Bexley	51.4416	0.1487	228
+GB		Luton	51.8797	-0.4175	225
+GB		Barking	51.5333	0.0833	218
+GB		Archway	51.5673	-0.1341	215
+GB		Portsmouth	50.7990	-1.0913	208
+GB		Swindon	51.5580	-1.7812	201
+GB		Dudley	52.5000	-2.0833	199
+IE		Dublin|Dublin|Dublín|Dublino|Dublin|Dublin|Dublin	53.3331	-6.2489	1024
+IE		Cork	51.8980	-8.4706	224
+IE		Limerick	52.6647	-8.6231	102
+IE		Galway	53.2724	-9.0510	85
+IE		Tallaght	53.2859	-6.3734	81
+AT		Vienne|Vienna|Viena|Vienna|Wien|Wenen|Viena	48.2085	16.3721	1691
+AT		Graz	47.0673	15.4420	303
+AT		Linz	48.3064	14.2861	214
+AT		Salzbourg|Salzburg|Salzburgo|Salisburgo|Salzburg|Salzburg|Salzburgo	47.7994	13.0440	157
+AT		Innsbruck	47.2627	11.3945	132
+AT		Klagenfurt|Klagenfurt|Klagenfurt|Klagenfurt am Wörthersee|Klagenfurt am Wörthersee|Klagenfurt|Klagenfurt	46.6247	14.3053	100
+AT		Villach	46.6103	13.8558	58
+AT		Dornbirn	47.4143	9.7419	52
+AT		Wiener Neustadt	47.8049	16.2320	50
+AT		Steyr	48.0427	14.4213	37
+DK		Copenhague|Copenhagen|Copenhague|Copenaghen|Kopenhagen|Kopenhagen|Copenhaga	55.6759	12.5655	1153
+DK		Aarhus	56.1567	10.2108	285
+DK		Odense	55.3959	10.3883	180
+DK		Aalborg	57.0480	9.9187	142
+DK		Frederiksberg	55.6794	12.5346	95
+DK		Esbjerg	55.4703	8.4519	71
+SE		Stockholm|Stockholm|Estocolmo|Stoccolma|Stockholm|Stockholm|Estocolmo	59.3294	18.0687	1515
+SE		Göteborg|Gothenburg|Gotemburgo|Göteborg|Göteborg|Göteborg|Gotemburgo	57.7072	11.9668	608
+SE		Malmö	55.6059	13.0007	362
+SE		Uppsala|Uppsala|Upsala|Uppsala|Uppsala|Uppsala|Uppsala	59.8588	17.6389	177
+SE		Linköping	58.4109	15.6216	166
+SE		Örebro	59.2741	15.2066	155
+SE		Sollentuna	59.4280	17.9509	139
+SE		Umeå	63.8284	20.2597	130
+NO		Oslo	59.9127	10.7461	1082
+NO		Bergen	60.3930	5.3242	294
+NO		Trondheim	63.4305	10.3951	216
+NO		Stavanger	58.9701	5.7333	151
+NO		Kristiansand	58.1467	7.9956	117
+NO		Drammen	59.7439	10.2045	106
+FI		Helsinki|Helsinki|Helsinki|Helsinki|Helsinki|Helsinki|Helsínquia	60.1695	24.9354	658
+FI		Espoo	60.2052	24.6522	323
+FI		Tampere	61.4991	23.7871	260
+FI		Vantaa	60.2941	25.0410	252
+FI		Oulu	65.0124	25.4682	216
+FI		Turku	60.4515	22.2687	206
+PL		Varsovie|Warsaw|Varsovia|Varsavia|Warschau|Warschau|Varsóvia	52.2298	21.0118	1702
+PL		Cracovie|Kraków|Cracovia|Cracovia|Krakau|Krakau|Cracóvia	50.0614	19.9366	816
+PL		Wrocław|Wrocław|Breslavia|Breslavia|Breslau|Wrocław|Wrocław	51.1029	17.0301	672
+PL		Łódź	51.7706	19.4739	639
+PL		Poznań|Poznań|Poznań|Poznań|Posen|Poznań|Poznań	52.4069	16.9299	536
+PL		Gdańsk|Gdańsk|Gdansk|Danzica|Danzig|Gdańsk|Gdańsk	54.3523	18.6491	487
+PL		Szczecin|Szczecin|Szczecin|Stettino|Stettin|Szczecin|Estetino	53.4289	14.5530	395
+PL		Lublin|Lublin|Lublin|Lublino|Lublin|Lublin|Lublin	51.2506	22.5701	336
+PL		Bydgoszcz	53.1235	18.0076	330
+PL		Białystok	53.1333	23.1643	295
+PL		Katowice	50.2597	19.0217	286
+PL		Gdynia	54.5189	18.5319	257
+PL		Częstochowa	50.7965	19.1241	248
+PL		Sosnowiec	50.2868	19.1039	227
+PL		Radom	51.4025	21.1471	226
+CZ		Prague	50.0880	14.4208	1165
+CZ		Brno|Brno|Brno|Brno|Brünn|Brno|Brno	49.1952	16.6080	404
+CZ		Ostrava	49.8347	18.2820	280
+CZ		Plzeň|Plzeň|Pilsen|Plzeň|Pilsen|Pilsen|Plzeň	49.7475	13.3776	187
+CZ		Liberec	50.7671	15.0562	102
+CZ		Olomouc|Olomouc|Olomouc|Olomouc|Olmütz|Olomouc|Olomouc	49.5955	17.2518	99
+CZ		České Budějovice	48.9745	14.4743	93
+CZ		Hradec Králové	50.2092	15.8328	90
+SK		Bratislava	48.1482	17.1067	423
+SK		Košice	48.7144	21.2580	225
+SK		Petržalka	48.1233	17.1287	112
+SK		Nitra	48.3076	18.0845	86
+HU		Budapest|Budapest|Budapest|Budapest|Budapest|Boedapest|Budapeste	47.4984	19.0404	1741
+HU		Debrecen	47.5317	21.6244	202
+HU		Szeged|Szeged|Szeged|Seghedino|Szeged|Szeged|Szeged	46.2530	20.1482	160
+HU		Miskolc	48.1033	20.7781	154
+HU		Pécs	46.0762	18.2281	145
+HU		Győr	47.6833	17.6351	129
+SI		Ljubljana|Ljubljana|Liubliana|Lubiana|Ljubljana|Ljubljana|Liubliana	46.0511	14.5051	272
+SI		Maribor	46.5558	15.6459	96
+SI		Celje	46.2309	15.2604	38
+HR		Zagreb|Zagreb|Zagreb|Zagabria|Zagreb|Zagreb|Zagreb	45.8144	15.9780	663
+HR		Split|Split|Split|Spalato|Split|Split|Split	43.5089	16.4392	149
+HR		Rijeka|Rijeka|Rijeka|Fiume|Rijeka|Rijeka|Rijeka	45.3267	14.4424	107
+HR		Osijek	45.5507	18.6942	75
+HR		Zadar|Zadar|Zadar|Zara|Zadar|Zadar|Zadar	44.1158	15.2251	67
+RO		Bucarest|Bucharest|Bucarest|Bucarest|Bukarest|Boekarest|Bucareste	44.4323	26.1063	1877
+RO		Iaşi	47.1667	27.6000	378
+RO		Constanța|Constanța|Constanza|Costanza|Konstanza|Constanța|Constança	44.1807	28.6343	317
+RO		Cluj-Napoca|Cluj-Napoca|Cluj-Napoca|Cluj-Napoca|Klausenburg|Cluj-Napoca|Cluj-Napoca	46.7667	23.6000	286
+RO		Brașov	45.6486	25.6061	253
+RO		Timișoara|Timișoara|Timișoara|Timișoara|Timisoara|Timișoara|Timișoara	45.7537	21.2257	250
+BG		Sofia|Sofia|Sofía|Sofia|Sofia|Sofia|Sófia	42.6975	23.3241	1152
+BG		Plovdiv|Plovdiv|Plovdiv|Plovdiv|Plowdiw|Plovdiv|Plovdiv	42.1539	24.7500	329
+BG		Varna|Varna|Varna|Varna|Warna|Varna|Varna	43.2191	27.9102	318
+BG		Bourgas|Burgas|Burgas|Burgas|Burgas|Boergas|Burgas	42.5065	27.4689	210
+RS		Belgrade|Belgrade|Belgrado|Belgrado|Belgrad|Belgrado|Belgrado	44.8040	20.4651	1273
+RS		Niš	43.3247	21.9033	250
+RS		Novi Sad|Novi Sad|Novi Sad|Novi Sad|Neusatz|Novi Sad|Novi Sad	45.2517	19.8369	215
+GR		Athènes|Athens|Atenas|Atene|Athen|Athene|Atenas	37.9838	23.7278	664
+GR		Thessalonique|Thessaloniki|Salónica|Salonicco|Thessaloniki|Thessaloniki|Salonica	40.6407	22.9349	317
+GR		Patras|Patras|Patras|Patrasso|Patras|Patras|Pátras	38.2462	21.7351	168
+EE		Tallinn|Tallinn|Tallin|Tallinn|Tallinn|Tallinn|Tallinn	59.4370	24.7535	394
+EE		Tartu	58.3806	26.7251	91
+LV		Riga	56.9460	24.1059	742
+LV		Daugavpils	55.8833	26.5333	78
+LT		Vilnius|Vilnius|Vilna|Vilnius|Vilnius|Vilnius|Vilnius	54.6892	25.2798	542
+LT		Kaunas	54.9016	23.9091	289
+LT		Klaipėda	55.7068	21.1391	172
+IS		Reykjavik|Reykjavík|Reikiavik|Reykjavík|Reykjavík|Reykjavik|Reykjavík	64.1355	-21.8954	118
+MC		Monaco|Monaco|Mónaco|Principato di Monaco|Monaco|Monaco|Mónaco	43.7372	7.4215	32
+AD		Andorra la Vella	42.5078	1.5211	20
+CA		Toronto	43.6533	-79.3839	2794
+CA		Montréal|Montreal|Montreal|Montréal|Montreal|Montreal|Montreal	45.5088	-73.5878	1762
+CA		Ottawa	45.4112	-75.6981	1017
+CA		Vancouver	49.2497	-123.1193	662
+CA		Québec|Quebec City|Quebec|Québec|Québec|Quebec|Quebec	46.8123	-71.2145	531
+US		New York|New York City|Nueva York|New York|New York City|New York|Nova Iorque	40.7143	-74.0060	8804
+US		Chicago	41.8500	-87.6500	2664
+US		San Francisco|San Francisco|San Francisco|San Francisco|San Francisco|San Francisco|São Francisco	37.7749	-122.4194	827
+US		Washington|Washington|Washington D. C.|Washington|Washington|Washington D.C.|Washington	38.8951	-77.0364	689
+US		Boston	42.3584	-71.0598	653
+US		Washington	37.1305	-113.5083	24
+US		Washington	40.7037	-89.4073	16
+JP		Tokyo|Tokyo|Tokio|Tokyo|Tokio|Tokio|Tóquio	35.6895	139.6917	9733
+JP		Osaka|Osaka|Osaka|Osaka|Ōsaka|Osaka|Osaka	34.6938	135.5011	2753
+JP		Kyoto|Kyoto|Kioto|Kyoto|Kyōto|Kioto|Quioto	35.0211	135.7538	1463
+AU		Sydney|Sydney|Sídney|Sydney|Sydney|Sydney|Sydney	-33.8678	151.2073	5638
+AU		Melbourne	-37.8140	144.9633	5435
+AU		Brisbane	-27.4679	153.0281	2780
+NZ		Auckland	-36.8485	174.7635	1547
+NZ		Wellington	-41.2866	174.7756	381
+BR		São Paulo|São Paulo|São Paulo|San Paolo|São Paulo|São Paulo|São Paulo	-23.5475	-46.6361	12400
+BR		Rio de Janeiro|Rio de Janeiro|Río de Janeiro|Rio de Janeiro|Rio de Janeiro|Rio de Janeiro|Rio de Janeiro	-22.9064	-43.1822	6747

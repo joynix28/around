@@ -48,12 +48,12 @@ object Keys {
 
     /** Une vraie demande au service, avec cette clé et aucune autre. */
     private suspend fun check(k: Key): State { val one = Ring { listOf(k.secret) }; return when (k.service) {
-        Services.PRIM -> { Prim(one).departures(Graph.repo.big.first().zone.orEmpty(), 0); State(true, tr("Marche", "Works") + (Http.left("PRIM · passages")?.let { tr(" · $it demandes restantes aujourd'hui", " · $it requests left today") } ?: "")) }
-        Services.SNCF -> { trains(one).search("nantes", null); State(true, tr("Marche", "Works")) }
-        else -> { val t = Graph.repo.ai.check(k); if (t.ok) State(true, tr("Marche", "Works") + " · " + seconds(t.ms) + " · " + t.model.substringAfterLast('/')) else State(false, t.why) }
+        Services.PRIM -> { Prim(one).departures(Graph.repo.big.first().zone.orEmpty(), 0); State(true, tr("Marche", "Working") + (Http.left("PRIM · passages")?.let { tr(" · $it demandes restantes aujourd'hui", " · $it requests left today") } ?: "")) }
+        Services.SNCF -> { trains(one).search("nantes", null); State(true, tr("Marche", "Working")) }
+        else -> { val t = Graph.repo.ai.check(k); if (t.ok) State(true, tr("Marche", "Working") + " · " + seconds(t.ms) + " · " + t.model.substringAfterLast('/')) else State(false, t.why) }
     } }
 }
-fun seconds(ms: Int) = "%.1f".format(java.util.Locale.ROOT, ms / 1000f).replace('.', if (Lang.english) '.' else ',') + " s"
+fun seconds(ms: Int) = "%.1f".format(java.util.Locale.ROOT, ms / 1000f).replace('.', if (Lang.code == "en") '.' else ',') + " s"
 
 /** Les clés : lesquelles, à quoi elles servent, où les obtenir. La première est la seule nécessaire. */
 class KeysPage(private val first: String? = null) : Page() {
@@ -139,4 +139,4 @@ private fun AddSheet(s: Service) = Column(Modifier.fillMaxWidth().imePadding().v
 
 /** Tout ce qui marche déjà, sans compte ni clé. */
 @Composable
-private fun FreeCard() = Card { Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) { for ((a, b) in listOf("Transitous" to tr("trajets et passages dans toute la France", "trips and departures all over France"), "IGN" to tr("adresses, chemins à pied, photos aériennes", "addresses, walking routes, aerial photos"), "OpenFreeMap" to tr("fond de carte", "map background"), tr("Données ouvertes d'Île-de-France Mobilités", "Île-de-France Mobilités open data") to tr("lignes, couleurs, arrêts, tracés, sorties", "lines, colours, stops, tracks, exits"), tr("Annuaire des entreprises", "Business directory") to tr("magasins, écoles, entreprises", "shops, schools, companies"), "Vélib' Métropole" to tr("vélos disponibles", "available bikes"))) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon(Ic.Ok, null, Modifier.padding(top = 1.dp).size(17.dp), Ui.c.live); Column { Txt(a, style = Ui.t.strong); Txt(b, style = Ui.t.small, color = Ui.c.ink3) } } } }
+private fun FreeCard() = Card { Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) { for ((a, b) in listOf("Transitous" to tr("trajets et passages en France et ailleurs", "trips and departures in France and beyond"), "IGN" to tr("adresses, chemins à pied, photos aériennes", "addresses, walking routes, aerial photos"), "OpenFreeMap" to tr("fond de carte", "map background"), tr("Données ouvertes d'Île-de-France Mobilités", "Île-de-France Mobilités open data") to tr("lignes, couleurs, arrêts, tracés, sorties", "lines, colours, stops, tracks, exits"), tr("Annuaire des entreprises", "Business directory") to tr("magasins, écoles, entreprises", "shops, schools, companies"), "Vélib' Métropole" to tr("vélos disponibles", "available bikes"))) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon(Ic.Ok, null, Modifier.padding(top = 1.dp).size(17.dp), Ui.c.live); Column { Txt(a, style = Ui.t.strong); Txt(b, style = Ui.t.small, color = Ui.c.ink3) } } } }

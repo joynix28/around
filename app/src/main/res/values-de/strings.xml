@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_home">Nach Hause</string>
+    <string name="w_trip">Mein Weg</string>
+    <string name="w_trip_about">Die nächste Abfahrt eines Weges, mit Fahrzeugen und den folgenden</string>
+    <string name="w_count">Countdown</string>
+    <string name="w_count_about">Das nächste Fahrzeug einer Linie, Sekunde für Sekunde</string>
+    <string name="w_stop">Nächste Abfahrten</string>
+    <string name="w_stop_about">Alles, was an einer Haltestelle abfährt, Linie für Linie</string>
+    <string name="w_board">Bahnhofsanzeige</string>
+    <string name="w_board_about">Die Abfahrtstafel, wie am Bahnhof</string>
+    <string name="w_line">Eine Linie, eine Richtung</string>
+    <string name="w_line_about">Die nächsten drei, mit Zeichnung des Fahrzeugs</string>
+    <string name="w_traffic">Verkehr</string>
+    <string name="w_traffic_about">Der Stand Ihrer Linien auf einen Blick</string>
+    <string name="w_search">Suche</string>
+    <string name="w_search_about">Wohin geht\'s? Eine neue Verbindung mit einem Tippen</string>
+    <string name="w_places">Meine Orte</string>
+    <string name="w_places_about">Nach Hause, zur Arbeit, zu Ihren Orten</string>
+    <string name="s_home">Nach Hause</string>
+    <string name="s_work">Arbeit</string>
+    <string name="s_search">Neue Verbindung</string>
+    <string name="s_traffic">Verkehr</string>
+    <string name="w_refresh">Aktualisieren</string>
+    <string name="w_mic">Diktieren</string>
+</resources>

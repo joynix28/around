@@ -1,5 +1,18 @@
 # Versions
 
+## 1.5.0
+
+- Toutes les régions : 426 réseaux français, de la métropole au village, et ceux d'outre-mer. « Où ça marche » les montre sur une carte, avec la date jusqu'à laquelle leurs horaires sont publiés.
+- Les pays voisins, et 38 en tout : bus, trams, métros, bateaux et trains de Belgique, de Suisse, du Luxembourg, d'Italie, d'Espagne, du Portugal, d'Allemagne, des Pays-Bas, du Royaume-Uni… Un trajet passe les frontières, et chaque heure est celle de l'endroit.
+- La fiche horaire de n'importe quelle ligne, à n'importe quel arrêt : la journée entière, dans chaque sens, pour les trente prochains jours.
+- Toutes les lignes d'un arrêt, d'une gare ou d'un quartier, même celles qui ne passent pas maintenant.
+- La carte officielle de chaque pays : swisstopo, basemap.de, IGN belge, Kadaster, IGN espagnol, basemap.at, et leurs photos aériennes.
+- Sept langues : français, anglais, espagnol, italien, allemand, néerlandais, portugais. Un trajet peut s'écrire dans chacune.
+- Le nom que l'on lit sur le quai : ICE, Eurostar, Frecciarossa, AVE, RB26, S6… avec le numéro du train.
+- Un car à la demande le dit, et donne le site où le réserver.
+- Un même train annoncé par deux pays ne s'affiche plus deux fois.
+- La ligne d'un bus se dessine sur la carte, rue par rue, avec ses arrêts.
+
 ## 1.4.0
 
 - Le trafic sans aucune clé : chaque ligne de métro, de RER, de train et de tram, avec les annonces officielles et les ascenseurs en panne. Les véhicules et les parcours de chaque ligne aussi.

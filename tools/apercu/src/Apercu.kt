@@ -23,7 +23,7 @@ fun picture(name: String, w: Int = 412, h: Int = 915, scale: Float = 2f, skin: S
 val out = File(System.getenv("SORTIE") ?: "build/apercu")
 
 fun main(a: Array<String>) {
-    Lang.forced = System.getenv("LANGUE") ?: "fr"; Book.load(res("donnees/lignes.tsv"))
+    Lang.forced = System.getenv("LANGUE") ?: "fr"; Lang.read = { c -> res("langues/$c.tsv") }; io.github.joynix28.idfmium.net.Http.carrier = curl; Book.load(res("donnees/lignes.tsv"))
     for ((n, f) in pages) if (a.isEmpty() || a.any { it in n }) f(n)
     kotlin.system.exitProcess(0)
 }

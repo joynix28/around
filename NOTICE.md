@@ -8,19 +8,21 @@ Idfmium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follo
 | Service | Usage | Conditions |
 |---|---|---|
 | [Île-de-France Mobilités, PRIM](https://prim.iledefrance-mobilites.fr) | Passages, itinéraires, trafic, véhicules · Departures, trips, traffic, vehicles | Conditions d'utilisation de PRIM, clé personnelle |
-| [Transitous](https://transitous.org) ([MOTIS](https://github.com/motis-project/motis)) | Trajets et passages dans toute la France · Trips and departures all over France | Service libre ; [sources](https://transitous.org/sources/) |
+| [Transitous](https://transitous.org) ([MOTIS](https://github.com/motis-project/motis)) | Trajets, passages et fiches horaires, en France et ailleurs · Trips, departures and timetables, in France and beyond | Service libre ; [sources](https://transitous.org/sources/) |
 | [Train Nomade](https://trainnomade.fr) | Tableaux des gares en direct : voies, retards, suppressions · Live station boards: platforms, delays, cancellations | ODbL ; tirés des données ouvertes de la SNCF sur [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/horaires-sncf) |
 | [API SNCF](https://numerique.sncf.com/startup/api/) | Calculateur de secours, facultatif · Backup planner, optional | Clé personnelle |
 | [Géoplateforme de l'IGN](https://geoservices.ign.fr) | Adresses, chemins à pied, Plan IGN, photos aériennes d'aujourd'hui et de 1950, carte d'état-major · Addresses, walking routes, map, aerial photos of today and of 1950, 19th-century army map | Licence Ouverte 2.0 |
 | [Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) | Commerces, écoles · Shops, schools | Licence Ouverte 2.0 |
 | [Vélib' Métropole](https://opendata.paris.fr) | Vélos disponibles · Bikes available | Licence Ouverte |
 | [OpenFreeMap](https://openfreemap.org), [LFMaps](https://lfmaps.fr) | Tuiles de la carte · Map tiles | Données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL ; schéma © [OpenMapTiles](https://www.openmaptiles.org), CC BY 4.0 |
+| [swisstopo](https://www.swisstopo.admin.ch), [basemap.de](https://basemap.de) (BKG), [IGN/NGI Belgique](https://www.ngi.be), [PDOK](https://www.pdok.nl) (Kadaster), [IGN España](https://www.ign.es) (SCNE), [basemap.at](https://basemap.at) | Carte officielle de chaque pays voisin, et ses photos aériennes · Official map of each neighbouring country, and its aerial photos | Données ouvertes ; mention affichée sur la carte · Open data; credit shown on the map (basemap.de, PDOK, IGN España, basemap.at : CC BY 4.0) |
+| [Sentinel-2 cloudless 2016](https://s2maps.eu), EOX | Vue du ciel ailleurs · Aerial view elsewhere | CC BY 4.0, contient des données Copernicus Sentinel modifiées · contains modified Copernicus Sentinel data |
 | [routing.openstreetmap.de](https://routing.openstreetmap.de) | Chemins à pied, en secours · Walking routes, fallback | ODbL |
 | [Google Gemini et Google Maps](https://ai.google.dev/gemini-api/terms), [Groq](https://console.groq.com/docs/legal), [OpenRouter](https://openrouter.ai/terms), [Cerebras](https://www.cerebras.ai/terms-of-service), [Mistral](https://mistral.ai/terms), [OpenAI](https://openai.com/policies), [Anthropic](https://www.anthropic.com/legal/commercial-terms), [xAI](https://x.ai/legal), [DeepSeek](https://platform.deepseek.com) | Assistant, facultatif, celui que vous choisissez · Assistant, optional, whichever you choose | Clé personnelle, conditions de chaque service · Personal key, each service's terms |
 
 ## Données embarquées dans l'application · Data shipped in the app
 
-Refaites par `tools/donnees/construire.py` · Rebuilt by `tools/donnees/construire.py`.
+Refaites par `tools/donnees/construire.py` et `tools/donnees/monde.py` · Rebuilt by `tools/donnees/construire.py` and `tools/donnees/monde.py`.
 
 | Jeu de données · Dataset | Producteur · Publisher | Licence |
 |---|---|---|
@@ -32,6 +34,10 @@ Refaites par `tools/donnees/construire.py` · Rebuilt by `tools/donnees/construi
 | Positionnement dans la rame | RATP | Licence Ouverte 2.0 |
 | Toilettes publiques dans le réseau RATP | RATP | ODbL |
 | [Gares européennes](https://github.com/trainline-eu/stations) | Trainline | ODbL |
+| [Catalogue des réseaux de transport](https://transport.data.gouv.fr) : noms, territoires, dates de validité · names, areas, validity dates | Point d'accès national | Licence Ouverte 2.0 |
+| Contours des régions · Region outlines, Admin Express | IGN | Licence Ouverte 2.0 |
+| [Contours des pays](https://www.naturalearthdata.com) · Country outlines | Natural Earth | Domaine public · Public domain |
+| [Villes](https://www.geonames.org) · Towns | GeoNames | CC BY 4.0 |
 
 Les fichiers de `app/src/main/assets/donnees` qui viennent de jeux sous ODbL restent sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). · The files in `app/src/main/assets/donnees` that come from ODbL datasets stay under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 

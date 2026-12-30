@@ -69,10 +69,14 @@ class Chart {
     var heading by mutableStateOf<Float?>(null)
     var pin by mutableStateOf<Place?>(null)
     var line by mutableStateOf<Line?>(null)
+    /** Le tracé de cette ligne, quand le téléphone ne l'a pas ; et ses arrêts, hors d'Île-de-France. */
+    var shape by mutableStateOf<List<List<Pt>>>(emptyList()); var stops by mutableStateOf<List<Place>>(emptyList())
     var docks by mutableStateOf<List<Places.Dock>>(emptyList())
     /** Les arrêts du reste de la France que l'on voit en ce moment. */ @Volatile var others: List<Place> = emptyList()
     var aim by mutableStateOf<Aim?>(null)
     var seen by mutableStateOf<Seen?>(null)
+    /** Le pays que l'on regarde : sa carte officielle remplace celle de l'IGN. */
+    var land by mutableStateOf("FR")
     /** La personne a bougé la carte elle-même : elle ne se recentre plus toute seule. */
     var free by mutableStateOf(false)
     var moving by mutableStateOf(false)
@@ -81,7 +85,7 @@ class Chart {
     var bottom by mutableIntStateOf(0); var top by mutableIntStateOf(0); /** Ce que cache un panneau rangé à gauche, sur un écran large. */ var left by mutableIntStateOf(0); /** La barre d'état du téléphone. */ var bar by mutableIntStateOf(0)
     var bearing by mutableFloatStateOf(0f)
     var onStop: (Place) -> Unit = {}; var onVehicle: (Vehicle) -> Unit = {}; var onPoint: (Pt) -> Unit = {}; var onPoi: (Place) -> Unit = {}
-    fun clear() { journey = null; cue = null; vehicles = emptyList(); pin = null; line = null; docks = emptyList() }
+    fun clear() { journey = null; cue = null; vehicles = emptyList(); pin = null; line = null; shape = emptyList(); stops = emptyList(); docks = emptyList() }
     fun go(p: Pt, zoom: Double = 15.0, quick: Boolean = false) { free = false; aim = Aim(listOf(p), zoom, quick) }
     fun fit(l: List<Pt>, quick: Boolean = false) { free = false; if (l.isNotEmpty()) aim = Aim(l, quick = quick) }
 }
@@ -94,7 +98,13 @@ private object Tiles {
     /** @param font la police que sert ce fond, pour écrire nos noms avec. @param vector un vrai plan dessiné, où nos lignes passent sous les noms de rues. */
     class Ground(val json: String, val font: String = "Noto Sans Bold", val vector: Boolean = false, val night: Boolean = false)
 
-    suspend fun ground(c: Context, s: MapStyle, dark: Boolean, server: String): Ground { fun own(n: String) = c.assets.open("carte/$n.json").bufferedReader().use { it.readText() }.replace(MAIN, server)
+    private val PLANS = listOf(MapStyle.IGN, MapStyle.CARTO, MapStyle.PAST, MapStyle.OLD)
+    suspend fun ground(c: Context, s: MapStyle, dark: Boolean, server: String, land: String): Ground { fun own(n: String) = c.assets.open("carte/$n.json").bufferedReader().use { it.readText() }.replace(MAIN, server)
+        val sheet = Atlas.of(land)
+        // Hors de France : le ciel et la carte officielle du pays où l'on est, ou à défaut notre plan.
+        if (land != "FR" && s == MapStyle.SATELLITE) { val sky = sheet?.sky; val now = "\"tiles\":[\"${sky ?: Atlas.SKY}\"],\"tileSize\":256,\"maxzoom\":${if (sky != null) sheet.skyMax else 14},\"attribution\":${quote(if (sky != null) sheet.credit else Atlas.SKY_CREDIT)}"; return Ground(SKY.replace(own("satellite")) { now }, vector = true, night = true) }
+        if (land != "FR" && s in PLANS) { if (sheet?.style != null) Graph.shelf.text("plan-$land.json", sheet.style, 7) { "\"layers\"" in it }?.let { j -> return Ground(if (dark) COLOR.replace(j) { night(it.groupValues[1]) } else j, sheet.font, night = dark) }
+            if (sheet?.tiles != null) return Ground(raster(sheet.name, sheet.tiles, sheet.max, 4, sheet.credit, server, dark), night = dark); return Ground(own(if (dark) "plan-nuit" else "plan-jour"), vector = true, night = dark) }
         return when (s) {
             MapStyle.SATELLITE -> Ground(own("satellite"), vector = true, night = true)
             // Le plan de l'IGN vient de l'IGN : son dessin est repris chaque semaine, comme ses tuiles.
@@ -102,7 +112,10 @@ private object Tiles {
             MapStyle.PAST -> Ground(photo("ORTHOIMAGERY.ORTHOPHOTOS.1950-1965", "BDORTHOHISTORIQUE", "png", 18, server), night = true); MapStyle.OLD -> Ground(photo("GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40", "normal", "jpeg", 15, server))
             else -> Ground(own(if (dark) "plan-nuit" else "plan-jour"), vector = true, night = dark)
         } }
-    private fun photo(layer: String, look: String, kind: String, max: Int, server: String) = """{"version":8,"name":"$layer","sources":{"image":{"type":"raster","tiles":["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=$layer&STYLE=$look&FORMAT=image/$kind&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"],"tileSize":256,"minzoom":6,"maxzoom":$max,"attribution":"© <a href=\"https://geoservices.ign.fr/\">IGN</a>"}},"sprite":"asset://carte/lieux","glyphs":"$server/fonts/{fontstack}/{range}.pbf","layers":[{"id":"fond","type":"background","paint":{"background-color":"#8A8F94"}},{"id":"image","type":"raster","source":"image"}]}"""
+    private fun photo(layer: String, look: String, kind: String, max: Int, server: String) = raster(layer, "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=$layer&STYLE=$look&FORMAT=image/$kind&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", max, 6, "© <a href=\"https://geoservices.ign.fr/\">IGN</a>", server)
+    private val SKY = Regex("\"tiles\":\\s*\\[\"https://data\\.geopf\\.fr[^\\]]*],\\s*\"tileSize\":\\s*256,\\s*\"maxzoom\":\\s*\\d+,\\s*\"attribution\":\\s*\"(?:[^\"\\\\]|\\\\.)*\"")
+    /** Une carte faite d'images. La nuit, on la voile, faute de pouvoir la redessiner. */
+    private fun raster(name: String, tiles: String, max: Int, min: Int, credit: String, server: String, dim: Boolean = false) = """{"version":8,"name":${quote(name)},"sources":{"image":{"type":"raster","tiles":[${quote(tiles)}],"tileSize":256,"minzoom":$min,"maxzoom":$max,"attribution":${quote(credit)}}},"sprite":"asset://carte/lieux","glyphs":"$server/fonts/{fontstack}/{range}.pbf","layers":[{"id":"fond","type":"background","paint":{"background-color":"${if (dim) "#1B2128" else "#8A8F94"}"}},{"id":"image","type":"raster","source":"image","paint":{${if (dim) "\"raster-brightness-max\":0.62,\"raster-saturation\":-0.35,\"raster-contrast\":-0.05" else ""}}}]}"""
 
     /** Le plan de l'IGN tel quel, ou sa version de nuit, calculée : chaque couleur garde sa teinte, le clair devient sombre. */
     private fun ign(s: String, dark: Boolean): String? = runCatching { val src = s.indexOf("\"plan_ign\"", s.indexOf("\"sources\"")); val from = s.indexOf('{', src); var i = from; var depth = 0; do { if (s[i] == '{') depth++ else if (s[i] == '}') depth--; i++ } while (depth > 0)
@@ -230,12 +243,18 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         }
         onDispose { owner.lifecycle.removeObserver(o); val st = owner.lifecycle.currentState; if (st.isAtLeast(Lifecycle.State.RESUMED)) view.onPause(); if (st.isAtLeast(Lifecycle.State.STARTED)) view.onStop(); map = null; style = null; view.onDestroy() }
     }
-    LaunchedEffect(map, prefs.map, dark, server, prefs.map3d) { val m = map ?: return@LaunchedEffect; val g = withContext(Dispatchers.IO) { Tiles.ground(c, prefs.map, dark, server) }; style = null
+    LaunchedEffect(map, prefs.map, dark, server, prefs.map3d, if (prefs.map == MapStyle.PLAN || prefs.map == MapStyle.COLOR) "" else s.land) { val m = map ?: return@LaunchedEffect; val g = withContext(Dispatchers.IO) { Tiles.ground(c, prefs.map, dark, server, s.land) }; style = null
         m.setStyle(Style.Builder().fromJson(g.json)) { x -> runCatching { dress(c, x, g.night, g.vector, g.font); if (!prefs.map3d) x.getLayer("bati3d")?.setProperties(visibility(Property.NONE)) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) }; style = x } }
 
+    // Le pays sous nos yeux. Vu de trop loin, on n'en change pas : une frontière à l'écran ne doit pas faire clignoter la carte.
+    LaunchedEffect(map) { snapshotFlow { s.seen }.collectLatest { v -> if (v == null || v.zoom < 6.5) return@collectLatest; delay(500); withContext(Dispatchers.Default) { Lands.at(v.centre) }?.let { s.land = it } } }
+
     // Le réseau : pâle dès qu'un trajet est montré, réduit à une ligne quand on la regarde.
-    LaunchedEffect(style, s.line, prefs.mapLines) { val x = style ?: return@LaunchedEffect; if (!prefs.mapLines && s.line == null) { x.put("reseau", NONE); return@LaunchedEffect }; val j = withContext(Dispatchers.Default) { network(s.line?.id) }; x.put("reseau", j) }
-    LaunchedEffect(style, s.journey == null, s.line) { val x = style ?: return@LaunchedEffect; val o = if (s.journey != null) 0.16f else if (s.line != null) 1f else 0.9f; x.getLayer("reseau")?.setProperties(lineOpacity(o)); x.getLayer("reseau-b")?.setProperties(lineOpacity(if (s.journey != null) 0f else 0.9f)); for (n in listOf("gares", "gares-point", "arrets", "ailleurs", "ailleurs-point")) x.getLayer(n)?.setProperties(visibility(if (s.journey != null && n != "gares") Property.NONE else Property.VISIBLE)) }
+    LaunchedEffect(style, s.line, s.shape, prefs.mapLines) { val x = style ?: return@LaunchedEffect; if (!prefs.mapLines && s.line == null) { x.put("reseau", NONE); return@LaunchedEffect }; val l = s.line; val own = s.shape; val j = withContext(Dispatchers.Default) { if (l != null && own.isNotEmpty()) set(own.map { feature(path(it), "color" to css(l.color)) }) else if (l != null && Book[l.id] == null) NONE else network(l?.id) }; x.put("reseau", j) }
+    LaunchedEffect(style, s.journey == null, s.line) { val x = style ?: return@LaunchedEffect; val o = if (s.journey != null) 0.16f else if (s.line != null) 1f else 0.9f; val k = if (s.line != null) 1.9f else 1f; fun wide(a: Float, b: Float, d: Float, e: Float) = interpolate(linear(), zoom(), stop(9, a * k), stop(12, b * k), stop(15, d * k), stop(18, e * k))
+        x.getLayer("reseau")?.setProperties(lineOpacity(o), lineWidth(wide(0.9f, 2.3f, 4.6f, 7.5f))); x.getLayer("reseau-b")?.setProperties(lineWidth(wide(1.6f, 4f, 7.5f, 11f)), lineColor(if (s.line != null && !night) "#1E2D42" else if (night) "#0C1219" else "#FFFFFF")); x.getLayer("reseau-b")?.setProperties(lineOpacity(if (s.journey != null) 0f else 0.9f)); for (n in listOf("gares", "gares-point", "arrets", "ailleurs", "ailleurs-point")) x.getLayer(n)?.setProperties(visibility(if (s.journey != null && n != "gares") Property.NONE else Property.VISIBLE)) }
+    // En guidage, la carte ne montre que le chemin : les commerces s'effacent.
+    LaunchedEffect(style, s.cue == null) { val x = style ?: return@LaunchedEffect; for (n in listOf("lieu0", "lieu1", "lieu2")) x.getLayer(n)?.setProperties(visibility(if (s.cue != null) Property.NONE else Property.VISIBLE)) }
     // Les arrêts de ce que l'on voit, avec leurs lignes.
     LaunchedEffect(style, s.line) { val x = style ?: return@LaunchedEffect; val only = s.line
         val rail = withContext(Dispatchers.Default) { val i = Graph.open.stops; (if (only != null) i.on(only) else i.rows.filter { i.isRail(it) }).map { r -> val l = i.lines(r).filter { it.mode.rail || it.mode == Mode.CABLE || it.mode == Mode.FUNI || it.id == only?.id }.filter { !Book.regional(it) }.sortedByDescending { it.id == only?.id }; Triple(r, l, "g:" + l.joinToString(",") { it.id }) }.filter { it.second.isNotEmpty() } }
@@ -244,8 +263,9 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         snapshotFlow { s.seen }.collectLatest { v -> if (v == null || v.zoom < 14.6) return@collectLatest
             x.put("arrets", withContext(Dispatchers.Default) { val i = Graph.open.stops; set(i.rows.filter { it.lat in v.a.lat - 0.004..v.b.lat + 0.004 && it.lon in v.a.lon - 0.004..v.b.lon + 0.004 && !i.isRail(it) }.take(260).map { r -> val l = i.lines(r); feature(point(Pt(r.lat.toDouble(), r.lon.toDouble())), "id" to r.zone, "name" to r.name, "icon" to "a:" + l.take(4).joinToString(",") { it.id }, "rank" to 10 - l.size) }) }) } }
     // Ailleurs en France : les gares sont dans le téléphone, les arrêts de bus, de tram et de métro se demandent.
-    LaunchedEffect(style, s.line) { val x = style ?: return@LaunchedEffect; if (s.line != null) { x.put("ailleurs", NONE); s.others = emptyList(); return@LaunchedEffect }
+    LaunchedEffect(style, s.line, s.stops) { val x = style ?: return@LaunchedEffect
         fun show(l: List<Place>) { s.others = l; x.put("ailleurs", set(l.map { p -> feature(point(p.pt), "id" to p.key, "name" to p.name, "icon" to "m:" + p.modes.ifEmpty { listOf(Mode.BUS) }.joinToString(",") { it.name }, "rail" to (if (p.modes.any { it.heavy }) 1 else 0), "rank" to -(p.modes.firstOrNull()?.let { 20 - it.ordinal } ?: 0)) })) }
+        if (s.line != null) { show(s.stops); return@LaunchedEffect }
         snapshotFlow { s.seen }.collectLatest { v -> if (v == null || v.zoom < 8.4) { if (s.others.isNotEmpty()) show(emptyList()); return@collectLatest }
             val stations = withContext(Dispatchers.Default) { Graph.open.stations.inside(v.a, v.b, if (v.zoom < 11) 90 else 40) }; val idf = withContext(Dispatchers.Default) { Graph.open.stops.near(v.centre, 3_000.0, 1).isNotEmpty() }
             if (v.zoom < 14.2 || idf) { show(stations); return@collectLatest }

@@ -11,26 +11,26 @@ enum class Mode {
     val road get() = this == BUS || this == NIGHT || this == COACH
 
     fun label(): String = when (this) {
-        METRO -> tr("Métro", "Metro"); RER -> "RER"; TRAIN -> "Train"; TGV -> "TGV"; TRAM -> "Tram"; BUS -> "Bus"; NIGHT -> "Noctilien"; COACH -> tr("Car", "Coach")
+        METRO -> tr("Métro", "Metro"); RER -> "RER"; TRAIN -> tr("Train", "Train"); TGV -> "TGV"; TRAM -> tr("Tram", "Tram"); BUS -> tr("Bus", "Bus"); NIGHT -> "Noctilien"; COACH -> tr("Car", "Coach")
         CABLE -> tr("Câble", "Cable car"); FUNI -> tr("Funiculaire", "Funicular"); BOAT -> tr("Bateau", "Boat"); BIKE -> tr("Vélo", "Bike"); WALK -> tr("À pied", "Walk"); OTHER -> tr("Transport", "Transport")
     }
 }
 
 /** @param id « C01742 » en Île-de-France. Couleurs en ARGB. */
 @Serializable
-data class Line(val id: String, val name: String, val mode: Mode, val color: Int, val ink: Int, val network: String = "") {
+data class Line(val id: String, val name: String, val mode: Mode, val color: Int, val ink: Int, val network: String = "", /** D'où à où elle va, quand le réseau le dit. */ val route: String = "") {
     /** « RER A », « bus 96 », « métro 9 ». */
     fun words(): String = when (mode) {
         Mode.METRO -> tr("métro ", "metro ") + name; Mode.RER -> "RER $name"; Mode.TRAIN -> if (name == "TER") "TER" else tr("train ", "train ") + name; Mode.TGV -> name
-        Mode.TRAM -> "tram " + name.removePrefix("T"); Mode.BUS -> "bus $name"; Mode.NIGHT -> "Noctilien $name"; Mode.COACH -> tr("car ", "coach ") + name; Mode.CABLE -> tr("câble ", "cable car ") + name; Mode.FUNI -> tr("funiculaire", "funicular"); else -> name
+        Mode.TRAM -> tr("tram ", "tram ") + name.removePrefix("T"); Mode.BUS -> tr("bus ", "bus ") + name; Mode.NIGHT -> "Noctilien $name"; Mode.COACH -> tr("car ", "coach ") + name; Mode.CABLE -> tr("câble ", "cable car ") + name; Mode.FUNI -> tr("funiculaire", "funicular"); else -> name
     }
 }
 
 enum class Kind { STOP, ADDRESS, POI, HERE }
 
-/** Un endroit où aller. @param id « IDFM:71673 », « SNCF:87384008 », ou celui d'un autre réseau. */
+/** Un endroit où aller. @param id « IDFM:71673 », « SNCF:87384008 », ou celui d'un autre réseau. @param clock son fuseau, quand l'heure n'y est pas celle de Paris. */
 @Serializable
-data class Place(val name: String, val detail: String, val lat: Double, val lon: Double, val kind: Kind, val id: String? = null, val lines: List<String> = emptyList(), val modes: List<Mode> = emptyList(), val via: String = "") {
+data class Place(val name: String, val detail: String, val lat: Double, val lon: Double, val kind: Kind, val id: String? = null, val lines: List<String> = emptyList(), val modes: List<Mode> = emptyList(), val via: String = "", val clock: String? = null, /** Son pays, hors de France. */ val land: String? = null) {
     val pt get() = Pt(lat, lon)
     val key get() = id ?: "%.5f,%.5f".format(java.util.Locale.ROOT, lat, lon)
     /** Le numéro d'arrêt d'Île-de-France, sans son préfixe. */
@@ -47,7 +47,7 @@ enum class Source(val label: String) { PRIM("Île-de-France Mobilités"), SNCF("
 @Serializable
 data class Call(
     val name: String, val lat: Double, val lon: Double, val zone: String? = null, val quay: String? = null, val arr: Long? = null, val dep: Long? = null, val arrPlan: Long? = null, val depPlan: Long? = null,
-    val platform: String? = null, val skipped: Boolean = false, val town: String = "",
+    val platform: String? = null, val skipped: Boolean = false, val town: String = "", val clock: String? = null,
 ) {
     val pt get() = Pt(lat, lon)
     val time get() = arr ?: dep
@@ -72,6 +72,10 @@ data class Exit(val number: String, val name: String, val lat: Double, val lon: 
     fun words(): String = listOf(number, name).filter { it.isNotEmpty() }.joinToString(" · ")
 }
 
+/** @param call il ne vient que si on l'appelle ; sinon la place se réserve, mais il roule de toute façon. @param site celui du réseau. */
+@Serializable
+data class Book2(val call: Boolean, val site: String = "") { fun words(): String = if (call) tr("À la demande : il ne vient que si vous le réservez avant", "On demand: it only comes if you book it first") else tr("Réservation obligatoire", "Booking required") }
+
 enum class Level {
     /** Du plus grave au moins grave. */
     BLOCKED, DISTURBED, WORKS, INFO, LIFT;
@@ -92,12 +96,15 @@ data class Leg(
     val line: Line? = null, val toward: String = "", val mission: String = "", val trip: String? = null, val live: Boolean = false, val cancelled: Boolean = false,
     /** Tous les arrêts, le premier et le dernier compris. */
     val calls: List<Call> = emptyList(),
-    val path: List<Pt> = emptyList(), val meters: Int = 0, val steps: List<Step> = emptyList(), val board: Board? = null, val exit: Exit? = null, val long: Boolean? = null, val alerts: List<Alert> = emptyList(),
+    val path: List<Pt> = emptyList(), val meters: Int = 0, val steps: List<Step> = emptyList(), val board: Board? = null, val exit: Exit? = null, val long: Boolean? = null, val alerts: List<Alert> = emptyList(), /** Sur réservation ou à la demande, et où s'adresser. */ val book: Book2? = null,
 ) {
     val ride get() = line != null
     val minutes get() = Math.round((end - start) / 60_000.0).toInt()
     /** Retard au départ, en minutes. */
     val late get() = if (!live) 0 else Math.round((start - planStart) / 60_000.0).toInt()
+    /** L'heure de départ et celle d'arrivée, chacune à la montre de l'endroit. */
+    val leaves get() = Times.hm(start, from.clock)
+    val reaches get() = Times.hm(end, to.clock)
     /** Arrêts à franchir jusqu'à la descente. */
     val hops get() = (calls.size - 1).coerceAtLeast(1)
 }
@@ -106,6 +113,10 @@ data class Leg(
 data class Journey(val legs: List<Leg>, val source: Source, val made: Long, val cents: Int? = null, val grams: Int? = null, val ref: String? = null) {
     val start get() = legs.first().start
     val end get() = legs.last().end
+    val leaves get() = legs.first().leaves
+    val reaches get() = legs.last().reaches
+    /** Le fuseau du départ. */
+    val clock get() = legs.first().from.clock
     val minutes get() = Math.round((end - start) / 60_000.0).toInt()
     val rides get() = legs.filter { it.ride }
     val walk get() = legs.filter { it.mode == Mode.WALK }.sumOf { it.end - it.start }.let { Math.round(it / 60_000.0).toInt() }
@@ -124,14 +135,19 @@ data class Journey(val legs: List<Leg>, val source: Source, val made: Long, val 
 @Serializable
 data class Departure(
     val line: Line, val toward: String, val time: Long, val plan: Long?, val live: Boolean, val cancelled: Boolean = false, val platform: String? = null, val mission: String = "", val atStop: Boolean = false, val long: Boolean? = null,
-    val quay: String? = null, val trip: String? = null, val zone: String? = null, val via: List<String> = emptyList(),
+    val quay: String? = null, val trip: String? = null, val zone: String? = null, val via: List<String> = emptyList(), val clock: String? = null, /** Aller ou retour, quand le réseau le dit. */ val way: String? = null,
 ) {
+    /** Son heure, à la montre de l'arrêt. */
+    val hm get() = Times.hm(time, clock)
     /** Minutes de retard, négatives en avance. */
     val late get() = if (plan == null || !live) 0 else Math.round((time - plan) / 60_000.0).toInt()
 }
 
 /** Un véhicule en circulation. @param estimated sa place est calculée d'après ses horaires en direct. */
 data class Vehicle(val id: String, val line: Line, val pt: Pt, val heading: Double, val toward: String, val mission: String, val next: String, val nextTime: Long?, val late: Int, val calls: List<Call> = emptyList())
+
+/** « voie 3 » pour un train, « quai C » pour un bus ou un tram. */
+fun quay(l: Line?, p: String): String = if (l?.mode?.heavy != false) tr("voie ", "platform ") + p else tr("quai ", "bay ") + p
 
 enum class Pace(val ms: Double) { SLOW(0.8), NORMAL(1.15), FAST(1.55) }
 enum class Taste { ANY, RAIL, BUS }

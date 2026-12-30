@@ -78,12 +78,12 @@ object Guide {
         val x = g ?: return; val now = System.currentTimeMillis(); if (x.done) return
         val before = x.journey
         val r = attempt { Graph.repo.renew(before) }
-        r.onSuccess { j -> if (x !== g) return; if (j.made > before.made) { checked = now; trouble = null; Guidance.news(before, j, x.leg, now)?.let(::announce); x.update(j); Graph.store.ongoing(j) } else if (Graph.repo.prim.ready && before.rides.any { it.start in now - 120_000..now + 4_500_000 && it.from.zone != null }) trouble = tr("Horaires non vérifiés depuis ${Times.ago(checked, now)}", "Times last checked ${Times.ago(checked, now)}") }.onFailure { trouble = it.say }
+        r.onSuccess { j -> if (x !== g) return; if (j.made > before.made) { checked = now; trouble = null; Guidance.news(before, j, x.leg, now)?.let(::announce); x.update(j); Graph.store.ongoing(j) } else if (Graph.repo.prim.ready && before.rides.any { it.start in now - 120_000..now + 4_500_000 && it.from.zone != null }) trouble = tr("Dernière vérification des horaires : ${Times.ago(checked, now)}", "Times last checked ${Times.ago(checked, now)}") }.onFailure { trouble = it.say }
         val l = x.journey.legs.drop(x.leg).firstOrNull { it.ride }
         others = if (l == null) emptyList() else attempt { Graph.repo.departures(place(l.from), 25_000).departures }.getOrNull()?.let { all -> Graph.repo.others(l, all).filter { it.time > now - 20_000 && !it.cancelled && kotlin.math.abs(it.time - l.start) > 45_000 }.take(4) } ?: others
         tick()
     }
-    fun place(c: Call) = Place(c.name, c.town, c.lat, c.lon, Kind.STOP, c.zone?.let { "IDFM:$it" } ?: c.quay?.takeIf { it.startsWith(io.github.joynix28.idfmium.net.Open.OWN) })
+    fun place(c: Call) = Place(c.name, c.town, c.lat, c.lon, Kind.STOP, c.zone?.let { "IDFM:$it" } ?: c.quay?.takeIf { it.startsWith(io.github.joynix28.idfmium.net.Open.OWN) }, clock = c.clock)
     private suspend fun runs() { val x = g ?: return; val l = x.journey.legs.drop(x.leg).firstOrNull { it.ride } ?: return; attempt { Graph.repo.vehicles(l.line!!.id) }.onSuccess { vehicles = it; tick() } }
 
     private fun announce(text: String) { news = text; newsAt = System.currentTimeMillis(); Notices.news(Graph.app, text); val p = Graph.store.prefs.value; if (p.voice) talk.say(text); if (p.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }
@@ -100,7 +100,7 @@ object Guide {
     private fun seek(x: Guidance, why: String, force: Boolean = false) { val now = System.currentTimeMillis(); if (better?.busy == true || !force && now - sought < 60_000) return; sought = now; better = Better(why, better?.journey, true); tick()
         Graph.scope.launch { val bad = x.journey.legs.drop(x.leg).firstOrNull { it.ride }; val l = attempt { replan() }.getOrDefault(emptyList()).flatMap { it.journeys }.filter { j -> !j.cancelled && !j.broken && j.rides.firstOrNull().let { r -> r == null || bad == null || r.line!!.id != bad.line!!.id || kotlin.math.abs(r.planStart - bad.planStart) > 45_000 } }.minByOrNull { io.github.joynix28.idfmium.data.Rank.cost(it, wishes, now) }
             if (x !== g) return@launch; val before = better?.journey; better = Better(why, l, false)
-            if (l != null && before?.key != l.key) { val t = tr("$why. Un autre trajet arrive à ${Times.hm(l.end)}.", "$why. Another trip arrives at ${Times.hm(l.end)}."); val p = Graph.store.prefs.value; if (!force) Notices.news(Graph.app, t); if (p.voice) talk.say(t); if (p.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }; tick() } }
+            if (l != null && before?.key != l.key) { val t = tr("$why. Un autre trajet arrive à ${l.reaches}.", "$why. Another trip arrives at ${l.reaches}."); val p = Graph.store.prefs.value; if (!force) Notices.news(Graph.app, t); if (p.voice) talk.say(t); if (p.buzz) Buzz.play(Graph.app, Buzz.Kind.WARN) }; tick() } }
 
     private fun walk(x: Guidance, again: Boolean) { val now = System.currentTimeMillis(); val l = x.journey.legs.getOrNull(x.leg) ?: return; walked += x.leg; routed = now; val leg = x.leg; val from = fix?.takeIf { it.accuracy < 60 && now - it.at < 30_000 && Geo.meters(it.pt, l.from.pt) < 1_500 }?.pt ?: l.from.pt
         Graph.scope.launch { attempt { Places.walk(from, l.to.pt, l.to.name, wishes.pace, System.currentTimeMillis()) }.onSuccess { w -> if (x === g && x.leg == leg) { x.reroute(if (again) w else w.copy(start = l.start, end = l.end)); if (again) { said.clear(); if (Graph.store.prefs.value.voice) talk.say(tr("Nouveau chemin.", "New route.")) }; tick() } } } }

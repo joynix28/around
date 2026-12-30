@@ -43,15 +43,15 @@ fun Wheel(all: List<Int>, now: Int, label: String, modifier: Modifier = Modifier
 
 /** Partir maintenant, partir à, arriver avant. */
 @Composable
-fun TimeView(at: Long?, arrive: Boolean, onDone: (Long?, Boolean) -> Unit) = Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp), Arrangement.spacedBy(16.dp)) {
-    val now = remember { System.currentTimeMillis() }; val t0 = remember { (at ?: now).paris() }; var kind by remember { mutableIntStateOf(if (at == null) 0 else if (arrive) 2 else 1) }; var day by remember { mutableIntStateOf((t0.toLocalDate().toEpochDay() - Times.day(now).toEpochDay()).toInt().coerceIn(0, 29)) }; var h by remember { mutableIntStateOf(t0.hour) }; var m by remember { mutableIntStateOf(t0.minute / 5 * 5) }
+fun TimeView(at: Long?, arrive: Boolean, clock: String? = null, onDone: (Long?, Boolean) -> Unit) = Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp), Arrangement.spacedBy(16.dp)) {
+    val z = Times.zone(clock); val now = remember { System.currentTimeMillis() }; val t0 = remember { java.time.Instant.ofEpochMilli(at ?: now).atZone(z) }; val today = Times.day(now, clock); var kind by remember { mutableIntStateOf(if (at == null) 0 else if (arrive) 2 else 1) }; var day by remember { mutableIntStateOf((t0.toLocalDate().toEpochDay() - today.toEpochDay()).toInt().coerceIn(0, 29)) }; var h by remember { mutableIntStateOf(t0.hour) }; var m by remember { mutableIntStateOf(t0.minute / 5 * 5) }
     Txt(tr("Quand ?", "When?"), style = Ui.t.title); Choices(listOf(0, 1, 2), kind, { listOf(tr("Maintenant", "Now"), tr("Partir à", "Leave at"), tr("Arriver avant", "Arrive by"))[it] }) { kind = it }
     if (kind != 0) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { for (d in 0..29) { val label = Words.cap(Times.dayLabel(Times.day(now).plusDays(d.toLong()).atTime(12, 0).atZone(PARIS).toInstant().toEpochMilli(), now)); Chip(label, on = d == day) { day = d } } }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { for (d in 0..29) { val label = Words.cap(Times.dayLabel(today.plusDays(d.toLong()).atTime(12, 0).atZone(z).toInstant().toEpochMilli(), now, clock)); Chip(label, on = d == day) { day = d } } }
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Wheel((0..23).toList(), h, tr("Heure", "Hour"), Modifier.weight(1f)) { h = it }; Txt(":", style = Ui.t.clock); Wheel((0..55 step 5).toList(), m, tr("Minutes", "Minutes"), Modifier.weight(1f)) { m = it } }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (x in listOf(15, 30, 60)) Chip("+ " + Times.span(x)) { val n = Times.day(now).plusDays(day.toLong()).atTime(LocalTime.of(h, m)).atZone(PARIS).plusMinutes(x.toLong()); day = (n.toLocalDate().toEpochDay() - Times.day(now).toEpochDay()).toInt().coerceIn(0, 29); h = n.hour; m = n.minute / 5 * 5 } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (x in listOf(15, 30, 60)) Chip("+ " + Times.span(x)) { val n = today.plusDays(day.toLong()).atTime(LocalTime.of(h, m)).atZone(z).plusMinutes(x.toLong()); day = (n.toLocalDate().toEpochDay() - today.toEpochDay()).toInt().coerceIn(0, 29); h = n.hour; m = n.minute / 5 * 5 } }
     }
-    MainButton(tr("Chercher", "Search"), Modifier.fillMaxWidth(), Ic.Search) { if (kind == 0) onDone(null, false) else onDone(Times.day(now).plusDays(day.toLong()).atTime(h, m).atZone(PARIS).toInstant().toEpochMilli(), kind == 2) }
+    MainButton(tr("Chercher", "Search"), Modifier.fillMaxWidth(), Ic.Search) { if (kind == 0) onDone(null, false) else onDone(today.plusDays(day.toLong()).atTime(h, m).atZone(z).toInstant().toEpochMilli(), kind == 2) }
 }
 
 /** Ce que l'on accepte d'un trajet. */

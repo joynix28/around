@@ -99,16 +99,16 @@ object Widgets {
     private fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
     private fun config(c: Context, id: Int) = PendingIntent.getActivity(c, id, Intent(c, ConfigActivity::class.java).setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("idfmium://reglage/$id")), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun wait(d: Departure, now: Long) = if (d.cancelled) tr("supprimé", "cancelled") else Times.hm(d.time)
+    private fun wait(d: Departure, now: Long) = if (d.cancelled) tr("supprimé", "cancelled") else d.hm
     private fun color(d: Departure, k: Coat) = if (d.cancelled) k.skin.bad.toArgb() else if (d.late >= 2) k.late else if (d.live) k.live else k.ink
 
     private fun trip(c: Context, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
         val all = s.journeys.filter { it.start > now - 60_000 }; val j = all.firstOrNull { !it.cancelled && !it.broken } ?: all.firstOrNull() ?: return RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, tr("Ce trajet est passé. Touchez pour actualiser.", "This trip has gone. Touch to refresh."), k.ink2) }
         return RemoteViews(c.packageName, R.layout.w_trip).apply {
-            txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + Times.hm(j.start), if (j.cancelled) k.skin.bad.toArgb() else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + Times.hm(j.end), k.ink)
+            txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + j.leaves, if (j.cancelled) k.skin.bad.toArgb() else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + j.reaches, k.ink)
             val room = w - 28; val tall = h >= 150
             if (h >= 118 && room > 130) { setImageViewBitmap(R.id.strip, Ink.strip(c, j, room, k.skin, if (tall) 26 else 20)); setContentDescription(R.id.strip, say(j)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
-            val more = all.filter { it !== j && !it.cancelled }.take(3).joinToString("  ") { Times.hm(it.start) }; val bad = j.alerts().filter { it.level <= Level.DISTURBED }.minByOrNull { it.level }
+            val more = all.filter { it !== j && !it.cancelled }.take(3).joinToString("  ") { it.leaves }; val bad = j.alerts().filter { it.level <= Level.DISTURBED }.minByOrNull { it.level }
             txt(R.id.more, if (!tall && h >= 118) null else bad?.title ?: if (more.isEmpty()) null else tr("Ensuite  ", "Then  ") + more, if (bad != null) k.late else k.ink2)
         }
     }
@@ -121,8 +121,8 @@ object Widgets {
         val l = mine(look, s, now).filter { !it.cancelled }; val d = l.firstOrNull() ?: return none(c, k)
         return RemoteViews(c.packageName, R.layout.w_count).apply {
             setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 26)); txt(R.id.toward, d.toward, k.ink2); val left = d.time - now
-            if (left in 0..5_400_000) { setChronometer(R.id.clock, SystemClock.elapsedRealtime() + left, null, true); if (Build.VERSION.SDK_INT >= 24) setChronometerCountDown(R.id.clock, true); setTextColor(R.id.clock, color(d, k)); setViewVisibility(R.id.clock, View.VISIBLE); setViewVisibility(R.id.big, View.GONE) } else { setViewVisibility(R.id.clock, View.GONE); txt(R.id.big, Times.hm(d.time), color(d, k)) }
-            txt(R.id.more, (listOf(d) + l.drop(1).take(if (w > 150) 2 else 1)).joinToString(" · ") { Times.hm(it.time) }.takeIf { h > 118 }, k.ink2)
+            if (left in 0..5_400_000) { setChronometer(R.id.clock, SystemClock.elapsedRealtime() + left, null, true); if (Build.VERSION.SDK_INT >= 24) setChronometerCountDown(R.id.clock, true); setTextColor(R.id.clock, color(d, k)); setViewVisibility(R.id.clock, View.VISIBLE); setViewVisibility(R.id.big, View.GONE) } else { setViewVisibility(R.id.clock, View.GONE); txt(R.id.big, d.hm, color(d, k)) }
+            txt(R.id.more, (listOf(d) + l.drop(1).take(if (w > 150) 2 else 1)).joinToString(" · ") { it.hm }.takeIf { h > 118 }, k.ink2)
         }
     }
 
@@ -134,14 +134,14 @@ object Widgets {
 
     private fun board(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
         val l = mine(look, s, now); if (l.isEmpty()) return none(c, k); val box = RemoteViews(c.packageName, R.layout.w_list); val sign = k.back == 0xFF07152E.toInt()
-        for (d in l.take(((h - 50) / 34).coerceIn(1, 9))) box.addView(R.id.list, RemoteViews(c.packageName, R.layout.w_board_row).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 22)); setContentDescription(R.id.badge, d.line.words()); txt(R.id.one, Times.hm(d.time), if (d.cancelled) k.skin.bad.toArgb() else if (sign) 0xFFFFD24A.toInt() else color(d, k)); if (d.cancelled) setInt(R.id.one, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG); txt(R.id.toward, d.toward, k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else d.platform?.let { tr("voie ", "plat. ") + it } ?: if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.skin.bad.toArgb() else k.ink2) })
+        for (d in l.take(((h - 50) / 34).coerceIn(1, 9))) box.addView(R.id.list, RemoteViews(c.packageName, R.layout.w_board_row).apply { setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 22)); setContentDescription(R.id.badge, d.line.words()); txt(R.id.one, d.hm, if (d.cancelled) k.skin.bad.toArgb() else if (sign) 0xFFFFD24A.toInt() else color(d, k)); if (d.cancelled) setInt(R.id.one, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG); txt(R.id.toward, d.toward, k.ink); txt(R.id.two, if (d.cancelled) tr("supprimé", "cancelled") else d.platform?.let { tr("voie ", "plat. ") + it } ?: if (d.late >= 2) "+${d.late} min" else null, if (d.cancelled) k.skin.bad.toArgb() else k.ink2) })
         return box
     }
 
     private fun line(c: Context, look: Store.Look, s: Shown, k: Coat, w: Int, h: Int, now: Long): RemoteViews {
         val l = mine(look, s, now).filter { !it.cancelled }; val d = l.firstOrNull() ?: return none(c, k)
         return RemoteViews(c.packageName, R.layout.w_line).apply {
-            setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 28)); txt(R.id.toward, d.toward, k.ink2); val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { Times.hm(it.time) }, if (i == 0) color(d, k) else k.ink) }
+            setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 28)); txt(R.id.toward, d.toward, k.ink2); val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) }
             if (w >= 230) { setImageViewBitmap(R.id.strip, Ink.track(c, d.line.let { if (k.back == it.color) it.copy(color = it.ink) else it }, 92, 40, k.skin.dark)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
         }
     }

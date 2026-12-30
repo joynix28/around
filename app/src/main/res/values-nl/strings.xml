@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_home">Naar huis</string>
+    <string name="w_trip">Mijn reis</string>
+    <string name="w_trip_about">Het volgende vertrek van een reis, met de voertuigen en de volgende</string>
+    <string name="w_count">Aftellen</string>
+    <string name="w_count_about">Het volgende voertuig van een lijn, seconde voor seconde</string>
+    <string name="w_stop">Volgende vertrektijden</string>
+    <string name="w_stop_about">Alles wat bij een halte vertrekt, lijn voor lijn</string>
+    <string name="w_board">Stationsscherm</string>
+    <string name="w_board_about">Het vertrekbord, zoals op het station</string>
+    <string name="w_line">Eén lijn, één richting</string>
+    <string name="w_line_about">De volgende drie, met een tekening van het voertuig</string>
+    <string name="w_traffic">Verkeer</string>
+    <string name="w_traffic_about">De toestand van je lijnen in één oogopslag</string>
+    <string name="w_search">Zoeken</string>
+    <string name="w_search_about">Waar gaan we heen? Een nieuwe reis met één tik</string>
+    <string name="w_places">Mijn plekken</string>
+    <string name="w_places_about">Naar huis, naar het werk, naar je plekken</string>
+    <string name="s_home">Naar huis</string>
+    <string name="s_work">Werk</string>
+    <string name="s_search">Nieuwe reis</string>
+    <string name="s_traffic">Verkeer</string>
+    <string name="w_refresh">Vernieuwen</string>
+    <string name="w_mic">Dicteren</string>
+</resources>

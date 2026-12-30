@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_home">Ir a casa</string>
+    <string name="w_trip">Mi trayecto</string>
+    <string name="w_trip_about">La próxima salida de un trayecto, con sus vehículos y las siguientes</string>
+    <string name="w_count">Cuenta atrás</string>
+    <string name="w_count_about">El próximo vehículo de una línea, segundo a segundo</string>
+    <string name="w_stop">Próximas salidas</string>
+    <string name="w_stop_about">Todo lo que sale de una parada, línea a línea</string>
+    <string name="w_board">Pantalla de estación</string>
+    <string name="w_board_about">El panel de salidas, como en la estación</string>
+    <string name="w_line">Una línea, una dirección</string>
+    <string name="w_line_about">Las tres próximas, con el dibujo del vehículo</string>
+    <string name="w_traffic">Tráfico</string>
+    <string name="w_traffic_about">El estado de tus líneas de un vistazo</string>
+    <string name="w_search">Búsqueda</string>
+    <string name="w_search_about">¿Adónde vamos? Un trayecto nuevo con un toque</string>
+    <string name="w_places">Mis lugares</string>
+    <string name="w_places_about">Ir a casa, al trabajo, a tus lugares</string>
+    <string name="s_home">Ir a casa</string>
+    <string name="s_work">Trabajo</string>
+    <string name="s_search">Trayecto nuevo</string>
+    <string name="s_traffic">Tráfico</string>
+    <string name="w_refresh">Actualizar</string>
+    <string name="w_mic">Dictar</string>
+</resources>

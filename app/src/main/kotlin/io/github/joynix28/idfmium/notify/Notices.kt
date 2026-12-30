@@ -46,11 +46,11 @@ object Notices {
         val q = s?.cue ?: return b.setContentTitle("Idfmium").setContentText(tr("Préparation du guidage", "Getting guidance ready")).build()
         val j = s.journey; val now = System.currentTimeMillis(); val whole = (j.end - j.start).coerceAtLeast(1); val l = j.legs.getOrNull(q.leg); val m = Times.left(q.until, now)
         val title = if (q.phase == Phase.WALK && q.turnIn > 0) Geo.words(q.turnIn) + " · " + q.title else q.title
-        val short = when (q.phase) { Phase.RIDE -> if (q.hops <= 1) tr("Descendez", "Get off") else "${q.hops} " + tr("arrêts", "stops"); Phase.WAIT -> if (m <= 0) tr("arrive", "due") else if (m < 60) "$m min" else Times.hm(q.until); Phase.WALK -> Geo.words(if (q.turnIn > 0) q.turnIn else q.metersLeft); Phase.SOON -> Times.hm(q.until); Phase.DONE -> tr("Arrivé", "Arrived") }
+        val short = when (q.phase) { Phase.RIDE -> if (q.hops <= 1) tr("Descendez", "Get off") else "${q.hops} " + tr("arrêts", "stops"); Phase.WAIT -> if (m <= 0) tr("arrive", "due") else if (m < 60) "$m min" else Times.hm(q.until, l?.from?.clock); Phase.WALK -> Geo.words(if (q.turnIn > 0) q.turnIn else q.metersLeft); Phase.SOON -> Times.hm(q.until, l?.from?.clock); Phase.DONE -> tr("Arrivé", "Arrived") }
         // Le trajet dessiné n'existe que depuis Android 16, et des systèmes de constructeur le refusent : ailleurs, une barre simple et tout le texte.
         val done = (q.progress * 1000).toInt().coerceIn(0, 1000); val rich = if (Build.VERSION.SDK_INT < 36) null else runCatching { NotificationCompat.ProgressStyle().setStyledByProgress(false).setProgress(done).setProgressSegments(j.legs.filter { it.end > it.start }.map { x -> NotificationCompat.ProgressStyle.Segment(((x.end - x.start) * 1000 / whole).toInt().coerceAtLeast(1)).setColor(x.line?.color ?: 0xFF9AA8BA.toInt()) }).also { s -> l?.line?.let { s.setProgressTrackerIcon(IconCompat.createWithBitmap(Ink.vehicle(c, it, 26))) } } }.getOrNull()
         l?.line?.let { b.setLargeIcon(Ink.badge(c, it, 40)) }
-        b.setContentTitle(title).setContentText(s.news ?: if (q.phase == Phase.RIDE && q.hops <= 1 && q.after != null) q.text + " · " + q.after.text else q.text).setSubText(tr("Arrivée ", "Arrives ") + Times.hm(q.arrive)).setRequestPromotedOngoing(true).setShortCriticalText(short)
+        b.setContentTitle(title).setContentText(s.news ?: if (q.phase == Phase.RIDE && q.hops <= 1 && q.after != null) q.text + " · " + q.after.text else q.text).setSubText(tr("Arrivée ", "Arrives ") + Times.hm(q.arrive, j.legs.last().to.clock)).setRequestPromotedOngoing(true).setShortCriticalText(short)
         if (rich != null) b.setStyle(rich) else b.setProgress(1000, done, false).setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(s.news ?: q.text, q.after?.text).joinToString("\n")))
         if (q.phase == Phase.WAIT && q.until > now) b.setWhen(q.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true) else b.setShowWhen(false)
         fun act(a: String, id: Int) = PendingIntent.getService(c, id, GuideService.intent(c, a), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -62,12 +62,12 @@ object Notices {
 
     private fun big(c: Context, channel: String, title: String, body: String) = NotificationCompat.Builder(c, channel).setSmallIcon(R.drawable.ic_note).setColor(0xFF12429B.toInt()).setContentTitle(title).setContentText(body.lineSequence().first()).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setPriority(NotificationCompat.PRIORITY_HIGH)
 
-    private fun row(j: Journey) = "${Times.hm(j.start)} → ${Times.hm(j.end)}, ${Times.span(j.minutes)} : " + j.rides.joinToString(", ") { it.line!!.words() } + if (j.cancelled) tr(" (supprimé)", " (cancelled)") else j.rides.firstOrNull { it.late >= 2 }?.let { " (${it.line!!.name} +${it.late} min)" }.orEmpty()
+    private fun row(j: Journey) = "${j.leaves} → ${j.reaches}, ${Times.span(j.minutes)} : " + j.rides.joinToString(", ") { it.line!!.words() } + if (j.cancelled) tr(" (supprimé)", " (cancelled)") else j.rides.firstOrNull { it.late >= 2 }?.let { " (${it.line!!.name} +${it.late} min)" }.orEmpty()
 
     /** L'heure de partir, ou un problème sur un trajet surveillé. */
     fun trip(c: Context, a: Alarm, l: List<Journey>, words: List<String>, soon: Boolean) {
         val now = System.currentTimeMillis(); val ok = l.filter { !it.cancelled && !it.broken }; val first = ok.firstOrNull() ?: l.firstOrNull()
-        val title = when { first == null -> a.trip.title; soon -> a.trip.title + " : " + (Times.left(first.start, now).let { if (it <= 0) tr("partez maintenant", "leave now") else tr("partez dans $it min", "leave in $it min") }); else -> a.trip.title + " · " + Times.dayLabel(first.start, now) + " " + Times.hm(first.start) }
+        val title = when { first == null -> a.trip.title; soon -> a.trip.title + " : " + (Times.left(first.start, now).let { if (it <= 0) tr("partez maintenant", "leave now") else tr("partez dans $it min", "leave in $it min") }); else -> a.trip.title + " · " + Times.dayLabel(first.start, now, first.clock) + " " + first.leaves }
         val body = (words + (if (soon) ok.take(3) else ok.take(2)).map(::row)).ifEmpty { listOf(tr("Aucun trajet trouvé.", "No trip found.")) }.joinToString("\n")
         val n = big(c, TRIPS, title, body).setContentIntent(Links.pending(c, Links.Go.TRIP, a.trip.id)).setSubText(tr("Vérifié à ", "Checked at ") + Times.hm(now)); first?.rides?.firstOrNull()?.line?.let { n.setLargeIcon(Ink.badge(c, it, 40)) }
         if (soon) n.setTimeoutAfter(3_600_000)

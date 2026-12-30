@@ -222,7 +222,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         kotlinx.coroutines.delay(260)
         val all = ArrayList(mine); val m = Mutex(); var failed: String? = null; var left = 0
         // Les arrêts du reste de la France arrivent avec les lieux, et prennent leur place parmi les autres arrêts.
-        val asks = buildList<suspend () -> List<Place>> { add { Open.search(q, near).also { l -> val s = pick(l.filter { it.kind == Kind.STOP && it.zone == null }); m.withLock { stops = s } }.filter { it.kind != Kind.STOP } }; if (!stopsOnly) add { Places.addresses(q, near) }; if (q.length >= 4 && !stopsOnly) add { Places.firms(q) } }
+        val asks = buildList<suspend () -> List<Place>> { add { Open.search(q, near).also { l -> val s = pick(l.filter { it.kind == Kind.STOP && it.zone == null }); m.withLock { stops = s } }.filter { it.kind != Kind.STOP } }; if (!stopsOnly) add { Places.addresses(q, near) }; if (q.length >= 4 && !stopsOnly) add { Places.firms(q, near) } }
         left = asks.size
         coroutineScope { asks.forEach { f -> launch { val r = attempt { f() }; m.withLock { left--; r.onSuccess { all += it }.onFailure { failed = it.say }; send(Hits(lines, stops, rank(q, all, near), left > 0, failed.takeIf { all.isEmpty() && left == 0 })) } } } }
     }
@@ -244,6 +244,8 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val t = Words.list(q); val name = Words.list(p.name); val town = Words.list(p.detail); if (t.isEmpty()) return 0f
         val hits = t.map { x -> maxOf(name.maxOfOrNull { Words.match(x, it) } ?: 0f, 0.82f * (town.maxOfOrNull { Words.match(x, it) }?.takeIf { it > 0.7f } ?: 0f), if (x == "gare" && p.modes.any { it.heavy }) 0.78f else 0f) }; if (hits.any { it == 0f }) return 0f
         var s = hits.average().toFloat() + 0.22f * name.count { n -> t.any { Words.match(it, n) > 0.7f } } / name.size.coerceAtLeast(1) + (if (p.modes.any { it.heavy }) 0.13f else if (p.modes.any { it.rail }) 0.10f else 0f)
+        // Un arrêt d'un autre pays passe après ceux d'ici, sauf s'il est nommé mieux qu'eux.
+        if (p.land != null && (near == null || Lands.french(near))) s -= 0.16f
         if (near != null) { val km = Geo.meters(near, p.pt) / 1000; s += when { km < 1.5 -> 0.20f; km < 6 -> 0.15f; km < 20 -> 0.08f; km < 50 -> 0.03f; else -> 0f } }
         return if (p.key in known) s + 0.3f else s
     }
@@ -253,7 +255,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         fun score(p: Place): Double {
             val name = Words.list(p.name); val whole = name + Words.list(p.detail); val hits = tokens.map { t -> maxOf(name.maxOfOrNull { Words.match(t, it) } ?: 0f, 0.8f * (whole.maxOfOrNull { Words.match(t, it) } ?: 0f)) }
             val km = near?.let { Geo.meters(it, p.pt) / 1000 }
-            return hits.average() - 0.35 * hits.count { it < 0.3f } + (if (digits && p.kind == Kind.ADDRESS) 0.25 else 0.0) + (if (!digits && p.kind == Kind.POI && name.firstOrNull() == tokens.firstOrNull()) 0.15 else 0.0) + when { km == null -> 0.0; km < 3 -> 0.22; km < 15 -> 0.14; km < 60 -> 0.05; else -> -0.05 } - name.size * 0.01
+            return hits.average() - 0.35 * hits.count { it < 0.3f } + (if (digits && p.kind == Kind.ADDRESS) 0.25 else 0.0) + (if (!digits && p.kind == Kind.POI && name.firstOrNull() == tokens.firstOrNull()) 0.15 else 0.0) + when { km == null -> 0.0; km < 3 -> 0.22; km < 15 -> 0.14; km < 60 -> 0.05; else -> -0.05 } - (if (p.land != null && (near == null || Lands.french(near))) 0.12 else 0.0) - name.size * 0.01
         }
         val out = ArrayList<Place>()
         for ((p, s) in all.map { it to score(it) }.sortedByDescending { it.second }) { if (s < 0.42) continue; if (out.none { o -> Geo.meters(o.pt, p.pt) < 160 && Words.alike(o.name, p.name) > 0.5 || o.name == p.name && o.detail == p.detail }) out += p }
@@ -327,6 +329,34 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
             good++; synchronized(by) { m.forEach { (l, a) -> val box = by.getOrPut(l.id) { LinkedHashMap() }; a.forEach { box.putIfAbsent(it.title, it) } } }; part(sum()) } } finally { gate.release() } } }.awaitAll()
         if (spots.isNotEmpty() && good == 0) throw Fault(Fault.Kind.OFFLINE); sum() }
 
+    /** Une ligne que le téléphone ne connaît pas d'avance : n'importe quel réseau hors d'Île-de-France. */
+    fun away(l: Line) = Book[l.id] == null
+
+    /** Ses parcours, trouvés autour de l'endroit où on l'a vue passer. */
+    suspend fun ways(l: Line, near: Place): List<Pair<String, List<Call>>> { for (m in listOf(90, 400, 1_500)) { val w = Open.ways(l, listOf(near.pt), m, near.clock); if (w.isNotEmpty()) { kept2[l.id] = w; return w.map { it.toward to it.calls } } }; throw Fault(Fault.Kind.NOTHING) }
+    private val kept2 = java.util.concurrent.ConcurrentHashMap<String, List<Prim.Run>>()
+    /** Le tracé de ces parcours, pour la carte. */
+    fun paths(l: Line): List<List<Pt>> = kept2[l.id].orEmpty().map { r -> r.path.ifEmpty { r.calls.map { it.pt } } }
+
+    /** Ce qui roule sur elle, dans le cadre de ses parcours. */
+    suspend fun hops(l: Line, near: Place): List<Open.Hop> { if (kept2[l.id] == null) ways(l, near); val p = kept2[l.id].orEmpty().flatMap { r -> r.calls.map { it.pt } }; if (p.isEmpty()) return emptyList()
+        return Open.hops(Pt(p.minOf { it.lat } - 0.004, p.minOf { it.lon } - 0.004), Pt(p.maxOf { it.lat } + 0.004, p.maxOf { it.lon } + 0.004), if (l.mode.heavy) 8.0 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 else 14.0, System.currentTimeMillis(), if (l.mode.heavy) 3 else 4).filter { it.line.name == l.name && it.line.mode == l.mode && (it.line.color == l.color || it.line.network == l.network) } }
+
+    /** Ce que son réseau annonce sur elle, entendu là où elle passe. */
+    suspend fun news(l: Line, near: Place): Prim.Traffic = Prim.Traffic(System.currentTimeMillis(), Open.news(near.pt, 250, setOf(l.mode)).entries.associate { (a, b) -> a.id to b.sortedWith(compareBy({ it.level.ordinal }, { !it.whole })) }, open = true)
+
+    /** Un quai où une ligne s'arrête, dans un sens. @param toward où elle va de là, le plus souvent d'abord. */
+    class Quay(val id: String, val way: String?, val toward: List<String>) { val words get() = toward.take(2).joinToString(" / ") }
+    suspend fun quays(p: Place, l: Line): List<Quay> { val seen = ArrayList<Departure>(); var fail: Throwable? = null
+        // La nuit, ou pour une ligne rare, on regarde aussi un matin et une fin d'après-midi de semaine.
+        for (t in listOf(Open.busy(8, p.clock), System.currentTimeMillis(), Open.busy(17, p.clock), Open.busy(12, p.clock))) { attempt { Open.hour(p, 200, t) }.onSuccess { d -> seen += d.filter { it.line.id == l.id && it.quay != null } }.onFailure { fail = it }; if (seen.map { it.way }.distinct().size > 1) break }
+        if (seen.isEmpty()) fail?.let { throw it }
+        // Un même quai, un même sens. Deux abris du même côté de la rue n'en font qu'un : celui où il passe le plus.
+        return seen.groupBy { it.quay!! to it.way }.map { (k, d) -> Quay(k.first, k.second, d.groupingBy { it.toward }.eachCount().entries.sortedByDescending { it.value }.map { it.key }) to d.size }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.way to it.words } }
+
+    /** Sa fiche horaire à ce quai, ce jour-là. */
+    suspend fun sheet(p: Place, l: Line, q: Quay, day: java.time.LocalDate): List<Departure> = Open.sheet(q.id, p.pt, day, p.clock).filter { it.line.id == l.id && (q.way == null || it.way == null || it.way == q.way) }
+
     /** Tout ce qui roule sur une ligne, sans clé : ce que le service ouvert voit dans son cadre, réduit à elle. */
     suspend fun hops(l: Line): List<Open.Hop> { val s = open.stops.on(l); if (s.isEmpty()) return emptyList(); val (z, fine) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4
         // Des tracés grossiers suffisent, dix fois plus légers : les vraies voies sont dans le téléphone.
@@ -335,8 +365,12 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
 
     /** Les parcours d'une ligne, de bout en bout : l'officiel, sinon le service ouvert. */
     suspend fun ways(l: Line): List<Pair<String, List<Call>>> { if (prim.ready) attempt { nav.ways(l.id, System.currentTimeMillis()).map { it.toward to it.calls } }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
-        val s = open.stops.on(l); if (s.isEmpty()) throw Fault(Fault.Kind.NOTHING); // Là où il passe peu d'autres lignes, on voit loin dans la journée ; et loin les uns des autres, pour n'oublier aucune branche.
+        return trace(l).map { it.toward to it.calls }.ifEmpty { throw Fault(Fault.Kind.NOTHING) } }
+
+    /** Ses courses types d'après le service ouvert, avec leur tracé rue par rue. */
+    suspend fun trace(l: Line, near: Place? = null): List<Prim.Run> { kept2[l.id]?.let { return it }; if (away(l)) { if (near != null) ways(l, near); return kept2[l.id].orEmpty() }
+        val s = open.stops.on(l); if (s.isEmpty()) return emptyList() // Là où il passe peu d'autres lignes, on voit loin dans la journée ; et loin les uns des autres, pour n'oublier aucune branche.
         val calm = s.sortedBy { it.lines.size }.take((s.size / 2).coerceAtLeast(6)).map { Pt(it.lat.toDouble(), it.lon.toDouble()) }; val at = arrayListOf(calm.first()); val want = if (l.mode.heavy) 4 else 2
         while (at.size < minOf(want, calm.size)) at += calm.filter { it !in at }.maxByOrNull { p -> at.minOf { Geo.meters(it, p) } } ?: break
-        return Open.ways(l, at).map { it.toward to it.calls }.ifEmpty { throw Fault(Fault.Kind.NOTHING) } }
+        return Open.ways(l, at).also { if (it.isNotEmpty()) kept2[l.id] = it } }
 }

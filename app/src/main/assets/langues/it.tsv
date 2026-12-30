@@ -1,0 +1,962 @@
+# La phrase anglaise du code, une tabulation, sa traduction. {1} : ce qui change. ␣ : une espace au bord.
+You have arrived	Sei arrivato
+You have arrived.	Sei arrivato.
+then␣	poi␣
+␣at␣	␣alle␣
+Leave at␣	Parti alle␣
+␣on foot to␣	␣a piedi fino a␣
+Then␣	Poi␣
+Then you are there	Poi sei arrivato
+␣Then␣	␣Poi␣
+In {1} metres,␣	Tra {1} metri,␣
+You are reaching␣	Stai arrivando a␣
+Walk to␣	Cammina fino a␣
+Straight on to␣	Sempre dritto fino a␣
+towards␣	direzione␣
+board␣	sali␣
+cancelled	soppresso
+now	adesso
+in {1} min	tra {1} min
+at␣	alle␣
+in one minute	tra un minuto
+in {1} minutes	tra {1} minuti
+Towards␣	Direzione␣
+is coming	in arrivo
+towards	direzione
+Then get off at␣	Poi scendi a␣
+{1} stops	{1} fermate
+1 stop	1 fermata
+Change to␣	Cambio con␣
+Exit␣	Uscita␣
+Get off at the next stop	Scendi alla prossima fermata
+Get off in {1} stops	Scendi tra {1} fermate
+Get off at the next stop, {1}.	Scendi alla prossima fermata, {1}.
+Get off in two stops, at {1}.	Scendi tra due fermate, a {1}.
+Get off at {1}, in {2} stops.	Scendi a {1}, tra {2} fermate.
+␣towards␣	␣direzione␣
+Then exit␣	Poi uscita␣
+␣on foot	␣a piedi
+Turn left	Svolta a sinistra
+Turn right	Svolta a destra
+Bear left	Tieni la sinistra
+Bear right	Tieni la destra
+Turn around	Torna indietro
+Take the stairs	Prendi le scale
+Take the lift	Prendi l'ascensore
+You are there	Sei arrivato
+Straight on	Sempre dritto
+left	a sinistra
+right	a destra
+slightly left	leggermente a sinistra
+slightly right	leggermente a destra
+turn around	torna indietro
+the stairs	le scale
+the lift	l'ascensore
+you are there	sei arrivato
+straight on	sempre dritto
+{1} at {2} is cancelled.	{1} delle {2}: soppresso.
+{1} now leaves at {2}, not {3}.	{1} parte alle {2}, non alle {3}.
+Platform change:␣	Cambio di binario:␣
+Delays break a connection.	I ritardi fanno perdere una coincidenza.
+Metro	Metro
+Train	Treno
+Tram	Tram
+Bus	Bus
+Coach	Pullman
+Cable car	Funivia
+Funicular	Funicolare
+Boat	Battello
+Bike	Bici
+Walk	A piedi
+Transport	Trasporto
+metro␣	metro␣
+train␣	treno␣
+tram␣	tram␣
+bus␣	bus␣
+coach␣	pullman␣
+cable car␣	funivia␣
+funicular	funicolare
+at the front	in testa
+in the middle	al centro
+at the back	in coda
+On demand: it only comes if you book it first	A chiamata: arriva solo se lo prenoti prima
+Booking required	Prenotazione obbligatoria
+Suspended	Interrotto
+Disrupted	Perturbato
+Works	Lavori
+Notice	Avviso
+Lift	Ascensore
+platform␣	binario␣
+bay␣	banchina␣
+Station	Stazione
+today	oggi
+tomorrow	domani
+yesterday	ieri
+Until␣	Fino a␣
+just now	proprio ora
+{1} s ago	{1} s fa
+{1} min ago	{1} min fa
+Trains	Treni
+Buses	Bus
+All	Tutto
+to change to␣	per cambiare con␣
+for exit␣	per l'uscita␣
+for the quickest way out	per uscire più in fretta
+In 80 metres, turn right. Then metro 1, towards Château de Vincennes.	Tra 80 metri, svolta a destra. Poi metro 1, direzione Château de Vincennes.
+Searching from here	Ricerca da qui
+Times last checked {1}	Orari controllati {1}
+It left without you	È partito senza di te
+You are no longer on the planned trip	Non sei più sul percorso previsto
+A vehicle is cancelled	Un mezzo è soppresso
+Delays break a connection	I ritardi fanno perdere una coincidenza
+You will get there after it leaves	Arriverai dopo la sua partenza
+{1}. Another trip arrives at {2}.	{1}. Un altro percorso arriva alle {2}.
+New route.	Nuovo percorso.
+My location	La mia posizione
+Here is what I found.	Ecco cosa ho trovato.
+I could not finish this search.	Non riesco a finire questa ricerca.
+No Internet connection.	Nessuna connessione a Internet.
+The service is taking too long to answer.	Il servizio ci mette troppo a rispondere.
+The access key is missing. Add it in More, Access keys.	Manca la chiave di accesso. Aggiungila in Altro, Chiavi di accesso.
+The service refuses the access key.	Il servizio rifiuta la chiave di accesso.
+This key has reached its request limit.	Questa chiave ha raggiunto il limite di richieste.
+This account has no credit: the service is paid, or the trial is over.	Questo account non ha credito: il servizio è a pagamento o la prova è finita.
+No result.	Nessun risultato.
+The service did not understand the request.	Il servizio non ha capito la richiesta.
+The service's bot protection blocks this connection. Try later or from another network.	La protezione anti-robot del servizio blocca questa connessione. Riprova più tardi o da un'altra rete.
+Start and destination are the same place.	Partenza e arrivo sono nello stesso posto.
+The service is unavailable right now.	Il servizio al momento non è disponibile.
+Something went wrong.	Qualcosa è andato storto.
+Chosen point	Punto scelto
+January	gennaio
+February	febbraio
+March	marzo
+April	aprile
+May	maggio
+June	giugno
+July	luglio
+August	agosto
+September	settembre
+October	ottobre
+November	novembre
+December	dicembre
+Free	Gratis
+Free trial, then paid	Prova gratuita, poi a pagamento
+Paid	A pagamento
+Live times for every bus, metro, RER, train and tram in Île-de-France, platforms and official trips. Without it, Île-de-France follows the timetable: a late metro does not show.	Gli orari in diretta di tutti i bus, metro, RER, treni e tram dell'Île-de-France, i binari e i percorsi ufficiali. Senza, l'Île-de-France segue l'orario previsto: una metro in ritardo non si vede.
+Create a free account on prim.iledefrance-mobilites.fr and confirm your e-mail address.	Crea un account gratuito su prim.iledefrance-mobilites.fr e conferma il tuo indirizzo e-mail.
+In your account, open “Mes jetons d'authentification”, then “Générer un jeton”.	Nel tuo account apri «Mes jetons d'authentification», poi «Générer un jeton».
+Copy the token at once: the site shows it only once. A new token may cancel the old one.	Copia subito il codice: il sito lo mostra una volta sola. Uno nuovo può annullare il vecchio.
+Optional. Trains all over France, their platforms and delays already show without a key. This one only adds SNCF's own planner as a backup.	Facoltativa. I treni di tutta la Francia, i binari e i ritardi si vedono già senza chiave. Questa aggiunge solo il calcolatore della SNCF come riserva.
+The SNCF site that hands out keys is often down. If it does not open, skip it: you will miss nothing.	Il sito della SNCF che dà le chiavi è spesso guasto. Se non si apre, lascia perdere: non ti mancherà nulla.
+If it opens, fill in the form with your e-mail address: the key comes by e-mail.	Se si apre, compila il modulo con il tuo indirizzo e-mail: la chiave arriva per e-mail.
+The fastest: answers often come within a second. The free part is limited each day, model by model.	La più veloce: spesso risponde in un secondo. La parte gratuita ha un limite al giorno, modello per modello.
+Open console.groq.com and sign in with Google, GitHub or an e-mail address.	Apri console.groq.com e accedi con Google, GitHub o un indirizzo e-mail.
+In “API Keys”, touch “Create API Key” and give it a name.	In «API Keys» tocca «Create API Key» e dalle un nome.
+Copy the key, which starts with gsk_. The site shows it only once.	Copia la chiave, che inizia con gsk_. Il sito la mostra una volta sola.
+Can also look for a shop in Google Maps. With a free account, Google may read your questions to improve its services.	Sa anche cercare un negozio in Google Maps. Con un account gratuito, Google può leggere le tue domande per migliorare i suoi servizi.
+Open Google AI Studio and sign in with your Google account.	Apri Google AI Studio e accedi con il tuo account Google.
+Touch “Create API key”, then copy it.	Tocca «Create API key», poi copiala.
+One key for the free models of several companies, a few dozen requests a day. A good backup.	Una sola chiave per i modelli gratuiti di più aziende, qualche decina di richieste al giorno. Una buona riserva.
+Open openrouter.ai and sign in.	Apri openrouter.ai e accedi.
+In “Keys”, touch “Create Key”, then copy the key, which starts with sk-or-.	In «Keys» tocca «Create Key», poi copia la chiave, che inizia con sk-or-.
+Very fast too. The starting credit lasts one month.	Anche questa molto veloce. Il credito iniziale dura un mese.
+Create an account on cloud.cerebras.ai.	Crea un account su cloud.cerebras.ai.
+Open “API Keys” and copy the key, which starts with csk-.	Apri «API Keys» e copia la chiave, che inizia con csk-.
+The French AI. It needs a subscription or credit: a free account's key is refused.	L'IA francese. Serve un abbonamento o del credito: la chiave di un account gratuito viene rifiutata.
+Create an account on console.mistral.ai, then turn on pay-as-you-go or a plan.	Crea un account su console.mistral.ai, poi attiva il pagamento a consumo o un abbonamento.
+In “API Keys”, create a key and copy it.	In «API Keys» crea una chiave e copiala.
+The ChatGPT models. A ChatGPT subscription is not enough: access is paid separately.	I modelli di ChatGPT. L'abbonamento ChatGPT non basta: l'accesso si paga a parte.
+Open platform.openai.com and add credit.	Apri platform.openai.com e aggiungi credito.
+In “API keys”, create a key and copy it.	In «API keys» crea una chiave e copiala.
+The Claude models. A Claude subscription is not enough: access is paid separately.	I modelli Claude. L'abbonamento Claude non basta: l'accesso si paga a parte.
+Open platform.claude.com and add credit.	Apri platform.claude.com e aggiungi credito.
+The Grok models. Not to be confused with Groq.	I modelli Grok. Da non confondere con Groq.
+Open console.x.ai and add credit.	Apri console.x.ai e aggiungi credito.
+Create an API key and copy it.	Crea una chiave API e copiala.
+Cheap. Your questions are processed in China.	Economica. Le tue domande vengono elaborate in Cina.
+Open platform.deepseek.com and add credit.	Apri platform.deepseek.com e aggiungi credito.
+Another service	Altro servizio
+Any OpenAI-compatible service: give its address, which often ends in /v1.	Qualsiasi servizio compatibile con OpenAI: indica il suo indirizzo, che spesso finisce con /v1.
+Live guidance	Guida in corso
+The next step, always visible	Il prossimo passo, sempre visibile
+Delays and cancellations	Ritardi e soppressioni
+During a trip, when something changes	Durante un percorso, quando qualcosa cambia
+Watched trips	Percorsi sorvegliati
+Time to leave, and problems on your trips	L'ora di partire e i problemi sui tuoi percorsi
+My lines	Le mie linee
+When a line you follow is disrupted	Quando una linea che segui è perturbata
+Getting guidance ready	Preparo la guida
+Get off	Scendi
+stops	fermate
+due	in arrivo
+Arrived	Arrivato
+Arrives␣	Arrivo␣
+I got off	Sono sceso
+I am on board	Sono a bordo
+I am there	Ci sono
+Stop	Ferma
+Your trip changes	Il tuo percorso cambia
+␣(cancelled)	␣(soppresso)
+leave now	parti adesso
+leave in {1} min	parti tra {1} min
+No trip found.	Nessun percorso trovato.
+Checked at␣	Controllato alle␣
+Go home	Torna a casa
+live	in diretta
+Plat.	Bin.
+Expand or collapse	Espandi o riduci
+bike	bici
+walk	a piedi
+Board␣	Sali␣
+The exit was at the back	L'uscita era in coda
+The exit was in the middle	L'uscita era al centro
+The exit was at the front	L'uscita era in testa
+Rear	Coda
+Middle	Centro
+Front	Testa
+Map	Mappa
+Back	Indietro
+every day	ogni giorno
+Monday to Friday	dal lunedì al venerdì
+at weekends	nel fine settimana
+Allow notifications	Consenti le notifiche
+Without them, nothing can tell you	Senza, niente può avvisarti
+Allow background work	Consenti il lavoro in background
+Xiaomi, Samsung and others put apps to sleep; this avoids a miss	Xiaomi, Samsung e altri addormentano le app; così non si dimentica nulla
+Autostart	Avvio automatico
+A Xiaomi setting: turn Idfmium on in the list	Impostazione di Xiaomi: attiva Idfmium nell'elenco
+Tell me at the exact time	Avvisami all'ora esatta
+Otherwise the alert may be a few minutes late	Altrimenti l'avviso può arrivare con qualche minuto di ritardo
+Add	Aggiungi
+Leave without checking the time	Parti senza guardare l'ora
+Choose a trip, days and a time. Idfmium checks live times, then tells you when to leave and what has changed.	Scegli un percorso, i giorni e un'ora. Idfmium controlla gli orari in diretta, poi ti dice quando partire e cosa è cambiato.
+Watch a trip	Sorveglia un percorso
+Arrive at␣	Arrivare alle␣
+Leaving at␣	Partire alle␣
+Next check␣	Prossimo controllo␣
+Turn on	Attiva
+Go where?	Andare dove?
+Leave from where?	Partire da dove?
+Which trip?	Quale percorso?
+Another trip	Un altro percorso
+Watch this trip	Sorveglia questo percorso
+Delete	Elimina
+Arrive by	Arrivare entro
+Leave around	Partire verso
+Hour	Ora
+Minutes	Minuti
+Days	Giorni
+Tell me before leaving	Avvisami prima di partire
+Check ahead	Controlla in anticipo
+No	No
+Every {1} h	Ogni {1} h
+One search only, just before leaving.	Una sola ricerca, poco prima di partire.
+From the evening before. You are only told about a problem: works, cancellation, delay.	Dalla sera prima. Ti avvisa solo se c'è un problema: lavori, soppressione, ritardo.
+Only when there is a problem	Solo in caso di problemi
+No notification when all is well	Nessuna notifica se tutto va bene
+Next checks:␣	Prossimi controlli:␣
+Searching	Ricerca in corso
+Try it now	Prova adesso
+Search done, but notifications are denied.	Ricerca fatta, ma le notifiche sono negate.
+Notification sent	Notifica inviata
+The search failed. Check the start and the connection.	La ricerca non è riuscita. Controlla la partenza e la connessione.
+Save	Salva
+Noted. First check␣	Fatto. Primo controllo␣
+Understanding your question	Cerco di capire la domanda
+understood on the phone,␣	capito sul telefono,␣
+Without an AI key, I understand a trip (“Houilles to Nation, tomorrow 8:30, no bus”), a stop (“next train at Houilles”) or a line (“is the RER A running well?”). For anything else, a free Groq key is enough.	Senza una chiave IA capisco un percorso («da Houilles a Nation, domani 8:30, senza bus»), una fermata («prossimo treno a Houilles») o una linea («il RER A va bene?»). Per il resto basta una chiave Groq gratuita.
+I do not know where you are. Allow location, or write “from somewhere to {1}”.	Non so dove sei. Consenti la posizione, o scrivi «da un posto a {1}».
+No departure announced at {1} right now.	Nessun passaggio annunciato a {1} al momento.
+␣is coming now	␣è in arrivo
+␣in {1} min	␣tra {1} min
+, {1} min late	, {1} min di ritardo
+, from the timetable.	, secondo l'orario previsto.
+␣is running normally.	␣circola regolarmente.
+Leave␣	Parti␣
+, on foot	, a piedi
+␣then␣	␣poi␣
+, arriving at␣	, arrivo alle␣
+␣Board␣	␣Sali␣
+␣Careful, a vehicle is cancelled.	␣Attenzione, un mezzo è soppresso.
+The way back	Il ritorno
+Later	Più tardi
+Less walking	Meno a piedi
+No bus	Senza bus
+No metro	Senza metro
+No RER	Senza RER
+Tell me	Avvisami
+This is slow: asking {1} too	È lento: chiedo anche a {1}
+Preparing the answer	Preparo la risposta
+limit reached	limite raggiunto
+no credit left	credito esaurito
+key refused	chiave rifiutata
+no answer	nessuna risposta
+no connection	nessuna connessione
+overloaded, trying the next one	sovraccarica, passo alla prossima
+home	casa
+work	il lavoro
+here	qui
+Looking for trips to␣	Cerco i percorsi per␣
+Checking departures at␣	Guardo i passaggi a␣
+Looking around you	Guardo intorno a te
+Preparing the alert to␣	Preparo l'avviso per␣
+Finding the right screen	Trovo la schermata giusta
+Checking traffic	Controllo il traffico
+Checking line␣	Controllo la linea␣
+Looking for␣	Cerco␣
+trip found	percorso trovato
+trips found	percorsi trovati
+␣to␣	␣fino a␣
+arrive before␣	arrivare entro le␣
+around␣	verso le␣
+Set up and turn on	Regola e attiva
+Open	Apri
+Official maps	Mappe ufficiali
+Metro, RER, night, area	Metro, RER, notte, quartiere
+Where it works	Dove funziona
+Regions, networks, countries	Regioni, reti, paesi
+For the home screen	Per la schermata Home
+Told before you leave	Avvisato prima di partire
+Access keys	Chiavi di accesso
+Live times and AI	Orari in diretta e IA
+Display	Schermo
+Theme, text size, simple mode	Tema, dimensione del testo, modalità semplice
+Guidance	Guida
+Voice, vibration, screen	Voce, vibrazione, schermo
+Traffic	Traffico
+Every line	Tutte le linee
+Assistant	Assistente
+Keys and models	Chiavi e modelli
+Clear the conversation	Cancella la conversazione
+Say where you are going, as you would to someone.	Di' dove vai, come lo diresti a qualcuno.
+Add an AI, for free	Aggiungi un'IA, gratis
+A Groq key takes a minute. Without it, the assistant already understands a trip written simply.	Una chiave Groq si crea in un minuto. Anche senza, l'assistente capisce già un percorso scritto in modo semplice.
+Your question and the times found go to the AI that answers. Times always come from the transport services, never from the AI.	La tua domanda e gli orari trovati vanno all'IA che risponde. Gli orari vengono sempre dai trasporti, mai dall'IA.
+See my AI keys	Vedi le mie chiavi IA
+Normal service	Servizio regolare
+{1} is writing	{1} sta scrivendo
+Your question	La tua domanda
+Dictate	Detta
+Send	Invia
+I need to be at {1} at 9 tomorrow, no bus	Devo essere a {1} domani alle 9, senza bus
+When is the next train at {1}?	Quando passa il prossimo treno a {1}?
+Is the {1} running well?	Il {1} va bene?
+Find a pharmacy near my home	Trova una farmacia vicino a casa mia
+Lines around here	Le linee di qui
+On the map	Sulla mappa
+Go there	Vai lì
+Leave from here	Parti da qui
+Lines unavailable	Linee non disponibili
+Try again	Riprova
+No line known here.	Nessuna linea conosciuta qui.
+line	linea
+lines	linee
+network	rete
+networks	reti
+Right now	In questo momento
+Other lines	Altre linee
+Location unknown: touch to choose a start.	Posizione sconosciuta: tocca per scegliere una partenza.
+Point on the map	Punto sulla mappa
+A place to keep	Un luogo da tenere
+Location not found yet.	Posizione non ancora trovata.
+Find me	Trovami
+Choose the map	Scegli la mappa
+Put north up	Rimetti il nord in alto
+Departures	Partenze
+A stop, a station, a line	Una fermata, una stazione, una linea
+My stops	Le mie fermate
+Around me	Intorno a me
+Allow location	Consenti la posizione
+To see nearby stops	Per vedere le fermate vicine
+Main stations	Stazioni principali
+Station screen	Schermo di stazione
+No key recognised in this text.	Nessuna chiave riconosciuta in questo testo.
+These keys are already saved.	Queste chiavi sono già salvate.
+key saved	chiave salvata
+keys saved	chiavi salvate
+This phone could not encrypt the key. Nothing was saved.	Questo telefono non ha potuto cifrare la chiave. Non è stato salvato nulla.
+Working	Funziona
+␣· {1} requests left today	␣· {1} richieste rimaste oggi
+No key needed	Senza chiave
+Paste all your keys at once	Incolla tutte le chiavi in una volta
+A message, a note, a file: Idfmium recognises each key and files it. They stay encrypted on this phone.	Un messaggio, una nota, un file: Idfmium riconosce ogni chiave e la mette al suo posto. Restano cifrate su questo telefono.
+Paste or type here	Incolla o scrivi qui
+Clear	Cancella
+No key recognised yet.	Nessuna chiave riconosciuta per ora.
+Recognised:␣	Riconosciuto:␣
+Paste	Incolla
+Nothing is copied yet.	Non c'è ancora nulla di copiato.
+A file	Un file
+This file does not open.	Questo file non si apre.
+Required	Necessaria
+Optional	Facoltativa
+Get a key	Ottieni una chiave
+Add another key	Aggiungi un'altra chiave
+Model, if you want a given one	Modello, se ne vuoi uno preciso
+Paste the key here	Incolla qui la chiave
+Show	Mostra
+Checking	Controllo
+Paused	In pausa
+Saved	Salvata
+Model	Modello
+Best at the moment	Il migliore del momento
+If it is overloaded, the others take over.	Se è sovraccarico, gli altri prendono il suo posto.
+Check now	Controlla adesso
+Use this key	Usa questa chiave
+Open␣	Apri␣
+Remove	Rimuovi
+Use AI in Idfmium	Usa l'IA in Idfmium
+Optional. Your questions go to the AI that answers.	Facoltativo. Le tue domande vanno all'IA che risponde.
+Add a second AI from another provider: it will answer when this one is overloaded.	Aggiungi una seconda IA di un altro fornitore: risponderà quando questa è sovraccarica.
+The fastest one answers. If it is overloaded or slow, the next one takes over by itself.	Risponde la più veloce. Se è sovraccarica o lenta, la successiva subentra da sola.
+Add an AI	Aggiungi un'IA
+trips and departures in France and beyond	percorsi e passaggi in Francia e altrove
+addresses, walking routes, aerial photos	indirizzi, percorsi a piedi, foto aeree
+map background	sfondo della mappa
+Île-de-France Mobilités open data	Dati aperti di Île-de-France Mobilités
+lines, colours, stops, tracks, exits	linee, colori, fermate, tracciati, uscite
+Business directory	Registro delle imprese
+shops, schools, companies	negozi, scuole, aziende
+available bikes	bici disponibili
+More	Altro
+Île-de-France Mobilités is connected	Île-de-France Mobilités è collegato
+Add the Île-de-France Mobilités one: without it, no live times for the region's metros, trams and buses	Aggiungi quella di Île-de-France Mobilités: senza, niente tempo reale per metro, tram e bus della regione
+Yours	Per te
+Say where you are going	Di' dove vai
+Already understands a written trip; a free key makes it smarter	Capisce già un percorso scritto; una chiave gratuita lo rende più sveglio
+Every region, every network, and the countries around	Tutte le regioni, tutte le reti e i paesi vicini
+Metro, RER, night, area: readable offline	Metro, RER, notte, quartiere: leggibili senza rete
+Settings	Impostazioni
+My default trips	I miei percorsi predefiniti
+Walking, modes, accessibility	A piedi, mezzi, accessibilità
+My preferences	Le mie preferenze
+Voice, vibration, map direction	Voce, vibrazione, verso della mappa
+denied	negato
+Language	Lingua
+phone's	del telefono
+Data and privacy	Dati e privacy
+Diagnostics	Diagnostica
+Check each service	Controlla ogni servizio
+Tell others about the app	Fai conoscere l'app
+Idfmium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	Idfmium: bus, metro, tram e treni di tutta la Francia e dei paesi vicini, in un'app libera e senza pubblicità.␣
+Write to us	Scrivici
+About	Informazioni
+The phone's	Quella del telefono
+Speak the steps aloud	Leggi i passaggi ad alta voce
+Music is lowered for one sentence	La musica si abbassa per una frase
+Vibrate	Vibra
+Two pulses: left. One long: right. Three: get off	Due colpi: a sinistra. Uno lungo: a destra. Tre: scendi
+Keep the screen on	Tieni lo schermo acceso
+Hear an example	Ascolta un esempio
+Phone's voice	Voce del telefono
+Choose a more natural voice	Scegli una voce più naturale
+Keep north up	Tieni il nord in alto
+Otherwise the map turns with you as you walk	Altrimenti la mappa gira con te mentre cammini
+Guidance always starts. Without location, it follows live times and you move the steps forward with a touch. Underground, it carries on by itself.	La guida parte sempre. Senza posizione segue gli orari in diretta e fai avanzare tu i passaggi con un tocco. Sottoterra continua da sola.
+Disruptions on my lines	Perturbazioni sulle mie linee
+Follow a line with its star to be told	Segui una linea con la sua stella per essere avvisato
+Sounds and importance	Suoni e importanza
+In the phone's settings	Nelle impostazioni del telefono
+Theme	Tema
+Phone's	Del telefono
+Light	Chiaro
+Night	Notte
+Black	Nero
+Colours	Colori
+Wallpaper	Sfondo
+Text size	Dimensione del testo
+Adds to the size chosen in the phone.	Si aggiunge alla dimensione scelta nel telefono.
+Stronger contrast	Contrasto più forte
+Fewer animations	Meno animazioni
+Frosted glass	Vetro smerigliato
+The bottom bar and the map buttons	La barra in basso e i pulsanti della mappa
+Simple mode	Modalità semplice
+Large text, contrast, and only the essentials on the home screen	Testo grande, contrasto e solo l'essenziale nella Home
+Stops and lines updated	Fermate e linee aggiornate
+You already have the latest data	Hai già gli ultimi dati
+Stops, lines and tracks	Fermate, linee e tracciati
+Open data of␣	Dati aperti del␣
+. Checked every day, by itself.	. Controllati ogni giorno, da soli.
+running	in corso
+Refresh	Aggiorna
+Your places, trips and settings stay on this phone. There is no account, no Idfmium server, no ads and no tracking.	I tuoi luoghi, percorsi e impostazioni restano su questo telefono. Non c'è account, né server Idfmium, né pubblicità, né tracciamento.
+Your location is only used to compute a trip or to guide you. It then goes to the service doing that, without your name.	La tua posizione serve solo a calcolare un percorso o a guidarti. In quel caso va al servizio che fa il calcolo, senza il tuo nome.
+Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. An AI only if you add its key: it then receives your question and the times found.	Servizi usati: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. Un'IA solo se aggiungi la sua chiave: riceve allora la tua domanda e gli orari trovati.
+Save to a file	Salva in un file
+Places, trips and settings. Never the keys.	Luoghi, percorsi e impostazioni. Mai le chiavi.
+Backup saved	Backup salvato
+Saving failed.	Salvataggio non riuscito.
+Restore from a file	Ripristina da un file
+Everything is back	È tornato tutto
+This file is not an Idfmium backup.	Questo file non è un backup di Idfmium.
+Erase everything	Cancella tutto
+Erase everything?	Cancellare tutto?
+Your places, trips, settings and keys will be removed from this phone.	I tuoi luoghi, percorsi, impostazioni e chiavi saranno rimossi da questo telefono.
+Erase	Cancella
+Live departures	Passaggi in diretta
+Trips	Percorsi
+Vehicle positions	Posizione dei mezzi
+Trips everywhere else	Percorsi altrove
+Addresses	Indirizzi
+Walking routes	Percorsi a piedi
+Map background	Sfondo della mappa
+AI	IA
+key not added	chiave non aggiunta
+Requests today	Richieste oggi
+␣· {1} left	␣· ne restano {1}
+This phone	Questo telefono
+Location	Posizione
+off	spenta
+within {1} m	entro {1} m
+waiting	in attesa
+allowed	consentite
+Offline stop data	Orari offline
+Again	Ricomincia
+Share	Condividi
+live times, trips, traffic, stops and lines	orari in diretta, percorsi, traffico, fermate e linee
+ODbL, Licence Ouverte, PRIM terms	ODbL, Licence Ouverte, condizioni di PRIM
+free service	servizio libero
+stations, live trains, platforms and delays	stazioni, treni in diretta, binari e ritardi
+station boards, from SNCF open data	tabelloni delle stazioni, dai dati aperti della SNCF
+where to board, toilets	dove salire, bagni
+stations in the rest of France	stazioni del resto della Francia
+addresses, walking routes, map, aerial photos of today and of 1950, 19th-century army map	indirizzi, percorsi a piedi, mappa, foto aeree di oggi e del 1950, carta militare dell'Ottocento
+map data	dati della mappa
+map tiles	riquadri della mappa
+spare tiles	riquadri di riserva
+official maps of the countries around	mappe ufficiali dei paesi vicini
+open data	dati aperti
+aerial view outside France	vista aerea fuori dalla Francia
+borders and towns	confini e città
+public domain	pubblico dominio
+map engine	motore della mappa
+interface	interfaccia
+language	linguaggio
+typeface	caratteri
+icons	icone
+Version␣	Versione␣
+Public transport for all of France and the countries around it, in a free app. Made by joynix28. Not affiliated with Île-de-France Mobilités, RATP or SNCF.	I trasporti di tutta la Francia e quelli dei paesi vicini, in un'app libera. Fatta da joynix28. Non è affiliata a Île-de-France Mobilités, alla RATP o alla SNCF.
+MIT licence: copy, change, share, crediting joynix28.	Licenza MIT: copia, modifica, condividi, citando joynix28.
+The code on GitHub	Il codice su GitHub
+Check for an update	Cerca un aggiornamento
+You have the latest version.	Hai l'ultima versione.
+Idfmium {1} is available.	Idfmium {1} è disponibile.
+Report a problem	Segnala un problema
+A question, an idea, a network, a company:␣	Una domanda, un'idea, una rete, un'azienda:␣
+All the licences	Tutte le licenze
+Data, services, libraries	Dati, servizi, librerie
+Thanks to	Grazie a
+Where to?	Dove andiamo?
+Home address	Indirizzo di casa
+Home saved	Casa salvata
+Work address	Indirizzo del lavoro
+Work saved	Lavoro salvato
+Shared point	Punto condiviso
+This phone has no voice input. The keyboard's own works too.	Questo telefono non ha la dettatura. Va bene anche quella della tastiera.
+Location is turned off on this phone.	La posizione è disattivata su questo telefono.
+Location is denied for Idfmium.	La posizione è negata a Idfmium.
+Added to your stops	Aggiunta alle tue fermate
+Traffic up to date	Traffico aggiornato
+Line number, stop	Numero di linea, fermata
+You will be told if the line is disrupted.	Sarai avvisato se la linea è perturbata.
+Looking for vehicles	Cerco i mezzi
+vehicle running	mezzo in circolazione
+vehicles running	mezzi in circolazione
+, estimated positions	, posizioni stimate
+The network does not say where this vehicle is.	La rete non dice dov'è questo mezzo.
+Looking for the vehicle	Cerco il mezzo
+stop before␣	fermata prima di␣
+stops before␣	fermate prima di␣
+, next:␣	, prossima:␣
+Next stop:␣	Prossima fermata:␣
+Has passed␣	Passato da␣
+Trip finished	Corsa terminata
+Position computed from its live times	Posizione calcolata dai suoi orari in diretta
+Position computed from the timetable: this network sends no live data	Posizione calcolata dall'orario previsto: questa rete non invia dati in diretta
+Published by Île-de-France Mobilités. A map opened once stays readable offline.	Pubblicate da Île-de-France Mobilités. Una mappa aperta una volta resta leggibile senza rete.
+Around here	Qui intorno
+The whole region	Tutta la regione
+Maps unavailable	Mappe non disponibili
+saved	salvata
+This map does not open	Questa mappa non si apre
+Downloading	Scaricamento
+Previous page	Pagina precedente
+Next page	Pagina successiva
+Open in another app	Apri in un'altra app
+Go	Vai
+Back to guidance	Torna alla guida
+Keep	Tieni
+Keep this place	Tieni questo luogo
+Its name: the pool, Grandma, the gym	Il suo nome: la piscina, la nonna, la palestra
+Place kept	Luogo salvato
+This is home	È casa mia
+My work	Il mio lavoro
+Home	Casa
+Work	Lavoro
+See departures	Vedi i passaggi
+Change the address	Cambia l'indirizzo
+Rename	Rinomina
+Trip name	Nome del percorso
+Watch and tell me	Sorveglia e avvisami
+Every morning, or every 2 hours	Ogni mattina, o ogni 2 ore
+Make a widget	Fanne un widget
+Options for this trip	Opzioni di questo percorso
+Keep the way back too	Tieni anche il ritorno
+This trip starts from your location: the way back has no end.	Questo percorso parte dalla tua posizione: il ritorno non ha un arrivo.
+Put first	Metti per primo
+Since␣	Da␣
+, until further notice	, fino a nuovo avviso
+Stops concerned:␣	Fermate interessate:␣
+All about␣	Tutto su␣
+Cancel	Annulla
+{1} min late	{1} min di ritardo
+scheduled time	orario previsto
+stop before you	fermata prima di te
+stops before you	fermate prima di te
+␣(skipped)	␣(non effettua fermata)
+Follow it on the map	Seguilo sulla mappa
+Travel with this one	Parti con questo
+See the line	Vedi la linea
+Whole day	Tutta la giornata
+next stop␣	prossima fermata␣
+on time	in orario
+The steps	I passaggi
+From here, you can	Da qui puoi
+The map	La mappa
+Aerial photos taken between 1950 and 1965, with today's lines.	Foto aeree scattate tra il 1950 e il 1965, con le linee di oggi.
+Army map drawn from 1820 to 1866, with today's lines.	Carta militare disegnata dal 1820 al 1866, con le linee di oggi.
+Metro, RER, train and tram lines	Linee di metro, RER, treno e tram
+Live vehicles	Mezzi in diretta
+Positions computed from live times	Posizioni calcolate dagli orari in diretta
+Buildings in relief	Edifici in rilievo
+Shared bikes	Bici condivise
+Vélib', V'Lille, vélo STAR… around the centre of the map	Vélib', V'Lille, vélo STAR… intorno al centro della mappa
+Aerial	Dall'alto
+Light IGN	IGN chiara
+In 1950	Nel 1950
+In 1850	Nel 1850
+No shared bikes published here.	Nessuna bici condivisa pubblicata qui.
+RER A: slow service	RER A: traffico rallentato
+Touch a look to set it up and place it.	Tocca uno stile per regolarlo e posizionarlo.
+Place on the home screen	Metti nella schermata Home
+Your home screen does not allow placing it from here. Long-press it, then Widgets, Idfmium.	La tua schermata Home non permette di metterlo da qui. Tienila premuta, poi Widget, Idfmium.
+Look	Stile
+Which stop?	Quale fermata?
+Find a stop	Cerca una fermata
+A stop or a station	Una fermata o una stazione
+Show what?	Cosa mostrare?
+Which platform? (optional)	Quale binario? (facoltativo)
+Which line, which direction?	Quale linea, quale direzione?
+One line only? (optional)	Una sola linea? (facoltativo)
+Nothing announced right now: come back during the day to pick a line.	Nessun passaggio annunciato ora: torna di giorno per scegliere una linea.
+Which lines?	Quali linee?
+Timetable of which line?	L'orario di quale linea?
+The AI found nothing more.	L'IA non ha trovato altro.
+Move the map	Sposta la mappa
+The marker shows the chosen point	Il segnaposto indica il punto scelto
+Choose this point	Scegli questo punto
+Allow location, or choose a start.	Consenti la posizione, o scegli una partenza.
+Your location cannot be found. Choose a start.	La tua posizione non si trova. Scegli una partenza.
+Leave from	Partire da
+Go to	Andare a
+Trip removed	Percorso rimosso
+Undo	Annulla
+Trip kept on the home screen	Percorso salvato nella Home
+Watch	Sorveglia
+Start	Avvia
+Leave {1}, arrive {2} ({3})	Partenza {1}, arrivo {2} ({3})
+• {1} min walk	• {1} min a piedi
+This departure misses the next connection.	Con questa partenza si perde la coincidenza successiva.
+Search again	Ricalcola
+Kept: board␣	Salvato: sali␣
+␣next time.	␣la prossima volta.
+Recentre	Ricentra
+Turn the map the way you walk	Gira la mappa nel verso in cui cammini
+North stays up	Il nord resta in alto
+The map turns with you	La mappa gira con te
+See the whole trip	Vedi tutto il percorso
+Stop guidance?	Fermare la guida?
+You can start it again from the trip.	Puoi riavviarla dal percorso.
+Following the new trip	Seguo il nuovo percorso
+No GPS signal, often underground. Guidance follows live times.	Nessun segnale GPS, spesso succede sottoterra. La guida segue gli orari in diretta.
+Approximate position. It sharpens in the open.	Posizione approssimativa. Si precisa all'aperto.
+Position precise to {1} m.	Posizione precisa a {1} m.
+No other trip found.	Nessun altro percorso trovato.
+All public transport, live	Tutti i trasporti, in diretta
+Paris, Lille, Tarbes, Rennes… all of France and the countries around it, in one free app.	Parigi, Lille, Tarbes, Rennes… tutta la Francia e i paesi vicini, in una sola app libera.
+The real times	Gli orari veri
+Delays, cancellations and platforms, updated all the time. A scheduled time is always marked.	Ritardi, soppressioni e binari, sempre aggiornati. Un orario previsto è sempre segnalato.
+Door to door	Porta a porta
+The way on foot, the right carriage, the stop to get off at, aloud if you like.	Il percorso a piedi, la carrozza giusta, la fermata dove scendere, ad alta voce se vuoi.
+Your station's screen	Lo schermo della tua stazione
+At home, before you go out.	A casa, prima di uscire.
+Your trips are checked for you.	I tuoi percorsi vengono controllati per te.
+One key, to make it work	Una chiave, per farla funzionare
+Idfmium has no server: your phone talks directly to the transport services, with your own free key. Without the Île-de-France Mobilités one, live times for the region's metros, trams and buses do not work: only the timetables are left.	Idfmium non ha un server: il tuo telefono parla direttamente con i trasporti, con la tua chiave personale gratuita. Senza quella di Île-de-France Mobilités, il tempo reale di metro, tram e bus della regione non funziona: restano solo gli orari previsti.
+The rest of France, traffic and the map work without any key. The assistant has its own, optional, explained in More, Access keys.	Il resto della Francia, il traffico e la mappa funzionano senza chiavi. L'assistente ha la sua, facoltativa, spiegata in Altro, Chiavi di accesso.
+Two permissions, up to you	Due autorizzazioni, a scelta
+Everything works without them, a little less well.	Tutto funziona anche senza, un po' meno bene.
+Your location	La tua posizione
+To start from where you are and guide you street by street. Never read when you are not using the app.	Per partire da dove sei e guidarti via per via. Mai letta quando non usi l'app.
+Notifications	Notifiche
+Time to leave, a cancelled train, the next step on the lock screen.	L'ora di partire, un treno soppresso, il prossimo passo sulla schermata di blocco.
+Your addresses	I tuoi indirizzi
+To go home or to work in one touch. You can also do it later.	Per tornare a casa o andare al lavoro con un tocco. Puoi farlo anche più tardi.
+Add the address	Aggiungi l'indirizzo
+Work or school	Lavoro o scuola
+Large text, strong contrast, essentials only	Testo grande, contrasto forte, solo l'essenziale
+Begin	Inizia
+Let's go	Andiamo
+Add my key	Aggiungi la mia chiave
+Continue	Continua
+Allowed	Consentita
+Allow	Consenti
+When?	Quando?
+Now	Adesso
+Leave at	Partire alle
+Search	Cerca
+Trip options	Opzioni del percorso
+Apply	Applica
+Walk as little as possible	Camminare il meno possibile
+Avoid changes	Evitare i cambi
+Wheelchair accessible	Accessibile in sedia a rotelle
+Equipped stations and buses, broken lifts reported	Stazioni e bus attrezzati, ascensori guasti segnalati
+I prefer	Preferisco
+Either	È uguale
+I walk	Cammino
+Slowly	Piano
+Normally	Normale
+Fast	Veloce
+Longest walk	Massimo a piedi
+Do not use	Non usare
+Reset	Ripristina
+Map of the towns where Idfmium works	Mappa delle città in cui funziona Idfmium
+In town	In città
+Between towns	Tra le città
+Boats	Battelli
+Cable cars and funiculars	Funivie e funicolari
+Seasonal shuttles	Navette stagionali
+School buses	Scuolabus
+On demand	A chiamata
+Airports	Aeroporti
+All over France	Tutta la Francia
+{1} networks in France, {2} towns checked in {3} countries. No key, no account.	{1} reti in Francia, {2} città controllate in {3} paesi. Senza chiave, senza account.
+town checked	città controllata
+towns checked	città controllate
+{1} with live times	{1} in tempo reale
+Towns	Città
+Tap a country or a region: its towns, its networks, and until when their times are published.	Tocca un paese o una regione: le sue città, le sue reti e fino a quando gli orari sono pubblicati.
+French national access point for transport data, Transitous, GeoNames, IGN. Checked every week: a town where nothing runs any more disappears from here.	Punto di accesso nazionale francese ai dati dei trasporti, Transitous, GeoNames, IGN. Controllato ogni settimana: una città dove non passa più nulla sparisce da qui.
+stop	fermata
+Published, but not served by Transitous yet	Pubblicato, ma non ancora servito da Transitous
+Times published until␣	Orari pubblicati fino al␣
+␣␣arrives␣	␣␣arrivo alle␣
+Connection missed	Coincidenza persa
+Leave now	Parti adesso
+Leave in {1} min, at␣	Parti tra {1} min, alle␣
+Leaves␣	Partenza␣
+Remove from my trips	Togli dai miei percorsi
+Keep this trip	Tieni questo percorso
+Stop watching	Smetti di sorvegliare
+Tell me about changes	Avvisami dei cambiamenti
+long train	treno lungo
+short train	treno corto
+This one is cancelled. Pick another departure.	Questo è soppresso. Scegli un'altra partenza.
+The network's website	Il sito della rete
+, car {1} of {2}	, carrozza {1} di {2}
+Your own mark. Change it	Il tuo segno. Cambialo
+Other departures	Altre partenze
+Take this one	Prendi questo
+Where is the exit? Touch the car, it is kept	Dov'è l'uscita? Tocca la carrozza, resta salvata
+Ride␣	Pedala␣
+Walk␣	Cammina␣
+Show the streets	Vedi le strade
+Ask the assistant	Chiedi all'assistente
+A place	Un luogo
+Your Île-de-France Mobilités key is missing	Manca la tua chiave Île-de-France Mobilités
+Without it, metros, trams and buses in Île-de-France follow the timetable, not live times. It is free: touch to add it.	Senza, metro, tram e bus dell'Île-de-France seguono l'orario previsto, non il tempo reale. È gratuita: tocca per aggiungerla.
+Idfmium {1} is available	Idfmium {1} è disponibile
+Touch to download it from GitHub.	Tocca per scaricarla da GitHub.
+My trips	I miei percorsi
+Lines	Linee
+See nearby stops	Vedi le fermate vicine
+Allow location for the next departures around you.	Consenti la posizione per i prossimi passaggi intorno a te.
+No stop nearby.	Nessuna fermata vicina.
+Trip in progress	Percorso in corso
+Edit	Modifica
+Looking for the next departures	Cerco le prossime partenze
+Nothing coming up	Niente in arrivo per ora
+Cancelled	Soppresso
+Leave in {1} min	Parti tra {1} min
+on foot	a piedi
+No departure announced	Nessuna partenza annunciata
+at stop	alla fermata
+You are off the route	Ti stai allontanando
+Working out a new way	Calcolo un nuovo percorso
+It has left	È partito
+The next one is at␣	Il prossimo è alle␣
+Looking for the next one	Cerco il prossimo
+Arriving	Sta arrivando
+leaves at␣	parte alle␣
+Recalculate now	Ricalcola adesso
+Long train	Treno lungo
+Short train	Treno corto
++{1} min late	+{1} min di ritardo
+Precise GPS	GPS preciso
+Weak GPS	GPS debole
+No GPS: timetable	Senza GPS: orari
+Location is off	Posizione spenta
+Location not allowed	Posizione non consentita
+About your location	Sulla tua posizione
+This trip arrives at␣	Questo percorso arriva alle␣
+Looking for another trip	Cerco un altro percorso
+No other trip found yet	Nessun altro percorso trovato per ora
+Others	Altri
+Follow it	Seguilo
+arrival, in␣	arrivo, tra␣
+Mute	Disattiva la voce
+Unmute	Riattiva la voce
+Stop guidance	Esci dalla guida
+Where was the exit? Touch the car, it is kept for next time	Dov'era l'uscita? Tocca la carrozza, resta salvata per la prossima volta
+At this pace you arrive {1} min too late.	A questo passo arrivi {1} min troppo tardi.
+It is tight: walk faster.	Sei al limite: allunga il passo.
+Steps	Passaggi
+Finish	Termina
+Following your position	Segue la tua posizione
+Following the timetable	Segue gli orari
+checked␣	controllati␣
+Leaving now	Partire adesso
+Arrive␣	Arrivare␣
+Leaving␣	Partire␣
+Options	Opzioni
+Kept	Salvato
+Few changes	Pochi cambi
+No route	Nessun percorso
+These trips come from Transitous, a free service. Touch to add the key, free too, and get official times.	Questi percorsi vengono da Transitous, un servizio libero. Tocca per aggiungere la chiave, anch'essa gratuita, e avere gli orari ufficiali.
+The official service did not answer.	Il servizio ufficiale non ha risposto.
+Nothing is running right now. First departure␣	Al momento non passa nulla. Prima partenza␣
+Earlier	Prima
+Swap start and destination	Inverti partenza e arrivo
+Change	Cambia
+Arrives first	Arriva per primo
+Shortest	Il più breve
+Least walking	Meno a piedi
+Direct	Diretto
+Fewest changes	Meno cambi
+, in␣	, tra␣
+: book first	: prenota prima
+Board	Sali
+Pick on the map	Scegli sulla mappa
+“I need to be at Nation at 9 tomorrow, no bus”	«Devo essere a Nation domani alle 9, senza bus»
+All in one line: “Houilles to Nation, tomorrow 8:30”	Tutto in una riga: «da Houilles a Nation, domani 8:30»
+My places	I miei luoghi
+Recent	Recenti
+Stops and stations	Fermate e stazioni
+Addresses and places	Indirizzi e luoghi
+Nothing found	Nessun risultato
+Add the town, or try with the address.	Aggiungi la città, o prova con l'indirizzo.
+Searching with Google Maps	Ricerca con Google Maps
+Search “{1}” with Google Maps	Cerca «{1}» con Google Maps
+Place not found: add the town	Luogo non riconosciuto: aggiungi la città
+See the trips	Vedi i percorsi
+Remove from my stops	Togli dalle mie fermate
+Add to my stops	Aggiungi alle mie fermate
+Timetable	Orario
+Times unavailable	Orari non disponibili
+The network announces nothing in the coming hours.	La rete non annuncia nulla nelle prossime ore.
+At the station	In stazione
+Toilets.␣	Bagni.␣
+Offline: last known times,␣	Offline: ultimi orari noti,␣
+long	lungo
+short	corto
+Very busy at this hour	Molto affollata a quest'ora
+Fairly busy at this hour	Abbastanza affollata a quest'ora
+Rather quiet at this hour	Piuttosto tranquilla a quest'ora
+Usual crowds	Affollamento abituale
+Close	Chiudi
+Plat.␣	Bin.␣
+Reading the board	Leggo il tabellone
+No departure announced.	Nessuna partenza annunciata.
+Offline, last known times␣	Offline, ultimi orari noti␣
+Updated␣	Aggiornato␣
+Nothing that day	Niente quel giorno
+This network has published its times until {1}. What follows is not known yet.	Questa rete ha pubblicato gli orari fino al {1}. Il seguito non è ancora noto.
+No departure of this line is published for this day. It may not run, or the network has not published its times yet.	Nessun passaggio di questa linea è pubblicato per questo giorno. Forse non circola, o la rete non ha ancora pubblicato gli orari.
+to␣	per␣
+Planned times, published by the network and served by Transitous. Tap a time to see the whole trip.	Orari previsti, pubblicati dalla rete e serviti da Transitous. Tocca un orario per vedere tutta la corsa.
+First	Primo
+Last	Ultimo
+Services	Passaggi
+By day, one every {1} min or so	Di giorno, uno ogni {1} min circa
+By day, one every {1} to {2} min	Di giorno, uno ogni {1}-{2} min
+Find a line	Cerca una linea
+The key is needed here	Qui serve la chiave
+Network status comes from Île-de-France Mobilités. Add your key, it is free.	Lo stato della rete viene da Île-de-France Mobilités. Aggiungi la tua chiave, è gratuita.
+Traffic unavailable	Traffico non disponibile
+All good	Tutto regolare
+line to watch	linea da tenere d'occhio
+lines to watch	linee da tenere d'occhio
+of {1} metro, RER, train and tram lines	su {1} linee di metro, RER, treno e tram
+␣· official notices relayed by Transitous	␣· avvisi ufficiali trasmessi da Transitous
+RER and trains	RER e treni
+Tram and cable car	Tram e funivia
+Find a bus or another line	Cerca un bus o un'altra linea
+normal service	servizio regolare
+␣in places	␣in alcuni punti
+See on the map	Vedi sulla mappa
+Remove from my lines	Togli dalle mie linee
+Follow this line	Segui questa linea
+Live	In diretta
+Maps	Mappe
+Times	Orari
+Traffic and live vehicles come from Île-de-France Mobilités. Add your key, it is free.	Il traffico e i mezzi in diretta vengono da Île-de-France Mobilités. Aggiungi la tua chiave, è gratuita.
+Coming up	In arrivo
+Lifts out of order	Ascensori guasti
+␣· positions estimated from live times,␣	␣· posizioni stimate dagli orari in diretta,␣
+Map unavailable	Mappa non disponibile
+Stops unavailable	Fermate non disponibili
+Pick a stop: its times, all day long, for the next thirty days.	Scegli una fermata: i suoi orari, tutta la giornata, per i prossimi trenta giorni.
+No document	Nessun documento
+Île-de-France Mobilités publishes nothing for this line.	Île-de-France Mobilités non pubblica nulla per questa linea.
+Line map	Mappa della linea
+Timetable, PDF	Orario in PDF
+␣· and {1} more dates	␣· e altre {1} date
+Stops:␣	Fermate:␣
+Until further notice	Fino a nuovo avviso
+Starting␣	Dal␣
+␣now	␣adesso
+You asked	Chiedi
+Loading	Caricamento
+My trip	Il mio percorso
+Countdown	Conto alla rovescia
+Next departures	Prossimi passaggi
+One line, one direction	Una linea, una direzione
+The next departure, the trip drawn, and the following ones	La prossima partenza, il percorso disegnato e le successive
+The next vehicle, second by second	Il prossimo mezzo, secondo per secondo
+Everything leaving a stop, line by line	Tutto ciò che parte da una fermata, linea per linea
+The departure board, with platforms	Il tabellone delle partenze, con i binari
+The next three, with the vehicle	I prossimi tre, con il mezzo
+Your lines at a glance	Le tue linee a colpo d'occhio
+A new trip in one touch	Un nuovo percorso con un tocco
+Go home, go to work, find your places	Tornare a casa, andare al lavoro, ritrovare i tuoi luoghi
+Same as the phone	Come il telefono
+White	Bianco
+Enamel blue	Blu smaltato
+Wallpaper colours	Colori dello sfondo
+Clear glass	Vetro chiaro
+Smoked glass	Vetro fumé
+Station board	Tabellone di stazione
+Line colour	Colore della linea
+High contrast	Alto contrasto
+␣· plat.␣	␣· bin.␣
+refreshing	aggiornamento
+last known␣	ultimo noto␣
+Touch to choose what to show	Tocca per scegliere cosa mostrare
+Touch to refresh	Tocca per aggiornare
+This trip has gone. Touch to refresh.	Questo percorso è passato. Tocca per aggiornare.
+Then␣␣	Poi␣␣
+plat.␣	bin.␣
+No disruption	Nessuna perturbazione
+New trip	Nuovo percorso
+Location unknown. Give this trip a fixed start.	Posizione sconosciuta. Dai una partenza fissa a questo percorso.

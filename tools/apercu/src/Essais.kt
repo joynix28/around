@@ -56,6 +56,19 @@ fun main(a: Array<String>) = runBlocking {
         }
         println("demandes : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
+    if ("monde" in a) {
+        // D'autres pays, d'autres horloges : les noms des lignes, la fiche d'un quai, les trajets d'un pays à l'autre.
+        Lands.read = { n -> res("monde/$n") }; val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis(); val soon = Open.busy(9)
+        suspend fun find(x: String, near: Pt? = null): Place? { var h: Repo.Hits? = null; repo.search(x, near, emptyList()).collect { h = it }; println("  « $x » → " + (h!!.stops.take(3) + h!!.places.take(3)).joinToString(" | ") { p -> "${p.name} (${p.detail}) ${p.modes.joinToString("/")} ${p.clock ?: ""}" }); return h!!.stops.firstOrNull() ?: h!!.places.firstOrNull() }
+        for ((n, p) in listOf("Bruxelles-Midi" to Pt(50.8357, 4.3355), "Genève" to Pt(46.2102, 6.1424), "Rome Termini" to Pt(41.9010, 12.5020), "Francfort" to Pt(50.1070, 8.6632), "Lisbonne Oriente" to Pt(38.7678, -9.0990), "Londres" to Pt(51.5308, -0.1261), "Tarbes" to Pt(43.2329, 0.0781), "Saint-Denis de la Réunion" to Pt(-20.8789, 55.4481))) {
+            println("== $n, pays ${Lands.at(p)}, région ${Lands.region(p)?.name}"); val x = Place(n, "", p.lat, p.lon, Kind.ADDRESS)
+            attempt { Open.lines(p, 500) }.onSuccess { l -> println("  lignes ${l.size} : " + l.take(26).joinToString { "${it.name}[${it.mode}${if (it.route.isEmpty()) "" else " " + it.route.take(22)}]" }) }.onFailure { println("  $it") }
+            attempt { Open.hour(x, 300, soon) }.onSuccess { d -> val u = Open.once(d.sortedBy { it.time }); println("  passages ${d.size}, sans doublon ${u.size} : " + u.filter { it.line.mode.heavy }.distinctBy { it.line.name }.take(14).joinToString(" | ") { "${it.line.name} ${it.mission} → ${it.toward} ${it.hm} ${it.platform ?: ""} ${it.clock ?: ""}" })
+                u.firstOrNull { it.line.mode == Mode.BUS || it.line.mode == Mode.METRO || it.line.mode == Mode.TRAM }?.let { b -> val q = repo.quays(x, b.line); println("  fiche ${b.line.words()} : " + q.joinToString { "${it.words} (${it.way})" }); q.firstOrNull()?.let { k -> val s = repo.sheet(x, b.line, k, Times.day(soon)); println("    ${s.size} passages, ${s.firstOrNull()?.hm} → ${s.lastOrNull()?.hm}") } } }.onFailure { println("  $it") } }
+        val here = Pt(48.8566, 2.3522); val bxl = find("grand place bruxelles", here); val lil = find("lille flandres", here); find("bruxelles midi", here); find("genève cornavin", here); find("lisboa oriente", here); find("nice ville", here); find("rue de la paix", here); find("lyon part dieu", here)
+        for ((x, y) in listOf(lil to bxl, find("strasbourg", here) to find("freiburg hauptbahnhof", here), Place("Paris Nord", "", 48.8809, 2.3553, Kind.ADDRESS) to Place("St Pancras", "", 51.5308, -0.1261, Kind.ADDRESS))) if (x != null && y != null) attempt { repo.plan(x, y, Wishes(at = soon)) }.onSuccess { f -> println("== ${x.name} → ${y.name}"); f.options.take(4).forEach { o -> println("   " + o.first.leaves + " → " + o.first.reaches + "  " + o.first.legs.joinToString(" + ") { l -> l.line?.let { "${it.name} ${l.mission}" } ?: "${l.minutes}'" }) } }.onFailure { println("  ERREUR ${it.say}") }
+        println("demandes : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
+    }
     if ("positions" in a) {
         // Ce que le calculateur officiel dit de la voiture où monter, réponse brute.
         val key = Real.keys.first { it.of == "PRIM" }.secret; val base = "https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia"

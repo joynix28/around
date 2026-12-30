@@ -39,7 +39,9 @@ class SheetState(at: Int = 1) {
     /** Hauteur visible, en pixels, une fois posé. */
     var visible by mutableIntStateOf(0); internal set
     val top get() = at == stops.lastIndex
-    internal suspend fun drag(d: Float) { if (stops.isNotEmpty()) y.snapTo((y.value + d).coerceIn(stops.last(), stops.first())) }
+    internal suspend fun drag(d: Float) { if (stops.isEmpty()) return; y.snapTo((y.value + d).coerceIn(stops.last(), stops.first()))
+        // Tiré jusqu'en haut par la liste, il y est : les boutons de la carte doivent le savoir.
+        if (y.value <= stops.last() + 0.5f) at = stops.lastIndex else if (at == stops.lastIndex && y.value > stops.last() + 24f && stops.size > 1) at = stops.lastIndex - 1 }
     internal suspend fun settle(v: Float) {
         if (stops.isEmpty()) return; val now = y.value; val go = when { v < -900 -> stops.indexOfFirst { it < now - 1 }.takeIf { it >= 0 } ?: stops.lastIndex; v > 900 -> stops.indexOfLast { it > now + 1 }.takeIf { it >= 0 } ?: 0; else -> stops.indices.minBy { abs(stops[it] - now) } }
         move(go, v)

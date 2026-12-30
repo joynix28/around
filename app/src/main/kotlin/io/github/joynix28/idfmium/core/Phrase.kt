@@ -15,10 +15,13 @@ class Phrase(val from: String?, val to: String, val at: Long?, val arrive: Boole
         private val word = Regex("(?i)\\s+(?:vers|jusqu['’ ]?(?:à|a|au|aux)|direction|pour aller (?:à|a|au|aux)|to)\\s+")
         private val fromTo = Regex("(?i)^(?:(?:je (?:vais|veux aller|pars)|aller|partir|trajet|itin[ée]raire)\\s+)?(?:de|du|des|d['’]|depuis|from)\\s*(.+?)\\s+(?:à|a|au|aux|jusqu['’ ]?(?:à|a|au|aux)|vers|to)\\s+(.+)$")
         private val only = Regex("(?i)^(?:(?:je (?:vais|veux aller|dois aller|dois être|pars)|aller|emm[eè]ne[- ]moi|va|go|take me)\\s+)?(?:vers|jusqu['’ ]?(?:à|a|au|aux)|to)\\s+(.+)$|^(?:je (?:vais|veux aller|dois aller|dois être)|aller|emm[eè]ne[- ]moi)\\s+(?:à|a|au|aux|chez)?\\s*(.+)$")
-        private val clock = Regex("(?i)(?:\\b(?:(avant|pour|arriver|arriv[ée]e?|by|arrive)\\s+(?:à|a|at|vers)?\\s*|(?:à|a|at|vers|partir (?:à|a)|d[ée]part)\\s+))?\\b([01]?\\d|2[0-3])\\s?(?:h|:|heures?)\\s?([0-5]\\d)?\\b(?:\\s*(du matin|du soir|am|pm))?")
+        private val clock = Regex("(?i)(?:(?<![\\p{L}\\d])(?:(avant|pour|arriver|arriv[ée]e?|by|arrive)\\s+(?:à|a|at|vers)?\\s*|(?:à|a|at|vers|partir (?:à|a)|d[ée]part)\\s+))?\\b([01]?\\d|2[0-3])\\s?(?:h|:|heures?)\\s?([0-5]\\d)?\\b(?:\\s*(du matin|du soir|am|pm))?")
         private val days = listOf("lundi" to DayOfWeek.MONDAY, "mardi" to DayOfWeek.TUESDAY, "mercredi" to DayOfWeek.WEDNESDAY, "jeudi" to DayOfWeek.THURSDAY, "vendredi" to DayOfWeek.FRIDAY, "samedi" to DayOfWeek.SATURDAY, "dimanche" to DayOfWeek.SUNDAY)
 
-        fun read(text: String, now: Long): Phrase? {
+        fun read(text: String, now: Long): Phrase? = parse(Tongue.french(text), now)
+
+        /** Une phrase déjà en français, ou presque. */
+        internal fun parse(text: String, now: Long): Phrase? {
             var t = text.trim().replace(Regex("\\s+"), " "); if (t.length < 4) return null
             // L'heure et le jour d'abord : le reste, ce sont des lieux.
             var time: LocalTime? = null; var arrive = false; var day = now.paris().toLocalDate(); var said = false

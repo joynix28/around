@@ -65,7 +65,7 @@ object Planner {
         val w = a.trip.wishes.copy(at = if (x.target < System.currentTimeMillis() + 120_000 && !a.arrive) null else x.target, arrive = a.arrive)
         val r = attempt { Graph.repo.plan(from, a.trip.to, w) }; val l = r.getOrNull()?.options.orEmpty().flatMap { it.journeys.take(2) }.sortedBy { if (a.arrive) -it.start else it.start }.take(4)
         if (r.isFailure && !x.soon) return false
-        val now = System.currentTimeMillis(); val words = l.filter { it.cancelled }.take(2).map { j -> val b = j.rides.first { it.cancelled }; tr("${Words.cap(b.line!!.words())} de ${Times.hm(b.planStart)} supprimé.", "${Words.cap(b.line.words())} at ${Times.hm(b.planStart)} is cancelled.") } + l.flatMap { it.alerts() }.filter { it.level <= Level.WORKS && it.active(x.target.coerceAtLeast(now)) }.distinctBy { it.title }.take(3).map { it.title }
+        val now = System.currentTimeMillis(); val words = l.filter { it.cancelled }.take(2).map { j -> val b = j.rides.first { it.cancelled }; tr("${Words.cap(b.line!!.words())} de ${Times.hm(b.planStart, b.from.clock)} supprimé.", "${Words.cap(b.line.words())} at ${Times.hm(b.planStart, b.from.clock)} is cancelled.") } + l.flatMap { it.alerts() }.filter { it.level <= Level.WORKS && it.active(x.target.coerceAtLeast(now)) }.distinctBy { it.title }.take(3).map { it.title }
         val key = a.id + "@" + x.target / 60_000 + "#" + words.sorted().hashCode()
         if (!x.soon && (words.isEmpty() || key in Graph.store.told()) && !force) return true
         if (x.soon && a.quiet && words.isEmpty() && !force) return true

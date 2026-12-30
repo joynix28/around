@@ -27,7 +27,7 @@ import kotlinx.coroutines.*
 
 class StopPage(private val p: Place) : Page(), StopActions {
     private var table by mutableStateOf<Table?>(null); private var busy by mutableStateOf(false); private var error by mutableStateOf<String?>(null); private var only by mutableStateOf<String?>(null); private var alerts by mutableStateOf<List<Pair<Line, Alert>>>(emptyList()); private var lifts by mutableStateOf<List<Alert>>(emptyList())
-    private val row = Graph.open.stops.find(p.zone); private val lines = row?.let(Graph.open.stops::lines).orEmpty().distinctBy { if (Book.regional(it)) it.name else it.id }; private var toilets by mutableStateOf<List<String>>(emptyList()); private var exits by mutableStateOf<List<Exit>>(emptyList()); private var crowd by mutableStateOf<IntArray?>(null)
+    private val row = Graph.open.stops.find(p.zone); private var lines by mutableStateOf(row?.let(Graph.open.stops::lines).orEmpty().distinctBy { if (Book.regional(it)) it.name else it.id }); private val known = lines.isNotEmpty(); private var toilets by mutableStateOf<List<String>>(emptyList()); private var exits by mutableStateOf<List<Exit>>(emptyList()); private var crowd by mutableStateOf<IntArray?>(null)
     init {
         scope.launch(Dispatchers.Default) {
             if (lines.any { it.mode.rail }) toilets = Graph.open.comforts.filter { it.toilets && Geo.meters(p.pt, it.pt) < 260 }.map { it.note }.filter { it.isNotEmpty() }.distinct()
@@ -40,17 +40,22 @@ class StopPage(private val p: Place) : Page(), StopActions {
     @Composable
     override fun Show(pad: PaddingValues) { val now = rememberNow(5_000); val mine by Graph.store.mine.collectAsState()
         Seen { while (true) { load(); delay(30_000) } }
-        Seen { if (lines.isEmpty()) attempt { Open.news(p.pt, 220) }.onSuccess { m -> val n = System.currentTimeMillis(); alerts = m.mapNotNull { (l, a) -> a.filter { it.active(n) && it.level != Level.LIFT }.minByOrNull { it.level.ordinal }?.takeIf(::troubled)?.let { l to it } }.sortedBy { it.second.level }; lifts = m.values.flatten().filter { it.level == Level.LIFT && it.active(n) }.distinctBy { it.title } }
+        // Hors d'Île-de-France, le service ouvert connaît aussi les lignes qui ne passent pas en ce moment.
+        Seen { if (!known && lines.isEmpty()) attempt { Open.lines(p.pt, 140) }.onSuccess { l -> lines = l.sortedWith(compareBy({ it.mode.ordinal }, { it.name.length }, { it.name })) } }
+        Seen { if (!known) attempt { Open.news(p.pt, 220) }.onSuccess { m -> val n = System.currentTimeMillis(); alerts = m.mapNotNull { (l, a) -> a.filter { it.active(n) && it.level != Level.LIFT }.minByOrNull { it.level.ordinal }?.takeIf(::troubled)?.let { l to it } }.sortedBy { it.second.level }; lifts = m.values.flatten().filter { it.level == Level.LIFT && it.active(n) }.distinctBy { it.title } }
             else attempt { Graph.repo.traffic(only = lines) }.onSuccess { t -> val n = System.currentTimeMillis(); alerts = lines.mapNotNull { l -> state(t, l.id, n)?.takeIf(::troubled)?.let { l to it } }.sortedBy { it.second.level }; lifts = lines.flatMap { t.by[it.id].orEmpty() }.filter { it.level == Level.LIFT && it.active(n) && it.stops.any { s -> Words.alike(s, p.name) > 0.8 } }.distinctBy { it.title } } }
-        StopView(StopState(p, lines.ifEmpty { table?.departures?.map { it.line }?.distinctBy { it.id }.orEmpty() }, table, busy, error, mine.watches.any { it.stop.key == p.key }, only, alerts, crowd, now.paris().hour, toilets, exits, lifts), now, this, pad)
+        StopView(StopState(p, all(), table, busy, error, mine.watches.any { it.stop.key == p.key }, only, alerts, crowd, now.paris().hour, toilets, exits, lifts), now, this, pad)
     }
+    /** Celles que le téléphone connaît, ou celles que l'on voit passer, puis toutes les autres. */
+    private fun all(): List<Line> = if (known) lines else (table?.departures?.map { it.line }.orEmpty() + lines).distinctBy { if (it.mode.heavy) it.name else it.id }
+    override fun sheet() { val l = all().filter { only == null || it.id == only }; when { l.size == 1 -> Nav.open(SheetPage(p, l[0])); l.isNotEmpty() -> Nav.sheet = { PickLine(p, l) } } }
     override fun back() { Nav.back() }
     override fun save() { val old = Graph.store.mine.value.watches.filter { it.stop.key == p.key }; if (old.isNotEmpty()) Graph.store.keep { it.copy(watches = it.watches - old.toSet()) } else { Graph.store.keep { it.copy(watches = it.watches + Watch(id(), p, only)) }; Nav.tell(tr("Ajouté à vos arrêts", "Added to your stops")) } }
     override fun from() = Nav.search { to -> Nav.back(); Nav.go(to, p) }
     override fun to() = Nav.go(p)
     override fun screen() = Nav.open(ScreenPage(Watch("", p, only)))
     override fun only(id: String?) { only = id }
-    override fun line(l: Line) { Book[l.id]?.let { Nav.open(LinePage(it)) } }
+    override fun line(l: Line) = Nav.open(LinePage(Book[l.id] ?: l, near = p))
     override fun open(d: Departure) { Nav.sheet = { DepartureSheet(p, d) } }
     override fun retry() { scope.launch { load(4_000) } }
     override fun widget() = Nav.open(WidgetsPage(Family.STOP, Watch(id(), p, only)))
@@ -93,35 +98,40 @@ class TrafficPage : Page(), TrafficActions {
     override fun find() = Nav.search(tr("Numéro de ligne, arrêt", "Line number, stop"), here = false) { p -> Nav.back(); Nav.stop(p) }
 }
 
-class LinePage(private val l: Line, start: Int = 0) : Page(), LineActions {
-    private suspend fun free(): List<Vehicle> { val t = System.currentTimeMillis(); return Graph.repo.hops(l).mapNotNull { it.at(t) }.distinctBy { it.id } }
+/** @param near un endroit où elle passe : hors d'Île-de-France, c'est par là qu'on la retrouve. */
+class LinePage(private val l: Line, start: Int = 0, private val near: Place? = null) : Page(), LineActions { private val away = Graph.repo.away(l)
+    private suspend fun free(): List<Vehicle> { val t = System.currentTimeMillis(); return (if (!away) Graph.repo.hops(l) else if (near != null) Graph.repo.hops(l, near) else emptyList()).mapNotNull { it.at(t) }.distinctBy { it.id } }
     private var part by mutableIntStateOf(start); private var alerts by mutableStateOf<List<Alert>?>(null); private var ways by mutableStateOf<List<Pair<String, List<Call>>>?>(null); private var vehicles by mutableStateOf<List<Vehicle>?>(null); private var sheets by mutableStateOf<List<Places.Sheet>?>(null); private var at by mutableLongStateOf(System.currentTimeMillis()); private val errors = mutableStateMapOf<String, String>(); private var turn by mutableIntStateOf(0)
     @Composable
     override fun Show(pad: PaddingValues) { val now = rememberNow(5_000); val mine by Graph.store.mine.collectAsState()
-        Seen(turn) { while (true) { attempt { Graph.repo.traffic(only = listOf(l)) }.onSuccess { alerts = it.by[l.id].orEmpty().sortedWith(compareBy({ x -> x.level }, { x -> !x.whole })); at = it.at; errors -= "trafic" }.onFailure { errors["trafic"] = it.say }; delay(120_000) } }
-        Seen(part, turn) { if (part == 1) { launch { if (ways == null) attempt { Graph.repo.ways(l) }.onSuccess { ways = it; errors -= "plan" }.onFailure { errors["plan"] = it.say } }; while (true) { attempt { if (Graph.repo.prim.ready) attempt { Graph.repo.vehicles(l.id) }.getOrNull() ?: free() else free() }.onSuccess { vehicles = it; at = System.currentTimeMillis() }; delay(30_000) } } else if (part == 2 && sheets == null) sheets = attempt { Places.sheets(l.id) }.getOrDefault(emptyList()) }
-        LineView(LineState(l, alerts, ways, vehicles, sheets, l.id in mine.lines, at, errors), now, part, { part = it }, this, pad)
+        Seen(turn) { while (true) { attempt { if (away && near != null) Graph.repo.news(l, near) else Graph.repo.traffic(only = listOf(l)) }.onSuccess { alerts = it.by[l.id].orEmpty().sortedWith(compareBy({ x -> x.level }, { x -> !x.whole })); at = it.at; errors -= "trafic" }.onFailure { errors["trafic"] = it.say }; delay(120_000) } }
+        Seen(part, turn) { if (part == 1 || part == 3) { launch { if (ways == null) attempt { if (away && near != null) Graph.repo.ways(l, near) else Graph.repo.ways(l) }.onSuccess { ways = it; errors -= "plan" }.onFailure { errors["plan"] = it.say } }; if (part == 1) while (true) { attempt { if (Graph.repo.prim.ready && !away) attempt { Graph.repo.vehicles(l.id) }.getOrNull() ?: free() else free() }.onSuccess { vehicles = it; at = System.currentTimeMillis() }; delay(30_000) } } else if (part == 2 && sheets == null) sheets = attempt { Places.sheets(l.id) }.getOrDefault(emptyList()) }
+        LineView(LineState(l, alerts, ways, vehicles, sheets, l.id in mine.lines, at, errors, away = away), now, part, { part = it }, this, pad)
     }
     override fun back() { Nav.back() }
     override fun mine() { val on = l.id in Graph.store.mine.value.lines; Graph.store.keep { it.copy(lines = if (on) it.lines - l.id else it.lines + l.id) }; io.github.joynix28.idfmium.notify.Planner.set(Graph.app); if (!on) { Nav.tell(tr("Vous serez prévenu si la ligne est perturbée.", "You will be told if the line is disrupted.")); if (!io.github.joynix28.idfmium.notify.Notices.allowed(Graph.app) && android.os.Build.VERSION.SDK_INT >= 33) Phone.ask("android.permission.POST_NOTIFICATIONS") } }
-    override fun stop(c: Call) = Nav.open(StopPage(Graph.open.stops.find(c.zone)?.let(Graph.open.stops::place) ?: io.github.joynix28.idfmium.guide.Guide.place(c)))
+    private fun place(c: Call) = Graph.open.stops.find(c.zone)?.let(Graph.open.stops::place) ?: io.github.joynix28.idfmium.guide.Guide.place(c)
+    override fun stop(c: Call) = Nav.open(StopPage(place(c)))
+    override fun times(c: Call, toward: String) = Nav.open(SheetPage(place(c), l, toward))
     override fun vehicle(v: Vehicle) { Nav.sheet = { VehicleSheet(v) } }
     override fun sheet(s: Places.Sheet) = Nav.open(PaperPage(Papers.Paper(s.name, s.url)))
-    override fun map() = Nav.open(LineMapPage(l))
+    override fun map() = Nav.open(LineMapPage(l, near))
     override fun retry() { turn++ }
     override fun keys() = Nav.open(KeysPage())
 }
 
 /** Une ligne sur la carte, avec ses véhicules qui avancent. */
-class LineMapPage(private val l: Line) : Page() {
+class LineMapPage(private val l: Line, private val near: Place? = null) : Page() { private val away = Graph.repo.away(l)
     override val map get() = true; private val chart get() = Nav.chart; private var n by mutableIntStateOf(-1); private var error by mutableStateOf<String?>(null)
     @Composable
     override fun Show(pad: PaddingValues) {
-        LaunchedEffect(Unit) { chart.clear(); chart.line = l; chart.onStop = { Nav.stop(it) }; chart.onVehicle = { v -> Nav.sheet = { VehicleSheet(v) } }; chart.onPoint = {}; chart.onPoi = {}; chart.fit(withContext(Dispatchers.Default) { Graph.open.rails.segments(l.id).flatten() }.ifEmpty { Graph.open.stops.on(l).map { Pt(it.lat.toDouble(), it.lon.toDouble()) } }) }
-        Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { val r = if (Graph.repo.prim.ready) attempt { Graph.repo.runs(l.id) }.getOrNull()?.takeIf { it.isNotEmpty() } else null
+        LaunchedEffect(Unit) { chart.clear(); chart.line = l; chart.onStop = { Nav.stop(it) }; chart.onVehicle = { v -> Nav.sheet = { VehicleSheet(v) } }; chart.onPoint = {}; chart.onPoi = {}; val rail = withContext(Dispatchers.Default) { Graph.open.rails.segments(l.id).flatten() }; chart.fit(rail.ifEmpty { Graph.open.stops.on(l).map { Pt(it.lat.toDouble(), it.lon.toDouble()) } })
+            // Un bus, ou une ligne d'une autre ville : son tracé rue par rue vient de ses propres courses.
+            if (rail.isEmpty()) attempt { Graph.repo.trace(l, near) }.onSuccess { t -> chart.shape = t.map { x -> x.path.ifEmpty { x.calls.map { it.pt } } }; if (away) chart.stops = t.flatMap { it.calls }.map(io.github.joynix28.idfmium.guide.Guide::place).distinctBy { it.key }; chart.fit(chart.shape.flatten()) }.onFailure { error = it.say } }
+        Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { val r = if (Graph.repo.prim.ready && !away) attempt { Graph.repo.runs(l.id) }.getOrNull()?.takeIf { it.isNotEmpty() } else null
             if (r != null) { error = null; repeat(15) { val t = System.currentTimeMillis(); val v = withContext(Dispatchers.Default) { Graph.repo.place(r, t) }; chart.vehicles = v; n = v.size; delay(2_000) } }
             // Sans clé, le service ouvert dit aussi ce qui roule : chaque véhicule entre deux arrêts, avancé seconde par seconde.
-            else attempt { Graph.repo.hops(l) }.onSuccess { h -> error = null; repeat(45) { val t = System.currentTimeMillis(); val v = h.mapNotNull { it.at(t) }.distinctBy { it.id }; chart.vehicles = v; n = v.size; delay(1_000) } }.onFailure { error = it.say; delay(30_000) } } }
+            else attempt { if (away && near != null) Graph.repo.hops(l, near) else Graph.repo.hops(l) }.onSuccess { h -> error = null; repeat(45) { val t = System.currentTimeMillis(); val v = h.mapNotNull { it.at(t) }.distinctBy { it.id }; chart.vehicles = v; n = v.size; delay(1_000) } }.onFailure { error = it.say; delay(30_000) } } }
         Box(Modifier.fillMaxSize()) {
             Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
             MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { Phone.locate { ok -> if (ok) scope.launch { Graph.where.now()?.let { chart.me = it; chart.go(it.pt, 15.0) } } } }

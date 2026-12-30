@@ -9,7 +9,7 @@ object Places {
     private const val GEO = "https://data.geopf.fr"
     private const val FIRMS = "https://recherche-entreprises.api.gouv.fr/search"
 
-    suspend fun addresses(text: String, near: Pt?): List<Place> = read(parse(Http.get("$GEO/geocodage/search?" + Http.q("q" to text.take(120), "limit" to 6, "index" to "address", "autocomplete" to 1, "lat" to near?.lat, "lon" to near?.lon), ttl = 600_000, timeout = 8_000)))
+    suspend fun addresses(text: String, near: Pt?): List<Place> = if (near != null && !Lands.french(near)) emptyList() else read(parse(Http.get("$GEO/geocodage/search?" + Http.q("q" to text.take(120), "limit" to 6, "index" to "address", "autocomplete" to 1, "lat" to near?.lat, "lon" to near?.lon), ttl = 600_000, timeout = 8_000)))
 
     fun read(r: JsonElement): List<Place> = r.all("features").mapNotNull { f ->
         val p = f["properties"]; val c = f["geometry"]["coordinates"]; val lon = c.at(0).text()?.toDoubleOrNull() ?: return@mapNotNull null; val lat = c.at(1).text()?.toDoubleOrNull() ?: return@mapNotNull null
@@ -18,10 +18,10 @@ object Places {
     }
 
     /** L'adresse d'un point : là où l'on est, ou un doigt posé sur la carte. */
-    suspend fun at(p: Pt): Place? = read(parse(Http.get("$GEO/geocodage/reverse?" + Http.q("lat" to "%.5f".format(java.util.Locale.ROOT, p.lat), "lon" to "%.5f".format(java.util.Locale.ROOT, p.lon), "limit" to 1, "index" to "address"), ttl = 3_600_000, timeout = 8_000))).firstOrNull()
+    suspend fun at(p: Pt): Place? = if (!Lands.french(p)) Open.at(p) else read(parse(Http.get("$GEO/geocodage/reverse?" + Http.q("lat" to "%.5f".format(java.util.Locale.ROOT, p.lat), "lon" to "%.5f".format(java.util.Locale.ROOT, p.lon), "limit" to 1, "index" to "address"), ttl = 3_600_000, timeout = 8_000))).firstOrNull()
 
     /** Les établissements, d'après le registre national. */
-    suspend fun firms(text: String): List<Place> = parse(Http.get("$FIRMS?" + Http.q("q" to text.take(80), "per_page" to 6, "page" to 1, "minimal" to true, "include" to "matching_etablissements", "etat_administratif" to "A"), ttl = 600_000, timeout = 8_000)).all("results").flatMap { f ->
+    suspend fun firms(text: String, near: Pt? = null): List<Place> = if (near != null && !Lands.french(near)) emptyList() else parse(Http.get("$FIRMS?" + Http.q("q" to text.take(80), "per_page" to 6, "page" to 1, "minimal" to true, "include" to "matching_etablissements", "etat_administratif" to "A"), ttl = 600_000, timeout = 8_000)).all("results").flatMap { f ->
         f.all("matching_etablissements").filter { it.str("etat_administratif") != "F" }.take(3).mapNotNull { e ->
             val town = Words.title(e.str("libelle_commune").orEmpty()); val zip = e.str("code_postal").orEmpty(); val name = Words.title(e.all("liste_enseignes").firstOrNull().text() ?: e.str("nom_commercial") ?: f.str("nom_raison_sociale") ?: f.str("nom_complet") ?: return@mapNotNull null)
             val street = street(e.str("adresse").orEmpty().substringBefore(zip.ifEmpty { "\u0000" }).trim())
@@ -30,7 +30,7 @@ object Places {
     }
 
     /** « 48.8484, 2.3959 », comme le copient les cartes. */
-    fun coordinates(s: String): Pt? = Regex("""^\s*(-?\d{1,2}[.,]\d{2,})\s*[,; ]\s*(-?\d{1,2}[.,]\d{2,})\s*$""").matchEntire(s)?.let { m -> Pt(m.groupValues[1].replace(',', '.').toDouble(), m.groupValues[2].replace(',', '.').toDouble()) }?.takeIf(Geo::inFrance)
+    fun coordinates(s: String): Pt? = Regex("""^\s*(-?\d{1,2}[.,]\d{2,})\s*[,; ]\s*(-?\d{1,2}[.,]\d{2,})\s*$""").matchEntire(s)?.let { m -> Pt(m.groupValues[1].replace(',', '.').toDouble(), m.groupValues[2].replace(',', '.').toDouble()) }?.takeIf { it.lat in -85.0..85.0 && it.lon in -180.0..180.0 }
 
     // --- À pied
 
@@ -46,7 +46,7 @@ object Places {
     /** Un chemin à pied, rue par rue. IGN d'abord ; OpenStreetMap, tenu par des bénévoles, en secours. */
     suspend fun walk(from: Pt, to: Pt, toName: String, pace: Pace, start: Long): Leg {
         fun fmt(d: Double) = "%.6f".format(java.util.Locale.ROOT, d)
-        val a = attempt { parse(Http.get("$GEO/navigation/itineraire?" + Http.q("resource" to "bdtopo-osrm", "start" to "${fmt(from.lon)},${fmt(from.lat)}", "end" to "${fmt(to.lon)},${fmt(to.lat)}", "profile" to "pedestrian", "optimization" to "fastest", "getSteps" to true, "getBbox" to false, "distanceUnit" to "meter", "timeUnit" to "second", "crs" to "EPSG:4326"), ttl = 60_000, timeout = 8_000)) }
+        val a = if (!Lands.french(from)) Result.failure(Fault(Fault.Kind.NOTHING)) else attempt { parse(Http.get("$GEO/navigation/itineraire?" + Http.q("resource" to "bdtopo-osrm", "start" to "${fmt(from.lon)},${fmt(from.lat)}", "end" to "${fmt(to.lon)},${fmt(to.lat)}", "profile" to "pedestrian", "optimization" to "fastest", "getSteps" to true, "getBbox" to false, "distanceUnit" to "meter", "timeUnit" to "second", "crs" to "EPSG:4326"), ttl = 60_000, timeout = 8_000)) }
         val steps = ArrayList<Step>(); val path = ArrayList<Pt>(); var at = 0
         fun add(t: Turn, name: String, m: Int) { val last = steps.lastOrNull(); if (last != null && t == Turn.STRAIGHT && (name.isEmpty() || name == last.street)) steps[steps.lastIndex] = last.copy(meters = last.meters + m) else steps += Step(t, name, m, at); at += m }
         val ign = a.getOrNull()

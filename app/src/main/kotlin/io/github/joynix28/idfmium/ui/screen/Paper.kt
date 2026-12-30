@@ -86,7 +86,7 @@ class PapersPage : Page() {
     @Composable
     private fun Row_(p: Papers.Paper, i: Int) = Card(Modifier.arrive(i, p.url), onClick = { Nav.open(PaperPage(p)) }) { Row(Modifier.padding(12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { val b = picture(p.thumb); val s = RoundedCornerShape(12.dp)
         Box(Modifier.size(64.dp).clip(s).background(Ui.c.sunk).border(HAIR, Ui.c.rule, s), Alignment.Center) { if (b != null) Image(b, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium) else Icon(Ic.Map, null, Modifier.size(26.dp), Ui.c.accent) }
-        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) { Txt(p.name, style = Ui.t.item, lines = 3); val saved = remember(p.url) { Desk.has(p.url) }; Txt(listOfNotNull(Papers.month(p.day).ifEmpty { null }, p.mega.takeIf { it > 0 }?.let { "%.1f Mo".format(Lang.locale, it) }, if (saved) tr("gardé", "saved") else null).joinToString(" · "), style = Ui.t.label, color = Ui.c.ink3) }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) { Txt(p.name, style = Ui.t.item, lines = 3); val saved = remember(p.url) { Desk.has(p.url) }; Txt(listOfNotNull(Papers.month(p.day).ifEmpty { null }, p.mega.takeIf { it > 0 }?.let { "%.1f ".format(Lang.locale, it) + if (Lang.french) "Mo" else "MB" }, if (saved) tr("gardé", "saved") else null).joinToString(" · "), style = Ui.t.label, color = Ui.c.ink3) }
         Icon(Ic.Next, null, Modifier.size(16.dp), Ui.c.ink3) } }
 }
 

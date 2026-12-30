@@ -26,7 +26,7 @@ class TripNow(val option: Option?, val at: Long, val busy: Boolean, val error: S
 class StopNow(val table: Table?, val busy: Boolean, val error: String? = null)
 
 class HomeState(val mine: Mine, val trips: Map<String, TripNow>, val watches: Map<String, StopNow>, val around: List<Pair<Place, Int>>, val aroundNow: Map<String, StopNow>, val ongoing: Journey? = null, val cue: Cue? = null, val located: Boolean = false, val ai: Boolean = false, val nokey: Boolean = false, val update: String? = null, val alerts: List<Pair<Line, Alert>> = emptyList())
-interface HomeActions { fun search(); fun mic(); fun ask(); fun go(p: Place); fun setHome(); fun setWork(); fun addPlace(); fun edit(p: Place); fun trip(t: Trip, j: Journey?); fun tripMenu(t: Trip); fun stop(p: Place); fun locate(); fun resume(); fun keys(); fun update(); fun line(l: Line); fun plans() }
+interface HomeActions { fun search(); fun mic(); fun ask(); fun go(p: Place); fun setHome(); fun setWork(); fun addPlace(); fun edit(p: Place); fun trip(t: Trip, j: Journey?); fun tripMenu(t: Trip); fun stop(p: Place); fun locate(); fun resume(); fun keys(); fun update(); fun line(l: Line); fun plans(); /** Toutes les lignes d'ici. */ fun lines() {} }
 
 /** Le champ de recherche : la seule chose qu'on doit voir en ouvrant l'application. */
 @Composable
@@ -56,14 +56,14 @@ fun LazyListScope.homeItems(s: HomeState, now: Long, a: HomeActions) {
     if (s.alerts.isNotEmpty()) items(s.alerts.take(3), { "alerte" + it.first.id }) { (l, x) -> Row(side.fillMaxWidth().clip(Soft).background(x.level.back()).tap(onClick = { a.line(l) }).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(l, size = 24.dp); Txt(x.title, Modifier.weight(1f), Ui.t.label, lines = 2); Icon(x.level.icon(), x.level.label(), Modifier.size(18.dp), x.level.tint()) } }
     if (s.mine.trips.isNotEmpty()) { item("trajets") { Title(tr("Mes trajets", "My trips"), Modifier.padding(horizontal = 16.dp), tr("Surveiller", "Watch"), a::plans) }; items(s.mine.trips, { "t" + it.id }) { t -> TripCard(t, s.trips[t.id], now, a, side.animateItem()) } }
     if (s.mine.watches.isNotEmpty()) { item("arrets") { Title(tr("Mes arrêts", "My stops"), Modifier.padding(horizontal = 16.dp)) }; items(s.mine.watches, { "w" + it.id }) { w -> StopCard(w.stop, null, s.watches[w.id], now, side.animateItem(), w) { a.stop(w.stop) } } }
-    item("autour") { Title(tr("Autour de moi", "Around me"), Modifier.padding(horizontal = 16.dp)) }
+    item("autour") { if (s.located) Title(tr("Autour de moi", "Around me"), Modifier.padding(horizontal = 16.dp), tr("Les lignes", "Lines"), a::lines) else Title(tr("Autour de moi", "Around me"), Modifier.padding(horizontal = 16.dp)) }
     if (!s.located) item("ou") { Card(side, onClick = a::locate) { Row(Modifier.padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icon(Ic.HereLine, null, Modifier.size(24.dp), Ui.c.accent); Column(Modifier.weight(1f)) { Txt(tr("Voir les arrêts proches", "See nearby stops"), style = Ui.t.strong); Txt(tr("Autorisez la position pour les prochains passages autour de vous.", "Allow location for the next departures around you."), style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = Ui.c.ink3) } } } }
     else if (s.around.isEmpty()) item("rien") { Txt(tr("Aucun arrêt à proximité.", "No stop nearby."), Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = Ui.c.ink3) }
     else items(s.around, { "a" + it.first.key }) { (p, m) -> StopCard(p, m, s.aroundNow[p.key], now, side.animateItem()) { a.stop(p) } }
 }
 
 @Composable
-private fun Ongoing(j: Journey, q: Cue?, now: Long, a: HomeActions, modifier: Modifier) = Card(modifier, Ui.c.accent, onClick = a::resume) { Row(Modifier.padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icon(Ic.Here, null, Modifier.size(26.dp), Ui.c.onAccent); Column(Modifier.weight(1f)) { Txt(q?.title ?: tr("Trajet en cours", "Trip in progress"), style = Ui.t.item, color = Ui.c.onAccent, lines = 2); Txt(tr("Arrivée ", "Arrives ") + Times.hm(q?.arrive ?: j.end) + " · " + (j.legs.lastOrNull()?.to?.name ?: ""), style = Ui.t.label, color = Ui.c.onAccent.copy(alpha = 0.85f), lines = 1) }; Icon(Ic.Next, null, Modifier.size(18.dp), Ui.c.onAccent) } }
+private fun Ongoing(j: Journey, q: Cue?, now: Long, a: HomeActions, modifier: Modifier) = Card(modifier, Ui.c.accent, onClick = a::resume) { Row(Modifier.padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icon(Ic.Here, null, Modifier.size(26.dp), Ui.c.onAccent); Column(Modifier.weight(1f)) { Txt(q?.title ?: tr("Trajet en cours", "Trip in progress"), style = Ui.t.item, color = Ui.c.onAccent, lines = 2); Txt(tr("Arrivée ", "Arrives ") + Times.hm(q?.arrive ?: j.end, j.legs.last().to.clock) + " · " + (j.legs.lastOrNull()?.to?.name ?: ""), style = Ui.t.label, color = Ui.c.onAccent.copy(alpha = 0.85f), lines = 1) }; Icon(Ic.Next, null, Modifier.size(18.dp), Ui.c.onAccent) } }
 
 /** Un trajet gardé, avec son prochain départ : ce que l'on vient voir cinquante fois par jour. */
 @Composable
@@ -76,11 +76,11 @@ fun TripCard(t: Trip, s: TripNow?, now: Long, a: HomeActions, modifier: Modifier
             else Column(Modifier.padding(end = 10.dp)) {
                 val m = Times.left(j.start, now)
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Row(Modifier, Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (j.live && !j.cancelled) Live(); Counted(when { j.cancelled -> tr("Supprimé", "Cancelled"); m <= 0 -> tr("Partez maintenant", "Leave now"); m < 60 -> tr("Partez dans $m min", "Leave in $m min"); else -> tr("Partez à ", "Leave at ") + Times.hm(j.start) }, Ui.t.title, if (j.cancelled) c.bad else if (j.live) c.live else c.ink) } }
-                    Column(horizontalAlignment = Alignment.End) { Txt(Times.hm(j.end), style = Ui.t.item); Txt(Times.span(j.minutes), style = Ui.t.small, color = c.ink3) }
+                    Column(Modifier.weight(1f)) { Row(Modifier, Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (j.live && !j.cancelled) Live(); Counted(when { j.cancelled -> tr("Supprimé", "Cancelled"); m <= 0 -> tr("Partez maintenant", "Leave now"); m < 60 -> tr("Partez dans $m min", "Leave in $m min"); else -> tr("Partez à ", "Leave at ") + j.leaves }, Ui.t.title, if (j.cancelled) c.bad else if (j.live) c.live else c.ink) } }
+                    Column(horizontalAlignment = Alignment.End) { Txt(j.reaches, style = Ui.t.item); Txt(Times.span(j.minutes), style = Ui.t.small, color = c.ink3) }
                 }
                 Strip(j, Modifier.padding(top = 12.dp), art = 26.dp)
-                val more = js.filter { it !== j && !it.cancelled }.take(3); if (more.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + more.joinToString(" · ") { Times.hm(it.start) }, Modifier.padding(top = 8.dp), Ui.t.label, c.ink3)
+                val more = js.filter { it !== j && !it.cancelled }.take(3); if (more.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + more.joinToString(" · ") { it.leaves }, Modifier.padding(top = 8.dp), Ui.t.label, c.ink3)
                 j.alerts().filter { it.level.ordinal <= 1 }.minByOrNull { it.level.ordinal }?.let { Notice(it.level, it.title, modifier = Modifier.padding(top = 10.dp), lines = 1) }
             }
         }
@@ -110,5 +110,5 @@ fun GroupRow(g: Group, now: Long, modifier: Modifier = Modifier) = Row(modifier.
 /** « 4 min », « à quai », « 21:05 ». L'attente en direct est verte et porte ses ondes ; l'horaire théorique reste gris. */
 @Composable
 fun Wait(d: Departure, now: Long, main: Boolean) { val m = Times.left(d.time, now); val c = Ui.c
-    Row(Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { if (d.live && main && !d.cancelled) Live(size = 11.dp); Counted(when { d.cancelled -> tr("supprimé", "cancelled"); d.atStop && m <= 1 -> tr("à quai", "at stop"); m <= 0 -> tr("arrive", "due"); m < 60 -> if (main) "$m min" else "$m"; else -> Times.hm(d.time) }, if (main) Ui.t.item else Ui.t.label, when { d.cancelled -> c.bad; !main -> c.ink3; d.live -> c.live; else -> c.ink2 }) }
+    Row(Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { if (d.live && main && !d.cancelled) Live(size = 11.dp); Counted(when { d.cancelled -> tr("supprimé", "cancelled"); d.atStop && m <= 1 -> tr("à quai", "at stop"); m <= 0 -> tr("arrive", "due"); m < 60 -> if (main) "$m min" else "$m"; else -> d.hm }, if (main) Ui.t.item else Ui.t.label, when { d.cancelled -> c.bad; !main -> c.ink3; d.live -> c.live; else -> c.ink2 }) }
 }

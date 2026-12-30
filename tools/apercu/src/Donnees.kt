@@ -39,6 +39,10 @@ object Real {
     val rush: Long by lazy { Times.day(now).let { if (now.paris().hour >= 8) it.plusDays(1) else it }.atTime(8, 30).atZone(PARIS).toInstant().toEpochMilli() }
     fun morning(a: Place, b: Place, w: Wishes = Wishes()): Found = runBlocking { repo.plan(a, b, w.copy(at = rush)) }
     fun board(p: Place): Table = runBlocking { Table(io.github.joynix28.idfmium.net.Open.departures(p, at = rush).filter { it.time >= rush }.sortedBy { it.time }, Source.OPEN, rush - 8_000) }
+    /** Porte à porte, avec le chemin à pied rue par rue. */
+    val story: Journey by lazy { val a = Place("Place des Vosges", "Paris", 48.85472, 2.36553, Kind.POI); val b = Place("Arc de Triomphe", "Paris", 48.87379, 2.29504, Kind.POI)
+        val j = morning(a, b).options.map { it.first }.filter { it.rides.size == 1 && it.rides[0].line!!.id == "C01371" }.minBy { it.walk }
+        runBlocking { j.copy(legs = j.legs.map { l -> if (l.ride || l.meters < 60) l else runCatching { io.github.joynix28.idfmium.net.Places.walk(l.from.pt, l.to.pt, l.to.name, Pace.NORMAL, l.start) }.getOrNull()?.let { l.copy(path = it.path, steps = it.steps, meters = it.meters) } ?: l }) } }
     /** Un moment avant ce départ. */
     val then by lazy { found.options.first().first.start - 9 * 60_000 }
 }

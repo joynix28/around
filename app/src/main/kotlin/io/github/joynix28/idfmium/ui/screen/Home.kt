@@ -28,7 +28,7 @@ class HomePage : Page(), HomeActions {
     override val map get() = true; override val tab get() = 0
     private val sheet = SheetState(1); private val chart get() = Nav.chart
     private val trips = mutableStateMapOf<String, TripNow>(); private val watches = mutableStateMapOf<String, StopNow>(); private val aroundNow = mutableStateMapOf<String, StopNow>()
-    private var around by mutableStateOf<List<Pair<Place, Int>>>(emptyList()); private var from: Pt? = null; private var centred = false; private var kept: io.github.joynix28.idfmium.ui.map.Seen? = null
+    private var around by mutableStateOf<List<Pair<Place, Int>>>(emptyList()); private var from: Pt? = null; private var centred = false; private var centre: Pt? = null; private var kept: io.github.joynix28.idfmium.ui.map.Seen? = null
     private var update by mutableStateOf<String?>(null); private var alerts by mutableStateOf<List<Pair<Line, Alert>>>(emptyList()); private var hops = emptyList<Open.Hop>()
 
     private suspend fun trips() = coroutineScope { Graph.store.mine.value.trips.take(4).forEach { t -> launch { val old = trips[t.id]; if (old != null && System.currentTimeMillis() - old.at < 55_000) return@launch
@@ -48,17 +48,19 @@ class HomePage : Page(), HomeActions {
     @Composable
     override fun Show(pad: PaddingValues) {
         val mine by Graph.store.mine.collectAsState(); val prefs by Graph.store.prefs.collectAsState(); val now = rememberNow(5_000); val going by Guide.state.collectAsState(); Graph.vault.keys.collectAsState(); Phone.turn
-        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onPoi = { point(it) }; chart.onPoint = { p -> point(null, p) }; chart.onVehicle = { v -> if (v.line.id.startsWith("C")) Nav.open(LinePage(v.line, 1)) else Nav.tell(listOf(v.line.words(), v.next).filter { it.isNotEmpty() }.joinToString(" · ")) }; kept?.let { k -> chart.free = false; chart.aim = io.github.joynix28.idfmium.ui.map.Aim(listOf(k.centre), k.zoom, quick = true) } }
+        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onPoi = { point(it) }; chart.onPoint = { p -> point(null, p) }; chart.onVehicle = { v -> if (v.line.id.startsWith("C")) Nav.open(LinePage(v.line, 1)) else Nav.sheet = { VehicleSheet(v) } }; kept?.let { k -> chart.free = false; chart.aim = io.github.joynix28.idfmium.ui.map.Aim(listOf(k.centre), k.zoom, quick = true) } }
         DisposableEffect(Unit) { onDispose { kept = chart.seen } }
         // Où l'on est, tant que cet écran est visible.
-        Seen(Phone.turn) { if (Graph.where.allowed) Graph.where.follow(4_000).collect { f -> chart.me = f; near(f.pt); if (!centred) { centred = true; chart.go(f.pt, 15.2) } } }
+        Seen(Phone.turn) { if (Graph.where.allowed) Graph.where.follow(4_000).collect { f -> chart.me = f; near(f.pt); val far = centre?.let { Geo.meters(it, f.pt) > 1_500 } ?: true
+            // La première fois, et après un vrai déplacement, la carte vient à nous ; jamais si l'on regarde ailleurs exprès.
+            if (!centred || far && !chart.free) { centred = true; centre = f.pt; chart.go(f.pt, 15.2) } } }
         Seen(mine.trips.map { it.id to it.wishes }, Phone.turn) { while (true) { attempt { trips() }; delay(60_000) } }
         Seen(mine.watches.size) { while (true) { attempt { stops() }; delay(30_000) } }
         Seen(mine.lines) { if (mine.lines.isNotEmpty()) while (true) { attempt { Graph.repo.traffic(only = mine.lines.mapNotNull { Book[it] }) }.onSuccess { t -> val n = System.currentTimeMillis(); alerts = mine.lines.mapNotNull { id -> Book[id]?.let { l -> state(t, id, n)?.takeIf { it.level <= Level.DISTURBED }?.let { l to it } } } }; delay(120_000) } }
         LaunchedEffect(Unit) { update = Updates.check() }
         // Mode simple : ses trajets, ses arrêts, et les deux arrêts les plus proches. Rien d'autre.
         Vehicles(prefs.mapVehicles && !prefs.simple)
-        val s = HomeState(mine, trips, watches, if (prefs.simple) around.take(2) else around, aroundNow, going?.journey, going?.cue, from != null, prefs.ai && !prefs.simple, !Graph.repo.prim.ready, update.takeIf { !prefs.simple }, alerts)
+        val s = HomeState(mine, trips, watches, if (prefs.simple) around.take(2) else around, aroundNow, going?.journey, going?.cue, from != null, prefs.ai && !prefs.simple, !Graph.repo.prim.ready && from.let { it == null || Geo.inIdf(it) }, update.takeIf { !prefs.simple }, alerts)
         Box(Modifier.fillMaxSize()) {
             Sheet(sheet, { h -> listOf(150.dp + pad.calculateBottomPadding(), h * 0.56f, h - pad.calculateTopPadding() - 10.dp) }, onVisible = { chart.bottom = it }) {
                 Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(s.ai, this@HomePage, Modifier.padding(horizontal = 16.dp)); Shortcuts(mine, this@HomePage) }
@@ -96,7 +98,10 @@ class HomePage : Page(), HomeActions {
     override fun update() { Links.web(Graph.app, Http.HOME + "/releases/latest") }
     override fun line(l: Line) = Nav.open(LinePage(l))
     override fun plans() = Nav.open(AlarmsPage())
+    override fun lines() { val p = from ?: chart.seen?.centre ?: return; Nav.open(HerePage(Place(tr("Les lignes d'ici", "Lines around here"), "", p.lat, p.lon, Kind.HERE))) }
     fun forget(id: String) { trips.remove(id) }
+    /** Montre un autre endroit que celui où l'on est, jusqu'à ce qu'on demande à se retrouver. */
+    fun look(p: Pt) { kept = null; centred = true; centre = p; chart.free = true; chart.aim = io.github.joynix28.idfmium.ui.map.Aim(listOf(p), 14.6); chart.free = false }
 }
 
 /** Les boutons posés sur la carte : se retrouver, choisir ce qu'elle montre. */
