@@ -96,6 +96,7 @@ object Guide {
     fun take(d: Departure) { g?.retake(d); coming = null; tick(); Graph.scope.launch { refresh(); runs() } }
     fun hush() = talk.hush()
     fun voice() { val on = !prefs.voice; Graph.store.set { it.copy(voice = on) }; if (!on) hush() }
+    fun speakers(done: (List<Talk.Speaker>) -> Unit) = talk.speakers(done)
     /** Une phrase d'essai, pour entendre la voix. */
     fun sample() = talk.say(tr("Dans 80 mètres, tournez à droite. Puis métro 1, direction Château de Vincennes.", "In 80 metres, turn right. Then metro 1, towards Château de Vincennes."))
     /** Cherche tout de suite un nouveau chemin à pied, puis un autre trajet s'il le faut. */

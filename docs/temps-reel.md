@@ -2,7 +2,7 @@
 
 Écrit par [`monde.py`](../tools/donnees/monde.py), chaque semaine, d'après ce qui passe vraiment autour de 391 villes. Dernier passage : 30/12/2026 à 10 h UTC.
 
-**192 réseaux en direct**, 236 avec leurs seuls horaires, 3 pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.
+**194 réseaux en direct**, 234 avec leurs seuls horaires, 3 pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.
 
 ## Auvergne-Rhône-Alpes
 
@@ -379,12 +379,12 @@
 | Péribus | Le Grand Périgueux | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cara'bus | Royan Atlantique | Horaires. Le réseau ne publie pas de temps réel |  |
 | TAC | Grand Châtellerault | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Tréma | Bocage Bressuirais | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Tréma | Bocage Bressuirais | En direct, véhicule par véhicule | réseau |
 | Tanlib | Niortais | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Transcom | Grand Cognac | Horaires. Le réseau ne publie pas de temps réel |  |
 | Idelis | Pau Béarn Pyrénées | Horaires. Temps réel ouvert sur demande au réseau |  |
 | Baïa | Bassin d'Arcachon Sud (COBAS) | Horaires. Le réseau ne publie pas de temps réel |  |
-| Calibus | Libournais | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
+| Calibus | Libournais | En direct, véhicule par véhicule | réseau |
 | Alégo | Bassin d'Arcachon Nord (COBAN) | Horaires. Le réseau ne publie pas de temps réel |  |
 | Libéo | Bassin de Brive | Horaires. Le réseau ne publie pas de temps réel |  |
 | Buss | "Saintes - Grandes Rives - L'Agglo" | En direct, 31 % des passages | Transitous |

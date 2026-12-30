@@ -498,10 +498,21 @@ Guidance only; the rest needs unlocking	Alleen de begeleiding; de rest vraagt on
 Xiaomi permissions	Xiaomi-machtigingen
 In “Other permissions”, accept the lock screen and background windows	Sta bij ‘Andere machtigingen’ het vergrendelscherm en vensters op de achtergrond toe
 Hear an example	Een voorbeeld horen
-Phone's voice	Stem van de telefoon
-Choose a more natural voice	Een natuurlijkere stem kiezen
+The voice	De stem
+Its accent and its pace	Accent en tempo
 Otherwise the map turns with you as you walk	Anders draait de kaart met je mee als je loopt
 Guidance always starts. Without location, it follows live times and you move the steps forward with a touch. Underground, it carries on by itself.	De navigatie start altijd. Zonder locatie volgt ze de live tijden en zet jij de stappen verder met een tik. Onder de grond gaat ze vanzelf door.
+Touch one to hear it	Tik er een aan om te luisteren
+Slow	Langzaam
+Fast	Snel
+Normal	Normaal
+This phone has no voice in your language yet.	Deze telefoon heeft nog geen stem in je taal.
+The most natural	De natuurlijkste
+Picked by the app, works offline	Gekozen door de app, werkt zonder netwerk
+Voice	Stem
+natural	natuurlijk
+needs the internet	heeft internet nodig
+Install more voices	Meer stemmen installeren
 Disruptions on my lines	Storingen op mijn lijnen
 Follow a line with its star to be told	Volg een lijn met de ster om bericht te krijgen
 Sounds and importance	Geluiden en belang
@@ -773,7 +784,6 @@ Either	Maakt niet uit
 I walk	Ik loop
 Slowly	Rustig
 Normally	Normaal
-Fast	Snel
 Longest walk	Verste looproute
 Do not use	Niet gebruiken
 Reset	Herstellen

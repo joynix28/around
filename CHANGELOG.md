@@ -1,5 +1,11 @@
 # Versions
 
+## 1.5.9
+
+- **La voix du guidage se choisit** : Plus, Guidage, La voix. Toutes celles de votre téléphone, dans la langue de l'application, à écouter d'un geste, et trois allures. Sans choix, l'application prend la plus naturelle de celles qui marchent sans réseau. Une voix en ligne qui perd Internet sous terre laisse la place à une autre au lieu de se taire.
+- **Le métro de Rennes en direct**, lignes a et b : l'heure réelle des deux prochaines rames de chaque quai.
+- **Libourne et Bressuire en direct**, bus par bus.
+
 ## 1.5.8
 
 - **Pourquoi mon train est-il en retard ?** L'application le dit, avec les mots de la SNCF : panne de signalisation, matériel qui arrive en retard, contrôle à la frontière… Pour chaque train de France, sans clé, et dans votre langue quand la SNCF l'a traduit.

@@ -29,7 +29,7 @@ enum class MapStyle { PLAN, COLOR, SATELLITE, IGN, CARTO, PAST, OLD, LIGHT, POSI
 data class Prefs(
     val look: Look = Look.AUTO, val colors: Colors = Colors.IDFMIUM, val big: Float = 1f, val strong: Boolean = false, val calm: Boolean = false, val simple: Boolean = false, val glass: Boolean = true,
     val map: MapStyle = MapStyle.PLAN, val map3d: Boolean = true, val mapLines: Boolean = true, val mapVehicles: Boolean = true, /** En guidage à pied, le nord reste en haut. */ val northUp: Boolean = false,
-    val voice: Boolean = true, val buzz: Boolean = true, val wakeScreen: Boolean = true, /** En quittant l'application, le guidage reste dans une petite fenêtre. */ val small: Boolean = true, /** Un trajet qui ne peut plus aboutir est remplacé tout seul. */ val auto: Boolean = true, /** Le guidage se voit sans déverrouiller le téléphone. */ val locked: Boolean = true, val ai: Boolean = true, val alerts: Boolean = true, val language: String? = null, val welcomed: Boolean = false, val hinted: Int = 0,
+    val voice: Boolean = true, /** La voix choisie, sinon la plus naturelle de ce téléphone. */ val speaker: String? = null, /** Son allure. */ val pace: Float = 1f, val buzz: Boolean = true, val wakeScreen: Boolean = true, /** En quittant l'application, le guidage reste dans une petite fenêtre. */ val small: Boolean = true, /** Un trajet qui ne peut plus aboutir est remplacé tout seul. */ val auto: Boolean = true, /** Le guidage se voit sans déverrouiller le téléphone. */ val locked: Boolean = true, val ai: Boolean = true, val alerts: Boolean = true, val language: String? = null, val welcomed: Boolean = false, val hinted: Int = 0,
 )
 
 /** Tout ce qui appartient à la personne. Reste sur le téléphone. */

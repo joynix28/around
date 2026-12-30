@@ -242,7 +242,9 @@ SIRI = """<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Bod
 # Ceux-là répondent arrêt par arrêt. M réso demande un en-tête Origin, que l'application envoie ; à Marseille, API Mobilité
 # RTM (réutilisation déclarée sur data.gouv.fr, tenue par un bénévole) relit le SIRI de la Métropole.
 ARRET_PAR_ARRET = {"horaires-theoriques-du-reseau-tag": ("", "OTP", "https://data.mobilites-m.fr/api/routers/default/index/stops/SEM:{}/stoptimes"),
-                   "reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone": ("RTM-", "RTM", "https://api-mobilite.rbgl.fr/api/v1/RTM/getStopMonitoring?stop_id={}")}
+                   "reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone": ("RTM-", "RTM", "https://api-mobilite.rbgl.fr/api/v1/RTM/getStopMonitoring?stop_id={}"),
+                   # Le métro de Rennes : les données ouvertes de STAR (ODbL) donnent l'heure réelle des deux prochaines rames de chaque quai.
+                   "reseau-urbain-STAR": ("", "STAR", "https://data.explore.star.fr/api/explore/v2.1/catalog/datasets/tco-metro-circulation-passages-tr/records?limit=100&select=nomcourtligne%2Cdestination%2Cidarret%2Cdepart&order_by=depart&where=precision%3D%22Temps%20r%C3%A9el%22%20and%20idarret%20in%20({})")}
 DIRECT = os.path.join(ASSETS, "donnees", "direct.tsv")
 
 
@@ -257,6 +259,8 @@ def essayer(genre, url, P, entiers=False):
         return n, ""
     if genre == "STIB":
         r = json.loads(lire(url.replace("{}", ",".join(f"%22{a}%22" for a in sorted({p[2] for p in P})[:40]))))["results"]; c = {(x["pointid"], x["lineid"]) for x in r}; return sum((p[2], p[6]) in c for p in P), ""
+    if genre == "STAR":
+        c = {(x["idarret"], x["nomcourtligne"]) for x in json.loads(lire(url.replace("{}", ",".join(f"%22{a}%22" for a in sorted({p[2].split("-")[-1] for p in P if len(p[7]) == 1})[:40]))))["results"] if x["depart"]}; return sum((p[2].split("-")[-1], p[7]) in c for p in P), ""
     if genre == "VP":
         ids = set()
         for f, x in proto(lire(url)):
@@ -293,12 +297,20 @@ def avant_dernier(P):
     return R
 
 
-def essayer_paires(url, P):
-    """Quand les numéros de course ne disent rien, un véhicule se reconnaît à son arrêt et à son terminus, sinon à sa ligne si elle
-    ne va que dans un sens. Rend les passages reconnus, ceux qui auraient pu l'être, et la part des véhicules dont le numéro est connu."""
-    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r: b = r.read(); b = gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
-    ids = {coeur(p[0]) for p in P}; ici = collections.defaultdict(list); t0 = time.time(); V = []
-    for p in P: ici[nu(p[2])].append(p)
+def vehicules(url, siri):
+    """Ce qu'un réseau annonce, véhicule par véhicule : sa ligne, sa course, ses arrêts et leurs heures."""
+    corps = SIRI.format(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")).encode() if siri else None
+    with urllib.request.urlopen(urllib.request.Request(url, data=corps, headers={**AGENT, **({"Content-Type": "text/xml; charset=utf-8"} if corps else {})}), timeout=60) as r: b = r.read(); b = gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
+    if siri:
+        nom = lambda x: x.tag.rpartition("}")[2]
+        for j in ET.fromstring(b).iter():
+            if nom(j) != "EstimatedVehicleJourney": continue
+            d = {nom(x): (x.text or "").strip() for x in j}; A = []
+            for c in j.iter():
+                if nom(c) not in ("EstimatedCall", "RecordedCall"): continue
+                e = {nom(x): x.text for x in c}; t = e.get("ExpectedDepartureTime") or e.get("ExpectedArrivalTime"); A.append((nu(e.get("StopPointRef") or ""), datetime.datetime.fromisoformat(t).timestamp() if t else 0))
+            if A: yield d.get("LineRef", ""), d.get("DatedVehicleJourneyRef", ""), A
+        return
     for f, x in proto(b):
         for g, y in proto(x) if f == 2 else ():
             if g != 3: continue
@@ -311,8 +323,17 @@ def essayer_paires(url, P):
                 if h == 2:
                     q = dict(proto(z)); e = dict(proto(q[3] if 3 in q else q.get(2, b"")))
                     if 4 in q: A.append((nu(q[4].decode()), signe(e[2]) if 2 in e else 0))
-            la = [(s, t) for s, t in A[:-1] if s in ici and t0 - 60 < t < t0 + 2400]
-            if la: V.append((ligne, coeur(course) in ids, A[-1][0], la))
+            if A: yield ligne, course, A
+
+
+def essayer_paires(url, P, siri=False):
+    """Quand les numéros de course ne disent rien, un véhicule se reconnaît à son arrêt et à son terminus, sinon à sa ligne si elle
+    ne va que dans un sens. Rend les passages reconnus, ceux qui auraient pu l'être, et la part des véhicules dont le numéro est connu."""
+    ids = {coeur(p[0]) for p in P}; ici = collections.defaultdict(list); t0 = time.time(); V = []
+    for p in P: ici[nu(p[2])].append(p)
+    for ligne, course, A in vehicules(url, siri):
+        la = [(s, t) for s, t in A[:-1] if s in ici and t0 - 60 < t < t0 + 2400]
+        if la: V.append((ligne, coeur(course) in ids, A[-1][0], la))
     def compte(avant):
         ok = tout = 0
         for ligne, _, fin, la in V:
@@ -386,11 +407,12 @@ def direct(vus, D, jeux):
         print(f"  {f[:58]:58} {tete[:22]:22} {genre} {n:5} passages reconnus sur {len(P)}" + (f", par le {bout} de leur numéro" if bout else ""), flush=True)
         # Le réseau suit ses bus, mais sous d'autres numéros que ceux de sa fiche : on les reconnaît à leur chemin.
         V = vus[f]["passages"]
-        if genre == "RT" and n < max(3, 0.03 * len(P)) and vus[f]["direct"] < 0.02 * len(V):
-            try: ok, tout, connus = essayer_paires(u, V)
+        if genre in ("RT", "ET") and n < max(3, 0.03 * len(P)) and (genre == "ET" or vus[f]["direct"] < 0.02 * len(V)):
+            if genre == "ET": time.sleep(32); derniere[hote(u)] = time.time(); V = P
+            try: ok, tout, connus = essayer_paires(u, V, genre == "ET")
             except Exception as e: print("  temps réel illisible :", f[:50], str(e)[:70]); continue
             if tout: print(f"  {f[:58]:58} {tete[:22]:22} PAIR {ok:4} passages reconnus sur {tout} annoncés ici, {100 * connus:.0f} % de numéros connus", flush=True)
-            if ok >= 5 and ok >= 0.6 * tout and connus < 0.2: faits.add((f, tete)); gagne[f] += ok; la, lo = (sum(p[i] for p in P) / len(P) for i in (4, 5)); L.append([f, tete, "PAIR", u, f"{la:.3f}", f"{lo:.3f}", jour.isoformat()]); continue
+            if ok >= 5 and ok >= 0.6 * tout and connus < 0.2: faits.add((f, tete)); gagne[f] += ok; la, lo = (sum(p[i] for p in P) / len(P) for i in (4, 5)); L.append([f, tete, "ETP" if genre == "ET" else "PAIR", u, f"{la:.3f}", f"{lo:.3f}", jour.isoformat()]); continue
         # Un réseau déjà relayé n'est relu que si cela change vraiment quelque chose.
         if n >= max(3, (0.01 if vus[f]["direct"] < 0.04 * len(vus[f]["passages"]) else 0.3) * len(P)): faits.add((f, tete)); gagne[f] += n; la, lo = (sum(p[i] for p in P) / len(P) for i in (4, 5)); L.append([f, tete, genre, u, f"{la:.3f}", f"{lo:.3f}", jour.isoformat()] + [bout][:len(bout)])
     ailleurs(L, avant, jour); faits |= {(l[0], l[1]) for l in L}

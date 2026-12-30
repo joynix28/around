@@ -43,6 +43,16 @@ def trajet():
     if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(12)
     shot("trajet"); swipe(1900, 700); time.sleep(1); shot("trajet-etapes"); tap("Démarrer", wait=5, must=False); shot("guidage-autoriser"); tap("Plus tard", must=False, wait=5); shot("guidage"); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("notification"); sh("cmd statusbar collapse"); time.sleep(1)
     tap("Étapes", must=False); time.sleep(1); shot("guidage-etapes"); back(); tap("J'y suis", must=False, wait=4); shot("guidage-attente"); petite(); tap("Je suis dedans", must=False, wait=5); shot("guidage-bord"); tap("Quitter", must=False, wait=2); shot("arreter"); tap("Arrêter", exact=True, must=False, low=True); fermer(); time.sleep(3); shot("accueil-trajet")
+def suivre():
+    """Le guidage suit la vraie position : on descend les Champs-Élysées, au-dessus du métro 1, de l'Étoile à la Concorde."""
+    def ici(k): adb("emu", "geo", "fix", f"{2.2950 + 0.0262 * k:.5f}", f"{48.8738 - 0.0082 * k:.5f}")
+    ici(0); fermer(); time.sleep(10); go("NEW"); text("concorde"); time.sleep(4); tap("Concorde", exact=True, must=False, wait=3); wait("Partez", 45); time.sleep(2); shot("suivre-resultats"); p = find("Partez dans") or find("Partez à") or find("Partez")
+    if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(8)
+    tap("Démarrer", wait=5, must=False); tap("Plus tard", must=False, wait=3); shot("suivre-depart"); tap("J'y suis", must=False, wait=4); tap("Je suis dedans", must=False, wait=3); shot("suivre-dedans")
+    for i in range(1, 26):
+        ici(i / 25); time.sleep(3.5)
+        if i in (6, 13, 20, 25): shot(f"suivre-{i:02d}")
+    time.sleep(6); shot("suivre-arrivee"); tap("Quitter", must=False, wait=2); tap("Arrêter", exact=True, must=False, low=True); adb("emu", "geo", "fix", "2.1856", "48.9197"); time.sleep(3); fermer()
 def petite():
     """On quitte l'application en plein guidage : la consigne et la carte restent par-dessus les autres, et sur l'écran verrouillé."""
     sh("input keyevent 3"); time.sleep(6); shot("petite-accueil")
@@ -99,6 +109,7 @@ def reglages():
             if find(x): break
             swipe()
         tap(x, must=False, wait=14 if x == "Diagnostic" else 2); shot("reglages-" + re.sub(r"\W+", "-", x).lower()); back()
+    tap("Guidage", must=False, wait=2); tap("La voix", must=False, wait=4); shot("reglages-voix"); back(); back()
     go("PLANS"); shot("surveiller"); tap("Surveiller un trajet", must=False, wait=2); shot("surveiller-choix"); tap("Nation", must=False, wait=2, low=True); shot("surveiller-reglage"); swipe(); shot("surveiller-reglage-2")
 def nuit():
     dark(True); fermer(); time.sleep(7); shot("nuit-accueil"); go("NEW"); text("chatelet"); time.sleep(3); tap("Châtelet", must=False, wait=3); wait("Partez", 30); time.sleep(3); shot("nuit-resultats"); p = find("Partez")
@@ -107,5 +118,5 @@ def nuit():
 def grand():
     sh("settings put system font_scale 1.6"); time.sleep(2); fermer(); time.sleep(3); shot("grand-accueil"); go("NEW"); text("bastille"); time.sleep(3); shot("grand-recherche"); sh("settings put system font_scale 1.0")
 
-for f in (bienvenue, ouverture, carte, trajet, horaires, fiche, trafic, partout, france, ailleurs, widgets, reglages, nuit, grand, langues): part(f)
+for f in (bienvenue, ouverture, carte, trajet, suivre, horaires, fiche, trafic, partout, france, ailleurs, widgets, reglages, nuit, grand, langues): part(f)
 sys.exit(fin())

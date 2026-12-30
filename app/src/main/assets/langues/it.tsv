@@ -498,10 +498,21 @@ Guidance only; the rest needs unlocking	Solo la guida; per il resto bisogna sblo
 Xiaomi permissions	Autorizzazioni Xiaomi
 In “Other permissions”, accept the lock screen and background windows	In «Altre autorizzazioni», accetta la schermata di blocco e le finestre in background
 Hear an example	Ascolta un esempio
-Phone's voice	Voce del telefono
-Choose a more natural voice	Scegli una voce più naturale
+The voice	La voce
+Its accent and its pace	Accento e velocità
 Otherwise the map turns with you as you walk	Altrimenti la mappa gira con te mentre cammini
 Guidance always starts. Without location, it follows live times and you move the steps forward with a touch. Underground, it carries on by itself.	La guida parte sempre. Senza posizione segue gli orari in diretta e fai avanzare tu i passaggi con un tocco. Sottoterra continua da sola.
+Touch one to hear it	Tocca una voce per ascoltarla
+Slow	Lenta
+Fast	Veloce
+Normal	Normale
+This phone has no voice in your language yet.	Questo telefono non ha ancora una voce nella tua lingua.
+The most natural	La più naturale
+Picked by the app, works offline	Scelta dall'app, funziona senza rete
+Voice	Voce
+natural	naturale
+needs the internet	richiede Internet
+Install more voices	Installa altre voci
 Disruptions on my lines	Perturbazioni sulle mie linee
 Follow a line with its star to be told	Segui una linea con la sua stella per essere avvisato
 Sounds and importance	Suoni e importanza
@@ -773,7 +784,6 @@ Either	È uguale
 I walk	Cammino
 Slowly	Piano
 Normally	Normale
-Fast	Veloce
 Longest walk	Massimo a piedi
 Do not use	Non usare
 Reset	Ripristina
