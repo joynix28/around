@@ -6,7 +6,7 @@
 
 Écrit app/src/main/assets/donnees/*.tsv. Sources et licences : voir NOTICE.md.
 """
-import collections, csv, datetime, io, json, math, os, sys, time, urllib.parse, urllib.request
+import collections, csv, datetime, gzip, io, json, math, os, sys, time, urllib.parse, urllib.request
 
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 SORTIE = os.path.join(RACINE, "app", "src", "main", "assets", "donnees")
@@ -19,7 +19,7 @@ def lire(url, essais=4):
     for i in range(essais):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=240) as r:
-                return r.read()
+                b = r.read(); return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b  # certains serveurs compressent sans qu'on le demande
         except Exception as e:  # un serveur public peut être occupé
             if i == essais - 1: raise
             print("  nouvel essai :", e, flush=True); time.sleep(5 * (i + 1))

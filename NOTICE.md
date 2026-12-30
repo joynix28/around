@@ -31,7 +31,7 @@ IDFMium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follo
 
 ## Données embarquées dans l'application · Data shipped in the app
 
-Refaites par `tools/donnees/construire.py` et `tools/donnees/monde.py` · Rebuilt by `tools/donnees/construire.py` and `tools/donnees/monde.py`.
+Refaites par `tools/donnees/construire.py`, `tools/donnees/monde.py` et `tools/donnees/portes.py` · Rebuilt by `tools/donnees/construire.py`, `tools/donnees/monde.py` and `tools/donnees/portes.py`.
 
 | Jeu de données · Dataset | Producteur · Publisher | Licence |
 |---|---|---|
@@ -43,6 +43,7 @@ Refaites par `tools/donnees/construire.py` et `tools/donnees/monde.py` · Rebuil
 | Positionnement dans la rame | RATP | Licence Ouverte 2.0 |
 | Toilettes publiques dans le réseau RATP | RATP | ODbL |
 | [Gares européennes](https://github.com/trainline-eu/stations) | Trainline | ODbL |
+| Quais de train : place des escaliers, des ascenseurs et des sorties le long de chacun, d'après les [extraits d'OpenStreetMap France](https://download.openstreetmap.fr) · Train platforms: where stairs, lifts and ways out stand along each, from the OpenStreetMap France extracts | Contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
 | [Catalogue des réseaux de transport](https://transport.data.gouv.fr) : noms, territoires, dates de validité · names, areas, validity dates | Point d'accès national | Licence Ouverte 2.0 |
 | Contours des régions · Region outlines, Admin Express | IGN | Licence Ouverte 2.0 |
 | [Contours des pays](https://www.naturalearthdata.com) · Country outlines | Natural Earth | Domaine public · Public domain |

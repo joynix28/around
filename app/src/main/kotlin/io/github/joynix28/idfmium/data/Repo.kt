@@ -76,9 +76,13 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val seat = if (l.mode == Mode.METRO || l.mode.heavy) open.seat(l.to.quay, way(track ?: stops, true), next?.from?.quay, next?.let { n -> way(open.rails.along(n.line!!.id, n.calls.take(2).map { it.pt }) ?: n.calls.map { it.pt }, false) }, if (walkOut) to?.pt ?: j.legs.last().to.pt else null, w.wheelchair) else null
         val exit = (seat?.second ?: l.exit?.let { e -> open.exit(e.id)?.let { o -> o.copy(name = Places.sign(o.name).ifEmpty { e.name }) } ?: e })?.takeIf { walkOut && it.words().isNotEmpty() }
         val goal = if (next != null) tr("pour changer vers ", "to change to ") + next.line!!.words() else exit?.let { tr("pour la sortie ", "for exit ") + it.words() } ?: tr("pour sortir au plus vite", "for the quickest way out")
-        val board = (seat?.first ?: l.board)?.copy(goal = goal)
+        // Le meilleur d'abord : la voiture que publie la RATP, puis ce que dit le calculateur, puis le dessin des quais.
+        val board = (seat?.first ?: l.board ?: deck(l, way(track ?: l.path.takeIf { it.size > 2 } ?: stops, true), next?.from?.pt ?: to?.pt ?: j.legs.last().to.pt, next != null))?.copy(goal = goal)
         l.copy(path = track ?: l.path.ifEmpty { stops }, board = board, exit = exit, alerts = l.alerts.filter { it.level != Level.LIFT || w.wheelchair })
     })
+
+    /** Là où personne ne publie la voiture : ce que le dessin des quais permet d'affirmer. Un TGV a ses places numérotées. En Île-de-France, une rame est courte ou longue ; ailleurs, elle peut tout être. */
+    private fun deck(l: Leg, way: Double?, goal: Pt, link: Boolean): Board? = if (way == null || l.mode != Mode.RER && l.mode != Mode.TRAIN) null else open.deck(l.to.pt, l.to.quay, l.to.platform, way, goal, if (!Geo.inIdf(l.to.pt)) listOf(50, 110, 220) else when (l.long) { true -> listOf(200, 225); false -> listOf(95, 130); null -> listOf(95, 130, 225) }, link)?.let { Board(zone = it) }
 
     /** Le cap d'un train quand il arrive, ou quand il part. */
     private fun way(p: List<Pt>, end: Boolean): Double? { if (p.size < 2) return null; val t = Track(p); val m = minOf(160.0, t.length); return if (end) Geo.bearing(t.at(t.length - m), t.at(t.length)) else Geo.bearing(t.at(0.0), t.at(m)) }
