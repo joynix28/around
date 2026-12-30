@@ -113,6 +113,7 @@ just now	zojuist
 Trains	Treinen
 Buses	Bussen
 All	Alles
+No trip with only a local bus. Here are the others.	Geen reis met alleen een buurtbus. Dit zijn de andere.
 to change to␣	om over te stappen op␣
 for exit␣	voor uitgang␣
 for the quickest way out	om het snelst buiten te zijn
@@ -152,6 +153,7 @@ This network is running a different timetable from the one it published. Live ti
 Times to be confirmed	Tijden nog te bevestigen
 {1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} heeft zijn tijden maar tot {2} gepubliceerd. Tot de volgende verschijnen, gebruikt de app die van dezelfde dagen vóór die datum. Ze veranderen zelden, maar controleer ze voor een belangrijke reis.
 Chosen point	Gekozen punt
+airport	luchthaven
 January	januari
 February	februari
 March	maart
@@ -783,6 +785,8 @@ Trip options	Reisopties
 Apply	Toepassen
 Walk as little as possible	Zo weinig mogelijk lopen
 Avoid changes	Overstappen vermijden
+Local buses only	Alleen buurtbussen
+The one to the station, yes; coaches, express and long bus rides, no	De bus naar het station wel; touringcars, snelbussen en lange busritten niet
 Wheelchair accessible	Toegankelijk met rolstoel
 Equipped stations and buses, broken lifts reported	Aangepaste stations en bussen, defecte liften gemeld
 I prefer	Ik heb liever
@@ -822,6 +826,7 @@ Remove from my trips	Uit mijn reizen halen
 Keep this trip	Deze reis bewaren
 Stop watching	Niet meer bewaken
 Tell me about changes	Waarschuw me bij wijzigingen
+It closes its doors ahead of time. With any delay, it will leave without you.	De deuren sluiten voor vertrektijd. Bij de minste vertraging vertrekt hij zonder u.
 long train	lange trein
 short train	korte trein
 This one is cancelled. Pick another departure.	Deze rijdt niet. Kies een ander vertrek.
@@ -899,6 +904,7 @@ Leaving␣	Vertrekken␣
 Options	Opties
 Kept	Bewaard
 Few changes	Weinig overstappen
+Local buses	Buurtbussen
 No route	Geen reis
 These trips come from Transitous, a free service. With your free key, the official planner completes them.	Deze reizen komen van Transitous, een vrije dienst. Met uw gratis sleutel vult de officiële planner ze aan.
 The official service did not answer.	De officiële dienst antwoordde niet.
@@ -906,6 +912,7 @@ Nothing is running right now. First departure␣	Er rijdt nu niets. Eerste vertr
 Earlier	Eerder
 Swap start and destination	Vertrek en bestemming omwisselen
 Change	Wijzigen
+: {1} min to change	: {1} min om over te stappen
 Arrives first	Als eerste aan
 Shortest	Kortste
 Least walking	Minst lopen
@@ -919,6 +926,7 @@ Pick on the map	Kies op de kaart
 All in one line: “Houilles to Nation, tomorrow 8:30”	Alles in één regel: “Houilles naar Nation, morgen 8:30”
 My places	Mijn plekken
 Recent	Recent
+Town	Plaats
 Stops and stations	Haltes en stations
 Addresses and places	Adressen en plekken
 Nothing found	Niets gevonden

@@ -17,9 +17,23 @@ object Words {
     /** Sans accents, tout le reste intact : majuscules, ponctuation, ordre. */
     fun fold(s: String): String = java.text.Normalizer.normalize(s.replace('’', '\'').replace("œ", "oe").replace("Œ", "OE"), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 
-    fun plain(s: String): String = marks.replace(Normalizer.normalize(s, Normalizer.Form.NFD), "").lowercase().replace("œ", "oe").replace("æ", "ae").replace(seps, " ").trim()
+    fun plain(s: String): String { val out = StringBuilder(s.length); var gap = false
+        for (c in s) { val x = if (c.code < letters.size) letters[c.code] else return slow(s); if (x.isEmpty()) gap = out.isNotEmpty() else { if (gap) { out.append(' '); gap = false }; out.append(x) } }
+        return out.toString() }
+    private fun slow(s: String): String = marks.replace(Normalizer.normalize(s, Normalizer.Form.NFD), "").lowercase().replace("œ", "oe").replace("æ", "ae").replace(seps, " ").trim()
+    /** Ce que devient chaque lettre d'Europe de l'Ouest ; vide, elle sépare deux mots. Des dizaines de milliers de noms passent ici au démarrage. */
+    private val letters = Array(0x180) { slow(it.toChar().toString()) }
 
     fun list(s: String): List<String> = plain(s).split(' ').filter { it.isNotEmpty() }.flatMap { (short[it] ?: it).split(' ') }.let { l -> l.filter { it !in small }.ifEmpty { l } }
+
+    /** Combien chaque mot tapé se retrouve dans un nom, de 0 à 1. Collés ou non, ce sont les mêmes mots : « eleclerc » et « E.Leclerc », « mc do » et « McDonald's ». */
+    fun found(q: List<String>, name: List<String>): FloatArray { val out = FloatArray(q.size) { i -> name.maxOfOrNull { match(q[i], it) } ?: 0f }
+        for (n in 2..3) { for (i in q.indices) if (out[i] < 0.9f && q[i].length > 3) for (k in 0..name.size - n) match(q[i], name.subList(k, k + n).joinToString("")).let { if (it > 0.7f && it > out[i]) out[i] = it }
+            for (k in 0..q.size - n) { val w = q.subList(k, k + n).joinToString(""); val m = if (w.length < 4) 0f else name.maxOfOrNull { match(w, it) } ?: 0f; if (m > 0.8f) for (i in k until k + n) if (m > out[i]) out[i] = m } }
+        return out }
+
+    /** Ce nom contient-il ces mots, entiers et à la suite ? « Gare Saint-Lazare » dit « saint lazare » ; « Cormeilles-en-Parisis » ne dit pas « paris ». */
+    fun says(name: String, q: String) = " ${plain(q)} " in " ${plain(name)} "
 
     /** Combien de fautes de frappe séparent deux mots ; [max] + 1 au-delà. Deux lettres inversées n'en font qu'une. */
     fun typos(a: String, b: String, max: Int): Int {

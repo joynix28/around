@@ -22,7 +22,7 @@ IDFMium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follo
 | [API Mobilité RTM](https://www.data.gouv.fr/reuses/api-mobilite-rtm) | Passages en direct à Marseille, d'après le SIRI de la Métropole · Live departures in Marseille | Service bénévole, ouvert · Volunteer service, open |
 | [Train Nomade](https://trainnomade.fr) | Tableaux des gares en direct : voies, retards, suppressions · Live station boards: platforms, delays, cancellations | ODbL ; tirés des données ouvertes de la SNCF sur [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/horaires-sncf) |
 | [API SNCF](https://numerique.sncf.com/startup/api/) | Calculateur de secours, facultatif · Backup planner, optional | Clé personnelle |
-| [Géoplateforme de l'IGN](https://geoservices.ign.fr) | Adresses, chemins à pied, Plan IGN, photos aériennes d'aujourd'hui et de 1950, carte d'état-major · Addresses, walking routes, map, aerial photos of today and of 1950, 19th-century army map | Licence Ouverte 2.0 |
+| [Géoplateforme de l'IGN](https://geoservices.ign.fr) | Adresses, lieux publics, chemins à pied, Plan IGN, photos aériennes d'aujourd'hui et de 1950, carte d'état-major · Addresses, public places, walking routes, map, aerial photos of today and of 1950, 19th-century army map | Licence Ouverte 2.0 |
 | [Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) | Commerces, écoles · Shops, schools | Licence Ouverte 2.0 |
 | [Vélib' Métropole](https://opendata.paris.fr) | Vélos disponibles · Bikes available | Licence Ouverte |
 | [OpenFreeMap](https://openfreemap.org), [LFMaps](https://lfmaps.fr) | Tuiles de la carte · Map tiles | Données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL ; schéma © [OpenMapTiles](https://www.openmaptiles.org), CC BY 4.0 |
@@ -49,6 +49,7 @@ Refaites par `tools/donnees/construire.py`, `tools/donnees/monde.py` et `tools/d
 | Quais de train : place des escaliers, des ascenseurs et des sorties le long de chacun, d'après les [extraits d'OpenStreetMap France](https://download.openstreetmap.fr) · Train platforms: where stairs, lifts and ways out stand along each, from the OpenStreetMap France extracts | Contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
 | [Catalogue des réseaux de transport](https://transport.data.gouv.fr) : noms, territoires, dates de validité · names, areas, validity dates | Point d'accès national | Licence Ouverte 2.0 |
 | Contours des régions · Region outlines, Admin Express | IGN | Licence Ouverte 2.0 |
+| [Communes et départements](https://geo.api.gouv.fr) · French towns and departments | geo.api.gouv.fr (INSEE, IGN) | Licence Ouverte 2.0 |
 | [Contours des pays](https://www.naturalearthdata.com) · Country outlines | Natural Earth | Domaine public · Public domain |
 | [Villes](https://www.geonames.org) · Towns | GeoNames | CC BY 4.0 |
 

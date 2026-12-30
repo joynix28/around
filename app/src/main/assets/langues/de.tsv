@@ -113,6 +113,7 @@ just now	gerade eben
 Trains	Züge
 Buses	Busse
 All	Alle
+No trip with only a local bus. Here are the others.	Keine Verbindung nur mit Stadtteilbus. Hier sind die anderen.
 to change to␣	zum Umstieg in␣
 for exit␣	für Ausgang␣
 for the quickest way out	für den schnellsten Weg hinaus
@@ -152,6 +153,7 @@ This network is running a different timetable from the one it published. Live ti
 Times to be confirmed	Zeiten noch nicht bestätigt
 {1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} hat seine Zeiten nur bis zum {2} veröffentlicht. Bis die nächsten erscheinen, nutzt die App die derselben Tage vor diesem Datum. Sie ändern sich selten, prüfen Sie sie aber vor einer wichtigen Fahrt.
 Chosen point	Gewählter Punkt
+airport	Flughafen
 January	Januar
 February	Februar
 March	März
@@ -783,6 +785,8 @@ Trip options	Reiseoptionen
 Apply	Übernehmen
 Walk as little as possible	So wenig wie möglich laufen
 Avoid changes	Umstiege vermeiden
+Local buses only	Nur Stadtteilbusse
+The one to the station, yes; coaches, express and long bus rides, no	Der Bus zum Bahnhof ja; Fernbusse, Schnellbusse und lange Busfahrten nicht
 Wheelchair accessible	Rollstuhlgerecht
 Equipped stations and buses, broken lifts reported	Ausgestattete Bahnhöfe und Busse, defekte Aufzüge werden gemeldet
 I prefer	Ich bevorzuge
@@ -822,6 +826,7 @@ Remove from my trips	Aus meinen Wegen entfernen
 Keep this trip	Diesen Weg merken
 Stop watching	Nicht mehr überwachen
 Tell me about changes	Bei Änderungen melden
+It closes its doors ahead of time. With any delay, it will leave without you.	Er schließt die Türen vor der Abfahrt. Bei der kleinsten Verspätung fährt er ohne Sie ab.
 long train	langer Zug
 short train	kurzer Zug
 This one is cancelled. Pick another departure.	Diese Fahrt fällt aus. Wählen Sie eine andere Abfahrt.
@@ -899,6 +904,7 @@ Leaving␣	Abfahrt␣
 Options	Optionen
 Kept	Gemerkt
 Few changes	Wenig umsteigen
+Local buses	Stadtteilbusse
 No route	Keine Verbindung
 These trips come from Transitous, a free service. With your free key, the official planner completes them.	Diese Verbindungen kommen von Transitous, einem freien Dienst. Mit Ihrem kostenlosen Schlüssel ergänzt sie der offizielle Planer.
 The official service did not answer.	Der offizielle Dienst hat nicht geantwortet.
@@ -906,6 +912,7 @@ Nothing is running right now. First departure␣	Gerade fährt nichts. Erste Abf
 Earlier	Früher
 Swap start and destination	Start und Ziel tauschen
 Change	Ändern
+: {1} min to change	: {1} min zum Umsteigen
 Arrives first	Kommt zuerst an
 Shortest	Am kürzesten
 Least walking	Am wenigsten laufen
@@ -919,6 +926,7 @@ Pick on the map	Auf der Karte wählen
 All in one line: “Houilles to Nation, tomorrow 8:30”	Alles in einer Zeile: „Houilles nach Nation, morgen 8:30“
 My places	Meine Orte
 Recent	Zuletzt
+Town	Ort
 Stops and stations	Haltestellen und Bahnhöfe
 Addresses and places	Adressen und Orte
 Nothing found	Nichts gefunden

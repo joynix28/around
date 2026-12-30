@@ -10,7 +10,7 @@ object Rank {
         val from = w.at ?: now; val whole = if (w.arrive) (from - j.start) / 60_000.0 else (j.end - from) / 60_000.0
         var c = whole + j.minutes * 0.25 + j.walk * (if (w.lessWalk) 2.2 else 0.55) + j.changes * (if (w.fewChanges) 14.0 else 4.5)
         for (r in j.rides) { if (w.taste == Taste.RAIL && r.mode.road) c += 5 + r.minutes * 0.35; if (w.taste == Taste.BUS && r.mode.rail) c += 5 + r.minutes * 0.35; if (r.mode in w.avoid) c += 60 }
-        if (j.cancelled) c += 240; if (j.broken) c += 180; if (j.alerts().any { it.level == Level.BLOCKED }) c += 25
+        if (j.cancelled) c += 240; if (j.broken) c += 180; if (j.tight != null) c += 60; if (j.alerts().any { it.level == Level.BLOCKED }) c += 25
         if (j.rides.isEmpty()) c += if (j.minutes > 25) 12 else 0
         return c
     }

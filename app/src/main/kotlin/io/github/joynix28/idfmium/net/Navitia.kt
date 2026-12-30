@@ -14,8 +14,9 @@ class Navitia(private val base: String, private val source: Source, private val 
 
     // --- Trajets
 
-    suspend fun plan(from: Place, to: Place, w: Wishes): List<Journey> {
-        val avoid = w.avoid.mapNotNull(::physical).flatMap { it }.joinToString("") { "&" + Http.q("forbidden_uris[]" to it) }
+    /** @param skip des lignes à ne pas prendre. */
+    suspend fun plan(from: Place, to: Place, w: Wishes, skip: Set<String> = emptySet()): List<Journey> {
+        val avoid = (w.avoid.mapNotNull(::physical).flatMap { it } + skip.map { "line:IDFM:$it" }).joinToString("") { "&" + Http.q("forbidden_uris[]" to it) }
         val url = "journeys?" + Http.q(
             "from" to point(from), "to" to point(to), "datetime" to Times.toNavitia(w.at ?: System.currentTimeMillis()), "datetime_represents" to if (w.arrive) "arrival" else "departure",
             "data_freshness" to "realtime", "min_nb_journeys" to 5, "max_nb_journeys" to 9, "walking_speed" to w.pace.ms, "wheelchair" to if (w.wheelchair) true else null,

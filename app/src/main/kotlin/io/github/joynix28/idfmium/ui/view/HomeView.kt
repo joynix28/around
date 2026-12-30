@@ -78,7 +78,7 @@ fun TripCard(t: Trip, s: TripNow?, now: Long, a: HomeActions, modifier: Modifier
                 val m = Times.left(j.start, now)
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Row(Modifier, Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (j.live && !j.cancelled) Live(); Counted(when { j.cancelled -> tr("Supprimé", "Cancelled"); m <= 0 -> tr("Partez maintenant", "Leave now"); m < 60 -> tr("Partez dans $m min", "Leave in $m min"); else -> tr("Partez à ", "Leave at ") + j.leaves }, Ui.t.title, if (j.cancelled) c.bad else if (j.live) c.live else c.ink) } }
-                    Column(horizontalAlignment = Alignment.End) { Txt(j.reaches, style = Ui.t.item); Txt(Times.span(j.minutes), style = Ui.t.small, color = c.ink3) }
+                    Column(horizontalAlignment = Alignment.End) { Txt(j.lands, style = Ui.t.item); Txt(Times.span(j.minutes), style = Ui.t.small, color = c.ink3) }
                 }
                 Strip(j, Modifier.padding(top = 12.dp), art = 26.dp)
                 val more = js.filter { it !== j && !it.cancelled }.map { it.leaves }.distinct().filter { it != j.leaves }.take(3); if (more.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + more.joinToString(" · "), Modifier.padding(top = 8.dp), Ui.t.label, c.ink3)

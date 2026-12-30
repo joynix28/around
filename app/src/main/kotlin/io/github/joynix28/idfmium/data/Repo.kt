@@ -27,7 +27,8 @@ fun trains(k: Ring) = Navitia("https://api.sncf.com/v1/coverage/sncf", Source.SN
 data class Table(val departures: List<Departure>, val source: Source, val at: Long, val stale: Boolean = false, val why: String? = null)
 
 /** Des trajets, et d'où ils viennent. */
-class Found(val options: List<Option>, val at: Long, val sources: List<Source>, val why: String? = null)
+/** @param note un souhait qui n'a pas pu être respecté. */
+class Found(val options: List<Option>, val at: Long, val sources: List<Source>, val why: String? = null, val note: String? = null)
 
 /** Le même chemin à plusieurs heures : une seule proposition, avec ses départs suivants. */
 data class Option(val journeys: List<Journey>, val tags: Set<Tag> = emptySet()) {
@@ -40,7 +41,7 @@ enum class Tag { FAST, WALK, DIRECT, FIRST }
  * Une question, plusieurs services. L'officiel d'abord ; l'ouvert complète, et prend le relais quand
  * l'officiel manque. Celui qui a répondu est toujours nommé.
  */
-class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val ai: Ai = Ai(keys)) {
+class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val ai: Ai = Ai(keys), private val towns: () -> Towns = { Towns.NONE }) {
     /** Les données ouvertes : celles livrées avec l'application, puis de plus fraîches dès qu'elles sont là. */
     @Volatile var open: OpenData = first
     private val official = Ring { keys().filter { it.on && it.of == Services.PRIM.id }.map { it.secret } }
@@ -53,19 +54,48 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     suspend fun plan(from: Place, to: Place, w: Wishes, early: (Found) -> Unit = {}): Found = coroutineScope {
         if (Geo.meters(from.pt, to.pt) < 20) throw Fault(Fault.Kind.SAME)
         val local = Geo.inIdf(from.pt) && Geo.inIdf(to.pt); val far = Geo.meters(from.pt, to.pt) > 25_000
-        val free = async { attempt { Open.plan(from, to, w) } }
-        val official = async { attempt { if (local) nav.plan(from, to, w) else emptyList() } }
+        val free = async { attempt { val near = async { if (w.localBus) attempt { feeders(from, to, w) }.getOrDefault(emptyList()) else emptyList() }; val l = attempt { Open.plan(from, to, w) }; near.await().let { m -> if (m.isEmpty()) l.getOrThrow() else l.getOrDefault(emptyList()) + m } } }
+        val official = async { attempt { if (local) official(from, to, w) else emptyList() } }
         val a = official.await(); val main = a.getOrNull().orEmpty(); val now = System.currentTimeMillis(); val close = (w.at ?: now) - now < 5_400_000
         suspend fun ready(l: List<Journey>) = l.map { enrich(it, to, w) }.let { if (close) tell(rails(refresh(it, now), now)) else it }
         // L'officiel s'affiche dès qu'il est là ; le service ouvert le complète ensuite.
-        val first = if (main.isEmpty()) emptyList() else ready(main).also { if (!free.isCompleted) early(Found(Rank.options(it, w, now), now, listOf(Source.PRIM))) }
+        fun small(l: List<Journey>) = if (w.localBus) l.filter { j -> j.legs.none { it.bigBus } } else l
+        val first = if (main.isEmpty()) emptyList() else ready(main).also { l -> if (!free.isCompleted) small(l).takeIf { it.isNotEmpty() }?.let { early(Found(Rank.options(it, w, now), now, listOf(Source.PRIM))) } }
         val b = if (main.isEmpty()) free.await() else withTimeoutOrNull(6_000) { free.await() } ?: Result.success(emptyList<Journey>()).also { free.cancel() }
         val more = b.getOrDefault(emptyList())
         // La SNCF nomme mal ses lignes : elle ne sert que si le service ouvert n'a rien trouvé hors d'Île-de-France.
         val rail = if (first.isEmpty() && more.isEmpty() && !local && far && sncf.ready) attempt { sncf.plan(from, to, w) }.getOrDefault(emptyList()) else emptyList()
-        val all = first + if (more.isEmpty()) rail else ready(more)
+        val every = Links.safe(first + if (more.isEmpty()) rail else ready(stay(more, w))); val fit = small(every); val all = fit.ifEmpty { every }
         if (all.isEmpty()) throw (if (local) a.exceptionOrNull() else null) ?: b.exceptionOrNull() ?: Fault(Fault.Kind.NOTHING)
-        Found(Rank.options(all, w, now), now, listOfNotNull(Source.PRIM.takeIf { main.isNotEmpty() }, Source.OPEN.takeIf { more.isNotEmpty() }, Source.SNCF.takeIf { rail.isNotEmpty() }), if (local) a.exceptionOrNull()?.say else null)
+        Found(Rank.options(all, w, now), now, listOfNotNull(Source.PRIM.takeIf { main.isNotEmpty() }, Source.OPEN.takeIf { more.isNotEmpty() }, Source.SNCF.takeIf { rail.isNotEmpty() }), if (local) a.exceptionOrNull()?.say else null,
+            if (w.localBus && fit.isEmpty()) tr("Aucun trajet avec seulement un bus de quartier. Voici les autres.", "No trip with only a local bus. Here are the others.") else null)
+    }
+
+    /** Le calculateur officiel ne sait pas ce qu'est un grand bus : on lui redemande sans ceux qu'il vient de proposer, deux fois au plus. */
+    private suspend fun official(from: Place, to: Place, w: Wishes): List<Journey> { var out = nav.plan(from, to, w); val skip = HashSet<String>()
+        repeat(2) { val more = if (w.localBus) out.flatMap { it.legs }.filter { it.bigBus }.map { it.line!!.id }.count(skip::add) else 0; if (more == 0) return out; out = out + attempt { nav.plan(from, to, w, skip) }.getOrDefault(emptyList()) }; return out }
+
+    /**
+     * Les trains d'abord, sans aucun bus ; puis, à la place d'une longue marche, le bus de quartier qui mène à la gare.
+     * Un express direct cacherait ces trajets-là.
+     */
+    private suspend fun feeders(from: Place, to: Place, w: Wishes): List<Journey> = coroutineScope {
+        val most = if (w.lessWalk) 8 else w.maxWalk; val at = w.at ?: System.currentTimeMillis()
+        // Le bus va plus vite que les pieds : on regarde aussi les trains que l'on manquerait en marchant.
+        val rail = Open.plan(from, to, w.copy(at = at + if (w.arrive) 1_200_000 else -1_200_000, avoid = w.avoid + setOf(Mode.BUS, Mode.NIGHT, Mode.COACH), maxWalk = 45, lessWalk = false, localBus = false)).filter { it.rides.isNotEmpty() }.let { l -> if (w.arrive) l.sortedByDescending { it.end } else l.sortedBy { it.start } }.take(6)
+        // Les trains qui se suivent partagent la même question : les bus d'une heure et demie, d'un coup.
+        fun buses(l: List<Leg>, gate: (Leg) -> Place, time: (Leg) -> Long, ask: suspend (Place, Long, Long) -> List<Journey>) = l.groupBy { gate(it).name }.values.take(2).flatMap { g -> Links.batches(g, 5_400_000, time).take(3).map { b -> async { attempt { ask(gate(b[0]), time(b.first()), time(b.last())) }.getOrDefault(emptyList()).filter { j -> j.legs.none { it.bigBus } } } } }
+        val there = buses(rail.filter { Links.far(it.legs.first()) }.map { it.rides.first() }, { it.from.place() }, { it.start }) { g, _, last -> Open.shuttle(from, g, last - 60_000, true, w) }
+        val back = buses(rail.filter { Links.far(it.legs.last()) }.map { it.rides.last() }, { it.to.place() }, { it.end }) { g, first, _ -> Open.shuttle(g, to, first, false, w) }
+        val a = there.awaitAll().flatten(); val b = back.awaitAll().flatten()
+        rail.map { Links.fed(it, a, b) }.filter { j -> listOf(j.legs.first(), j.legs.last()).none { !it.ride && it.minutes > most } && if (w.arrive) j.end <= at else j.start >= at - 60_000 }
+    }
+
+    /** Un métro que l'on quitte trop tôt, pour finir à pied jusqu'au train suivant : on y reste jusqu'à l'arrêt le plus proche. Une seule question par changement, quelle que soit l'heure. */
+    private suspend fun stay(l: List<Journey>, w: Wishes): List<Journey> = coroutineScope {
+        val all = l.flatMap { j -> j.legs.indices.filter { Links.walksOn(j, it) }.map { Links.spot(j, it) to j.legs[it] } }.distinctBy { it.first }.take(4); if (all.isEmpty()) return@coroutineScope l
+        val next = all.map { (k, a) -> async { k to attempt { Open.run(a.trip!!, a.to.pt, a.planEnd) }.getOrNull()?.let { r -> val i = r.calls.indexOfFirst { Geo.meters(it.pt, a.to.pt) < 150 && it.name == a.to.name }; val t = r.calls.getOrNull(i)?.let { it.arrPlan ?: it.depPlan ?: it.time }; if (t == null) null else r.calls.drop(i + 1).take(8).mapNotNull { c -> (c.arrPlan ?: c.depPlan ?: c.time)?.let { c to it - t } } }.orEmpty() } }.awaitAll().toMap()
+        l.map { j -> j.legs.indices.fold(j) { x, i -> if (Links.walksOn(x, i)) next[Links.spot(x, i)]?.let { Links.stay(x, i, it, w.pace) } ?: x else x } }
     }
 
     /** Le vrai tracé des voies, la voiture où monter, la sortie à prendre. */
@@ -104,8 +134,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
             val d = find(l) ?: continue
             val shift = d.time - l.planStart
             if (abs(shift) > 5_400_000) continue
-            legs[i] = l.copy(start = d.time, end = if (l.live && l.end != l.planEnd && abs((l.end - l.planEnd) - shift) < 120_000) l.end else l.planEnd + shift, live = d.live || l.live, cancelled = l.cancelled || d.cancelled, mission = l.mission.ifEmpty { d.mission }, long = d.long ?: l.long, toward = l.toward.ifEmpty { d.toward },
-                from = l.from.copy(dep = d.time, platform = d.platform ?: l.from.platform), to = l.to.copy(arr = l.planEnd + shift), calls = l.calls.map { c -> if (c.arrPlan == null && c.depPlan == null) c else c.copy(arr = c.arrPlan?.plus(shift), dep = c.depPlan?.plus(shift)) })
+            val m = l.moved(shift, d.live || l.live); legs[i] = m.copy(end = if (l.live && l.end != l.planEnd && abs((l.end - l.planEnd) - shift) < 120_000) l.end else m.end, cancelled = l.cancelled || d.cancelled, mission = l.mission.ifEmpty { d.mission }, long = d.long ?: l.long, toward = l.toward.ifEmpty { d.toward }, from = m.from.copy(platform = d.platform ?: l.from.platform))
             changed = true
         }
         return if (changed) settle(j.copy(legs = legs, made = now)) else j
@@ -124,20 +153,22 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
 
     /** Ce trajet-là, aux heures de maintenant, chez le service qui l'a trouvé. */
     suspend fun renew(j: Journey): Journey {
-        val now = System.currentTimeMillis(); if (j.source != Source.OPEN || j.ref == null) return refresh(listOf(j), now).first()
+        val now = System.currentTimeMillis(); if (j.source != Source.OPEN) return refresh(listOf(j), now).first()
+        // Un trajet assemblé ici, un bus puis un train : personne d'autre ne le connaît en entier, chaque véhicule se relit donc à part.
+        if (j.ref == null) return tell(rails(refresh(listOf(settle(j.copy(made = now, legs = coroutineScope { j.legs.map { l -> async { if (l.ride && l.trip != null && l.end > now && l.start < now + 4_500_000) aboard(l, true) else l } }.awaitAll() }))), now), now)).first()
         val tail = j.legs.drop(j.kept); val head = j.legs.take(j.kept).map { if (it.ride) aboard(it) else it }
         val n = attempt { Open.renew(j.copy(legs = tail)) }.getOrNull()?.takeIf { x -> x.legs.size == tail.size && x.legs.zip(tail).all { (a, b) -> a.ride == b.ride && a.line?.id == b.line?.id } } ?: return tell(rails(refresh(listOf(j.copy(legs = head + tail)), now), now)).first()
-        val m = j.copy(made = now, legs = head + tail.zip(n.legs) { a, b -> if (!a.ride) a.copy(start = b.start, end = b.end, planStart = b.planStart, planEnd = b.planEnd) else b.copy(path = a.path, board = a.board, exit = a.exit, toward = a.toward, mission = a.mission.ifEmpty { b.mission }, from = b.from.copy(platform = b.from.platform ?: a.from.platform), to = b.to.copy(platform = b.to.platform ?: a.to.platform)) })
+        val m = j.copy(made = now, legs = head + tail.zip(n.legs) { a, b -> if (!a.ride) a.copy(start = b.start, end = b.start + (a.end - a.start), planStart = b.planStart, planEnd = b.planStart + (a.planEnd - a.planStart)) else if (Geo.meters(a.to.pt, b.to.pt) > 200) a.moved(b.start - b.planStart, b.live) else b.copy(path = a.path, board = a.board, exit = a.exit, toward = a.toward, mission = a.mission.ifEmpty { b.mission }, from = b.from.copy(platform = b.from.platform ?: a.from.platform), to = b.to.copy(platform = b.to.platform ?: a.to.platform)) })
         return tell(rails(refresh(listOf(settle(m)), now), now)).first()
     }
 
     /** Les marches se recalent sur les véhicules qui les entourent. */
     fun settle(j: Journey): Journey = j.settled()
 
-    /** Le véhicule où l'on est assis : son heure d'arrivée, lue sur sa propre course. */
-    private suspend fun aboard(l: Leg): Leg { val r = attempt { run(l.from.place(), l.departure()) }.getOrNull()?.takeIf { it.live } ?: return l
+    /** Un véhicule, aux heures de sa propre course : l'arrivée de celui où l'on est assis. @param soon il n'est pas encore là, et son départ compte aussi. */
+    private suspend fun aboard(l: Leg, soon: Boolean = false): Leg { val r = attempt { run(l.from.place(), l.departure()) }.getOrNull()?.takeIf { it.live } ?: return l
         val calls = l.calls.map { c -> r.calls.firstOrNull { x -> (x.zone != null && x.zone == c.zone || Geo.meters(x.pt, c.pt) < 90) && abs((x.arrPlan ?: x.depPlan ?: x.time ?: 0) - (c.arrPlan ?: c.depPlan ?: c.time ?: 0)) < 600_000 }?.let { x -> c.copy(arr = x.arr ?: c.arr, dep = x.dep ?: c.dep) } ?: c }
-        val end = calls.lastOrNull()?.arr ?: return l; return l.copy(calls = calls, to = l.to.copy(arr = end), end = end, live = true) }
+        val end = calls.lastOrNull()?.arr ?: return l; val start = if (soon) calls.first().dep ?: l.start else l.start; return l.copy(calls = calls, from = l.from.copy(dep = start), to = l.to.copy(arr = end), start = start, end = end, live = true) }
 
     /** Où en est le véhicule de cette étape, avant de nous prendre. */
     suspend fun coming(l: Leg): Pair<Prim.Run, Coming?>? = run(l.from.place(), l.departure())?.let { r -> r to Coming.of(l, r.id, r.calls, r.live && !r.cancelled) }
@@ -213,27 +244,50 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
 
     // --- Recherche
 
-    class Hits(val lines: List<Line>, val stops: List<Place>, val places: List<Place>, val busy: Boolean, val failed: String? = null)
+    /** @param towns les villes de ce nom ; [far] quand c'est d'elles que l'on parle, avant tout arrêt d'ici. @param shop un magasin ou un lieu dans une ville : il passe avant les arrêts. */
+    class Hits(val lines: List<Line>, val stops: List<Place>, val places: List<Place>, val busy: Boolean, val failed: String? = null, val towns: List<Place> = emptyList(), val far: Boolean = false, val shop: Boolean = false) { val none get() = lines.isEmpty() && stops.isEmpty() && places.isEmpty() && towns.isEmpty()
+        /** Ce que l'on choisirait en validant sans rien toucher. */
+        val first: Place? get() = if (far) towns.firstOrNull() else if (shop) places.firstOrNull() ?: stops.firstOrNull() else stops.firstOrNull() ?: towns.firstOrNull() ?: places.firstOrNull() }
 
-    /** Les arrêts tout de suite, sans réseau ; les adresses et les commerces dès qu'ils arrivent. */
+    /** Les arrêts et les villes tout de suite, sans réseau ; les adresses et les commerces dès qu'ils arrivent. */
     fun search(text: String, near: Pt?, kept: List<Place>, stopsOnly: Boolean = false): Flow<Hits> = channelFlow {
         val q = text.trim(); if (q.isEmpty()) { send(Hits(emptyList(), emptyList(), emptyList(), false)); return@channelFlow }
         Places.coordinates(q)?.let { p -> val a = attempt { Places.at(p) }.getOrNull(); send(Hits(emptyList(), emptyList(), listOf(Place(a?.name ?: "%.5f, %.5f".format(java.util.Locale.ROOT, p.lat, p.lon), a?.detail.orEmpty(), p.lat, p.lon, Kind.ADDRESS, via = a?.via.orEmpty())), false)); return@channelFlow }
         val known = kept.mapNotNullTo(HashSet()) { it.zone }
         val found = open.stops.search(q, near, 24, known); val best = found.firstOrNull()?.score ?: 0f
         val own = found.filter { it.score >= best - 0.55f }.map { it.score to open.stops.place(it.row) } + open.stations.search(q).filter { it.second > 0.85f }.map { it.second to it.first }
-        fun pick(more: List<Place>) = (own + more.map { stopScore(q, it, near, known) to it }).sortedByDescending { it.first }.fold(ArrayList<Place>()) { l, (s, p) -> if (s > 0.5f && l.none { o -> o.key == p.key || Geo.meters(o.pt, p.pt) < 450 && (o.uic != null || p.uic != null || o.open != null && p.open != null) && Words.alike(o.name + " " + o.detail, p.name + " " + p.detail) > 0.5 }) l += p; l }.take(if (stopsOnly) 30 else 12)
-        var stops = pick(emptyList())
+        // Une ville dite en entier, ou une ville et ce que l'on y cherche. Un arrêt d'ici qui porte exactement ce nom reste devant : Rome est aussi un métro.
+        val top = own.maxByOrNull { it.first }; val sure = top != null && top.first > 1.2f && top.second.modes.any { it.rail } && Words.says(top.second.name, q)
+        val cities = towns().named(q, near).filter { !sure || it.first.people >= 10_000 }
+        // Un village du Doubs s'appelle Venise : s'il est loin d'ici, il laisse sa place à l'autre.
+        val city = cities.firstOrNull()?.takeIf { it.second > 0.99f && (it.first.people >= 5_000 || near != null && Geo.meters(near, it.first.pt) < 50_000) }?.first; val far = city != null && !sure && (!city.french || city.people >= 100_000 || top == null || top.first < 1.1f)
+        val quests = if (city != null || sure) emptyList() else towns().split(q, near)
+        fun score(p: Place) = maxOf(stopScore(q, p, near, known), quests.filter { it.near(p.pt) }.maxOfOrNull { if (it.gate) (if (p.modes.any { m -> m.heavy }) 1f else 0f) else stopScore(it.what, p, it.town.pt, known) - 0.05f } ?: 0f)
+        fun pick(more: List<Place>) = (own + more.map { score(it) to it }).sortedByDescending { it.first }.fold(ArrayList<Place>()) { l, (s, p) -> if (s > 0.5f && l.none { o -> o.key == p.key || Geo.meters(o.pt, p.pt) < 450 && o.modes.any { it.heavy } == p.modes.any { it.heavy } && (o.uic != null || p.uic != null || o.open != null && p.open != null) && Words.alike(o.name + " " + o.detail, p.name + " " + p.detail) >= 0.5 }) l += p; l }.take(if (stopsOnly) 30 else 12)
         val mine = kept.filter { it.kind != Kind.STOP && Words.alike(q, it.name + " " + it.detail) > 0.55 }
-        val lines = if (stopsOnly) emptyList() else Book.search(q).take(4)
-        val more = q.length >= 3
-        send(Hits(lines, stops, mine, more)); if (!more) return@channelFlow
+        val lines = if (stopsOnly) emptyList() else Book.search(q).take(4); val more = q.length >= 3
+        // Tout ce qui arrive se range à mesure : les gares de la ville, les arrêts, les villes, puis le reste.
+        var gates = if (far && city!!.french) (big + open.stations.near(city.pt, city.reach)).filter { Geo.meters(it.pt, city.pt) < city.reach / 2 }.take(6) else emptyList(); var wing: Place? = null; val stops = ArrayList<Place>(); val there = ArrayList(cities.map { it.first.place }); val all = ArrayList(mine); val m = Mutex(); var failed: String? = null; var left = 0
+        fun sum(done: List<Place>? = null): Hits { val s = pick(stops); val places = done ?: (listOfNotNull(wing) + rank(q, all, near, quests)).distinctBy { it.key }; val abroad = far || !sure && there.firstOrNull()?.land != null
+            return Hits(lines, (if (abroad) gates + s else s + gates).distinctBy { it.key }, places, left > 0, failed.takeIf { all.isEmpty() && left == 0 }, if (stopsOnly) emptyList() else there.take(3), abroad, quests.any { !it.gate } && places.isNotEmpty() && s.none { score(it) > 1.1f }) }
+        left = if (more) 1 else 0; send(sum(mine)); if (!more) return@channelFlow
         kotlinx.coroutines.delay(260)
-        val all = ArrayList(mine); val m = Mutex(); var failed: String? = null; var left = 0
-        // Les arrêts du reste de la France arrivent avec les lieux, et prennent leur place parmi les autres arrêts.
-        val asks = buildList<suspend () -> List<Place>> { add { Open.search(q, near).also { l -> val s = pick(l.filter { it.kind == Kind.STOP && it.zone == null }); m.withLock { stops = s } }.filter { it.kind != Kind.STOP } }; if (!stopsOnly) add { Places.addresses(q, near) }; if (q.length >= 4 && !stopsOnly) add { Places.firms(q, near) } }
+        suspend fun gates(name: String, land: String, p: Pt) = Open.gates(p).map { it.copy(detail = listOf(name, Lands.name(land)).joinToString(", "), land = land) }
+        suspend fun visit(name: String, land: String, p: Pt) { gates(name, land, p).let { l -> m.withLock { gates = l } }; if (!stopsOnly) attempt { Open.airport(p) }.getOrNull()?.let { a -> m.withLock { wing = a } } }
+        val asks = buildList<suspend () -> List<Place>> { val here = near != null && Lands.french(near)
+            if (city != null && !city.french) add { visit(city.name, city.land, city.pt); emptyList() }
+            // Une ville lointaine que l'on ne connaissait pas : elle arrive avec les lieux, puis ses gares à leur tour.
+            add { Open.search(q, near).also { l -> if (city == null && !sure && quests.isEmpty()) l.firstOrNull { it.kind == Kind.TOWN && it.land != null && Words.plain(it.name) == Words.plain(q) }?.let { t -> m.withLock { left++ }; this@channelFlow.launch { attempt { visit(t.name, t.land!!, t.pt) }; m.withLock { left--; send(sum()) } } } } }
+            // Une ville est nommée : on cherche chez elle, dans les magasins d'OpenStreetMap, le registre national et les cartes de l'IGN.
+            for (x in quests) if (x.gate) { if (!x.town.french) add { gates(x.town.name, x.town.land, x.town.pt) } } else { for (w in listOfNotNull(x.what, x.tight)) add { Open.search(w, x.town.pt, true) }; if (x.town.french && !stopsOnly) { add { Places.firms(x.what, x.town.pt, x.town.let { if (it.people > 400_000) it.code.take(2) else it.code }) }; if (q.length >= 4) add { Places.sights(x.what, x.town.pt, x.town.code) } } }
+            if (!stopsOnly) { add { Places.addresses(q, near) }; if (quests.isEmpty() && city == null && !sure && q.length >= 4 && !Towns.street(q)) { add { Places.firms(q, near) }; if (near != null) add { Open.search(q, near, true) }; if (here) add { Places.sights(q, near) } } } }
         left = asks.size
-        coroutineScope { asks.forEach { f -> launch { val r = attempt { f() }; m.withLock { left--; r.onSuccess { all += it }.onFailure { failed = it.say }; send(Hits(lines, stops, rank(q, all, near), left > 0, failed.takeIf { all.isEmpty() && left == 0 })) } } } }
+        coroutineScope { asks.forEach { f -> launch { val r = attempt { f() }; m.withLock { left--; r.onSuccess { l -> for (p in l) when (p.kind) { Kind.STOP -> if (p.zone == null && stops.none { it.key == p.key }) stops += p
+            // Une ville que l'on ne connaissait pas. Celles de France sont toutes dans le téléphone ; d'ailleurs, une seule suffit, la plus connue.
+            Kind.TOWN -> if (city == null && !sure && p.land != null && Words.plain(p.name) == Words.plain(q) && there.none { it.land != null }) there.add(0, p); else -> all += p } }.onFailure { failed = it.say }; send(sum()) } } } }
+        // Quatre magasins du même nom dans la même ville : leur rue les distingue.
+        val done = sum(); val twins = done.places.groupBy { it.name to it.detail }.values.filter { it.size > 1 }.flatten().take(5); if (twins.isEmpty() || stopsOnly) return@channelFlow
+        val named = twins.map { p -> async { p.key to attempt { withTimeoutOrNull(2_500) { Places.at(p.pt) } }.getOrNull() } }.awaitAll().toMap(); send(sum(done.places.map { p -> named[p.key]?.let { a -> p.copy(detail = listOf(a.name, a.detail).filter { it.isNotBlank() }.joinToString(", ")) } ?: p }))
     }
 
     /** Le lieu que ces mots désignent le plus sûrement : l'un des siens, un arrêt, puis une adresse. */
@@ -243,15 +297,15 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         m.places.firstOrNull { Words.alike(it.name, t) > 0.85 }?.let { return it }
         // « la gare », sans dire laquelle : la plus proche.
         if (near != null && Phrase.bare(t)) (if (Geo.inIdf(near)) open.stops.near(near, 9_000.0, 200).firstOrNull { (r, _) -> open.stops.modes(r).any { it.heavy } }?.first?.let(open.stops::place) else null).let { it ?: open.stations.near(near, 30_000.0).firstOrNull() }?.let { return it }
-        val digits = t.any(Char::isDigit); open.stops.search(t, near, 1, m.known.mapNotNullTo(HashSet()) { it.zone }).firstOrNull()?.takeIf { it.score > 1.32f && !digits }?.let { return open.stops.place(it.row) }
+        val digits = t.any(Char::isDigit); open.stops.search(t, near, 1, m.known.mapNotNullTo(HashSet()) { it.zone }).firstOrNull()?.takeIf { h -> h.score > 1.32f && !digits && (Words.says(h.row.name, t) || towns().named(t, near).none { it.second > 0.99f && it.first.people >= 100_000 }) }?.let { return open.stops.place(it.row) }
         var last: Hits? = null; withTimeoutOrNull(5_000) { search(t, near, m.known).collect { last = it } }; val h = last ?: return null
-        return if (digits) h.places.firstOrNull() ?: h.stops.firstOrNull() else h.stops.firstOrNull() ?: h.places.firstOrNull()
+        return if (digits) h.places.firstOrNull() ?: h.stops.firstOrNull() else h.first
     }
 
     /** Note un arrêt d'ailleurs comme [StopIndex] note ceux d'Île-de-France, pour les ranger ensemble. */
     private fun stopScore(q: String, p: Place, near: Pt?, known: Set<String>): Float {
         val t = Words.list(q); val name = Words.list(p.name); val town = Words.list(p.detail); if (t.isEmpty()) return 0f
-        val hits = t.map { x -> maxOf(name.maxOfOrNull { Words.match(x, it) } ?: 0f, 0.82f * (town.maxOfOrNull { Words.match(x, it) }?.takeIf { it > 0.7f } ?: 0f), if (x == "gare" && p.modes.any { it.heavy }) 0.78f else 0f) }; if (hits.any { it == 0f }) return 0f
+        val own = Words.found(t, name); val hits = t.mapIndexed { i, x -> maxOf(own[i], 0.82f * (town.maxOfOrNull { Words.match(x, it) }?.takeIf { it > 0.7f } ?: 0f), if (x == "gare" && p.modes.any { it.heavy }) 0.78f else 0f) }; if (hits.any { it == 0f }) return 0f
         var s = hits.average().toFloat() + 0.22f * name.count { n -> t.any { Words.match(it, n) > 0.7f } } / name.size.coerceAtLeast(1) + (if (p.modes.any { it.heavy }) 0.13f else if (p.modes.any { it.rail }) 0.10f else 0f)
         // Un arrêt d'un autre pays passe après ceux d'ici, sauf s'il est nommé mieux qu'eux ; à Lisbonne, Belém n'est pas au Brésil.
         if (p.land != null && (near == null || Lands.french(near))) s -= 0.16f
@@ -259,15 +313,21 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         return if (p.key in known) s + 0.3f else s
     }
 
-    fun rank(q: String, all: List<Place>, near: Pt?): List<Place> {
-        val digits = q.any(Char::isDigit); val tokens = Words.list(q)
-        fun score(p: Place): Double {
-            val name = Words.list(p.name); val whole = name + Words.list(p.detail); val hits = tokens.map { t -> maxOf(name.maxOfOrNull { Words.match(t, it) } ?: 0f, 0.8f * (whole.maxOfOrNull { Words.match(t, it) } ?: 0f)) }
+    fun rank(q: String, all: List<Place>, near: Pt?, quests: List<Quest> = emptyList()): List<Place> {
+        val digits = q.any(Char::isDigit); val tokens = Words.list(q); val wants = quests.filter { !it.gate }.map { it to Words.list(it.what) }
+        // « Lidl Tarbes » : le nom doit dire Lidl, et l'endroit être à Tarbes.
+        fun asked(p: Place): Double = wants.filter { it.first.near(p.pt) }.maxOfOrNull { (x, l) -> val name = Words.list(p.name); val hits = Words.found(l, name); if (hits.any { it < 0.5f }) 0.0 else hits.average() + 0.12 + 0.1 * (1 - Geo.meters(p.pt, x.town.pt) / x.town.reach) + (if (Words.plain(x.town.name) in Words.plain(p.detail)) 0.12 else 0.0) - name.size * 0.01 } ?: 0.0
+        fun usual(p: Place): Double {
+            val name = Words.list(p.name); val rest = Words.list(p.detail); val own = Words.found(tokens, name); val hits = tokens.mapIndexed { i, t -> maxOf(own[i], 0.8f * (rest.maxOfOrNull { Words.match(t, it) } ?: 0f)) }
             val km = near?.let { Geo.meters(it, p.pt) / 1000 }
             return hits.average() - 0.35 * hits.count { it < 0.3f } + (if (digits && p.kind == Kind.ADDRESS) 0.25 else 0.0) + (if (!digits && p.kind == Kind.POI && name.firstOrNull() == tokens.firstOrNull()) 0.15 else 0.0) + when { km == null -> 0.0; km < 3 -> 0.22; km < 15 -> 0.14; km < 60 -> 0.05; else -> -0.05 } - (if (p.land != null && (near == null || Lands.french(near))) 0.12 else 0.0) - name.size * 0.01
         }
+        fun score(p: Place) = maxOf(usual(p), asked(p))
         val out = ArrayList<Place>()
-        for ((p, s) in all.map { it to score(it) }.sortedByDescending { it.second }) { if (s < 0.42) continue; if (out.none { o -> Geo.meters(o.pt, p.pt) < 160 && Words.alike(o.name, p.name) > 0.5 || o.name == p.name && o.detail == p.detail }) out += p }
+        for ((p, s) in all.map { it to score(it) }.sortedByDescending { it.second }) { if (s < if (wants.isEmpty()) 0.42 else 0.6) continue
+            // Le même endroit, vu par deux services : on garde le premier, avec l'adresse la plus précise des deux.
+            val i = out.indexOfFirst { o -> val d = Geo.meters(o.pt, p.pt); d < 160 && Words.alike(o.name, p.name) > 0.5 || o.name == p.name && o.detail == p.detail && d < 400 }
+            if (i < 0) out += p else if (out[i].kind == Kind.POI && p.kind == Kind.POI && p.detail.length > out[i].detail.length) out[i] = out[i].copy(detail = p.detail) }
         return out.take(10)
     }
 

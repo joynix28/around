@@ -1,5 +1,14 @@
 # Versions
 
+## 1.6.13
+
+- **« Lisbonne » donne Lisbonne.** Tapez une ville : la voilà avec son pays, ses grandes gares et son aéroport, dans les sept langues de l'application. Les arrêts de bus qui portent son nom viennent après. Les 35 000 communes de France sont dans le téléphone, et se trouvent sans réseau.
+- **Les magasins se trouvent, sans clé.** « Lidl Tarbes », « Fnac Lyon », « mcdo Tarbes », « piscine Tarbes » : l'application comprend la ville et cherche dedans, dans OpenStreetMap, le registre national des entreprises et les cartes de l'IGN. Quatre magasins du même nom montrent chacun leur rue, et un nom collé ou en deux mots se trouve pareil. Google Maps, par votre clé Gemini, n'est interrogé que si ces bases ne trouvent rien.
+- **Nouveau choix : bus de quartier seulement.** Le bus qui mène à la gare, oui ; les cars, les express et les longs trajets en bus, non. Dans les options d'un trajet, en un geste au-dessus des résultats, ou pour tous vos trajets.
+- **De l'avance devant un train qui n'attend pas.** Un TGV, un Eurostar ou un car national ferme ses portes avant l'heure : l'application garde au moins huit minutes au changement, et vous fait partir de chez vous plus tôt. S'il n'existe rien d'autre, elle le dit : « Eurostar : 3 min pour changer ».
+- **On reste dans le métro jusqu'à la bonne gare.** Pour un train à Paris-Nord, le trajet faisait descendre à Gare de l'Est et finir à pied.
+- Un long trajet se lit en heures, « 5 h 44 » et non « 344 min », et une arrivée le lendemain dit son jour.
+
 ## 1.6.12
 
 - Sur la vue du ciel et les photos de 1950, l'heure et la batterie du téléphone s'écrivent en blanc : elles se perdaient dans l'image.

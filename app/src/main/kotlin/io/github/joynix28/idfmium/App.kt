@@ -45,6 +45,8 @@ object Graph {
     lateinit var shelf: Shelf; private set
     lateinit var fresh: Fresh; private set
     lateinit var cover: io.github.joynix28.idfmium.data.Cover; private set
+    /** Les communes de France et les grandes villes d'ailleurs. */
+    val towns by lazy { io.github.joynix28.idfmium.data.Towns(io.github.joynix28.idfmium.core.Lands.read("communes.tsv"), cover.cities) }
     val open get() = repo.open
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> Crash.note(e) })
     val started get() = ::app.isInitialized
@@ -63,9 +65,9 @@ object Graph {
         fun locals(): List<Local.Entry> { val a = shipped("carnets.tsv").toList(); val b = shelf.read("carnets.tsv")?.lines().orEmpty(); return Local.entries((if (day(b) > day(a)) b else a).asSequence()) }
         var mine: List<Local.Entry>? = null; Local.table = { mine ?: locals().also { mine = it } }; Local.load = { e -> shelf.pack(e.file, e.mark, "https://raw.githubusercontent.com/joynix28/idfmium/main/donnees/carnets/${e.file}.gz") }
         scope.launch(Dispatchers.IO) { delay(6_000); shelf.text("carnets.tsv", Fresh.HOME + "carnets.tsv", 1) { "#date" in it && it.count { c -> c == '\n' } > 5 }; mine = null }
-        val keys = { vault.keys.value }; repo = Repo(first, keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })); where = Locator(app)
+        val keys = { vault.keys.value }; repo = Repo(first, keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })) { towns }; where = Locator(app)
         // Les arrêts sont prêts avant la première lettre tapée.
-        scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false) }
+        scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false); towns }
         scope.launch { delay(12_000); if (System.currentTimeMillis() - store.long("lot") > 86_400_000) refresh() }
         scope.launch(Dispatchers.Default) { Shortcuts.set(app) }
         scope.launch(Dispatchers.IO) { delay(20_000); repo.tidy(); io.github.joynix28.idfmium.widget.Widgets.showcase(app) }

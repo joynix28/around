@@ -27,6 +27,10 @@
 
 Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nation avant 9 h ». Les fautes et les noms incomplets passent aussi : « houiles », « chatlet ».
 
+**Une ville, un magasin, une adresse, un arrêt** se cherchent au même endroit, sans clé : « Lisbonne » donne la ville, ses gares et son aéroport ; « Lidl Tarbes » ou « Fnac Lyon » donnent chaque magasin avec sa rue.
+
+**Pas envie d'une heure de car ?** *Bus de quartier seulement* garde le bus qui mène à la gare et écarte les grands. Et devant un TGV ou un Eurostar, qui n'attendent pas, chaque trajet garde quelques minutes d'avance.
+
 ## Votre gare, avant de sortir
 
 <img src="docs/images/fr/gare.webp" alt="La page d'un arrêt, l'écran des départs d'une gare et la fiche horaire du métro 14">

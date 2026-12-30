@@ -44,7 +44,7 @@ fun SearchView(s: SearchState, a: SearchActions, pad: PaddingValues = PaddingVal
         Row(Modifier.weight(1f).then(if (s.whereTo) Modifier.shared("recherche") else Modifier).clip(RoundedCornerShape(16.dp)).background(Ui.c.sunk).heightIn(min = 54.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 if (s.text.text.isEmpty()) Txt(s.hint, style = Ui.t.head.copy(fontWeight = FontWeight.Medium), color = Ui.c.ink3, lines = 1)
-                BasicTextField(s.text, a::type, Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier), textStyle = Ui.t.head.copy(color = Ui.c.ink, fontWeight = FontWeight.Medium), singleLine = true, cursorBrush = SolidColor(Ui.c.accent), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false), keyboardActions = KeyboardActions(onSearch = { if (s.whole?.ready == true) a.whole() else (s.hits?.stops?.firstOrNull() ?: s.hits?.places?.firstOrNull())?.let(a::pick) }))
+                BasicTextField(s.text, a::type, Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier), textStyle = Ui.t.head.copy(color = Ui.c.ink, fontWeight = FontWeight.Medium), singleLine = true, cursorBrush = SolidColor(Ui.c.accent), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false), keyboardActions = KeyboardActions(onSearch = { if (s.whole?.ready == true) a.whole() else s.hits?.first?.let(a::pick) }))
             }
             if (s.hits?.busy == true || s.asking) Spinner(Modifier.padding(end = 6.dp), 16.dp)
             if (s.text.text.isNotEmpty()) IconButton(Ic.Close, tr("Effacer", "Clear"), tint = Ui.c.ink2, glyph = 18.dp) { a.type(TextFieldValue("", TextRange.Zero)) } else IconButton(Ic.Mic, tr("Dicter", "Dictate"), tint = Ui.c.ink2, onClick = a::mic)
@@ -62,10 +62,12 @@ fun SearchView(s: SearchState, a: SearchActions, pad: PaddingValues = PaddingVal
         s.whole?.let { w -> item("trajet") { WholeCard(w, a::whole) } }
         val h = s.hits ?: return@LazyColumn
         if (h.lines.isNotEmpty()) { item { Title(tr("Lignes", "Lines")) }; item { Card { h.lines.forEachIndexed { i, l -> if (i > 0) Rule(60.dp); Row(Modifier.fillMaxWidth().tap(onClick = { a.line(l) }).heightIn(min = 58.dp).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Box(Modifier.widthIn(min = 30.dp), Alignment.Center) { Badge(l, size = 28.dp) }; Column(Modifier.weight(1f)) { Txt(Words.cap(l.words()), style = Ui.t.strong); if (l.network.isNotEmpty()) Txt(l.network, style = Ui.t.small, color = Ui.c.ink3, lines = 1) }; VehicleArt(l, height = 22.dp) } } } } }
-        if (h.stops.isNotEmpty()) { item { Title(tr("Arrêts et gares", "Stops and stations")) }; group(h.stops, s, a, "s", q) }
-        if (h.places.isNotEmpty()) { item { Title(tr("Adresses et lieux", "Addresses and places")) }; group(h.places, s, a, "p", q) }
+        fun block(title: String, l: List<Place>, k: String) { if (l.isNotEmpty()) { item { Title(title) }; group(l, s, a, k, q) } }
+        val towns = { block(if (h.towns.size > 1) tr("Villes", "Towns") else tr("Ville", "Town"), h.towns, "v") }; val stops = { block(tr("Arrêts et gares", "Stops and stations"), h.stops, "s") }; val places = { block(tr("Adresses et lieux", "Addresses and places"), h.places, "p") }
+        // Ce que l'on cherche sans doute vient en premier : une ville lointaine, un magasin dans une ville, ou un arrêt d'ici.
+        for (f in if (h.far) listOf(towns, stops, places) else if (h.shop) listOf(places, stops, towns) else listOf(stops, towns, places)) f()
         if (s.found.isNotEmpty()) { item { Title("Google Maps") }; group(s.found, s, a, "m", q) }
-        if (!h.busy && h.stops.isEmpty() && h.places.isEmpty() && h.lines.isEmpty() && s.found.isEmpty() && s.whole?.let { it.busy || it.ready } != true) item { Empty(Ic.Search, tr("Rien trouvé", "Nothing found"), h.failed ?: s.askError ?: tr("Ajoutez la ville, ou essayez avec l'adresse.", "Add the town, or try with the address.")) }
+        if (!h.busy && h.none && s.found.isEmpty() && !s.asking && s.whole?.let { it.busy || it.ready } != true) item { Empty(Ic.Search, tr("Rien trouvé", "Nothing found"), h.failed ?: s.askError ?: tr("Ajoutez la ville, ou essayez avec l'adresse.", "Add the town, or try with the address.")) }
         if (s.ai && q.length >= 3 && !s.stopsOnly) item { Card(Modifier.padding(top = 12.dp)) { Item(Ic.Spark, if (s.asking) tr("Recherche avec Google Maps", "Searching with Google Maps") else tr("Chercher « $q » avec Google Maps", "Search “$q” with Google Maps"), tint = Ui.c.accent, arrow = false, enabled = !s.asking, onClick = a::ask); Rule(); Item(Ic.Chat, tr("En parler à l'assistant", "Ask the assistant"), arrow = false, onClick = a::chat) } }
     }
 }
@@ -87,7 +89,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.group(l: List<Place>,
     Box(Modifier.clip(RoundedCornerShape(topStart = if (i == 0) 20.dp else 0.dp, topEnd = if (i == 0) 20.dp else 0.dp, bottomStart = if (i == l.lastIndex) 20.dp else 0.dp, bottomEnd = if (i == l.lastIndex) 20.dp else 0.dp)).background(Ui.c.card)) { Column { if (i > 0) Rule(66.dp); PlaceRow(p, q, s.near, s.mine) { a.pick(p) } } }
 }
 
-fun Place.icon(m: Mine? = null) = when { m?.home?.key == key -> Ic.Home; m?.work?.key == key -> Ic.Work; kind == Kind.HERE -> Ic.Here; kind == Kind.STOP -> (modes.firstOrNull() ?: Mode.BUS).icon(); m?.places?.any { it.key == key } == true -> Ic.StarFill; kind == Kind.POI -> if (Words.plain(name).let { "ecole" in it || "lycee" in it || "universite" in it || "college" in it }) Ic.School else Ic.Shop; else -> Ic.Pin }
+fun Place.icon(m: Mine? = null) = when { m?.home?.key == key -> Ic.Home; m?.work?.key == key -> Ic.Work; kind == Kind.HERE -> Ic.Here; kind == Kind.TOWN -> Ic.Building; kind == Kind.STOP -> (modes.firstOrNull() ?: Mode.BUS).icon(); m?.places?.any { it.key == key } == true -> Ic.StarFill; kind == Kind.POI -> if (Words.plain(name).let { "ecole" in it || "lycee" in it || "universite" in it || "college" in it }) Ic.School else Ic.Shop; else -> Ic.Pin }
 
 /** Un résultat : son genre, son nom avec ce qui a été tapé en gras, sa ville, ses lignes, sa distance. */
 @Composable

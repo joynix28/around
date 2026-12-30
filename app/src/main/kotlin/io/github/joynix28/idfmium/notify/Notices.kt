@@ -66,7 +66,7 @@ object Notices {
 
     private fun big(c: Context, channel: String, title: String, body: String) = NotificationCompat.Builder(c, channel).setSmallIcon(R.drawable.ic_note).setColor(0xFF12429B.toInt()).setContentTitle(title).setContentText(body.lineSequence().first()).setStyle(NotificationCompat.BigTextStyle().bigText(body)).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setPriority(NotificationCompat.PRIORITY_HIGH)
 
-    private fun row(j: Journey) = "${j.leaves} → ${j.reaches}, ${Times.span(j.minutes)} : " + j.rides.joinToString(", ") { it.line!!.words() } + if (j.cancelled) tr(" (supprimé)", " (cancelled)") else j.rides.firstOrNull { it.late >= 2 }?.let { " (${it.line!!.name} : ${Words.late(it.late)})" }.orEmpty()
+    private fun row(j: Journey) = "${j.leaves} → ${j.lands}, ${Times.span(j.minutes)} : " + j.rides.joinToString(", ") { it.line!!.words() } + if (j.cancelled) tr(" (supprimé)", " (cancelled)") else j.rides.firstOrNull { it.late >= 2 }?.let { " (${it.line!!.name} : ${Words.late(it.late)})" }.orEmpty()
 
     /** L'heure de partir, ou un problème sur un trajet surveillé. */
     fun trip(c: Context, a: Alarm, l: List<Journey>, words: List<String>, soon: Boolean) {

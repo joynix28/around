@@ -13,7 +13,7 @@ import java.time.LocalDate
 class Cover(read: (String) -> Sequence<String>) {
     /** @param kind U ville, I cars, T trains, B bateau, C câble, S saison, K scolaire, D à la demande, N aéroport, E national. @param live 2 : son temps réel arrive jusqu'ici. */
     class Network(val name: String, val kind: Char, val regions: List<String>, val area: String, val pt: Pt, val modes: String, val lines: Int, val stops: Int, val until: LocalDate?, val live: Int, val served: Boolean, val feeds: List<String>)
-    class City(val land: String, val region: String, private val names: List<String>, val pt: Pt, val people: Int, val lines: Int, val modes: String, val live: Boolean, val networks: List<String>) { val name get() = names.getOrNull(Lang.rank) ?: names[0]; fun called(q: String) = names.maxOf { Words.alike(q, it) } }
+    class City(val land: String, val region: String, val names: List<String>, val pt: Pt, val people: Int, val lines: Int, val modes: String, val live: Boolean, val networks: List<String>) { val name get() = names.getOrNull(Lang.rank) ?: names[0]; fun called(q: String) = names.maxOf { Words.alike(q, it) } }
 
     private fun rows(n: String, f: (String) -> Sequence<String>) = f(n).filter { it.isNotEmpty() && it[0] != '#' }.map { it.split('\t') }
     /** Les réseaux dont le téléphone lit lui-même la fiche horaire. */

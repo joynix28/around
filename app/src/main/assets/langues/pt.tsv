@@ -113,6 +113,7 @@ just now	agora mesmo
 Trains	Comboios
 Buses	Autocarros
 All	Tudo
+No trip with only a local bus. Here are the others.	Nenhuma viagem só com autocarro de bairro. Aqui estão as outras.
 to change to␣	para mudar para␣
 for exit␣	para a saída␣
 for the quickest way out	para sair mais depressa
@@ -152,6 +153,7 @@ This network is running a different timetable from the one it published. Live ti
 Times to be confirmed	Horários por confirmar
 {1} has only published its times until {2}. Until the next ones come out, the app uses those of the same days before that date. They rarely change, but check before an important trip.	{1} só publicou os seus horários até {2}. Enquanto não saem os seguintes, a aplicação usa os dos mesmos dias antes dessa data. Mudam pouco, mas confirme antes de uma viagem importante.
 Chosen point	Ponto escolhido
+airport	aeroporto
 January	janeiro
 February	fevereiro
 March	março
@@ -783,6 +785,8 @@ Trip options	Opções do trajeto
 Apply	Aplicar
 Walk as little as possible	Andar o menos possível
 Avoid changes	Evitar transbordos
+Local buses only	Só autocarros de bairro
+The one to the station, yes; coaches, express and long bus rides, no	O que leva à estação, sim; os expressos, os rápidos e as viagens longas de autocarro, não
 Wheelchair accessible	Acessível em cadeira de rodas
 Equipped stations and buses, broken lifts reported	Estações e autocarros equipados, elevadores avariados assinalados
 I prefer	Prefiro
@@ -822,6 +826,7 @@ Remove from my trips	Remover dos meus trajetos
 Keep this trip	Guardar este trajeto
 Stop watching	Deixar de vigiar
 Tell me about changes	Avisar-me de alterações
+It closes its doors ahead of time. With any delay, it will leave without you.	Fecha as portas antes da hora. Ao mínimo atraso, parte sem si.
 long train	comboio longo
 short train	comboio curto
 This one is cancelled. Pick another departure.	Este foi suprimido. Escolha outra partida.
@@ -899,6 +904,7 @@ Leaving␣	Sair␣
 Options	Opções
 Kept	Guardado
 Few changes	Poucas mudanças
+Local buses	Autocarros de bairro
 No route	Sem trajeto
 These trips come from Transitous, a free service. With your free key, the official planner completes them.	Estes trajetos vêm do Transitous, um serviço livre. Com a sua chave, gratuita, o calculador oficial completa-os.
 The official service did not answer.	O serviço oficial não respondeu.
@@ -906,6 +912,7 @@ Nothing is running right now. First departure␣	Neste momento não circula nada
 Earlier	Mais cedo
 Swap start and destination	Trocar partida e chegada
 Change	Mudar
+: {1} min to change	: {1} min para mudar
 Arrives first	Chega primeiro
 Shortest	O mais curto
 Least walking	O que anda menos
@@ -919,6 +926,7 @@ Pick on the map	Escolher no mapa
 All in one line: “Houilles to Nation, tomorrow 8:30”	Tudo numa linha: «Houilles para Nation, amanhã 8:30»
 My places	Os meus lugares
 Recent	Recentes
+Town	Cidade
 Stops and stations	Paragens e estações
 Addresses and places	Endereços e lugares
 Nothing found	Nada encontrado

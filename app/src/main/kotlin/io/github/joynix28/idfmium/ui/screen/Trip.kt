@@ -39,7 +39,9 @@ class SearchPage(private val hint: String, private val stops: Boolean = false, p
     private fun near() = Graph.where.fresh(1_800_000)?.pt ?: Nav.chart.seen?.takeIf { it.zoom > 9 }?.centre
     private fun read() { reading?.cancel(); val p = if (stops || !whereTo) null else Phrase.read(text.text, System.currentTimeMillis()); if (p == null) { whole = null; return }; whole = Whole(p.from, p.to, p.at, p.arrive, null, null, true)
         reading = scope.launch { delay(220); val m = Graph.store.mine.value; val a = p.from?.let { Graph.repo.best(it, near(), m) }; val b = Graph.repo.best(p.to, a?.pt ?: near(), m); whole = Whole(p.from, p.to, p.at, p.arrive, a, b, false) } }
-    private fun look() { read(); job?.cancel(); job = scope.launch { Graph.repo.search(text.text, near(), Graph.store.mine.value.known.distinctBy { it.key }, stops).collectLatest { hits = it } } }
+    private fun look() { read(); job?.cancel(); job = scope.launch { Graph.repo.search(text.text, near(), Graph.store.mine.value.known.distinctBy { it.key }, stops).collectLatest { hits = it
+        // Rien dans les bases ouvertes : Google Maps est interrogé de lui-même, par la clé que l'on a donnée à l'assistant.
+        if (!it.busy && it.none && !stops && whole?.ready != true && text.text.trim().length >= 4 && Graph.store.prefs.value.ai && Graph.repo.ai.ready) { delay(700); google(true) } } } }
     @Composable
     override fun Show(pad: PaddingValues) {
         val mine by Graph.store.mine.collectAsState(); val prefs by Graph.store.prefs.collectAsState(); val keys = LocalSoftwareKeyboardController.current
@@ -56,7 +58,9 @@ class SearchPage(private val hint: String, private val stops: Boolean = false, p
     override fun here() = Phone.locate { ok -> if (ok) scope.launch { val f = Graph.where.now(); if (f == null) Nav.tell(tr("Position introuvable pour l'instant.", "Location not found yet."), bad = true) else { val a = withTimeoutOrNull(2_500) { attempt { Places.at(f.pt) }.getOrNull() }; pick.invoke(Nav.here().copy(lat = f.pt.lat, lon = f.pt.lon, detail = a?.name.orEmpty())) } } }
     override fun map() = Nav.open(PickPage { p -> Nav.back(); pick.invoke(p) })
     override fun mic() = Phone.listen(::set)
-    override fun ask() { if (asking) return; asking = true; askError = null; scope.launch { attempt { Graph.repo.ai.find(text.text, near()) }.onSuccess { found = it; if (it.isEmpty()) Nav.tell(tr("L'IA n'a rien trouvé de plus.", "The AI found nothing more.")) }.onFailure { askError = it.say; Nav.tell(it.say, bad = true) }; asking = false } }
+    override fun ask() = google(false)
+    /** @param quiet personne ne l'a demandé : s'il ne trouve rien, il se tait. */
+    private fun google(quiet: Boolean) { if (asking) return; asking = true; askError = null; val q = text.text; scope.launch { attempt { Graph.repo.ai.find(q, near()) }.onSuccess { if (q == text.text) found = it; if (it.isEmpty() && !quiet) Nav.tell(tr("L'IA n'a rien trouvé de plus.", "The AI found nothing more.")) }.onFailure { askError = it.say; if (!quiet) Nav.tell(it.say, bad = true) }; asking = false } }
     override fun chat() { val t = text.text; Nav.open(AskPage(t.trim())) }
     override fun forget() = Graph.store.keep { it.copy(recents = emptyList()) }
 }
@@ -93,9 +97,9 @@ class ResultsPage(from: Place, to: Place, wishes: Wishes) : Page(), ResultsActio
     @Composable
     override fun Show(pad: PaddingValues) { val now = rememberNow(5_000); val mine by Graph.store.mine.collectAsState()
         // Les heures affichées restent celles de l'instant.
-        Seen(wishes) { while (true) { delay(35_000); val f = found ?: continue; val t = System.currentTimeMillis(); if (busy || (wishes.at ?: t) - t > 5_400_000) continue; attempt { val all = Graph.repo.refresh(f.options.flatMap { it.journeys }, t); found = Found(Rank.options(all, wishes, t).ifEmpty { f.options }, t, f.sources, f.why) } } }
+        Seen(wishes) { while (true) { delay(35_000); val f = found ?: continue; val t = System.currentTimeMillis(); if (busy || (wishes.at ?: t) - t > 5_400_000) continue; attempt { val all = Graph.repo.refresh(f.options.flatMap { it.journeys }, t); found = Found(Rank.options(all, wishes, t).ifEmpty { f.options }, t, f.sources, f.why, f.note) } } }
         val f = found; val saved = mine.trips.any { it.to.key == to.key && (it.from?.key == from.key || it.from == null && from.kind == Kind.HERE) }
-        ResultsView(ResultsState(from, to, wishes, f?.options?.let { it + extra }, busy, f?.at ?: now, f?.sources.orEmpty(), f?.why, error, saved, !Graph.repo.prim.ready && f != null && (Geo.inIdf(from.pt) || Geo.inIdf(to.pt))), now, this, pad)
+        ResultsView(ResultsState(from, to, wishes, f?.options?.let { it + extra }, busy, f?.at ?: now, f?.sources.orEmpty(), f?.why, error, saved, !Graph.repo.prim.ready && f != null && (Geo.inIdf(from.pt) || Geo.inIdf(to.pt)), f?.note), now, this, pad)
     }
     override fun back() { Nav.back() }
     override fun from() = Nav.search(tr("Partir de", "Leave from"), here = true) { p -> Nav.back(); from = p; load() }
@@ -150,7 +154,7 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
         // Demandées maintenant parce qu'elles servent maintenant ; refusées, le guidage démarre quand même.
         val want = listOfNotNull(Manifest.permission.ACCESS_FINE_LOCATION.takeIf { !Graph.where.precise }, Manifest.permission.ACCESS_COARSE_LOCATION.takeIf { !Graph.where.allowed }, "android.permission.POST_NOTIFICATIONS".takeIf { Build.VERSION.SDK_INT >= 33 && !io.github.joynix28.idfmium.notify.Notices.allowed(Graph.app) }); val asked = Graph.store.long("demande"); if (want.isEmpty() || System.currentTimeMillis() - asked < 86_400_000) go() else { Graph.store.long("demande", System.currentTimeMillis()); Phone.ask(*want.toTypedArray()) { go() } } }
     override fun save() { from?.save() }
-    override fun share() { val a = j; Links.share(Graph.app, (listOf(tr("${a.legs.first().from.name} → ${to.name}", "${a.legs.first().from.name} → ${to.name}"), tr("Départ ${a.leaves}, arrivée ${a.reaches} (${Times.span(a.minutes)})", "Leave ${a.leaves}, arrive ${a.reaches} (${Times.span(a.minutes)})")) + a.legs.filter { it.ride || it.minutes > 0 }.map { l -> if (l.ride) "• ${l.leaves} ${l.from.name} : ${l.line!!.words()} → ${l.toward}" + (l.from.platform?.let { ", " + quay(l.line, it) } ?: "") + "\n   ${l.reaches} ${l.to.name}" else tr("• ${l.minutes} min à pied", "• ${l.minutes} min walk") }).joinToString("\n")) }
+    override fun share() { val a = j; Links.share(Graph.app, (listOf(tr("${a.legs.first().from.name} → ${to.name}", "${a.legs.first().from.name} → ${to.name}"), tr("Départ ${a.leaves}, arrivée ${a.lands} (${Times.span(a.minutes)})", "Leave ${a.leaves}, arrive ${a.lands} (${Times.span(a.minutes)})")) + a.legs.filter { it.ride || it.minutes > 0 }.map { l -> if (l.ride) "• ${l.leaves} ${l.from.name} : ${l.line!!.words()} → ${l.toward}" + (l.from.platform?.let { ", " + quay(l.line, it) } ?: "") + "\n   ${l.reaches} ${l.to.name}" else tr("• ${l.minutes} min à pied", "• ${l.minutes} min walk") }).joinToString("\n")) }
     override fun watch() { val m = Graph.store.mine.value; val t = m.trips.firstOrNull { it.to.key == to.key } ?: from?.trip() ?: return; val a = m.alarms.firstOrNull { it.trip.to.key == to.key }; Nav.open(AlarmPage(t, a, j.start.paris().let { it.hour * 60 + it.minute })) }
     override fun take(leg: Int, d: Departure) { val l = j.legs[leg]; val shift = d.time - l.start; j = Graph.repo.settle(j.copy(legs = j.legs.mapIndexed { i, x -> when { i < leg -> if (i == leg - 1 && !x.ride) x.copy(start = x.start + shift, end = x.end + shift) else x; i == leg -> x.copy(start = d.time, end = x.end + shift, planStart = d.plan ?: d.time, planEnd = (d.plan ?: d.time) + (x.planEnd - x.planStart), live = d.live, cancelled = false, mission = d.mission, toward = d.toward, from = x.from.copy(dep = d.time, depPlan = d.plan, platform = d.platform), to = x.to.copy(arr = x.to.arr?.plus(shift), platform = null), calls = x.calls.map { it.later(shift) }); else -> x } })); if (j.broken) Nav.tell(tr("Ce départ fait manquer la correspondance suivante.", "This departure misses the next connection."), tr("Recalculer", "Search again"), bad = true) { Nav.back(); from?.set(wishes.copy(at = d.time - 120_000)) } }
     override fun stop(c: Call) = Nav.open(StopPage(c.known()))

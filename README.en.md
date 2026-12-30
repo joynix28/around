@@ -27,6 +27,10 @@
 
 A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation by 9 am”. Typos and unfinished names work too: “houiles”, “chatlet”.
 
+**A town, a shop, an address, a stop** are all looked up in the same place, without a key: “Lisbon” gives the city, its stations and its airport; “Lidl Tarbes” or “Fnac Lyon” give each shop with its street.
+
+**Don't fancy an hour on a coach?** *Local buses only* keeps the bus to the station and leaves out the big ones. And before a TGV or a Eurostar, which do not wait, every trip keeps a few minutes in hand.
+
 ## Your station, before you go out
 
 <img src="docs/images/en/gare.webp" alt="A stop's page, a station departure board and the timetable of metro line 14">

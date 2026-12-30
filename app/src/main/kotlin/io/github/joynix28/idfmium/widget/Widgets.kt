@@ -117,7 +117,7 @@ object Widgets {
     private fun Frame.trip(): RemoteViews {
         val all = s.journeys.filter { it.start > now - 60_000 }; val j = all.firstOrNull { !it.cancelled && !it.broken } ?: all.firstOrNull() ?: return RemoteViews(c.packageName, R.layout.w_text).apply { txt(R.id.text, tr("Ce trajet est passé. Touchez pour actualiser.", "This trip has gone. Touch to refresh."), k.ink2) }
         return RemoteViews(c.packageName, R.layout.w_trip).apply {
-            txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + j.leaves, if (j.cancelled) k.bad else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + j.reaches, k.ink)
+            txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + j.leaves, if (j.cancelled) k.bad else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + j.lands, k.ink)
             val room = w - 28; val tall = h >= 150
             art(R.id.strip, if (h >= 118 && room > 130) Ink.strip(c, j, room, k.skin, if (tall) 26 else 20) else null, say(j))
             // Sur le quai, sans ouvrir l'application : quelle voie, et où se mettre. Une perturbation passe devant, quand il n'y a pas la place des deux.

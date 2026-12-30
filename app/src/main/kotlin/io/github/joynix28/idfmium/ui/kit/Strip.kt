@@ -65,7 +65,7 @@ fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp
     val y = art.toPx(); val h = 7.dp.toPx(); var x = 0f; val whole = (j.end - j.start).coerceAtLeast(1); var mark: Offset? = null
     val seen = (size.width + 40.dp.toPx()) * draw; val late = (1 - draw) * 30.dp.toPx()
     // Les noms des lignes se placent d'abord ; les minutes de marche prennent ce qui reste entre eux.
-    val wide = bits.map { it.min * squeeze + spare * it.weight / total }; val signs = HashMap<Int, Sign>(); if (labels) { var p = 0f; for ((i, b) in bits.withIndex()) { if (b.leg.ride) signs[i] = sign(b.leg.line!!, "${b.leg.minutes} min", p, wide[i], measure, t, c); p += wide[i] + gap } }
+    val wide = bits.map { it.min * squeeze + spare * it.weight / total }; val signs = HashMap<Int, Sign>(); if (labels) { var p = 0f; for ((i, b) in bits.withIndex()) { if (b.leg.ride) signs[i] = sign(b.leg.line!!, Times.span(b.leg.minutes), p, wide[i], measure, t, c); p += wide[i] + gap } }
     for ((i, b) in bits.withIndex()) {
         if (x > seen) break
         val w = wide[i]; val l = b.leg; val mid = x + w / 2
@@ -116,7 +116,7 @@ private fun DrawScope.label(l: Line, s: Sign, y: Float, t: Type) { val h = 19.dp
 }
 
 /** Le trajet en une phrase, pour qui l'écoute. */
-fun say(j: Journey): String = j.legs.filter { it.ride || it.minutes > 0 }.joinToString(", ") { l -> if (l.ride) "${l.line!!.words()} ${l.minutes} min" else (if (l.mode == Mode.BIKE) tr("vélo", "bike") else tr("marche", "walk")) + " ${l.minutes} min" }
+fun say(j: Journey): String = j.legs.filter { it.ride || it.minutes > 0 }.joinToString(", ") { l -> (if (l.ride) l.line!!.words() else if (l.mode == Mode.BIKE) tr("vélo", "bike") else tr("marche", "walk")) + " " + Times.span(l.minutes) }
 
 /** Les voitures d'une rame de [n] où monter. La voiture 1 est en tête. */
 private fun hot(b: Board, n: Int): Set<Int> { if (b.of == n && b.car in 1..n) return setOf(b.car); val t = if (b.half) n / 2 else (n + 2) / 3; return when (b.zone) { Board.Zone.FRONT -> (1..t).toSet(); Board.Zone.BACK -> (n - t + 1..n).toSet(); Board.Zone.MIDDLE -> (t + 1..n - t).toSet().ifEmpty { setOf((n + 1) / 2) } } }

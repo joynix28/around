@@ -38,7 +38,7 @@ fun DetailHead(s: DetailState, now: Long, a: DetailActions, modifier: Modifier =
     val j = s.journey; val c = Ui.c; val left = Times.left(j.start, now)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Txt(buildAnnotatedString { append(Times.span(j.minutes)); withStyle(SpanStyle(color = c.ink3, fontWeight = FontWeight.Medium, fontSize = Ui.t.head.fontSize)) { append(tr("  arrivée ", "  arrives ") + j.reaches) } }, style = Ui.t.clock)
+            Txt(buildAnnotatedString { append(Times.span(j.minutes)); withStyle(SpanStyle(color = c.ink3, fontWeight = FontWeight.Medium, fontSize = Ui.t.head.fontSize)) { append(tr("  arrivée ", "  arrives ") + j.lands) } }, style = Ui.t.clock)
             Row(Modifier.padding(top = 2.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                 if (j.live && !j.cancelled) Live(size = 12.dp)
                 Txt(when { j.cancelled -> tr("Un véhicule est supprimé", "A vehicle is cancelled"); j.broken -> tr("Correspondance manquée", "Connection missed"); left <= 0 -> tr("Partez maintenant", "Leave now"); left < 90 -> tr("Partez dans $left min, à ", "Leave in $left min, at ") + j.leaves; else -> tr("Départ ", "Leaves ") + moment(j.start, now, j.clock) }, style = Ui.t.strong, color = if (j.cancelled || j.broken) c.bad else if (j.live) c.live else c.ink2)
@@ -49,6 +49,7 @@ fun DetailHead(s: DetailState, now: Long, a: DetailActions, modifier: Modifier =
         IconButton(Ic.Share, tr("Partager", "Share"), onClick = a::share)
     }
     Strip(j, Modifier.padding(top = 10.dp, bottom = 4.dp), at = if (now in j.start..j.end) ((now - j.start).toFloat() / (j.end - j.start)) else -1f)
+    j.tight?.let { Notice(Level.DISTURBED, tight(it), tr("Il ferme ses portes avant l'heure. Au moindre retard, il partira sans vous.", "It closes its doors ahead of time. With any delay, it will leave without you.")) }
     Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         if (j.walkMeters > 0) Fact(Ic.Walk, "${j.walk} min · ${Geo.words(j.walkMeters)}"); j.cents?.let { Fact(Ic.Ticket, "%.2f €".format(Lang.locale, it / 100.0)) }; j.grams?.let { Fact(Ic.Leaf, if (it >= 1000) "%.1f kg CO₂".format(Lang.locale, it / 1000.0) else "$it g CO₂") }
     }
@@ -87,7 +88,7 @@ private fun RideStep(l: Leg, i: Int, others: List<Departure>, now: Long, a: Deta
                 l.board?.let { b -> Column(Modifier.fillMaxWidth().clip(Soft).background(c.sunk).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) { Txt(buildAnnotatedString { append(tr("Montez ", "Board ")); append(b.words()); if (b.of > 0) withStyle(SpanStyle(color = c.ink2, fontWeight = FontWeight.Normal)) { append(tr(", voiture ${b.car} sur ${b.of}", ", car ${b.car} of ${b.of}")) } }, style = Ui.t.item); if (b.goal.isNotEmpty()) Txt(b.goal, style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = c.ink2); Cars(b, line) } }
                 val more = others.filter { it.time > now - 20_000 && kotlin.math.abs(it.time - l.start) > 40_000 }.take(4)
                 if (more.isNotEmpty()) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) { Txt(tr("Autres départs", "Other departures"), style = Ui.t.small, color = c.ink3); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { more.forEach { d -> Row(Modifier.clip(Tight).background(c.sunk).tap(tr("Prendre ce départ", "Take this one"), onClick = { a.take(i, d) }).heightIn(min = 38.dp).padding(horizontal = 11.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { if (d.live) Live(size = 10.dp); Txt(d.hm, style = Ui.t.label.copy(textDecoration = if (d.cancelled) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), color = if (d.cancelled) c.bad else c.ink) } } } }
-                val n = l.calls.size - 2; val words = count(l.hops, "arrêt", "stop") + " · ${l.minutes} min"
+                val n = l.calls.size - 2; val words = count(l.hops, "arrêt", "stop") + " · " + Times.span(l.minutes)
                 Row(Modifier.clip(Tight).then(if (n > 0) Modifier.tap(onClick = { open = !open }) else Modifier).heightIn(min = 36.dp).padding(end = 8.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Txt(words, style = Ui.t.label, color = if (n > 0) c.accent else c.ink2); if (n > 0) Icon(Ic.Down, null, Modifier.size(14.dp).rotate(if (open) 180f else 0f), c.accent) }
             }
         }

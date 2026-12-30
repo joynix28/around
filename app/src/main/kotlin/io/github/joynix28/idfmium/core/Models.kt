@@ -29,7 +29,7 @@ data class Line(val id: String, val name: String, val mode: Mode, val color: Int
 /** « 14 » tient dans un rond ; « Verde » ou « Hammersmith » demandent une plaque arrondie. */
 val Line.round get() = mode == Mode.METRO && name.length <= 3
 
-enum class Kind { STOP, ADDRESS, POI, HERE }
+enum class Kind { STOP, ADDRESS, POI, HERE, /** Une ville entière : on vise son centre. */ TOWN }
 
 /** Un endroit où aller. @param id « IDFM:71673 », « SNCF:87384008 », ou celui d'un autre réseau. @param clock son fuseau, quand l'heure n'y est pas celle de Paris. */
 @Serializable
@@ -120,8 +120,14 @@ data class Leg(
     /** L'heure de départ et celle d'arrivée, chacune à la montre de l'endroit. */
     val leaves get() = Times.hm(start, from.clock)
     val reaches get() = Times.hm(end, to.clock)
+    /** Un TGV, un train qui se réserve, un car qui traverse le pays : il ferme ses portes avant l'heure et n'attend personne. */
+    val sharp get() = ride && (mode == Mode.TGV || book?.call == false || mode == Mode.COACH && Geo.meters(from.pt, to.pt) > 60_000)
+    /** Un car, un express qui saute des communes, ou plus d'une demi-heure de bus. Pas le bus de quartier, qui mène à la gare. */
+    val bigBus get() = ride && (mode == Mode.COACH || (mode == Mode.BUS || mode == Mode.NIGHT) && (minutes > 30 || Geo.meters(from.pt, to.pt).let { it > 12_000 || it / hops > 4_000 }))
     /** Arrêts à franchir jusqu'à la descente. */
     val hops get() = (calls.size - 1).coerceAtLeast(1)
+    /** Le même véhicule, avec ce retard sur ce qui était prévu, à tous ses arrêts. */
+    fun moved(shift: Long, live: Boolean) = copy(start = planStart + shift, end = planEnd + shift, live = live, from = from.copy(dep = planStart + shift), to = to.copy(arr = planEnd + shift), calls = calls.map { c -> if (c.arrPlan == null && c.depPlan == null) c else c.copy(arr = c.arrPlan?.plus(shift), dep = c.depPlan?.plus(shift)) })
     /** Ce véhicule, comme un passage à l'arrêt où l'on monte. */
     fun departure() = Departure(line!!, toward, start, planStart, live, cancelled, from.platform, mission, quay = from.quay, trip = trip, zone = from.zone, clock = from.clock)
 }
@@ -144,13 +150,21 @@ data class Journey(val legs: List<Leg>, val source: Source, val made: Long, val 
     val cancelled get() = legs.any { it.ride && it.cancelled }
     /** Une correspondance que les retards rendent impossible. */
     val broken get() = legs.zipWithNext().any { (a, b) -> b.ride && a.end > b.start + 30_000 }
+    /** Le train qui n'attend pas et pour lequel il resterait le moins de temps, une fois sur son quai, avec ces minutes. On compte seulement ceux où un autre véhicule nous mène : lui peut avoir du retard. */
+    val tight: Pair<Leg, Int>? get() = (1..legs.lastIndex).filter { i -> legs[i].sharp && legs.take(i).any { it.ride } }.map { i -> legs[i] to Math.floorDiv(legs[i].start - legs[i - 1].end, 60_000L).toInt() }.filter { it.second < AHEAD }.minByOrNull { it.second }
+    /** Le jour de l'arrivée, quand ce n'est plus celui du départ : « ven. ». */
+    val nextDay: String? get() { val b = Times.day(end, legs.last().to.clock); return if (b == Times.day(start, clock)) null else b.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Lang.locale) }
+    /** L'heure d'arrivée, avec son jour quand c'est un autre. */
+    val lands get() = nextDay?.let { "$it $reaches" } ?: reaches
     /** Les mêmes véhicules : la même proposition, même si ses heures ont bougé. */
     val key get() = legs.joinToString("|") { if (it.ride) "${it.line!!.id}@${it.planStart / 60_000}" else it.mode.name } + "|" + (rides.firstOrNull()?.planStart ?: (start / 60_000))
     fun alerts() = legs.flatMap { it.alerts }.distinctBy { it.title + it.text }
-    /** Les marches se recalent sur les véhicules qui les entourent. */
+    /** Les marches se recalent sur les véhicules qui les entourent. Celle qui mène à un train qui n'attend pas y arrive en avance. */
     fun settled(): Journey { val l = legs.toMutableList()
-        for (i in l.indices) if (!l[i].ride) { val w = l[i]; val long = w.end - w.start; val before = l.getOrNull(i - 1); val after = l.getOrNull(i + 1); val s = if (before != null) before.end else if (after != null) after.start - long else w.start; l[i] = w.copy(start = s, end = s + long) }
+        for (i in l.indices) if (!l[i].ride) { val w = l[i]; val long = w.end - w.start; val before = l.getOrNull(i - 1); val after = l.getOrNull(i + 1); val s = if (before != null) before.end else if (after != null) after.start - long - (if (after.sharp) AHEAD * 60_000L else 0L) else w.start; l[i] = w.copy(start = s, end = s + long) }
         return copy(legs = l) }
+
+    companion object { /** Minutes à garder devant un train qui n'attend pas, marche faite. Avec les deux de tout changement, on est sur le quai dix minutes avant. */ const val AHEAD = 8 }
 }
 
 /** @param long rame longue ou courte, quand le réseau le dit. */
@@ -179,6 +193,6 @@ enum class Taste { ANY, RAIL, BUS }
 
 /** Ce que l'on accepte d'un trajet. @param at null : maintenant. */
 @Serializable
-data class Wishes(val at: Long? = null, val arrive: Boolean = false, val avoid: Set<Mode> = emptySet(), val taste: Taste = Taste.ANY, val lessWalk: Boolean = false, val maxWalk: Int = 20, val pace: Pace = Pace.NORMAL, val wheelchair: Boolean = false, val fewChanges: Boolean = false) {
-    val changed get() = avoid.size + (if (taste != Taste.ANY) 1 else 0) + (if (lessWalk) 1 else 0) + (if (wheelchair) 1 else 0) + (if (fewChanges) 1 else 0) + (if (pace != Pace.NORMAL) 1 else 0)
+data class Wishes(val at: Long? = null, val arrive: Boolean = false, val avoid: Set<Mode> = emptySet(), val taste: Taste = Taste.ANY, val lessWalk: Boolean = false, val maxWalk: Int = 20, val pace: Pace = Pace.NORMAL, val wheelchair: Boolean = false, val fewChanges: Boolean = false, /** Le bus de quartier, oui ; les cars et les express, non. */ val localBus: Boolean = false) {
+    val changed get() = avoid.size + (if (localBus) 1 else 0) + (if (taste != Taste.ANY) 1 else 0) + (if (lessWalk) 1 else 0) + (if (wheelchair) 1 else 0) + (if (fewChanges) 1 else 0) + (if (pace != Pace.NORMAL) 1 else 0)
 }

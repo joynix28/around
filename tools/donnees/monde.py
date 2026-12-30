@@ -4,7 +4,8 @@
 
     python3 tools/donnees/monde.py            chaque semaine, le matin : direct.tsv, reseaux.tsv et villes.tsv, embarqués
     python3 tools/donnees/monde.py --reseaux  sans les villes
-    python3 tools/donnees/monde.py --fond     rarement : contours des pays et des régions, liste des villes
+    python3 tools/donnees/monde.py --fond     rarement : contours des pays et des régions, communes, liste des villes
+    python3 tools/donnees/monde.py --communes seulement les communes de France
 
 Rien n'est affirmé d'après une liste : une ville où aucun véhicule ne passe disparaît de la carte.
 Sources et licences : voir NOTICE.md.
@@ -49,6 +50,18 @@ def anneaux(g, tol, mini, cadre=None):
     return [s for _, s in sorted(out, key=lambda x: -x[0])]
 
 
+def communes():
+    """Toutes les communes de France : la recherche les connaît sans réseau, et sait où chercher « Lidl Tarbes »."""
+    com = json.loads(lire("https://geo.api.gouv.fr/communes?fields=nom,code,mairie,centre,population,codeRegion,codeEpci,codeDepartement&format=json", attente=240))
+    L = [["@" + d["code"], d["nom"]] for d in json.loads(lire("https://geo.api.gouv.fr/departements?fields=nom,code"))]
+    for x in com:
+        if x["code"][:3] in ("984", "989"): continue  # terres australes et Clipperton : personne n'y habite
+        c = (x.get("mairie") or x.get("centre") or {}).get("coordinates")
+        if c: L.append([x["code"], x["nom"], f"{c[1]:.3f}", f"{c[0]:.3f}", round((x.get("population") or 0) / 100)])
+    ecrire(os.path.join(ASSETS, "monde", "communes.tsv"), "Communes de France : code, nom, latitude et longitude de la mairie, centaines d'habitants ; @ : départements. geo.api.gouv.fr, Licence Ouverte.", sorted(L, key=lambda l: l[0]))
+    return com
+
+
 def fond():
     monde = json.loads(lire("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson", attente=240)); L = []
     vus = set()
@@ -64,7 +77,7 @@ def fond():
         p = f["properties"]; L.append([p["code_insee"], p["nom_officiel"]] + [encoder(x, 1000) for x in anneaux(f["geometry"], 700, 12)])
     ecrire(os.path.join(ASSETS, "monde", "regions.tsv"), "Régions de France : code, nom, contours (polylignes, trois décimales). IGN, Admin Express, Licence Ouverte.", sorted(L), False)
     # Les villes : pour la France, la plus grande de chaque agglomération ; ailleurs, les plus peuplées.
-    com = json.loads(lire("https://geo.api.gouv.fr/communes?fields=nom,code,mairie,centre,population,codeRegion,codeEpci&format=json", attente=240)); epci = {x["code"]: x for x in json.loads(lire("https://geo.api.gouv.fr/epcis?fields=code,type"))}
+    com = communes(); epci = {x["code"]: x for x in json.loads(lire("https://geo.api.gouv.fr/epcis?fields=code,type"))}
     P = lambda x: x.get("population") or 0; tete = {}
     for x in com:
         k = x.get("codeEpci") or x["code"]
@@ -613,6 +626,7 @@ def villes(titres, vivant):
 if __name__ == "__main__":
     QUAND = os.environ.get("QUAND") or prochain()
     if "--fond" in sys.argv: fond(); sys.exit()
+    if "--communes" in sys.argv: communes(); sys.exit()
     # VU : garder l'observation dans un fichier, pour refaire la suite sans tout redemander.
     vu = os.environ.get("VU"); vus = json.load(open(vu)) if vu and os.path.exists(vu) else observer([v for v in a_voir() if v[0] == "FR"])
     if vu: json.dump(vus, open(vu, "w"))

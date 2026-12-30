@@ -18,9 +18,10 @@ val curl: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = 
 }
 
 /** Ce que l'application sait des réseaux, branché comme à son démarrage. */
-private fun plug() = Cover { res("donnees/$it") }.also { c -> Direct.table = { c.direct }; Open.doubles = { c.doubles }; Open.named = { c.name(it) } }
+private fun plug() = Cover { res("donnees/$it") }.also { c -> Lands.read = { res("monde/$it") }; Direct.table = { c.direct }; Open.doubles = { c.doubles }; Open.named = { c.name(it) } }
 /** Sans aucune clé, comme une version publique qui vient d'être installée. */
-fun bare() = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null)
+fun bare() = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null) { cities }
+val cities by lazy { io.github.joynix28.idfmium.data.Towns(res("monde/communes.tsv"), io.github.joynix28.idfmium.data.Cover { res("donnees/$it") }.cities) }
 
 /** Des villes où essayer : d'où l'on part, où l'on va. */
 private val TOWNS = listOf(
@@ -110,7 +111,7 @@ fun main(a: Array<String>) = runBlocking {
     if ("sncf" in a) { val lang = a.getOrNull(a.indexOf("sncf") + 1) ?: "fr"; val l = io.github.joynix28.idfmium.net.Sncf.read(io.github.joynix28.idfmium.net.Http.bytes("https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-situation-exchange", timeout = 30_000), lang); println("${l.size} messages, ${l.flatMap { it.trains }.distinct().size} trains"); l.distinctBy { it.title }.forEach { n -> println("• ${io.github.joynix28.idfmium.net.Sncf.alert(n).level} [${n.trains.take(2).joinToString(" ")}] ${n.title}" + if (n.text != n.title) "\n      ${n.text.take(170)}" else "") }; return@runBlocking }
     // Ce que la recherche répond, d'où que l'on soit : chercher 50.8456 4.3571 "lille flandres"
     if ("chercher" in a) { val repo = bare(); for (x in a.drop(a.indexOf("chercher") + 1).chunked(3)) { var h: Repo.Hits? = null; val t = System.currentTimeMillis(); repo.search(x[2].replace('_', ' '), Pt(x[0].toDouble(), x[1].toDouble()), emptyList()).collect { h = it }
-            println("== ${x[2].replace('_', ' ')}, depuis ${x[0]} ${x[1]} : ${System.currentTimeMillis() - t} ms ${h?.failed.orEmpty()}"); (h!!.stops.take(5).map { "arrêt " to it } + h!!.places.take(3).map { "lieu  " to it }).forEach { (k, it) -> println("     $k${it.name} | ${it.detail} | ${it.modes.joinToString(" ")} ${it.land.orEmpty()}") } }; return@runBlocking }
+            println("== ${x[2].replace('_', ' ')}, depuis ${x[0]} ${x[1]} : ${System.currentTimeMillis() - t} ms ${h?.failed.orEmpty()}"); (h!!.towns.map { (if (h!!.far) "VILLE " else "ville ") to it } + h!!.stops.take(6).map { "arrêt " to it } + h!!.places.take(5).map { (if (h!!.shop) "LIEU  " else "lieu  ") to it }).forEach { (k, it) -> println("     $k${it.name} | ${it.detail} | ${it.modes.joinToString(" ")} ${it.land.orEmpty()}") } }; return@runBlocking }
     if ("ville" in a) { for (x in a.drop(a.indexOf("ville") + 1).filter { it != "tout" }.chunked(3)) { val p = Place(x[2], "", x[0].toDouble(), x[1].toDouble(), Kind.ADDRESS); val t = System.currentTimeMillis(); val l = attempt { Open.departures(p, 400) }.onFailure { println("ERREUR $it") }.getOrDefault(emptyList()); println("== ${x[2]} : ${l.count { it.live }}/${l.size} en direct, en ${System.currentTimeMillis() - t} ms")
             if ("tout" in a) l.filter { it.line.mode != Mode.TRAIN }.take(80).forEach { println("       ${it.line.name} ${it.toward.take(20)} ${it.hm} ${it.plan?.let { x -> Times.hm(x, it.clock) }} ${it.live} ${it.trip?.takeLast(12)} ${it.quay?.takeLast(8)}") }
             for ((f, g) in l.groupBy { it.line.id.substringBefore('_') }) println("     $f ${g.count { it.live }}/${g.size}"); println("   " + l.filter { it.live }.take(8).joinToString(" | ") { "${it.line.name} ${it.toward.take(14)} ${it.hm} ${if (it.late > 0) "+" else ""}${it.late}" })
