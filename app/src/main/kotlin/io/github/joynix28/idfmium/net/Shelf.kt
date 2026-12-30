@@ -21,6 +21,12 @@ class Shelf(private val dir: File) {
     fun write(name: String, text: String): Boolean = runCatching { val t = file("$name.neuf"); t.writeText(text); if (!t.renameTo(file(name))) { file(name).delete(); t.renameTo(file(name)) } else true }.getOrDefault(false)
     fun drop(name: String) { file(name).delete() }
 
+    /** Un fichier compressé, gardé tel quel. Une autre empreinte est une autre version : l'ancienne s'en va. */
+    suspend fun pack(name: String, mark: String, url: String): ByteArray? = withContext(Dispatchers.IO) { val f = file("$name-$mark.gz"); if (f.length() > 0) return@withContext f.readBytes()
+        val old = dir.listFiles { x -> x.name.startsWith("$name-") && x.name.endsWith(".gz") }.orEmpty(); val b = attempt { Http.bytes(url, timeout = 20_000) }.getOrNull()?.takeIf { it.size > 40 && it[0] == 0x1F.toByte() && it[1] == 0x8B.toByte() }
+        // Sans réseau, la version d'avant vaut mieux que rien : ses jours de service sont écrits dedans.
+        if (b == null) old.maxByOrNull { it.lastModified() }?.readBytes() else { val t = file("$name.neuf"); t.writeBytes(b); if (t.renameTo(f)) old.forEach { it.delete() }; b } }
+
     /** @param ok dit si la nouvelle copie est entière. */
     suspend fun text(name: String, url: String, days: Int, ok: (String) -> Boolean = { it.isNotBlank() }): String? = withContext(Dispatchers.IO) {
         val a = age(name); if (a != null && a < days) read(name)?.let { return@withContext it }

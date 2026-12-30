@@ -144,6 +144,8 @@ The service's bot protection blocks this connection. Try later or from another n
 Start and destination are the same place.	Vertrek en bestemming zijn dezelfde plek.
 The service is unavailable right now.	De dienst is nu niet beschikbaar.
 Something went wrong.	Er ging iets mis.
+Today's timetable is not published	De dienstregeling van vandaag is niet gepubliceerd
+This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong.	Dit net rijdt vandaag volgens een andere dienstregeling dan de gepubliceerde. De livetijden kloppen: ze komen van de positie van elke bus. De andere kunnen onjuist zijn.
 Chosen point	Gekozen punt
 January	januari
 February	februari
@@ -561,6 +563,9 @@ stations, live trains, platforms and delays	stations, live treinen, sporen en ve
 The networks themselves	De netwerken zelf
 delays and cancellations, from Lille to Marseille	vertragingen en uitval, van Rijsel tot Marseille
 live departures in Grenoble and Marseille	live vertrektijden in Grenoble en Marseille
+Networks read by the phone	Netten die de telefoon zelf leest
+official timetables of small towns, ski resorts, Porto and Coimbra	officiële dienstregelingen van kleine steden, skioorden, Porto en Coimbra
+live times and timetables in Portugal; estimates far too early are set aside	livetijden en dienstregelingen in Portugal; veel te vroege schattingen vallen af
 station boards, from SNCF open data	stationsborden, uit de open data van de SNCF
 where to board, toilets	waar instappen, toiletten
 stations in the rest of France	stations in de rest van Frankrijk

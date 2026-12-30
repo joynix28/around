@@ -12,6 +12,7 @@ import io.github.joynix28.idfmium.data.OpenData
 import io.github.joynix28.idfmium.data.Repo
 import io.github.joynix28.idfmium.net.Ai
 import io.github.joynix28.idfmium.net.Http
+import io.github.joynix28.idfmium.net.Local
 import io.github.joynix28.idfmium.net.Shelf
 import io.github.joynix28.idfmium.system.*
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -56,6 +57,11 @@ object Graph {
         fun shipped(name: String): Sequence<String> = sequence { app.assets.open("donnees/$name").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } }
         fresh = Fresh(File(app.filesDir, "donnees").apply { mkdirs() }, ::shipped) { v -> val old = store.flag("lot-essai"); if (v != null) store.flag("lot-essai", v); old }
         fresh.trying(true); val first = OpenData(fresh::read); cover = io.github.joynix28.idfmium.data.Cover(fresh::read); io.github.joynix28.idfmium.net.Open.named = { cover.name(it) }; io.github.joynix28.idfmium.net.Direct.table = { cover.direct }; io.github.joynix28.idfmium.net.Open.doubles = { cover.doubles }; io.github.joynix28.idfmium.core.Lands.read = { n -> sequence { app.assets.open("monde/$n").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } } }
+        // Les réseaux que le calculateur ne sert pas : leur liste est relue chaque jour, leur fiche horaire quand on passe chez eux.
+        fun day(l: List<String>) = l.firstOrNull { it.startsWith("#date") }?.substringAfter('\t').orEmpty()
+        fun locals(): List<Local.Entry> { val a = shipped("carnets.tsv").toList(); val b = shelf.read("carnets.tsv")?.lines().orEmpty(); return Local.entries((if (day(b) > day(a)) b else a).asSequence()) }
+        var mine: List<Local.Entry>? = null; Local.table = { mine ?: locals().also { mine = it } }; Local.load = { e -> shelf.pack(e.file, e.mark, "https://raw.githubusercontent.com/joynix28/idfmium/main/donnees/carnets/${e.file}.gz") }
+        scope.launch(Dispatchers.IO) { delay(6_000); shelf.text("carnets.tsv", Fresh.HOME + "carnets.tsv", 1) { "#date" in it && it.count { c -> c == '\n' } > 5 }; mine = null }
         val keys = { vault.keys.value }; repo = Repo(first, keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })); repo.seats = { store.mine.value.seats }; where = Locator(app)
         // Les arrêts sont prêts avant la première lettre tapée.
         scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false) }

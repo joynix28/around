@@ -157,6 +157,7 @@ Paste a message or a file that holds all your keys: the app recognises, files an
 - **Vehicle positions are estimated** from their live times when the network does not publish them.
 - **The car to board** is known for the Paris metro and part of the RER. Elsewhere, note it with one touch as you get off: it is remembered next time.
 - **Outside Île-de-France**, live times come from Transitous, or from the network itself when Transitous does not have them. Some networks publish none: [the list, network by network](docs/temps-reel.md) (in French).
+- **When Transitous does not have a network**, the phone reads its official timetable itself and works out departures and trips on its own: the shuttles of Courchevel, Les 2 Alpes or Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… These timetables are read again every morning.
 - **Timetables in Île-de-France** were compared minute by minute with the official files: 462 of 469 stop and line pairs are identical. The C1 cable car, the Montmartre funicular and a few evening or on-demand lines are incomplete.
 - **A key allows 1,000 requests a day** to each Île-de-France Mobilités service. The app counts them and slows down by itself when few are left.
 

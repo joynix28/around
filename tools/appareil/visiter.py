@@ -46,7 +46,7 @@ def petite():
     sh("am start -a android.settings.SETTINGS"); time.sleep(6); shot("petite-reglages"); sh("am force-stop com.android.settings"); launch(); time.sleep(4); shot("petite-retour")
     sh("input keyevent 223"); time.sleep(3); sh("input keyevent 224"); time.sleep(4); shot("guidage-verrou"); sh("wm dismiss-keyguard"); time.sleep(2); launch()
 def horaires():
-    go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); shot("horaires"); swipe(); tap("Gare Saint-Lazare", wait=10, must=False); shot("arret"); tap("Ajouter à mes arrêts"); swipe(); shot("arret-2"); swipe(700, 1800); tap("Écran de gare", must=False, wait=9); shot("ecran-de-gare")
+    go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); shot("horaires"); tap("Houilles - Carrières-sur-Seine", exact=True, wait=10, must=False); shot("arret"); tap("Ajouter à mes arrêts"); swipe(); shot("arret-2"); swipe(700, 1800); tap("Écran de gare", must=False, wait=9); shot("ecran-de-gare")
 def fiche():
     """Toutes les lignes d'un arrêt, puis la journée entière d'une ligne."""
     go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); swipe(); tap("Gare du Nord", wait=9, must=False); shot("arret-lignes"); tap("Fiche horaire", must=False, wait=5); shot("fiche-lignes"); sh("input tap 540 800"); time.sleep(9); shot("fiche"); swipe(); shot("fiche-2"); back(); back(); back()

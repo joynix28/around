@@ -2,7 +2,7 @@
 
 Écrit par [`monde.py`](../tools/donnees/monde.py), chaque semaine, d'après ce qui passe vraiment autour de 391 villes. Dernier passage : 30/12/2026 à 07 h UTC.
 
-**189 réseaux en direct**, 239 avec leurs seuls horaires, 31 pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.
+**189 réseaux en direct**, 264 avec leurs seuls horaires, 6 pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.
 
 ## Auvergne-Rhône-Alpes
 
@@ -54,9 +54,9 @@
 | Saônibus | Dombes Saône Vallée | En direct | Transitous |
 | Le 37 | Entre Bièvre et Rhône | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cherpa | Agglo Pays d'Issoire | En direct, 4 % des passages | Transitous |
-| Ticobus | la Côtière à Montluel | Pas encore dans l'application |  |
-| Mont'bus | Coeur de Savoie | Pas encore dans l'application |  |
-| Navettes Nav'esapce | Coeur de Savoie | Pas encore dans l'application |  |
+| Ticobus | la Côtière à Montluel | Horaires, lus par le téléphone lui-même |  |
+| Mont'bus | Coeur de Savoie | Horaires, lus par le téléphone lui-même |  |
+| Navettes Nav'esapce | Coeur de Savoie | Horaires, lus par le téléphone lui-même |  |
 | Cars Isère (38) | Isère | En direct, 60 % des passages | Transitous |
 | Cars Ardèche (07) | Ardèche | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Loire (42) | Loire | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -72,19 +72,19 @@
 | Cars Haute-Loire (43) | Haute-Loire | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Cantal (15) | Cantal | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cars Région Express | Auvergne-Rhône-Alpes | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navettes Skibus Vallée des Belleville | Les Belleville | Pas encore dans l'application |  |
-| Navette saisonnière Méribus | Les Allues | Pas encore dans l'application |  |
+| Navettes Skibus Vallée des Belleville | Les Belleville | Horaires, lus par le téléphone lui-même |  |
+| Navette saisonnière Méribus | Les Allues | Horaires, lus par le téléphone lui-même |  |
 | Navettes saisonnières Bourg-Saint-Maurice | Bourg-Saint-Maurice | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navettes hivernales des 2 Alpes | Les Deux Alpes | Pas encore dans l'application |  |
-| Cars Région Loire - lignes 19 et 32 | Loire Forez Agglomération (LFA) | Pas encore dans l'application |  |
-| Navettes hivernales Skibus Courchevel | Courchevel | Pas encore dans l'application |  |
-| Navettes saisonnières Valmobus | Les Avanchers-Valmorel | Pas encore dans l'application |  |
+| Navettes hivernales des 2 Alpes | Les Deux Alpes | Horaires, lus par le téléphone lui-même |  |
+| Cars Région Loire - lignes 19 et 32 | Loire Forez Agglomération (LFA) | Horaires, lus par le téléphone lui-même |  |
+| Navettes hivernales Skibus Courchevel | Courchevel | Horaires, lus par le téléphone lui-même |  |
+| Navettes saisonnières Valmobus | Les Avanchers-Valmorel | Horaires, lus par le téléphone lui-même |  |
 | Navettes saisonnières Transaltitude - Isère | Isère | En direct | Transitous |
 | Navettes du Giffre | Châtillon-sur-Cluses, La Rivière-Enverse, Morillon | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navettes hivernales de l'Alpe d'Huez | Huez | Pas encore dans l'application |  |
+| Navettes hivernales de l'Alpe d'Huez | Huez | Horaires, lus par le téléphone lui-même |  |
 | Navettes saisonnières Val d'Isère | Val-d'Isère | En direct, 20 % des passages | Transitous |
 | Navettes saisonnières Tignes | Tignes | En direct | Transitous |
-| Transport par câble - Courchevel | Courchevel | Pas encore dans l'application |  |
+| Transport par câble - Courchevel | Courchevel | Horaires, lus par le téléphone lui-même |  |
 | Funiculaire des Arcs | Bourg-Saint-Maurice | Horaires. Le réseau ne publie pas de temps réel |  |
 | Télécabine Eau d'Olle Express (Allemond - Oz) | Allemond, Oz | Horaires. Le réseau ne publie pas de temps réel |  |
 | Téléphérique de la Bastille - Bulles de Grenoble | Grenoble | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -125,7 +125,7 @@
 | Vitobus | Vitré Communauté | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | TBK | Quimperlé Communauté | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Coralie | Concarneau Cornouaille Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Linéotim | Morlaix Communauté | Pas encore dans l'application |  |
+| Linéotim | Morlaix Communauté | Horaires, lus par le téléphone lui-même |  |
 | Dinamo | Dinan Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Tilt | Lannion-Trégor Communauté | En direct, 69 % des passages | réseau |
 | SURF | Fougères Agglomération | En direct, 100 % des passages | Transitous |
@@ -136,7 +136,7 @@
 | Guingamp-Paimpol Mobilité | Guingamp-Paimpol Agglomération de l'Armor à l'Argoat | En direct, 83 % des passages | Transitous |
 | RED | Redon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
 | Tudbus | Douarnenez Communauté | Horaires. Le réseau ne publie pas de temps réel |  |
-| Mobilifées | Roche aux Fées Communauté | Pas encore dans l'application |  |
+| Mobilifées | Roche aux Fées Communauté | Horaires, lus par le téléphone lui-même |  |
 | Couesnon Connexion | Couesnon Marches de Bretagne | Pas encore dans l'application |  |
 | OBC | l'Oust à Brocéliande | Horaires. Le réseau ne publie pas de temps réel |  |
 | REDON Agglomération | Redon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -178,7 +178,7 @@
 | A Citadina | Sud Corse | En direct, 24 % des passages | réseau |
 | Cars de Corse | Corse | En direct | Transitous |
 | Corsica Ferries | Corse | Horaires. Le réseau ne publie pas de temps réel |  |
-| Corsica Linea | Corse | Pas encore dans l'application |  |
+| Corsica Linea | Corse | Horaires, lus par le téléphone lui-même |  |
 
 ## Grand Est
 
@@ -240,8 +240,8 @@
 | Trans Sud | Grand Sud Caraïbe | Horaires. Le réseau ne publie pas de temps réel |  |
 | KARU'LIS | CAP Excellence, La Riviéra du Levant | Horaires. Le réseau ne publie pas de temps réel |  |
 | TUNGT | Nord Grande Terre | Horaires. Le réseau ne publie pas de temps réel |  |
-| Kar'Îles - Nord Grande Terre | Guadeloupe | Pas encore dans l'application |  |
-| Kar'Îles - Côte Sous Le Vent | Guadeloupe | Pas encore dans l'application |  |
+| Kar'Îles - Nord Grande Terre | Guadeloupe | Horaires, lus par le téléphone lui-même |  |
+| Kar'Îles - Côte Sous Le Vent | Guadeloupe | Horaires, lus par le téléphone lui-même |  |
 
 ## Guyane
 
@@ -354,7 +354,7 @@
 | MOCA | Caux - Austreberthe | En direct, 13 % des passages | réseau |
 | TIVA | Intercom de la Vire au Noireau | Horaires. Le réseau ne publie pas de temps réel |  |
 | Cosibus | Coutances Mer et Bocage | Horaires. Le réseau ne publie pas de temps réel |  |
-| Le Bus | Pont-Audemer / Val de Risle | Pas encore dans l'application |  |
+| Le Bus | Pont-Audemer / Val de Risle | Horaires, lus par le téléphone lui-même |  |
 | TAD réseau Tiva | Intercom de la Vire au Noireau | Horaires. Le réseau ne publie pas de temps réel |  |
 | Navette Pontorson – Le Mont-Saint-Michel | Beauvoir, Le Mont-Saint-Michel, Pontorson | Horaires. Le réseau ne publie pas de temps réel |  |
 | Nomad Car | Normandie | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -405,7 +405,7 @@
 | Pybus | Parthenay | Horaires. Le réseau ne publie pas de temps réel |  |
 | T'Bus | Thouarsais | En direct, 80 % des passages | réseau |
 | Navette Ariane | Aunis Atlantique | Horaires. Le réseau ne publie pas de temps réel |  |
-| Fil Bus | Haut Val de Sèvre | Pas encore dans l'application |  |
+| Fil Bus | Haut Val de Sèvre | Horaires, lus par le téléphone lui-même |  |
 | RespiRé | l'Ile de Ré | En direct, 1 % des passages | Transitous |
 | Cars Gironde (33) | Gironde | Horaires. Le réseau ne publie pas de temps réel |  |
 | TXIK TXAK | Pays Basque, Ondres, Saint-Martin-de-Seignanx | En direct, 90 % des passages | réseau |
@@ -452,7 +452,7 @@
 | La Navette (Gaillac) | Gaillac | Horaires. Le réseau ne publie pas de temps réel |  |
 | Olé | Lunel Agglo | En direct, 21 % des passages | Transitous |
 | l'agglobus | L'Agglo Foix-Varilhes | Horaires. Le réseau ne publie pas de temps réel |  |
-| Evidence | Grand Cahors | Pas encore dans l'application |  |
+| Evidence | Grand Cahors | Horaires, lus par le téléphone lui-même |  |
 | Figeac - Le Bus | Figeac | En direct, 12 % des passages | Transitous |
 | Mio | Millau Grands Causses | Horaires. Le réseau ne publie pas de temps réel |  |
 | TUM | Mende | En direct, 41 % des passages | Transitous |
@@ -464,7 +464,7 @@
 | Le Passe Pont | Gaillac-Graulhet | Horaires. Le réseau ne publie pas de temps réel |  |
 | liO Occitanie | Occitanie | En direct, 52 % des passages | Transitous |
 | Navettes Bagnères-de-Bigorre - La Mongie | Bagnères-de-Bigorre, Barèges, Campan | En direct | Transitous |
-| TOTOOM | Hérault-Méditerranée, Sète Agglopôle Méditerranée, Pays de l'Or | Pas encore dans l'application |  |
+| TOTOOM | Hérault-Méditerranée, Sète Agglopôle Méditerranée, Pays de l'Or | Horaires, lus par le téléphone lui-même |  |
 
 ## Pays de la Loire
 
@@ -485,9 +485,9 @@
 | Hilagobus et Gillobus | Pays de Saint-Gilles-Croix-de-Vie | Horaires. Le réseau ne publie pas de temps réel |  |
 | Transport urbain C'Bus | Châteaubriant-Derval | Horaires. Le réseau ne publie pas de temps réel |  |
 | Réso | Pays Sabolien | En direct, 4 % des passages | Transitous |
-| Yolé | Challans-Gois Communauté | Pas encore dans l'application |  |
+| Yolé | Challans-Gois Communauté | Horaires, lus par le téléphone lui-même |  |
 | May'bus | Mayenne | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
-| Navettes Pornic | Pornic Agglo Pays de Retz | Pas encore dans l'application |  |
+| Navettes Pornic | Pornic Agglo Pays de Retz | Horaires, lus par le téléphone lui-même |  |
 | Aléop - Pays de la Loire | Pays de la Loire | En direct, 38 % des passages | réseau |
 | Bacs Ecouflant/Cantenay-Epinard et Pruillé | Cantenay-Épinard, Longuenée-en-Anjou, Écouflant | Pas encore dans l'application |  |
 | Bacs de Loire en Loire-Atlantique (44) | Couëron, Indre, Le Pellerin | Horaires. Le réseau ne publie pas de temps réel |  |
@@ -530,8 +530,8 @@
 | ZOU ! | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 100 % des passages | Transitous |
 | Altigo | Briançonnais | Horaires. Le réseau ne publie pas de temps réel |  |
 | Trans'Agglo | Durance-Lubéron-Verdon Agglomération | Horaires. Le réseau ne publie pas de temps réel |  |
-| Navettes saisonnières de la CC du Guillestrois et du Queyras | Guillestrois et du Queyras | Pas encore dans l'application |  |
-| Navettes hivernales réseau Vaï | Serre-Ponçon | Pas encore dans l'application |  |
+| Navettes saisonnières de la CC du Guillestrois et du Queyras | Guillestrois et du Queyras | Horaires, lus par le téléphone lui-même |  |
+| Navettes hivernales réseau Vaï | Serre-Ponçon | Horaires, lus par le téléphone lui-même |  |
 | ZOU ! - Transdev Rail Sud Intermétropole | Région Sud — Provence-Alpes-Côte d’Azur | En direct, 71 % des passages | Transitous |
 | Téléphérique du Mont Faron | Toulon | Horaires. Le réseau ne publie pas de temps réel |  |
 
@@ -543,7 +543,7 @@
 | FlixBus et FlixTrain | France | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | BlaBlaCar Bus | France | Horaires. Temps réel publié, mais muet ou illisible ce jour-là |  |
 | Eurostar | France | En direct, 50 % des passages | Transitous |
-| PACO | France | Pas encore dans l'application |  |
+| PACO | France | Horaires, lus par le téléphone lui-même |  |
 | Trenitalia France | France | En direct, 100 % des passages | Transitous |
 | AVE Renfe | France | En direct | Transitous |
 
@@ -562,3 +562,36 @@
 | Île-de-France Mobilités (IDFM) | Île-de-France | En direct, 79 % des passages | Transitous |
 | SNCF Transilien | Île-de-France | Horaires. Le réseau ne publie pas de temps réel |  |
 | Navettes Aéroport Paris Beauvais | Beauvais, Paris | Pas encore dans l'application |  |
+
+## Portugal
+
+| Réseau | Où | Ce que montre l'application | Lu chez |
+|---|---|---|---|
+| Carris | Lisbonne, Almada | En direct, 49 % des passages | Transitous |
+| Carris Metropolitana | Lisbonne, Cascais, Sintra, Setúbal, Almada | En direct, 41 % des passages | Transitous |
+| HF | Funchal, Machico | En direct pour les véhicules suivis | GO Hub |
+| Transportes Urbanos de Braga | Braga | Horaires. Aucun temps réel ouvert et sans clé |  |
+| UNIR | Porto, Matosinhos, Gaia, Aveiro | En direct, 13 % des passages | Transitous |
+| Metro do Porto | Porto, Matosinhos, Gaia | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Metropolitano de Lisboa, E.P.E. | Lisbonne | Horaires. Aucun temps réel ouvert et sans clé |  |
+| CP - Comboios de Portugal | Lisbonne, Cascais, Sintra, Setúbal, Barreiro | En direct, 9 % des passages | Transitous |
+| Transportes Colectivos do Barreiro | Barreiro | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Cascais Próxima | Cascais | En direct pour les véhicules suivis | GO Hub |
+| Vai e Vem - Circuito Urbano | Portimão | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Metro Mondego | Coimbra | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Próximo - Transportes Urbanos de Faro | Faro | Horaires. Aucun temps réel ouvert et sans clé |  |
+| RMTejo II | Leiria, Tomar | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Vamus Algarve | Faro, Portimão, Lagos, Albufeira, Tavira | Horaires. Aucun temps réel ouvert et sans clé |  |
+| GIRO - Transportes Urbanos | Albufeira | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Flaviamobil | Chaves | En direct pour les véhicules suivis | GO Hub |
+| A Onda - Mobilidade Urbana | Lagos | Horaires. Aucun temps réel ouvert et sans clé |  |
+| CUBO | Olhão | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Sobe e Desce - Transportes Urbanos de Tavira | Tavira | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Metro Transportes do Sul | Almada | Horaires. Aucun temps réel ouvert et sans clé |  |
+| TTSL - Transtejo Soflusa | Lisbonne, Almada, Barreiro | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Fertagus | Lisbonne, Setúbal | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Busway CIRA | Aveiro et ses environs | Horaires, lus par le téléphone lui-même |  |
+| Linhas do Tâmega e Sousa | Penafiel, Amarante, Paredes | Horaires, lus par le téléphone lui-même |  |
+| SIT Região de Coimbra | Coimbra et ses environs | Horaires, lus par le téléphone lui-même |  |
+| SMTUC | Coimbra | Horaires, lus par le téléphone lui-même |  |
+| STCP | Porto | En direct, d'après la position de chaque bus | Ville de Porto |

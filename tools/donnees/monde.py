@@ -327,11 +327,38 @@ SUR_DEMANDE = {"Idelis", "Ginko", "évolitY", "TUB"}
 EN_PARTIE = {"Métropole Aix-Marseille-Provence": "En direct à Marseille (RTM) ; horaires à Aix, Aubagne, Martigues et Istres"}
 
 
+# Où regarder au Portugal : au moins un point par réseau.
+PORTUGAL = [("Lisbonne", 38.7139, -9.1394), ("Lisbonne", 38.744, -9.158), ("Cascais", 38.700, -9.418), ("Sintra", 38.799, -9.386), ("Setúbal", 38.530, -8.885), ("Almada", 38.688, -9.147), ("Barreiro", 38.652, -9.079), ("Porto", 41.150, -8.608), ("Matosinhos", 41.183, -8.689), ("Gaia", 41.124, -8.612), ("Braga", 41.548, -8.434), ("Guimarães", 41.440, -8.295), ("Coimbra", 40.209, -8.429), ("Aveiro", 40.643, -8.641), ("Leiria", 39.744, -8.807), ("Tomar", 39.603, -8.413), ("Évora", 38.571, -7.909), ("Faro", 37.019, -7.940), ("Portimão", 37.138, -8.537), ("Lagos", 37.102, -8.673), ("Albufeira", 37.089, -8.250), ("Tavira", 37.127, -7.649), ("Olhão", 37.028, -7.841), ("Chaves", 41.740, -7.470), ("Funchal", 32.648, -16.908), ("Machico", 32.718, -16.766)]
+
+
+def voisin(points, code):
+    """Les réseaux d'un pays voisin, vus passer autour de ces points : combien sont en direct, et chez qui."""
+    def une(p):
+        try: return json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode(dict(center=f"{p[1]},{p[2]}", radius=2000, exactRadius="true", n=250, window=2400, withAlerts="false")), 2)).get("stopTimes", [])
+        except Exception as e: print("  sans réponse :", p[0], str(e)[:60], flush=True); return []
+    G = collections.defaultdict(lambda: [0, 0, [], set()]); hub = {f for f, *_ in AILLEURS}; tete = code.lower() + "-"
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        for p, S in zip(points, ex.map(une, points)):
+            for s in S:
+                f = (s.get("routeId") or "").split("_")[0]
+                if not f.startswith(tete): continue
+                g = G[f]; g[0] += 1; g[1] += bool(s.get("realTime")); g[3].add(s.get("agencyName") or f)
+                if p[0] not in g[2]: g[2].append(p[0])
+    T = []
+    for f, (n, v, ou, noms) in G.items():
+        e = f"En direct, {max(1, round(100 * v / n))} % des passages" if v else "En direct pour les véhicules suivis" if f in hub else "Horaires. Aucun temps réel ouvert et sans clé"
+        T.append((-n, sorted(noms, key=len)[0], ", ".join(ou[:5]), e, "Transitous" if v else "GO Hub" if f in hub else ""))
+    index = os.path.join(ASSETS, "donnees", "carnets.tsv"); C = {c[1]: len(c) > 13 for c in (l.rstrip("\n").split("\t") for l in open(index, encoding="utf-8")) if c[2:3] == [code]} if os.path.exists(index) else {}
+    for n in C: T.append((0, n, {"STCP": "Porto", "SMTUC": "Coimbra", "SIT Região de Coimbra": "Coimbra et ses environs", "Busway CIRA": "Aveiro et ses environs", "Linhas do Tâmega e Sousa": "Penafiel, Amarante, Paredes"}.get(n, ""), "En direct, d'après la position de chaque bus" if C[n] else "Horaires, lus par le téléphone lui-même", "Ville de Porto" if C[n] else ""))
+    return [f"| {n} | {o} | {e} | {q} |" for _, n, o, e, q in sorted(T)]
+
+
 def rapport(D, flux, vus, chez):
     """docs/temps-reel.md : réseau par réseau, ce qui est en direct, ce qui ne l'est pas, et pourquoi."""
     N = [l.rstrip("\n").split("\t") for l in open(os.path.join(ASSETS, "donnees", "reseaux.tsv"), encoding="utf-8") if not l.startswith("#")]
     R = {l.split("\t")[0]: l.rstrip("\n").split("\t")[1] for l in open(os.path.join(ASSETS, "monde", "regions.tsv"), encoding="utf-8") if not l.startswith("#")}
     publie = {nom(d["title"]) for d in D if any(x.get("format") in ("SIRI", "SIRI Lite") or x.get("format") == "gtfs-rt" and (not x.get("features") or "trip_updates" in x["features"]) for x in d["resources"])}
+    index = os.path.join(ASSETS, "donnees", "carnets.tsv"); carnets = {l.split("\t")[1] for l in open(index, encoding="utf-8") if not l.startswith("#")} if os.path.exists(index) else set()
     bientot = time.time() + 2400; out = collections.defaultdict(list); total = collections.Counter()
     for n in N:
         F = [f for f in n[13].split(",") if f] if len(n) > 13 else []; P = [p for f in F for p in vus.get(f, {}).get("passages", []) if p[3] < bientot]; vif = sum(p[6] for p in P); plus = sum(chez.get(f, 0) for f in F)
@@ -340,7 +367,7 @@ def rapport(D, flux, vus, chez):
         if n[10] == "2" and n[0] in EN_PARTIE: e = EN_PARTIE[n[0]]
         elif n[10] == "2" and part is None: e = "En direct"
         elif n[10] == "2": e = f"En direct, {max(part, 1)} % des passages"
-        elif n[11] != "1": e = "Pas encore dans l'application"
+        elif n[11] != "1": e = "Horaires, lus par le téléphone lui-même" if n[0] in carnets else "Pas encore dans l'application"
         elif n[0] in SUR_DEMANDE: e = "Horaires. Temps réel ouvert sur demande au réseau"
         elif n[0] in publie: e = "Horaires. Temps réel publié, mais muet ou illisible ce jour-là"
         else: e = "Horaires. Le réseau ne publie pas de temps réel"
@@ -350,6 +377,7 @@ def rapport(D, flux, vus, chez):
          f"**{total['En direct']} réseaux en direct**, {total['Horaires']} avec leurs seuls horaires, {total['Pas encore dans l' + chr(39) + 'application']} pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.", ""]
     for r in sorted(out, key=lambda r: R.get(r, "zz")):
         T += [f"## {R.get(r, 'Toute la France')}", "", "| Réseau | Territoire | Ce que montre l'application | Lu chez |", "|---|---|---|---|"] + [f"| {n} | {t} | {e} | {q} |" for _, _, n, t, e, q in sorted(out[r])] + [""]
+    T += ["## Portugal", "", "| Réseau | Où | Ce que montre l'application | Lu chez |", "|---|---|---|---|"] + voisin(PORTUGAL, "PT") + [""]
     p = os.path.join(RACINE, "docs", "temps-reel.md"); open(p, "w", encoding="utf-8", newline="\n").write("\n".join(T)); print("  → docs/temps-reel.md :", dict(total), flush=True)
 
 

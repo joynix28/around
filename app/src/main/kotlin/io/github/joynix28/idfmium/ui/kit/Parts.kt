@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.sp
 import io.github.joynix28.idfmium.core.Level
 import io.github.joynix28.idfmium.core.Line
 import io.github.joynix28.idfmium.core.Mode
+import io.github.joynix28.idfmium.core.Words
 import io.github.joynix28.idfmium.core.quay
 import io.github.joynix28.idfmium.core.round
 import io.github.joynix28.idfmium.core.tr
@@ -101,7 +102,7 @@ private fun Modifier.tapShape(shape: Shape, color: Color, label: String?, onLong
 }
 
 @Composable
-fun Txt(text: String, modifier: Modifier = Modifier, style: TextStyle = Ui.t.body, color: Color = Ui.c.ink, lines: Int = Int.MAX_VALUE, align: TextAlign? = null) = Text(text, modifier, color, style = style, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = align)
+fun Txt(text: String, modifier: Modifier = Modifier, style: TextStyle = Ui.t.body, color: Color = Ui.c.ink, lines: Int = Int.MAX_VALUE, align: TextAlign? = null) = Text(if (lines == 1) text else Words.soft(text), modifier, color, style = style, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = align)
 
 @Composable
 fun Txt(text: androidx.compose.ui.text.AnnotatedString, modifier: Modifier = Modifier, style: TextStyle = Ui.t.body, color: Color = Ui.c.ink, lines: Int = Int.MAX_VALUE, align: TextAlign? = null) = Text(text, modifier, color, style = style, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = align)

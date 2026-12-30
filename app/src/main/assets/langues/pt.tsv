@@ -144,6 +144,8 @@ The service's bot protection blocks this connection. Try later or from another n
 Start and destination are the same place.	A partida e a chegada são o mesmo lugar.
 The service is unavailable right now.	O serviço está indisponível de momento.
 Something went wrong.	Algo correu mal.
+Today's timetable is not published	O horário de hoje não está publicado
+This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong.	Esta rede circula hoje com um horário diferente do que publicou. Os tempos em direto são seguros: vêm da posição de cada autocarro. Os outros podem estar errados.
 Chosen point	Ponto escolhido
 January	janeiro
 February	fevereiro
@@ -561,6 +563,9 @@ stations, live trains, platforms and delays	estações, comboios em direto, linh
 The networks themselves	As próprias redes
 delays and cancellations, from Lille to Marseille	atrasos e supressões, de Lille a Marselha
 live departures in Grenoble and Marseille	partidas em direto em Grenoble e Marselha
+Networks read by the phone	Redes lidas pelo telefone
+official timetables of small towns, ski resorts, Porto and Coimbra	horários oficiais de cidades pequenas, estâncias de esqui, Porto e Coimbra
+live times and timetables in Portugal; estimates far too early are set aside	tempo real e horários em Portugal; as estimativas demasiado adiantadas são postas de lado
 station boards, from SNCF open data	painéis das estações, a partir dos dados abertos da SNCF
 where to board, toilets	onde entrar, casas de banho
 stations in the rest of France	estações do resto da França

@@ -1,5 +1,15 @@
 # Versions
 
+## 1.5.4
+
+- Le Portugal, presque en entier. En direct : les trains de toute la CP, Cascais, Madère, Chaves, et à Porto les 71 lignes de la STCP, dont chaque bus est suivi par sa position. Avec leurs horaires : Coimbra, Aveiro, Penafiel, Amarante.
+- Trente-trois réseaux que le calculateur ouvert n'a pas : le téléphone lit lui-même leur fiche horaire officielle. Courchevel, Les 2 Alpes, l'Alpe d'Huez, Cahors, Morlaix, les bateaux vers la Corse… Passages, fiches, carte et trajets, même sans connexion une fois la fiche prise. Refaites chaque nuit.
+- Il ne reste en France que six réseaux publiés que l'application n'a pas. [La liste](docs/temps-reel.md).
+- Quand un réseau roule sur d'autres horaires que ceux qu'il publie, pendant les vacances par exemple, les bus qui n'existent pas ce jour-là disparaissent, et l'application le dit.
+- Une heure estimée très en avance, loin de l'arrêt, n'est plus prise au mot : un bus attend son heure.
+- Sur la carte du guidage, le nom d'une gare ne s'écrit plus deux fois, et le bouton des crédits n'est plus caché. La petite fenêtre montre votre position en entier.
+- Un nom composé trop long se coupe après son trait d'union, jamais au milieu d'un mot.
+
 ## 1.5.3
 
 - Le guidage au premier plan : si vous passez à une autre application, la prochaine étape et la carte restent affichées dans une petite fenêtre. Un geste la rouvre en grand.

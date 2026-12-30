@@ -1,0 +1,25 @@
+name: Carnets
+
+# Les réseaux que le calculateur ouvert ne sert pas encore (navettes de station, petites villes, Porto, Coimbra…) :
+# leur fiche horaire officielle est relue chaque matin, et remise dans donnees/carnets/ si elle a changé.
+# Les téléphones la reprennent d'eux-mêmes.
+on:
+  schedule: [{ cron: '17 3 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: donnees }
+jobs:
+  carnets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relire les fiches
+        run: python3 tools/donnees/carnets.py
+      - name: Les publier
+        run: |
+          set -euo pipefail
+          git add donnees/carnets app/src/main/assets/donnees/carnets.tsv; git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Carnets du $(date +%F) [skip ci]"
+          git pull -q --rebase; git push -q

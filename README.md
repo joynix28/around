@@ -157,6 +157,7 @@ Collez un message ou un fichier qui contient toutes vos clés : l'application le
 - **La place des véhicules est estimée** d'après leurs horaires en direct, quand le réseau ne publie pas leur position.
 - **La voiture où monter** est connue pour le métro parisien et une partie du RER. Ailleurs, notez-la d'un geste en descendant : elle est rappelée la fois suivante.
 - **Hors d'Île-de-France**, le temps réel vient de Transitous, ou du réseau lui-même quand Transitous ne l'a pas. Certains réseaux n'en publient aucun : [la liste, réseau par réseau](docs/temps-reel.md).
+- **Quand Transitous n'a pas un réseau**, le téléphone lit lui-même sa fiche horaire officielle, et calcule les passages et les trajets tout seul : navettes de Courchevel, des 2 Alpes ou de l'Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… Ces fiches sont relues chaque matin.
 - **Les fiches horaires d'Île-de-France** ont été comparées minute par minute aux fichiers officiels : 462 couples arrêt-ligne sur 469 sont identiques. Le téléphérique C1, le funiculaire de Montmartre et quelques lignes du soir ou à la demande sont incomplets.
 - **Une clé permet 1 000 demandes par jour** à chacun des services d'Île-de-France Mobilités. L'application compte et ralentit d'elle-même quand il en reste peu.
 

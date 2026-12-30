@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Les réseaux que le calculateur ouvert ne sert pas encore : navettes de station, petites villes, Porto, Coimbra…
+Leurs fiches horaires officielles tiennent chacune dans un petit fichier, que le téléphone prend quand on y passe
+et lit lui-même (voir net/Local.kt).
+
+    carnets.py              refait donnees/carnets/*.gz et assets/donnees/carnets.tsv
+    carnets.py stcp coimbra seulement ceux dont le nom contient l'un de ces mots, sans toucher aux autres
+"""
+import collections, csv, datetime, gzip, io, json, os, re, sys, unicodedata, urllib.request, zipfile, zlib
+
+RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+ASSETS = os.path.join(RACINE, "app", "src", "main", "assets", "donnees"); SORTIE = os.path.join(RACINE, "donnees", "carnets")
+AGENT = {"User-Agent": "Idfmium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
+CLES = "0123456789abcdefghijklmnopqrstuvwxyz"
+# Au-delà, un fichier ne serait plus petit : ces réseaux-là ont leur place dans le calculateur.
+MAXIMUM = 900_000
+
+
+def lire(url, attente=120):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=attente) as r: return r.read()
+
+
+def base36(n):
+    if n < 0: return "-" + base36(-n)
+    s = ""
+    while True:
+        n, r = divmod(n, 36); s = CLES[r] + s
+        if n == 0: return s
+
+
+def propre(s): return " ".join(str(s or "").replace("\t", " ").split())
+def simple(s): return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()).strip("-")
+
+
+def encoder(points):
+    """Polyligne de Google, cinq décimales."""
+    s, pa, po = [], 0, 0
+    for a, o in points:
+        a, o = round(a * 1e5), round(o * 1e5)
+        for d in (a - pa, o - po):
+            d = ~(d << 1) if d < 0 else d << 1
+            while d >= 32: s.append(chr((32 | d & 31) + 63)); d >>= 5
+            s.append(chr(d + 63))
+        pa, po = a, o
+    return "".join(s)
+
+
+def simplifier(P, tol=6.0):
+    """Moins de points, le même tracé à six mètres près."""
+    if len(P) < 3: return P
+    import math
+    k = math.cos(math.radians(P[0][0])) * 111320; X = [(p[1] * k, p[0] * 110540) for p in P]; garde = {0, len(P) - 1}; pile = [(0, len(P) - 1)]
+    while pile:
+        a, b = pile.pop(); (xa, ya), (xb, yb) = X[a], X[b]; dx, dy = xb - xa, yb - ya; l = dx * dx + dy * dy; pire, ou = tol, None
+        for i in range(a + 1, b):
+            x, y = X[i]; t = 0 if l == 0 else max(0, min(1, ((x - xa) * dx + (y - ya) * dy) / l)); e = math.hypot(x - xa - t * dx, y - ya - t * dy)
+            if e > pire: pire, ou = e, i
+        if ou: garde.add(ou); pile += [(a, ou), (ou, b)]
+    return [P[i] for i in sorted(garde)]
+
+
+def secondes(t):
+    t = (t or "").strip()
+    if not t: return None
+    h, m, s = (t.split(":") + ["0"])[:3]; return int(h) * 3600 + int(m) * 60 + int(s)
+
+
+class Gtfs:
+    def __init__(self, octets):
+        self.z = zipfile.ZipFile(io.BytesIO(octets)); self.noms = {}
+        for n in sorted(self.z.namelist(), key=len, reverse=True):
+            if "__MACOSX" not in n: self.noms[n.split("/")[-1].lower()] = n
+    def rangs(self, nom):
+        if nom not in self.noms: return
+        b = self.z.read(self.noms[nom]); t = b.decode("utf-8-sig") if self._utf8(b) else b.decode("cp1252", errors="replace")
+        for r in csv.DictReader(io.StringIO(t, newline="")): yield {(k or "").strip(): (v or "").strip() if isinstance(v, str) else "" for k, v in r.items()}
+    @staticmethod
+    def _utf8(b):
+        try: b.decode("utf-8-sig"); return True
+        except UnicodeDecodeError: return False
+
+
+def dates_de(g):
+    """Les jours de chaque service."""
+    J = collections.defaultdict(set); d8 = lambda s: datetime.date(int(s[:4]), int(s[4:6]), int(s[6:8])); noms = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"); hier = (datetime.date.today() - datetime.timedelta(days=2)).replace(day=1); loin = hier + datetime.timedelta(days=430)
+    for c in g.rangs("calendar.txt"):
+        a, b = max(d8(c["start_date"]), hier), min(d8(c["end_date"]), loin); jours = [c.get(n) == "1" for n in noms]
+        while a <= b:
+            if jours[a.weekday()]: J[c["service_id"]].add(a)
+            a += datetime.timedelta(days=1)
+    for c in g.rangs("calendar_dates.txt"):
+        if len(c.get("date", "")) != 8: continue
+        d = d8(c["date"])
+        if not hier <= d <= loin: continue
+        if c.get("exception_type") == "2": J[c["service_id"]].discard(d)
+        else: J[c["service_id"]].add(d)
+    return J
+
+
+def ecrire(chemin, nom, g, numeros=False, garde=None):
+    """Un réseau, dans l'ordre où le téléphone le lit. Rend sa fiche pour l'index, ou une raison de ne pas le garder."""
+    # Compté depuis le premier du mois : le fichier ne change que si le réseau change.
+    jour = datetime.date.today() - datetime.timedelta(days=1); J = {s: d for s, d in dates_de(g).items() if d and max(d) >= jour}; T = {t["trip_id"]: t for t in g.rangs("trips.txt") if J.get(t["service_id"]) and (garde is None or garde(t["route_id"]))}
+    if not T: return "aucun service à venir"
+    R = {r["route_id"]: r for r in g.rangs("routes.txt")}; S = {s["stop_id"]: s for s in g.rangs("stops.txt")}; agence = next(iter(g.rangs("agency.txt")), {})
+    H = collections.defaultdict(list)
+    for h in g.rangs("stop_times.txt"):
+        t = h["trip_id"]
+        if t in T and h["stop_id"] in S: H[t].append((int(h["stop_sequence"]), h["stop_id"], secondes(h.get("arrival_time")), secondes(h.get("departure_time")), h.get("pickup_type") or "0", h.get("drop_off_type") or "0"))
+    F = collections.defaultdict(list)
+    for f in g.rangs("frequencies.txt"): F[f["trip_id"]].append((secondes(f["start_time"]), secondes(f["end_time"]), int(f["headway_secs"])))
+    formes = collections.defaultdict(list); utiles = {t.get("shape_id") for t in T.values()} - {None, ""}
+    for p in g.rangs("shapes.txt"):
+        if p["shape_id"] in utiles: formes[p["shape_id"]].append((int(float(p["shape_pt_sequence"])), float(p["shape_pt_lat"]), float(p["shape_pt_lon"])))
+    motifs, durees, courses, tracés = {}, {}, collections.defaultdict(list), collections.defaultdict(collections.Counter)
+    for t, h in H.items():
+        h.sort(); n = len(h)
+        if n < 2: continue
+        temps = [x[3] if x[3] is not None else x[2] for x in h]; arrive = h[-1][2] if h[-1][2] is not None else temps[-1]
+        if temps[0] is None or arrive is None: continue
+        temps[-1] = arrive; i = 0
+        # Entre deux heures publiées, les arrêts sans heure se partagent le temps.
+        while i < n - 1:
+            j = i + 1
+            while temps[j] is None: j += 1
+            for k in range(i + 1, j): temps[k] = temps[i] + (temps[j] - temps[i]) * (k - i) // (j - i)
+            i = j
+        if any(b < a for a, b in zip(temps, temps[1:])): continue
+        c = T[t]; tete = propre(c.get("trip_headsign")) or propre(S[h[-1][1]].get("stop_name")); marques = "".join("d" if x[5] == "1" and k else "m" if x[4] == "1" and k < n - 1 else "r" if x[4] in "23" and k < n - 1 else "." for k, x in enumerate(h)); marques = "" if set(marques) == {"."} else marques
+        m = (c["route_id"], c.get("direction_id") or "0", tete, tuple(x[1] for x in h), marques); im = motifs.setdefault(m, len(motifs)); d = (im, tuple(b - a for a, b in zip(temps, temps[1:]))); iden = durees.setdefault(d, len(durees))
+        if c.get("shape_id") in formes: tracés[im][c["shape_id"]] += 1
+        if t in F: departs = [x for a, b, e in F[t] if e > 0 for x in range(a, b, e)]
+        else: departs = [temps[0]]
+        for x in departs: courses[iden, c["service_id"]].append((x, t))
+    if not courses: return "aucune course lisible"
+    services = {s: i for i, s in enumerate(sorted({s for _, s in courses}))}; jours = set().union(*(J[s] for s in services)); debut = min(jours); fin = max(jours)
+    arrets = {s: i for i, s in enumerate(sorted({s for m in motifs for s in m[3]}))}; lignes = {r: i for i, r in enumerate(sorted({m[0] for m in motifs}))}
+    out = ["V\t1", "\t".join(["N", propre(nom), agence.get("agency_timezone") or "Europe/Paris", propre(agence.get("agency_url")), debut.isoformat(), fin.isoformat()])]
+    for s in arrets: a = S[s]; out.append("\t".join(["S", s, propre(a.get("stop_name")), f"{float(a['stop_lat']):.5f}", f"{float(a['stop_lon']):.5f}", propre(a.get("platform_code"))]).rstrip("\t"))
+    for r in lignes: x = R[r]; out.append("\t".join(["L", r, propre(x.get("route_short_name")), propre(x.get("route_long_name")), x.get("route_type") or "3", (x.get("route_color") or "").lstrip("#"), (x.get("route_text_color") or "").lstrip("#")]).rstrip("\t"))
+    for m, im in motifs.items():
+        forme = tracés[im].most_common(1); P = simplifier([(a, o) for _, a, o in sorted(formes[forme[0][0]])]) if forme else []
+        out.append("\t".join(["P", str(lignes[m[0]]), m[1], m[2], ".".join(base36(arrets[s]) for s in m[3]), m[4], encoder(P)]).rstrip("\t"))
+    for (im, d), _ in durees.items(): out.append(f"T\t{im}\t" + ".".join(base36(x) for x in d))
+    for s in services: out.append("C\t" + f"{sum(1 << (j - debut).days for j in J[s]):x}")
+    for (iden, s), l in sorted(courses.items()):
+        l.sort(); prec = 0; suite = []
+        for x, _ in l: suite.append(base36(x - prec)); prec = x
+        out.append(f"R\t{iden}\t{services[s]}\t" + ".".join(suite) + ("\t" + " ".join(t for _, t in l) if numeros else ""))
+    b = gzip.compress("\n".join(out).encode(), 9, mtime=0)
+    if len(b) > MAXIMUM: return f"trop gros ({len(b) // 1000} ko)"
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    if not os.path.exists(chemin) or open(chemin, "rb").read() != b: open(chemin, "wb").write(b)
+    la = [float(S[s]["stop_lat"]) for s in arrets]; lo = [float(S[s]["stop_lon"]) for s in arrets]
+    print(f"  {nom[:44]:44} {len(b) // 1000:4} ko, {len(lignes)} lignes, {len(arrets)} arrêts, {sum(len(l) for l in courses.values())} courses, {len(motifs)} parcours, {len(durees)} durées, du {debut} au {fin}", flush=True)
+    return [f"{min(la):.3f}", f"{min(lo):.3f}", f"{max(la):.3f}", f"{max(lo):.3f}", debut.isoformat(), fin.isoformat(), str(len(b)), agence.get("agency_timezone") or "Europe/Paris"]
+
+
+# --- Où prendre chaque réseau
+
+def porto():
+    """Le portail ouvert de la ville garde toutes les versions : la dernière est marquée « Mais Recente »."""
+    R = json.loads(lire("https://dadosabertos.cm-porto.pt/api/3/action/package_show?id=horarios-paragens-e-rotas-stcp"))["result"]["resources"]
+    return next((r for r in R if "mais recente" in r["name"].lower()), max(R, key=lambda r: r.get("created", "")))["url"]
+
+
+def dados(id):
+    """Un jeu du portail portugais dados.gov.pt : sa ressource la plus récente."""
+    R = [r for r in json.loads(lire(f"https://dados.gov.pt/api/1/datasets/{id}/"))["resources"] if r["format"].lower() in ("zip", "gtfs")]; return max(R, key=lambda r: r.get("last_modified") or "")["url"]
+
+
+def go(nom):
+    """Un plan en vigueur du GO Hub, l'entrepôt ouvert de l'autorité des transports de Lisbonne."""
+    def f():
+        j = datetime.date.today().strftime("%Y%m%d"); L = [p for p in json.loads(lire("https://go.tmlmobilidade.pt/hub/api/v1/Y4FLB/plans"))["data"] if p["agency_name"] == nom and p["is_active"] and p.get("operation_gtfs_normalized_url")]
+        return max(L, key=lambda p: (str(p["active_from"]) <= j <= str(p["active_until"]), str(p["active_from"])))["operation_gtfs_normalized_url"]
+    return f
+
+
+GO, CC0, CCBY = "GO Hub, TML", "CC0", "CC BY 4.0"
+# Les bus de Porto disent où ils sont, sur la plateforme ouverte de la ville.
+VIVANTS = {"porto-stcp": "https://broker.fiware.urbanplatform.portodigital.pt/v2/entities?q=vehicleType==bus&limit=1000&options=keyValues&attrs=location,annotations,observationDateTime"}
+# nom du fichier : (réseau, pays, adresse, crédit, garder les numéros de course)
+AILLEURS = {
+    "porto-stcp": ("STCP", "PT", porto, f"Câmara Municipal do Porto, {CC0}", True),
+    "coimbra-smtuc": ("SMTUC", "PT", lambda: dados("68de9dbccb03cc5f6e514095"), "SMTUC, dados.gov.pt", False),
+    "coimbra-sit": ("SIT Região de Coimbra", "PT", go("SIT Metropolitano da Região de Coimbra"), f"{GO}, {CCBY}", False),
+    "aveiro-busway": ("Busway CIRA", "PT", go("CIRA Busway"), f"{GO}, {CCBY}", False),
+    "tamega-transdev": ("Linhas do Tâmega e Sousa", "PT", go("Transdev"), f"{GO}, {CCBY}", False),
+    "tamega-expressdiagram": ("Linhas do Tâmega e Sousa", "PT", go("Expressdiagram"), f"{GO}, {CCBY}", False),
+    "tamega-etapas": ("Linhas do Tâmega e Sousa", "PT", go("Etapas Remotas"), f"{GO}, {CCBY}", False),
+    "tamega-rota": ("Linhas do Tâmega e Sousa", "PT", go("Rota da Razão"), f"{GO}, {CCBY}", False),
+}
+
+
+def france():
+    """Les réseaux du Point d'Accès National que le calculateur ne sert pas, d'après la dernière observation."""
+    N = [l.rstrip("\n").split("\t") for l in open(os.path.join(ASSETS, "reseaux.tsv"), encoding="utf-8") if not l.startswith("#")]; veut = {n[12]: n for n in N if n[11] != "1" and n[2] != "11" and n[1] != "D"}
+    if not veut: return
+    for d in json.loads(lire("https://transport.data.gouv.fr/api/datasets", 240)):
+        n = veut.get(d["slug"])
+        if not n: continue
+        R = [r for r in d["resources"] if r.get("format") == "GTFS" and r.get("is_available", True)]
+        if R: yield simple(n[0]), (n[0], "FR", (lambda R=R: max(R, key=lambda r: r.get("updated") or "")["url"]), "transport.data.gouv.fr", False)
+
+
+def tout(choix):
+    index = os.path.join(ASSETS, "carnets.tsv"); avant = {}
+    if os.path.exists(index):
+        for l in open(index, encoding="utf-8"):
+            c = l.rstrip("\n").split("\t")
+            if len(c) > 10 and not l.startswith("#"): avant[c[0]] = c
+    L = {}
+    for f, (nom, pays, ou, credit, numeros) in list(AILLEURS.items()) + list(france()):
+        if choix and not any(simple(x) in f or simple(x) in simple(nom) for x in choix):
+            if f in avant: L[f] = avant[f]
+            continue
+        try: r = ecrire(os.path.join(SORTIE, f + ".gz"), nom, Gtfs(lire(ou())), numeros)
+        except Exception as e: r = f"{type(e).__name__} {str(e)[:90]}"
+        if isinstance(r, list): empreinte = zlib.crc32(open(os.path.join(SORTIE, f + ".gz"), "rb").read()); L[f] = [f, nom, pays] + r + [credit, f"{empreinte:08x}"] + ([VIVANTS[f]] if f in VIVANTS else [])
+        else:
+            # Une panne d'un matin ne retire pas un réseau dont les horaires valent encore.
+            print("  laissé :", nom, "|", r, flush=True)
+            if f in avant and avant[f][8] >= datetime.date.today().isoformat(): L[f] = avant[f]
+    lignes = ["\t".join(L[f]) for f in sorted(L)]
+    # Rien n'a changé : la liste garde sa date, et le dépôt son calme.
+    if os.path.exists(index) and [l.rstrip("\n") for l in open(index, encoding="utf-8") if not l.startswith("#")] == lignes: print("rien de neuf"); return
+    with open(index, "w", encoding="utf-8", newline="\n") as s:
+        s.write("# Réseaux que l'application lit elle-même : fichier, nom, pays, latitude et longitude du coin bas puis du coin haut, premier et dernier jour, octets, fuseau, crédit, empreinte, puis où lire la place de ses véhicules.\n#date\t" + datetime.date.today().isoformat() + "\n")
+        for l in lignes: s.write(l + "\n")
+    for x in os.listdir(SORTIE) if os.path.isdir(SORTIE) else []:
+        if x.endswith(".gz") and x[:-3] not in L: os.remove(os.path.join(SORTIE, x))
+    print(len(L), "carnets,", sum(int(l[9]) for l in L.values()) // 1000, "ko")
+
+
+if __name__ == "__main__": tout(sys.argv[1:])

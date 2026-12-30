@@ -58,7 +58,7 @@ fun SmallView() { val g by Guide.state.collectAsState(); val prefs by Graph.stor
     FollowMap(chart, s, prefs.northUp, true)
     BoxWithConstraints(Modifier.fillMaxSize()) { val d = LocalDensity.current; val k = (maxWidth / 210.dp).coerceIn(0.45f, 1.6f)
         CompositionLocalProvider(LocalDensity provides Density(d.density * k, 1f)) { val live = state(s, prefs)
-            SmallSign(live, now, Modifier.onSizeChanged { chart.top = it.height }); SmallFoot(live, Modifier.align(Alignment.BottomStart)) } } }
+            SmallSign(live, now, Modifier.onSizeChanged { chart.top = it.height }); SmallFoot(live, Modifier.align(Alignment.BottomStart).onSizeChanged { chart.bottom = it.height }) } } }
 
 class LivePage : Page(), LiveActions {
     override val map get() = true; private val chart get() = Nav.chart; private var steps by mutableStateOf(false); private var busy by mutableStateOf(false); /** L'étape pour laquelle on a déjà répondu. */ private var told by mutableIntStateOf(-1)
@@ -69,6 +69,7 @@ class LivePage : Page(), LiveActions {
         val s = g; LaunchedEffect(s == null) { if (s == null) { delay(50); if (Guide.state.value == null && Nav.top === this@LivePage) Nav.back() } }; if (s == null) return
         val before = s.journey.legs.getOrNull(s.cue.leg - 1)?.takeIf { it.ride && s.cue.phase != Phase.RIDE && it.board == null && (it.line!!.mode.heavy || it.line.mode == Mode.METRO) }; val live = state(s, prefs, before != null && told != s.cue.leg)
         DisposableEffect(prefs.wakeScreen) { view.keepScreenOn = prefs.wakeScreen; Guide.watched = true; onDispose { view.keepScreenOn = false; Guide.watched = false } }
+        DisposableEffect(Unit) { chart.note = with(d) { 44.dp.roundToPx() }; onDispose { chart.note = 0 } }
         LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onVehicle = {}; chart.onPoint = {}; chart.onPoi = {}; chart.free = false }
         // La position vient d'être autorisée : le guidage la garde aussi écran éteint.
         LaunchedEffect(Phone.turn) { if (Phone.turn > 0) Guide.anchor() }

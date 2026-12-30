@@ -28,6 +28,9 @@ object Open {
 
     private fun JsonElement?.stopId() = (str("parentId") ?: str("stopId"))
 
+    /** Ce que dit Transitous, et ce que disent les réseaux que le téléphone lit lui-même. L'un des deux suffit : une panne ne se voit que si les deux se taisent. */
+    private suspend fun both(own: suspend () -> List<JsonElement>, ask: suspend () -> List<JsonElement>): List<JsonElement> = coroutineScope { val a = async { attempt { ask() } }; val b = attempt { own() }.getOrDefault(emptyList()); val l = a.await(); if (b.isEmpty()) l.getOrThrow() else l.getOrDefault(emptyList()) + b }
+
     fun mode(m: String?, idf: Boolean = false, name: String? = null): Mode = when (m) {
         "WALK" -> Mode.WALK; "BIKE", "RENTAL" -> Mode.BIKE; "SUBWAY", "METRO" -> Mode.METRO; "SUBURBAN" -> if (idf) Mode.RER else Mode.TRAIN
         "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "RAIL", "LONG_DISTANCE", "NIGHT_RAIL" -> if (idf && Book.isRer(name)) Mode.RER else Mode.TRAIN
@@ -96,6 +99,8 @@ object Open {
             val l = line(e); val box = out.getOrPut(l.id) { l to LinkedHashMap() }.second
             for (x in e["place"].all("alerts")) { val a = alert(x); val who = about.find(a.title)?.groupValues?.get(1)?.lowercase().orEmpty(); if (who.isEmpty() || who == l.name.lowercase() || "t$who" == l.name.lowercase()) box.putIfAbsent(a.title, a.copy(lines = listOf(l.id))) }
         }
+        // Le réseau roule sur d'autres horaires que ceux qu'il publie : on le dit, sur chacune de ses lignes.
+        for (e in Local.strange(p, meters)) { val l = line(e); out.getOrPut(l.id) { l to LinkedHashMap() }.second.let { it["jour"] = Alert("carnet-jour", tr("Horaires du jour non publiés", "Today's timetable is not published"), tr("Ce réseau roule aujourd'hui sur d'autres horaires que ceux qu'il a publiés. Les passages en direct sont sûrs : ils viennent de la position de chaque bus. Les autres peuvent être faux.", "This network is running a different timetable from the one it published. Live times are safe: they come from the position of each bus. The others may be wrong."), Level.INFO, lines = listOf(l.id)) } }
         return out.values.associate { (l, m) -> l to m.values.sortedWith(compareBy({ it.level.ordinal }, { !it.whole })) }
     }
 
@@ -125,24 +130,27 @@ object Open {
 
     fun journey(e: JsonElement, from: Place?, to: Place?): Journey? = e.all("legs").map { leg(it, from, to) }.let { l -> l.filterNot { !it.ride && it.end - it.start < 60_000 && it.meters < 40 && l.size > 1 } }.takeIf { it.isNotEmpty() }?.let { Journey(it, Source.OPEN, System.currentTimeMillis(), ref = e.str("id")) }
 
-    private fun point(p: Place) = p.open ?: "${p.lat},${p.lon}"
+    private fun point(p: Place) = p.open?.takeUnless(Local::mine) ?: "${p.lat},${p.lon}"
 
     suspend fun plan(from: Place, to: Place, w: Wishes): List<Journey> {
         val all = linkedMapOf("TRAM" to Mode.TRAM, "SUBWAY" to Mode.METRO, "FERRY" to Mode.BOAT, "BUS" to Mode.BUS, "COACH" to Mode.COACH, "HIGHSPEED_RAIL" to Mode.TGV, "LONG_DISTANCE" to Mode.TRAIN, "NIGHT_RAIL" to Mode.TRAIN, "REGIONAL_RAIL" to Mode.TRAIN, "SUBURBAN" to Mode.RER, "FUNICULAR" to Mode.FUNI, "AERIAL_LIFT" to Mode.CABLE)
         val modes = if (w.avoid.isEmpty()) null else all.filter { (_, m) -> m !in w.avoid }.keys.joinToString(",").ifEmpty { "SUBWAY" }; val walk = if (w.lessWalk) 480 else w.maxWalk.coerceIn(5, 45) * 60
         suspend fun ask(max: Int, direct: Int = 2_700) = parse(Http.get("$API/plan?" + Http.q("fromPlace" to point(from), "toPlace" to point(to), "time" to Times.toIso(w.at ?: System.currentTimeMillis()), "arriveBy" to w.arrive, "numItineraries" to if (Direct.near(from.pt)) 10 else 6, "transitModes" to modes, "maxPreTransitTime" to max, "maxPostTransitTime" to max, "maxDirectTime" to direct, "maxTransfers" to if (w.fewChanges) 1 else null,
             "pedestrianSpeed" to w.pace.ms.takeIf { w.pace != Pace.NORMAL }, "pedestrianProfile" to if (w.wheelchair) "WHEELCHAIR" else null, "language" to Lang.code), ttl = 25_000, timeout = 25_000))
-        var r = ask(walk); val feet = r.all("direct")
+        // Les réseaux lus par le téléphone cherchent en même temps, et répondent même sans connexion.
+        val own = coroutineScope { val x = async { attempt { Local.plan(from.pt, to.pt, w.at ?: System.currentTimeMillis(), w.arrive, walk * w.pace.ms, w.pace.ms, if (w.fewChanges) 2 else 3, w.avoid.mapNotNull { kinds[it] }.flatMap { it.split(',') }.toSet()) }.getOrDefault(emptyList()) }; val y = async { attempt { ask(walk) } }; x.await() to y.await() }
+        var r = own.second.getOrElse { if (own.first.isEmpty()) throw it else JsonObject(emptyMap()) }; val feet = r.all("direct")
         // Quand marcher suffit, le service ne cherche pas plus loin que deux heures : on lui redemande sans la marche,
         // sinon le premier bus du matin ne sortirait jamais. Et à la campagne, l'arrêt est parfois loin.
-        if (r.all("itineraries").isEmpty()) r = attempt { ask(if (feet.isEmpty()) maxOf(walk, 2_400) else walk, 0) }.getOrDefault(r)
-        val every = r.all("itineraries"); val found = every.filter { i -> i.all("legs").none(::copy) }.ifEmpty { every }; val live = Direct.plans(found); val rides = twins(live.mapIndexedNotNull { i, e -> journey(e, from, to)?.let { if (e === found[i]) it else it.settled() } }); val best = rides.minOfOrNull { it.minutes } ?: Int.MAX_VALUE
+        if (r.all("itineraries").isEmpty() && own.first.isEmpty()) r = attempt { ask(if (feet.isEmpty()) maxOf(walk, 2_400) else walk, 0) }.getOrDefault(r)
+        val every = r.all("itineraries") + own.first; val found = every.filter { i -> i.all("legs").none(::copy) }.ifEmpty { every }; val live = Direct.plans(found); val rides = twins(live.mapIndexedNotNull { i, e -> journey(e, from, to)?.let { if (e === found[i]) it else it.settled() } }); val best = rides.minOfOrNull { it.minutes } ?: Int.MAX_VALUE
         return rides + feet.mapNotNull { journey(it, from, to) }.filter { rides.isEmpty() || it.minutes <= best + 20 }.take(1)
     }
 
     /** Le même trajet, avec les heures de cet instant. */
     suspend fun renew(j: Journey): Journey? { val a = j.legs.first().from; val b = j.legs.last().to
         fun p(c: Call) = Place(c.name, c.town, c.lat, c.lon, Kind.ADDRESS)
+        Local.again(j.ref, a.pt, b.pt, 1.15)?.let { return journey(it, p(a), p(b)) }
         val e = parse(Http.get("$API/refresh-itinerary?" + Http.q("itineraryId" to (j.ref ?: return null), "language" to Lang.code), ttl = 15_000, timeout = 12_000)); val n = Direct.plans(listOf(e)).first()
         return journey(n, p(a), p(b))?.let { if (n === e) it else it.settled() } }
 
@@ -185,7 +193,8 @@ object Open {
     /** Ce qui part d'un arrêt. Avec son numéro, lui et ses quais ; sinon, ce qui passe autour. @param at un autre moment que maintenant. */
     suspend fun departures(p: Place, meters: Int = 250, at: Long? = null, modes: Set<Mode> = emptySet()): List<Departure> = coroutineScope {
         val back = if (at == null) back(p.pt) else null; if (back != null) launch { Direct.warm(p.pt) }
-        val l = parse(Http.get("$API/stoptimes?" + Http.q("mode" to modes.mapNotNull { kinds[it] }.flatMap { it.split(',') }.distinct().joinToString(","), "stopId" to p.open, "center" to "${p.lat},${p.lon}", "radius" to if (p.open != null) 110 else meters, "n" to if (back != null) 260 else 90, "time" to (at ?: back)?.let(Times::toIso), "withAlerts" to false, "language" to Lang.code), ttl = 20_000, timeout = 20_000)).all("stopTimes")
+        val want = modes.mapNotNull { kinds[it] }.flatMap { it.split(',') }.toSet(); val many = if (back != null) 260 else 90
+        val l = both({ Local.departures(p.pt, if (p.open != null) 110 else meters, at ?: back ?: System.currentTimeMillis(), many, stop = p.open, kinds = want) }) { parse(Http.get("$API/stoptimes?" + Http.q("mode" to want.joinToString(","), "stopId" to p.open?.takeUnless(Local::mine), "center" to "${p.lat},${p.lon}", "radius" to if (p.open != null) 110 else meters, "n" to many, "time" to (at ?: back)?.let(Times::toIso), "withAlerts" to false, "language" to Lang.code), ttl = 20_000, timeout = 20_000)).all("stopTimes") }
         now(l, back).distinctBy { listOf(it.line.name, it.toward, it.time / 60_000, it.mission) }.let(::single).let(::once) }
 
     /** Là où le temps réel se lit chez le réseau, un bus en retard est encore à venir après son heure : on regarde un peu avant. */
@@ -199,19 +208,22 @@ object Open {
      * La fiche horaire d'un quai : tout ce qui en part dans la journée, de trois heures du matin à la fin de la nuit
      * suivante, à l'heure prévue. Ce quai seul : quelques kilo-octets, même pour le métro 1.
      */
-    suspend fun sheet(quay: String, at: Pt, day: java.time.LocalDate, clock: String?): List<Departure> { val from = day.atTime(3, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli(); val id = if (quay.all(Char::isDigit)) quays[quay] ?: (IDF + "IDFM:" + quay) else quay
+    suspend fun sheet(quay: String, at: Pt, day: java.time.LocalDate, clock: String?): List<Departure> { val from = day.atTime(3, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli()
+        if (Local.mine(quay)) return Local.departures(at, 1, from, 5_000, 90_000, stop = quay, exact = true).mapNotNull(::departure)
+        val id = if (quay.all(Char::isDigit)) quays[quay] ?: (IDF + "IDFM:" + quay) else quay
         return parse(Http.get("$API/stoptimes?" + Http.q("stopId" to id, "center" to "%.5f,%.5f".format(java.util.Locale.ROOT, at.lat, at.lon), "radius" to 1, "exactRadius" to true, "n" to 1, "window" to 90_000, "time" to Times.toIso(from), "withAlerts" to false, "language" to Lang.code), ttl = 1_800_000, timeout = 25_000)).all("stopTimes").mapNotNull(::departure).filter { (it.plan ?: it.time) in from..from + 90_000_000L }.distinctBy { listOf(it.line.id, it.toward, it.plan ?: it.time, it.mission) } }
 
     /** Tout ce qui part d'ici en une heure, d'un grand pôle comme d'un village. */
-    suspend fun hour(p: Place, meters: Int, at: Long): List<Departure> = parse(Http.get("$API/stoptimes?" + Http.q("stopId" to p.open, "center" to "${p.lat},${p.lon}", "radius" to if (p.open != null) 110 else meters, "n" to 1, "window" to 5_400, "time" to Times.toIso(at), "withAlerts" to false, "language" to Lang.code), ttl = 600_000, timeout = 20_000)).all("stopTimes").mapNotNull(::departure)
+    suspend fun hour(p: Place, meters: Int, at: Long): List<Departure> = both({ Local.departures(p.pt, if (p.open != null) 110 else meters, at, 1_500, 5_400, stop = p.open) }) { parse(Http.get("$API/stoptimes?" + Http.q("stopId" to p.open?.takeUnless(Local::mine), "center" to "${p.lat},${p.lon}", "radius" to if (p.open != null) 110 else meters, "n" to 1, "window" to 5_400, "time" to Times.toIso(at), "withAlerts" to false, "language" to Lang.code), ttl = 600_000, timeout = 20_000)).all("stopTimes") }.mapNotNull(::departure)
 
     /** Toutes les lignes qui desservent un endroit, de tous les réseaux, qu'il en passe une maintenant ou non. */
-    suspend fun lines(p: Pt, meters: Int): List<Line> = parse(Http.get("$API/stop?" + Http.q("center" to "%.4f,%.4f".format(java.util.Locale.ROOT, p.lat, p.lon), "radius" to meters, "exactRadius" to true, "language" to Lang.code), ttl = 21_600_000, timeout = 15_000)).all("routes").filterNot(::copy).map { e -> line(e).let { l -> if (l.route.isEmpty()) l.copy(route = Words.title(e.str("routeLongName").orEmpty()).takeIf { it != l.name }.orEmpty()) else l } }
+    suspend fun lines(p: Pt, meters: Int): List<Line> = both({ Local.lines(p, meters) }) { parse(Http.get("$API/stop?" + Http.q("center" to "%.4f,%.4f".format(java.util.Locale.ROOT, p.lat, p.lon), "radius" to meters, "exactRadius" to true, "language" to Lang.code), ttl = 21_600_000, timeout = 15_000)).all("routes") }.filterNot(::copy).map { e -> line(e).let { l -> if (l.route.isEmpty()) l.copy(route = Words.title(e.str("routeLongName").orEmpty()).takeIf { it != l.name }.orEmpty()) else l } }
         .distinctBy { if (it.mode.heavy) listOf(it.name, it.mode) else listOf(it.name, it.network, it.mode) }
 
     /** Tout ce qui passe autour d'un point, arrêt par arrêt, en une seule demande. La nuit, ce sont les premiers du matin. */
     suspend fun around(p: Pt, meters: Int, limit: Int = 12): List<Near> = coroutineScope { val back = back(p); if (back != null) launch { Direct.warm(p) }
-        val all = parse(Http.get("$API/stoptimes?" + Http.q("center" to "%.4f,%.4f".format(java.util.Locale.ROOT, p.lat, p.lon), "radius" to meters, "exactRadius" to true, "n" to if (back != null) 240 else 160, "window" to if (back != null) 3_300 else 2_400, "time" to back?.let(Times::toIso), "withAlerts" to false, "language" to Lang.code), ttl = 25_000, timeout = 20_000)).all("stopTimes")
+        val many = if (back != null) 240 else 160; val span = if (back != null) 3_300 else 2_400
+        val all = both({ Local.departures(p, meters, back ?: System.currentTimeMillis(), many, span) }) { parse(Http.get("$API/stoptimes?" + Http.q("center" to "%.4f,%.4f".format(java.util.Locale.ROOT, p.lat, p.lon), "radius" to meters, "exactRadius" to true, "n" to many, "window" to span, "time" to back?.let(Times::toIso), "withAlerts" to false, "language" to Lang.code), ttl = 25_000, timeout = 20_000)).all("stopTimes") }
         val live = if (back == null) all else Direct.stops(all); val t = System.currentTimeMillis() - 45_000; val stops = merge(all.mapNotNull { raw(it["place"]) }); val by = live.groupBy { stops.of[it["place"].stopId()] }
         stops.places.map { s -> Near(s, Geo.meters(p, s.pt).toInt(), once(single(by[s].orEmpty().mapNotNull(::departure).filter { back == null || it.time > t }.distinctBy { listOf(it.line.name, it.toward, it.time / 60_000, it.mission) }))) }.filter { it.departures.isNotEmpty() }.sortedBy { it.meters }.take(limit)
     }
@@ -227,7 +239,7 @@ object Open {
     /** La course entière d'un véhicule : ses arrêts, leurs heures, son tracé. @param plan l'heure prévue du passage que l'on suit. Une ligne publiée « toutes les dix minutes » ne donne que sa première course : elle est alors décalée. */
     suspend fun run(id: String, near: Pt?, plan: Long? = null): Prim.Run? {
         if (!isTrip(id)) return null
-        val said = parse(Http.get("$API/trip?" + Http.q("tripId" to id, "joinInterlinedLegs" to false, "language" to Lang.code), ttl = 25_000, timeout = 15_000)).all("legs").filter { it.str("mode") != "WALK" }
+        val said = if (Local.mine(id)) listOfNotNull(Local.trip(id)) else parse(Http.get("$API/trip?" + Http.q("tripId" to id, "joinInterlinedLegs" to false, "language" to Lang.code), ttl = 25_000, timeout = 15_000)).all("legs").filter { it.str("mode") != "WALK" }
         val legs = Direct.legs(if (near == null || plan == null) said else said.map { moved(it, near, plan) }, here = near).map { leg(it, null, null) }
         val l = legs.firstOrNull { x -> near != null && x.calls.any { Geo.meters(it.pt, near) < 260 } } ?: legs.firstOrNull() ?: return null; val now = System.currentTimeMillis()
         return Prim.Run(id, l.line ?: return null, l.toward.ifEmpty { l.to.name }, l.mission, l.mission, null, l.calls, l.calls.indexOfFirst { !it.skipped && maxOf(it.dep ?: 0, it.arr ?: 0) > now - 15_000 }, l.cancelled, l.path, l.live)
@@ -253,7 +265,7 @@ object Open {
     }
 
     /** Les arrêts d'un morceau de carte. */
-    suspend fun stops(a: Pt, b: Pt): List<Place> = merge((parse(Http.get("$API/map/stops?" + Http.q("min" to pair(minOf(a.lat, b.lat), minOf(a.lon, b.lon)), "max" to pair(maxOf(a.lat, b.lat), maxOf(a.lon, b.lon)), "language" to Lang.code), ttl = 600_000, timeout = 15_000)) as? JsonArray).orEmpty().mapNotNull(::raw)).places
+    suspend fun stops(a: Pt, b: Pt): List<Place> = merge(both({ Local.stops(a, b) }) { (parse(Http.get("$API/map/stops?" + Http.q("min" to pair(minOf(a.lat, b.lat), minOf(a.lon, b.lon)), "max" to pair(maxOf(a.lat, b.lat), maxOf(a.lon, b.lon)), "language" to Lang.code), ttl = 600_000, timeout = 15_000)) as? JsonArray).orEmpty() }.mapNotNull(::raw)).places
     private fun pair(la: Double, lo: Double) = "%.4f,%.4f".format(java.util.Locale.ROOT, la, lo)
 
 
@@ -261,7 +273,7 @@ object Open {
     suspend fun at(p: Pt): Place? = (parse(Http.get("$HOST/v1/reverse-geocode?" + Http.q("place" to "%.5f,%.5f".format(java.util.Locale.ROOT, p.lat, p.lon), "type" to "ADDRESS", "language" to Lang.code), ttl = 3_600_000, timeout = 8_000)) as? JsonArray).orEmpty().firstNotNullOfOrNull(::place)
 
     /** Des lieux et des arrêts, du monde entier. Les arrêts d'Île-de-France viennent du téléphone, plus vite et mieux. */
-    suspend fun search(text: String, near: Pt?): List<Place> = (parse(Http.get("$HOST/v1/geocode?" + Http.q("text" to text, "language" to Lang.code, "place" to near?.let { "${it.lat},${it.lon}" }, "placeBias" to near?.let { 2 }), ttl = 600_000, timeout = 9_000)) as? JsonArray).orEmpty().mapNotNull(::place)
+    suspend fun search(text: String, near: Pt?): List<Place> = both({ Local.named(text, near) }) { (parse(Http.get("$HOST/v1/geocode?" + Http.q("text" to text, "language" to Lang.code, "place" to near?.let { "${it.lat},${it.lon}" }, "placeBias" to near?.let { 2 }), ttl = 600_000, timeout = 9_000)) as? JsonArray).orEmpty() }.mapNotNull(::place)
 
     private fun place(e: JsonElement): Place? {
         val type = e.str("type"); val lat = e.num("lat") ?: return null; val lon = e.num("lon") ?: return null; val modes = e.all("modes").mapNotNull { it.text() }.map { mode(it) }.distinct()
@@ -298,8 +310,8 @@ object Open {
 
     /** Tout ce qui roule dans ce cadre, sur quelques minutes. @param fine décimales des tracés : 5 pour une rue, 3 pour une région, bien plus léger. */
     suspend fun hops(a: Pt, b: Pt, zoom: Double, now: Long, fine: Int = 5): List<Hop> {
-        val r = parse(Http.get("$API/map/trips?" + Http.q("precision" to fine, "zoom" to "%.1f".format(java.util.Locale.ROOT, zoom), "min" to "${minOf(a.lat, b.lat)},${minOf(a.lon, b.lon)}", "max" to "${maxOf(a.lat, b.lat)},${maxOf(a.lon, b.lon)}", "startTime" to Times.toIso(now - 15_000), "endTime" to Times.toIso(now + 100_000)), ttl = 20_000, timeout = 20_000))
-        return (r as? JsonArray).orEmpty().mapNotNull { e ->
+        val r = both({ Local.hops(a, b, now, fine) }) { (parse(Http.get("$API/map/trips?" + Http.q("precision" to fine, "zoom" to "%.1f".format(java.util.Locale.ROOT, zoom), "min" to "${minOf(a.lat, b.lat)},${minOf(a.lon, b.lon)}", "max" to "${maxOf(a.lat, b.lat)},${maxOf(a.lon, b.lon)}", "startTime" to Times.toIso(now - 15_000), "endTime" to Times.toIso(now + 100_000)), ttl = 20_000, timeout = 20_000)) as? JsonArray).orEmpty() }
+        return r.mapNotNull { e ->
             val start = Times.iso(e.str("departure")) ?: return@mapNotNull null; val end = Times.iso(e.str("arrival")) ?: return@mapNotNull null
             val trip = e.all("trips").firstOrNull { !copy(it) } ?: return@mapNotNull null; val t = Track(Geo.decode(e.str("polyline").orEmpty(), fine)); if (t.pts.size < 2) return@mapNotNull null
             val l = line(JsonObject((trip as? JsonObject).orEmpty() + mapOf("mode" to (e["mode"] ?: return@mapNotNull null)) + listOfNotNull(e["routeColor"]?.let { "routeColor" to it }))).let { own(trip.str("tripId"), it) }

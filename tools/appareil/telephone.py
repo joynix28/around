@@ -32,7 +32,7 @@ def find(label, exact=False, low=False):
     want = label.lower(); hits = []
     for e in tree():
         for a in ("text", "content-desc"):
-            v = re.sub(r"[\u00a0\u202f]", " ", e.get(a, "")).lower()
+            v = re.sub(r"[\u00a0\u202f]", " ", e.get(a, "").replace("\u200b", "")).lower()
             if v == want or not exact and want in v:
                 a1, b1, a2, b2 = map(int, re.findall(r"-?\d+", e.get("bounds")))
                 if a2 > a1 and b2 > b1: hits.append(((a1 + a2) // 2, (b1 + b2) // 2))

@@ -5,6 +5,9 @@ import java.text.Normalizer
 import kotlin.math.abs
 
 object Words {
+    private val joint = Regex("(?<=\\p{L})-(?=\\p{L})")
+    /** Un nom composé trop long se coupe après son trait d'union, jamais au milieu d'un mot : une espace sans largeur le permet. */
+    fun soft(s: String) = if (s.length > 9 && '-' in s) s.replace(joint, "-\u200B") else s
     private val marks = Regex("\\p{Mn}+")
     private val seps = Regex("[^a-z0-9]+")
     private val short = mapOf("st" to "saint", "ste" to "sainte", "sts" to "saints", "pte" to "porte", "av" to "avenue", "ave" to "avenue", "bd" to "boulevard", "bld" to "boulevard", "blvd" to "boulevard", "pl" to "place", "rte" to "route", "chu" to "hopital", "hop" to "hopital", "univ" to "universite", "gal" to "general", "mal" to "marechal", "cdg" to "charles gaulle")
@@ -81,10 +84,12 @@ object Words {
     fun title(s: String) = if (s.any { it.isLowerCase() }) s else s.lowercase().replace("' ", "'").split(' ').mapIndexed { i, w -> w.split('-').mapIndexed { k, p -> word(p, i == 0 && k == 0) }.joinToString("-") }.joinToString(" ")
 
     // « Hôtel De Ville » : des réseaux mettent une majuscule partout.
-    private val linkWords = Regex("(?<=[\\p{L}\\d.] )(De|Du|Des|Et|Sur|Sous|D'|L'(?=\\p{Lu}))")
+    private val linkWords = Regex("(?<=[\\p{L}\\d.] )(?:(?:De|Du|Des|Et|Sur|Sous|Da|Do|Dos|Das)(?!\\p{L})|D'|L'(?=\\p{Lu}))")
     private fun links(s: String) = linkWords.replace(s) { m -> m.value.lowercase() }
+    /** « PR.FILIPA DE LENCASTRE » : l'abréviation colle au mot suivant. */
+    private val glued = Regex("(?<=\\p{Lu}{2})\\.(?=\\p{Lu}{2})")
     private val townFirst = Regex("^([\\p{Lu}' .-]{3,}) - (?=.*\\p{Ll})(.+)$")
     /** Le nom d'un arrêt, et sa ville quand elle est écrite avec : « TARBES - Verdun », « PISCINE (HAUTMONT) ». */
-    fun stop(raw: String): Pair<String, String> { val s = raw.trim().replace(Regex("\\s+"), " "); townFirst.matchEntire(s)?.let { return links(title(it.groupValues[2])) to title(it.groupValues[1].trim()) }; val (n, t) = town(s); return links(title(n)) to title(t) }
+    fun stop(raw: String): Pair<String, String> { val s = raw.trim().replace(Regex("\\s+"), " ").replace(glued, ". "); townFirst.matchEntire(s)?.let { return links(title(it.groupValues[2])) to title(it.groupValues[1].trim()) }; val (n, t) = town(s); return links(title(n)) to title(t) }
     fun cap(s: String) = s.replaceFirstChar { it.uppercase() }
 }

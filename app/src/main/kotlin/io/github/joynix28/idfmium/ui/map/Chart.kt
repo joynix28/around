@@ -83,6 +83,8 @@ class Chart {
     var frame by mutableIntStateOf(0)
     /** Marges en pixels : ce que les panneaux cachent. */
     var bottom by mutableIntStateOf(0); var top by mutableIntStateOf(0); /** Ce que cache un panneau rangé à gauche, sur un écran large. */ var left by mutableIntStateOf(0); /** La barre d'état du téléphone. */ var bar by mutableIntStateOf(0)
+    /** Ce qui cache le coin du haut, sous la consigne : le bouton des crédits de la carte se range dessous. */
+    var note by mutableIntStateOf(0)
     var bearing by mutableFloatStateOf(0f)
     var onStop: (Place) -> Unit = {}; var onVehicle: (Vehicle) -> Unit = {}; var onPoint: (Pt) -> Unit = {}; var onPoi: (Place) -> Unit = {}
     fun clear() { journey = null; cue = null; vehicles = emptyList(); pin = null; line = null; shape = emptyList(); stops = emptyList(); docks = emptyList() }
@@ -259,6 +261,9 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
     LaunchedEffect(style, s.line, s.shape, prefs.mapLines) { val x = style ?: return@LaunchedEffect; if (!prefs.mapLines && s.line == null) { x.put("reseau", NONE); return@LaunchedEffect }; val l = s.line; val own = s.shape; val j = withContext(Dispatchers.Default) { if (l != null && own.isNotEmpty()) set(own.map { feature(path(it), "color" to css(l.color, night)) }) else if (l != null && Book[l.id] == null) NONE else network(l?.id, night) }; x.put("reseau", j) }
     LaunchedEffect(style, s.journey == null, s.line) { val x = style ?: return@LaunchedEffect; val o = if (s.journey != null) 0.16f else if (s.line != null) 1f else 0.9f; val k = if (s.line != null) 1.9f else 1f; fun wide(a: Float, b: Float, d: Float, e: Float) = interpolate(linear(), zoom(), stop(9, a * k), stop(12, b * k), stop(15, d * k), stop(18, e * k))
         x.getLayer("reseau")?.setProperties(lineOpacity(o), lineWidth(wide(0.9f, 2.3f, 4.6f, 7.5f))); x.getLayer("reseau-b")?.setProperties(lineWidth(wide(1.6f, 4f, 7.5f, 11f)), lineColor(if (s.line != null && !night) "#1E2D42" else if (night) "#0C1219" else "#FFFFFF")); x.getLayer("reseau-b")?.setProperties(lineOpacity(if (s.journey != null) 0f else 0.9f)); for (n in listOf("gares", "gares-point", "arrets", "ailleurs", "ailleurs-point")) x.getLayer(n)?.setProperties(visibility(if (s.journey != null && n != "gares") Property.NONE else Property.VISIBLE)) }
+    // Les bouts du trajet portent déjà leur nom : la gare du même nom, juste à côté, ne le répète pas.
+    LaunchedEffect(style, s.journey) { val x = style ?: return@LaunchedEffect; val j = s.journey; val same = if (j == null) emptyList() else withContext(Dispatchers.Default) { val i = Graph.open.stops; j.rides.flatMap { listOf(it.from, it.to) }.flatMap { e -> i.near(e.pt, 400.0, 8).map { it.first }.filter { Words.alike(it.name, e.name) > 0.6 }.map { it.zone } }.distinct() }
+        for (n in listOf("gares", "gares-point")) { val f = if (same.isEmpty()) literal(true) else not(`in`(get("id"), literal(same.toTypedArray()))); when (val l = x.getLayer(n)) { is SymbolLayer -> l.setFilter(f); is CircleLayer -> l.setFilter(f) } } }
     // En guidage, la carte ne montre que le chemin : les commerces s'effacent.
     LaunchedEffect(style, s.cue == null) { val x = style ?: return@LaunchedEffect; for (n in listOf("lieu0", "lieu1", "lieu2")) x.getLayer(n)?.setProperties(visibility(if (s.cue != null) Property.NONE else Property.VISIBLE)) }
     // Les arrêts de ce que l'on voit, avec leurs lignes.
@@ -298,12 +303,14 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         val t = Track(l.path); val at = bend.second.toDouble().coerceIn(0.0, t.length); val a = (at - 18).coerceAtLeast(0.0); val b = (at + 20).coerceAtMost(t.length); if (b - a < 12) { x.put("virage", NONE); x.put("pointe", NONE) } else { x.put("virage", set(listOf(feature(path(t.slice(a, b)))))); x.put("pointe", set(listOf(feature(point(t.at(b)), "cap" to Geo.bearing(t.at((b - 5).coerceAtLeast(0.0)), t.at(b)).toInt())))) } }
     LaunchedEffect(style, s.pin, s.journey == null) { val x = style ?: return@LaunchedEffect; val j = s.journey; x.put("but", set(listOfNotNull(s.pin?.let { feature(point(it.pt), "icon" to "lieu") }, j?.legs?.last()?.to?.let { feature(point(it.pt), "icon" to "but") }))) }
 
-    LaunchedEffect(map, s.aim, s.bottom, s.top, s.left) { val m = map ?: return@LaunchedEffect; val a = s.aim ?: return@LaunchedEffect; if (s.free) return@LaunchedEffect; repeat(25) { if (view.width == 0) delay(40) }; val d = c.resources.displayMetrics.density; val tiny = io.github.joynix28.idfmium.guide.Small.on; val e = ((if (tiny) 13 else 46) * d).toInt(); val h = view.height; val bottom = s.bottom.coerceAtMost((h * 0.72f).toInt()); val top = s.top.coerceAtMost((h * if (tiny) 0.55f else 0.3f).toInt())
+    LaunchedEffect(map, s.aim, s.bottom, s.top, s.left) { val m = map ?: return@LaunchedEffect; val a = s.aim ?: return@LaunchedEffect; if (s.free) return@LaunchedEffect; repeat(25) { if (view.width == 0) delay(40) }; val d = c.resources.displayMetrics.density; val tiny = io.github.joynix28.idfmium.guide.Small.on; val e = ((if (tiny) 17 else 46) * d).toInt(); val h = view.height; val bottom = s.bottom.coerceAtMost((h * if (tiny) 0.2f else 0.72f).toInt()); val top = s.top.coerceAtMost((h * if (tiny) 0.55f else 0.3f).toInt())
         runCatching {
             val u = if (a.points.size == 1 || a.points.all { Geo.meters(it, a.points[0]) < 40 }) CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(a.points[0].lat, a.points[0].lon)).zoom(a.zoom).bearing(a.up ?: 0.0).tilt(a.tilt).padding(s.left.toDouble(), top.toDouble(), 0.0, bottom.toDouble()).build())
             else { m.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, 0.0)); CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().apply { a.points.forEach { include(LatLng(it.lat, it.lon)) } }.build(), 0.0, 0.0, s.left + e, top + e, e, bottom + e) }
             if (a.quick) m.moveCamera(u) else m.animateCamera(u, if (a.up != null) 900 else 650)
         }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) } }
-    LaunchedEffect(map, s.top, s.bar, s.left) { val d = c.resources.displayMetrics.density; map?.uiSettings?.setAttributionMargins(s.left + (8 * d).toInt(), maxOf(s.top, s.bar) + (12 * d).toInt(), 0, 0) }
+    // Dans la petite fenêtre, il n'y a la place que du chemin : les crédits restent sur la grande.
+    val tiny = io.github.joynix28.idfmium.guide.Small.on
+    LaunchedEffect(map, s.top, s.bar, s.left, s.note, tiny) { val d = c.resources.displayMetrics.density; map?.uiSettings?.run { isAttributionEnabled = !tiny; setAttributionMargins(s.left + (8 * d).toInt(), maxOf(s.top, s.bar) + s.note + (12 * d).toInt(), 0, 0) } }
     AndroidView({ view }, modifier.semantics { contentDescription = tr("Carte", "Map") })
 }
