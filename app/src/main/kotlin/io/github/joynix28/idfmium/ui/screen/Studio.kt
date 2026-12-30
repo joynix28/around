@@ -31,12 +31,12 @@ import io.github.joynix28.idfmium.widget.*
 object Sample {
     private fun line(id: String) = Book[id] ?: Line(id, "A", Mode.RER, 0xFFE3051C.toInt(), -1)
     val stop get() = Graph.open.stops.find("64741")?.let(Graph.open.stops::place) ?: Place("Houilles - Carrières-sur-Seine", "Houilles", 48.9197, 2.1856, Kind.STOP, "IDFM:64741")
-    val trip get() = Trip("exemple", "Nation", stop, Graph.open.stops.find("71673")?.let(Graph.open.stops::place) ?: stop)
+    val trip get() = Trip("exemple", "Bercy", stop, Graph.open.stops.find("71607")?.let(Graph.open.stops::place) ?: stop)
     private fun t(now: Long, m: Int) = now / 60_000 * 60_000 + m * 60_000L
     fun journey(now: Long, at: Int = 6): Journey {
         fun c(n: String, a: Int) = Call(n, 48.9, 2.0, arr = t(now, a), dep = t(now, a))
         fun leg(m: Mode, a: Int, b: Int, l: Line? = null, to: String = "") = Leg(m, c("", at + a), c("", at + b), t(now, at + a), t(now, at + b), line = l, toward = to, live = l != null, calls = if (l == null) emptyList() else listOf(c("", at + a), c("", at + b)))
-        return Journey(listOf(leg(Mode.WALK, 0, 4), leg(Mode.TRAIN, 6, 20, line("C01739"), "Paris Saint-Lazare").let { it.copy(from = it.from.copy(platform = "E"), board = Board(zone = Board.Zone.FRONT)) }, leg(Mode.WALK, 20, 24), leg(Mode.METRO, 26, 47, line("C01379"), "Mairie de Montreuil"), leg(Mode.WALK, 47, 50)), Source.PRIM, now) }
+        return Journey(listOf(leg(Mode.WALK, 0, 4), leg(Mode.RER, 6, 23, line("C01742"), "Boissy-Saint-Léger").let { it.copy(from = it.from.copy(platform = "B"), board = Board(zone = Board.Zone.FRONT)) }, leg(Mode.WALK, 23, 27), leg(Mode.METRO, 28, 34, line("C01384"), "Aéroport d'Orly"), leg(Mode.WALK, 34, 37)), Source.PRIM, now) }
     fun shown(f: Family, now: Long): Shown {
         fun d(l: String, to: String, m: Int, p: String? = null, live: Boolean = true) = Departure(line(l), to, t(now, m), t(now, m), live, platform = p)
         return when (f.needs) { Family.Need.TRIP -> Shown(now, listOf(journey(now), journey(now, 36), journey(now, 66))); Family.Need.LINES -> Shown(now, states = mapOf("C01742" to Alert("1", tr("RER A : trafic ralenti", "RER A: slow service"), "", Level.DISTURBED))); Family.Need.NOTHING -> Shown(now); else -> Shown(now, departures = listOf(d("C01742", "Boissy-Saint-Léger", 4, "B"), d("C01742", "Cergy le Haut", 7, "A"), d("C01742", "Marne-la-Vallée Chessy", 11, "B"), d("C01739", "Paris Saint-Lazare", 14, "E"), d("C01742", "Poissy", 17, "A"), d("C01742", "Boissy-Saint-Léger", 21, "B"), d("C01742", "Boissy-Saint-Léger", 34, "B"))) } }

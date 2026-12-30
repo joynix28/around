@@ -74,7 +74,9 @@ object Planner {
 
     private suspend fun traffic(c: Context) {
         val now = System.currentTimeMillis(); val t = Graph.repo.traffic(only = Graph.store.mine.value.lines.mapNotNull { Book[it] }); val told = Graph.store.told(); val fresh = ArrayList<String>()
-        for (id in Graph.store.mine.value.lines) { val l = Book[id] ?: continue; val a = t.by[id].orEmpty().filter { it.active(now) && it.level <= Level.DISTURBED && it.whole }.minByOrNull { it.level } ?: continue; val k = "L$id" + a.title.hashCode(); if (k in told) continue; fresh += k; Notices.channels(c); Notices.line(c, l, a) }
+        // Une grève ou une station fermée demain se dit la veille, pas à l'heure où elle commence.
+        for (id in Graph.store.mine.value.lines) { val l = Book[id] ?: continue; fun key(a: Alert) = "L$id" + a.title.hashCode()
+            val a = t.by[id].orEmpty().filter { it.level <= Level.DISTURBED && it.whole && (it.active(now) || (it.next(now) ?: Long.MAX_VALUE) < now + 129_600_000) && key(it) !in told }.minWithOrNull(compareBy({ !it.active(now) }, { it.level })) ?: continue; fresh += key(a); Notices.channels(c); Notices.line(c, l, a, now) }
         if (fresh.isNotEmpty()) Graph.store.tell(fresh)
     }
 }

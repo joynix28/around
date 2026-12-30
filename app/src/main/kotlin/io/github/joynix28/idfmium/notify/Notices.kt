@@ -75,5 +75,5 @@ object Notices {
         if (soon) n.setTimeoutAfter(3_600_000)
         post(c, 1_000 + (a.id.hashCode() and 0xFFFF), n.build())
     }
-    fun line(c: Context, l: Line, a: Alert) = post(c, 100_000 + (l.id.hashCode() and 0xFFFF), big(c, LINES, Words.cap(l.words()) + " : " + a.level.label().lowercase(), a.title + if (a.text.isNotEmpty()) "\n" + a.text.take(300) else "").setPriority(NotificationCompat.PRIORITY_DEFAULT).setLargeIcon(Ink.badge(c, l, 40)).setContentIntent(Links.pending(c, Links.Go.LINE, l.id)).build())
+    fun line(c: Context, l: Line, a: Alert, now: Long) = post(c, 100_000 + (l.id.hashCode() and 0xFFFF), big(c, LINES, Words.cap(l.words()) + " : " + (a.next(now)?.takeIf { !a.active(now) }?.let { tr("à venir, ", "coming up, ") + Times.point(it, now) } ?: a.level.label().lowercase()), a.title + if (a.text.isNotEmpty()) "\n" + a.text.take(300) else "").setPriority(NotificationCompat.PRIORITY_DEFAULT).setLargeIcon(Ink.badge(c, l, 40)).setContentIntent(Links.pending(c, Links.Go.LINE, l.id)).build())
 }

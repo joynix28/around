@@ -78,7 +78,7 @@ Et les trains de la SNCF, Eurostar, FlixBus et BlaBlaCar Bus. De tous les résea
 
 Allemagne, Andorre, Australie, Autriche, Belgique, Brésil, Bulgarie, Canada, Croatie, Danemark, Espagne, Estonie, États-Unis, Finlande, Grèce, Hongrie, Irlande, Islande, Italie, Japon, Lettonie, Lituanie, Luxembourg, Monaco, Norvège, Nouvelle-Zélande, Pays-Bas, Pologne, Portugal, Roumanie, Royaume-Uni, Serbie, Slovaquie, Slovénie, Suède, Suisse, Tchéquie.
 
-La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. Le Portugal l'est aussi, du Minho à l'Algarve : les trains, Lisbonne, Porto et Coimbra y sont en direct. En Belgique, tout l'est : les trains, Bruxelles, les bus de Flandre et ceux de Wallonie. En Espagne et en Italie, bien des villes sont en direct, comme Bilbao, Vitoria, Cordoue, Malaga, Venise ou Vérone ; d'autres n'ont que leurs horaires, comme les bus de Madrid. Son métro manque : sa fiche horaire n'est plus publique. [Ce qui est en direct, réseau par réseau](docs/temps-reel.md#portugal).
+La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. Le Portugal l'est aussi, du Minho à l'Algarve : les trains, Lisbonne, Porto et Coimbra y sont en direct. Cinq réseaux du Minho n'ont pas encore publié leurs horaires de 2027 : ceux de jours comparables les remplacent en attendant, et l'écran le dit. En Belgique, tout l'est : les trains, Bruxelles, les bus de Flandre et ceux de Wallonie. En Espagne et en Italie, bien des villes sont en direct, comme Bilbao, Vitoria, Cordoue, Malaga, Venise ou Vérone ; d'autres n'ont que leurs horaires, comme les bus de Madrid. Son métro manque : sa fiche horaire n'est plus publique. [Ce qui est en direct, réseau par réseau](docs/temps-reel.md#portugal).
 
 Quatre cartes au choix partout : celle de l'application, deux de Carto, et la vue du ciel. La carte officielle du pays s'affiche aussi en Suisse, en Allemagne, en Belgique, aux Pays-Bas, en Espagne et en Autriche ; en France, celle de l'IGN, avec les photos aériennes d'aujourd'hui et de 1950.
 
@@ -102,7 +102,7 @@ Quatre cartes au choix partout : celle de l'application, deux de Carto, et la vu
 
 <img src="docs/images/fr/widgets.webp" alt="Des widgets d'IDFMium : un trajet, un compte à rebours, un écran de gare, les prochains passages et le trafic">
 
-Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chacun avec son trajet, son arrêt, sa ligne, sa direction ou sa voie. Un départ passé s'efface tout seul, et un bouton actualise sans ouvrir l'application.
+Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chacun avec son trajet, son arrêt, sa ligne, sa direction ou sa voie. Un départ passé s'efface tout seul, un départ supprimé se barre, et un bouton actualise sans ouvrir l'application. Celui d'un trajet dit aussi la voie, et où monter.
 
 ## Pour tout le monde
 

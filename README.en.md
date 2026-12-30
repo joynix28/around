@@ -78,7 +78,7 @@ And the trains of SNCF, Eurostar, FlixBus and BlaBlaCar Bus. Of all the French n
 
 Andorra, Australia, Austria, Belgium, Brazil, Bulgaria, Canada, Croatia, Czechia, Denmark, Estonia, Finland, Germany, Greece, Hungary, Iceland, Ireland, Italy, Japan, Latvia, Lithuania, Luxembourg, Monaco, the Netherlands, New Zealand, Norway, Poland, Portugal, Romania, Serbia, Slovakia, Slovenia, Spain, Sweden, Switzerland, the United Kingdom, the United States.
 
-Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. So is Portugal, from the Minho to the Algarve, with trains, Lisbon, Porto and Coimbra live. In Belgium, everything is live: trains, Brussels, and the buses of Flanders and Wallonia. In Spain and Italy, many cities are live, such as Bilbao, Vitoria, Córdoba, Málaga, Venice or Verona; others only have their timetables, such as Madrid's buses. Its metro is missing: its timetable is no longer public. [What is live, network by network](docs/temps-reel.md#portugal), in French.
+Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. So is Portugal, from the Minho to the Algarve, with trains, Lisbon, Porto and Coimbra live. Five Minho networks have not published their 2027 timetables yet: those of similar days stand in for now, and the screen says so. In Belgium, everything is live: trains, Brussels, and the buses of Flanders and Wallonia. In Spain and Italy, many cities are live, such as Bilbao, Vitoria, Córdoba, Málaga, Venice or Verona; others only have their timetables, such as Madrid's buses. Its metro is missing: its timetable is no longer public. [What is live, network by network](docs/temps-reel.md#portugal), in French.
 
 Four maps to choose from everywhere: the app's own, two from Carto, and the aerial view. The country's official map is also shown in Switzerland, Germany, Belgium, the Netherlands, Spain and Austria; in France, the IGN one, with aerial photos of today and of 1950.
 
@@ -102,7 +102,7 @@ Four maps to choose from everywhere: the app's own, two from Carto, and the aeri
 
 <img src="docs/images/en/widgets.webp" alt="IDFMium widgets: a trip, a countdown, a station screen, the next departures and traffic">
 
-Eight kinds of widgets, eleven looks. Place as many as you like, each with its own trip, stop, line, direction or platform. A departure that has gone clears by itself, and a button refreshes without opening the app.
+Eight kinds of widgets, eleven looks. Place as many as you like, each with its own trip, stop, line, direction or platform. A departure that has gone clears by itself, a cancelled one is struck through, and a button refreshes without opening the app. The trip one also tells the platform, and where to board.
 
 ## For everyone
 
