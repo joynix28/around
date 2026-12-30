@@ -11,11 +11,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
+import io.github.joynix28.idfmium.core.Tint
 
 /**
  * Les couleurs de l'application. Du blanc, de l'encre et un seul bleu, celui des plaques émaillées des
@@ -26,6 +28,9 @@ data class Skin(
     val dark: Boolean, val bg: Color, val card: Color, val sunk: Color, val ink: Color, val ink2: Color, val ink3: Color, val rule: Color,
     val accent: Color, val onAccent: Color, val soft: Color, val onSoft: Color, val live: Color, val late: Color, val bad: Color, val badSoft: Color, val lateSoft: Color, val liveSoft: Color, val walk: Color,
 )
+
+/** La couleur d'une ligne, toujours visible sur les cartes de ce thème. */
+fun Skin.line(c: Int): Int = Tint.on(c, card.toArgb())
 
 val Day = Skin(
     false, bg = Color(0xFFF1F4F8), card = Color(0xFFFFFFFF), sunk = Color(0xFFE8EDF3), ink = Color(0xFF0C1A2B), ink2 = Color(0xFF46566B), ink3 = Color(0xFF5B6A7F), rule = Color(0xFFE2E7EE),

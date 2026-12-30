@@ -1,5 +1,16 @@
 # Versions
 
+## 1.5.1
+
+- Ce que dit l'application de la clé d'Île-de-France est corrigé : le temps réel des métros, des trams, des bus et des trains de la région marche déjà sans elle. Elle ajoute la source officielle.
+- « En direct » ne compte plus que les réseaux dont le temps réel arrive vraiment jusqu'au téléphone.
+- Régler un widget propose les arrêts autour de vous, avec leur distance.
+- La couleur d'une ligne reste lisible sur tous les fonds, sur la carte, dans l'application et dans les widgets.
+- « Ensuite » donne l'heure des prochains véhicules, et non celle où partir de chez soi.
+- Un quai de bus s'appelle « Quai », une voie de train « Voie ».
+- Les réseaux portent leur vrai nom : TLP à Tarbes, Cars de Corse, Bateaux de Martinique.
+- « Vers 12 rue de la Paix » est une adresse, pas une heure.
+
 ## 1.5.0
 
 - Toutes les régions : 426 réseaux français, de la métropole au village, et ceux d'outre-mer. « Où ça marche » les montre sur une carte, avec la date jusqu'à laquelle leurs horaires sont publiés.

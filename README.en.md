@@ -1,83 +1,182 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="104" alt="Idfmium icon">
+  <img src="docs/images/icone.png" width="96" alt="Idfmium icon">
   <h1>Idfmium</h1>
-  <p><b>Public transport for all of Île-de-France, live, in a free and open Android app.</b><br>Bus, metro, RER, train, tram, cable car, night bus. And the rest of France too.</p>
-  <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Download the APK</b></a> · <a href="#the-key-you-need">Add your key</a> · <a href="README.md">Français</a> · <a href="NOTICE.md">Sources and licences</a></p>
+  <p><b>All public transport, live.</b><br>Bus, metro, RER, tram, train, coach, boat, cable car: all of France, and 37 other countries.<br>A free and open-source Android app, with no ads and no account.</p>
+  <p>
+    <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Latest version"></a>
+    <img src="https://img.shields.io/badge/Android-8%20and%20later-0E9A63" alt="Android 8 and later">
+    <img src="https://img.shields.io/badge/languages-7-8B2FA8" alt="Seven languages">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFBE00" alt="MIT licence"></a>
+  </p>
+  <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Download the APK</b></a> · <a href="#install">Install</a> · <a href="#the-île-de-france-key">The Île-de-France key</a> · <a href="#write-to-us">Write to us</a> · <a href="README.md">Français</a></p>
 </div>
 
-> [!IMPORTANT]
-> **You must add your Île-de-France Mobilités key, or almost nothing works.** It is free, and the app walks you through it the first time you open it. Without it there are no official live times, no official trips and no traffic state: only a fallback service remains. The “Later” button lets you look around first.
+<img src="docs/images/en/accueil.webp" alt="Three Idfmium screens: trips from Gare de Lyon to the Eiffel Tower, a trip with the car to board, and the Saint-Lazare departure board">
 
-## What it does
+## From your door to the right exit
 
-**Get there.** Door to door, from an address, a stop, a shop, a school or a point on the map. Every trip is drawn like a line map: the bus, train or metro in the colour of its line, the minutes on foot, the platform, the right carriage, the exit to take.
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/en/guidage-etroit.webp">
+  <img src="docs/images/en/guidage.webp" alt="Guidance from Place des Vosges to the Arc de Triomphe: choose, walk to the station, wait at the right door, get off at the right stop">
+</picture>
 
-**Be guided.** Guidance always starts: with or without location, with or without a network, and underground. It speaks, vibrates, shows the next stops, tells you when to get off, and warns you about a delay or a cancellation. The current step stays visible on the lock screen.
+- **Every trip is drawn** like a line map: the bus, metro or train in its line's colour, and the minutes on foot.
+- **Where to board**: the front, middle or back of the train, to get off in front of the right exit or the right connection.
+- **Guidance** shows the next turn, counts the stops, speaks and vibrates. It carries on underground and offline, and stays visible on the lock screen.
+- **A missed departure, a cancelled train, a broken connection?** Another trip is looked up and offered by itself.
 
-**Wait less.** Every departure from a stop, and your station's own screen, full size: time, platform, delay, stops served.
+A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation by 9 am”. Typos and unfinished names work too: “houiles”, “chatlet”.
 
-**See the network.** The state of each line, works to come, broken lifts, maps and timetables. A map made for transport, with every line and moving vehicles.
+## Your station, before you go out
 
-**Stop thinking about it.** Idfmium checks your trips for you, every morning or every two hours, and tells you when to leave and what has changed.
+<img src="docs/images/en/gare.webp" alt="A stop's page, a station departure board and the timetable of metro line 14">
 
+- **Your station's screen**, full size: time, platform, delay, stations served. Trains only, or one line, one direction, one platform.
+- **The timetable** of any line, at any stop: the whole day, in each direction, for the next thirty days.
+- **Traffic** on every line, works to come, broken lifts, and the official maps, readable offline.
+- **Watched trips**: Idfmium checks them every morning or every two hours, then tells you when to leave and what has changed.
 
-### Widgets
+## Everywhere
 
-Eight families (trip, countdown, departures, station screen, one line, traffic, search, places) and eleven looks: eighty-eight widgets. Place as many as you want, each with its own trip, stop, line or direction. A button refreshes them without opening the app.
+<img src="docs/images/en/villes.webp" alt="Trips in Lyon, from Brussels to Lille, in Geneva and in Lisbon">
 
+More than **420 French networks**, from big cities to villages, and those of **37 other countries**, without any key. A trip can cross borders, and every time shown is the local one.
 
-### For everyone
+<img src="docs/images/en/partout.webp" alt="The map of the towns where Idfmium works, in Europe, in France and in Hauts-de-France">
 
-- **Simple mode**: large text, strong contrast, essentials only. Text goes up to 175%, on top of the phone's own setting.
-- **Wheelchair**: accessible trips, and broken lifts reported.
-- **Search that understands**: “houiles”, “chatlet” or “bone nouvelle” find the right stop, even offline.
-- **Optional assistant**: “I need to be at Nation at 9 tomorrow, no bus”. It understands the sentence; times always come from the transport services, never from the AI.
-- Light, dark or black theme, your wallpaper's colours, French and English.
+These figures are checked, not promised. Every week, a robot looks at what really leaves from nearly 800 towns; one where nothing runs any more disappears from the map. At the end of December 2026:
 
-## The key you need
+- 600 stops picked at random in Île-de-France: **592 give their times** for the following Tuesday.
+- 420 municipalities picked at random all over France, at one given stop: **396 give theirs**.
 
-Idfmium has no server. Your phone talks directly to the transport services, with your personal key.
+<details>
+<summary><b>Region by region</b></summary>
 
-1. Create a free account on [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr) (in French).
-2. In your account, open **[Mes jetons d'authentification](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification)**, then generate a token. Copy it at once: the site shows it only once.
-3. Paste it into the app, when you first open it or in **More, Access keys**. It is checked at once.
+| Region | For example |
+|---|---|
+| Auvergne-Rhône-Alpes | TCL in Lyon, TAG in Grenoble, STAS in Saint-Étienne, T2C in Clermont-Ferrand, Sibra in Annecy, regional coaches |
+| Bourgogne-Franche-Comté | Divia in Dijon, Ginko in Besançon, Optymo in Belfort, Mobigo |
+| Bretagne | STAR in Rennes, Bibus in Brest, Qub in Quimper, Kicéo in Vannes, BreizhGo coaches, boats and trains |
+| Centre-Val de Loire | TAO in Orléans, Fil Bleu in Tours, Filibus in Chartres, Azalys in Blois, Rémi |
+| Corsica | Muvistrada in Ajaccio, Via Bastia |
+| Grand Est | CTS in Strasbourg, Stan in Nancy, Le Met' in Metz, Grand Reims Mobilités, Soléa in Mulhouse, TCAT in Troyes, Fluo |
+| Hauts-de-France | ilévia in Lille, Transvilles in Valenciennes, Ametis in Amiens, Stibus in Maubeuge, Artis in Arras, DK'Bus in Dunkirk |
+| Île-de-France | Everything: metro, RER, Transilien, tram, cable car, buses in Paris and all its suburbs, Noctilien night buses |
+| Normandy | Astuce in Rouen, Twisto in Caen, LiA in Le Havre, Cap Cotentin, Nomad |
+| Nouvelle-Aquitaine | TBM in Bordeaux, TCL in Limoges, Vitalis in Poitiers, Yélo in La Rochelle, Idelis in Pau |
+| Occitanie | Tisséo in Toulouse, TaM in Montpellier, Tango in Nîmes, Sankéo in Perpignan, TLP in Tarbes and Lourdes, liO |
+| Pays de la Loire | Naolib in Nantes, Irigo in Angers, Setram in Le Mans, Aléop |
+| Provence-Alpes-Côte d'Azur | Marseille and Aix, Lignes d'Azur in Nice, Mistral in Toulon, Orizo in Avignon, ZOU! |
+| Overseas | Guadeloupe, French Guiana, La Réunion, Martinique, Mayotte, New Caledonia |
 
-### Every key, and where to get it
+And the trains of SNCF, Eurostar, FlixBus and BlaBlaCar Bus. Still missing, mainly: Antibes (Envibus), the city buses of Cahors and Saumur, the trains of Corsica and a few ski shuttles. The open service that Idfmium uses does not carry their times yet.
 
-| Key | What it brings | Price | Where |
+</details>
+
+<details>
+<summary><b>The other countries</b></summary>
+
+Andorra, Australia, Austria, Belgium, Brazil, Bulgaria, Canada, Croatia, Czechia, Denmark, Estonia, Finland, Germany, Greece, Hungary, Iceland, Ireland, Italy, Japan, Latvia, Lithuania, Luxembourg, Monaco, the Netherlands, New Zealand, Norway, Poland, Portugal, Romania, Serbia, Slovakia, Slovenia, Spain, Sweden, Switzerland, the United Kingdom, the United States.
+
+Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. In Spain, Italy and Portugal, some city networks are still missing, such as the Madrid metro.
+
+The country's official map is shown in Switzerland, Germany, Belgium, the Netherlands, Spain and Austria; in France, the IGN one, with aerial photos of today and of 1950.
+
+</details>
+
+## On your home screen
+
+<img src="docs/images/en/widgets.webp" alt="Idfmium widgets: a trip, a countdown, a station screen, the next departures and traffic">
+
+Eight kinds of widgets, eleven looks. Place as many as you like, each with its own trip, stop, line, direction or platform. A departure that has gone clears by itself, and a button refreshes without opening the app.
+
+## For everyone
+
+<img src="docs/images/en/langues.webp" alt="The same trip in English, French, Spanish, Italian, German, Dutch and Portuguese">
+
+- **Seven languages**: English, French, Spanish, Italian, German, Dutch, Portuguese. You can type your trip in any of them.
+- **Simple mode**: large text, strong contrast, essentials only.
+- **Wheelchair**: accessible trips, broken lifts reported.
+- **Screen readers**, guidance aloud and by vibration, fewer animations if you prefer.
+- **An optional assistant**: “I need to be at Nation at 9 tomorrow, no bus”. Simple requests are understood on the phone, without AI. For the rest, add the AI of your choice; times always come from the transport services, never from it.
+
+## Install
+
+1. Get the APK from the [latest version](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone.
+2. Android asks once for permission to install from your browser: accept, then install.
+3. Open Idfmium. Everything already works. In Île-de-France, [your free key](#the-île-de-france-key) adds the official source.
+
+You need **Android 8** (2017) or later. A robot opens every version on simulated phones from Android 8 to Android 17. Tablets and foldables have their own layout. The app tells you when a new version is out.
+
+## The Île-de-France key
+
+> [!TIP]
+> **Free, and recommended if you travel in Île-de-France, the Paris region.** Live times already work there without a key, through a [free relay](https://github.com/Jouca/IDFM_GTFS-RT) run by volunteers. With yours, the app also reads the official source. Everywhere else, no key is useful.
+
+| | Without a key | With the key |
+|---|---|---|
+| All of France and the other countries, trains included | Yes, with the live times each network publishes | |
+| Trips, stops, timetables and traffic in Île-de-France | Yes | Yes |
+| **Live** metros, trams, RER and buses in Île-de-France | Yes, most of them | Yes, from the source |
+| Platforms of trains and RER | Often | Most often |
+| Messages and official Île-de-France Mobilités trips | | Yes |
+
+“Most of them”, measured on 30 December 2026 at 7 am around twelve places in Île-de-France, without a key: 96% of trains and RER, 89% of buses, 82% of metros and 75% of trams were announced live. The others follow the timetable, in grey.
+
+1. Create a free account on [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr).
+2. Open **[Mes jetons d'authentification](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification)** and generate a token. Copy it at once: the site shows it only once.
+3. Paste it into the app, the first time you open it or in **More, Access keys**. It is tried straight away.
+
+<details>
+<summary><b>All the keys, and where to get them</b></summary>
+
+| Key | What it brings | Price | Where to get it |
 |---|---|---|---|
-| **Île-de-France Mobilités** | Live times, trips, traffic, vehicles | Free | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) · **required** |
-| SNCF (optional) | A backup planner: trains, their platforms and delays already show without this key | Free | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/), often down |
-| Groq | The assistant, the fastest one | Free, daily limit | [console.groq.com](https://console.groq.com/keys) |
+| **Île-de-France Mobilités** | Live times for the region | Free | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) |
+| SNCF | A backup planner: trains, platforms and delays already show without it | Free | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/), often down |
+| Groq | The assistant, the fastest | Free, daily limit | [console.groq.com](https://console.groq.com/keys) |
 | Google Gemini | The assistant, and search with Google Maps | Free, daily limit | [aistudio.google.com](https://aistudio.google.com/apikey) |
-| OpenRouter | The assistant, through several companies' free models | Free, daily limit | [openrouter.ai](https://openrouter.ai/settings/keys) |
+| OpenRouter | The assistant, through the free models of several companies | Free, daily limit | [openrouter.ai](https://openrouter.ai/settings/keys) |
 | Cerebras | The assistant, very fast too | Free trial, then paid | [cloud.cerebras.ai](https://cloud.cerebras.ai) |
 | Mistral | The assistant | Paid | [console.mistral.ai](https://console.mistral.ai/api-keys) |
 | OpenAI | The assistant | Paid | [platform.openai.com](https://platform.openai.com/api-keys) |
 | Anthropic Claude | The assistant | Paid | [platform.claude.com](https://platform.claude.com/settings/keys) |
 | xAI Grok | The assistant | Paid | [console.x.ai](https://console.x.ai) |
 | DeepSeek | The assistant | Paid | [platform.deepseek.com](https://platform.deepseek.com/api_keys) |
-| Another service | The assistant, through any OpenAI-compatible service, even your own | | Its address and key |
+| Another service | The assistant, through any OpenAI-compatible service, even at home | | Its address and key |
 
-Only one is required. You can add several, even several for the same service: when one is refused, used up or too slow, the next one takes over by itself. At Groq and Google, keys from the same account share one limit: one key at two different services helps more than two keys at the same one.
+You can add several, even for the same service: when one is refused, used up or too slow, the next one takes over. Keys from the same account share the same limit: one key at two services helps more than two keys at the same one.
 
-Paste a message or a file that holds all your keys: the app recognises them, files them and tries them. They are encrypted on the phone and each is only sent to the service it belongs to. The APK published here contains none: the automatic build checks this before every release.
+Paste a message or a file that holds all your keys: the app recognises, files and tries them. It encrypts them on the phone and sends each one only to the service it belongs to. The APK published here holds none: the build checks that before every release.
 
-## Install
-
-Take the APK from [Releases](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone. Android 8 or later. A robot also opens every version on simulated phones, from Android 8 to Android 17.
+</details>
 
 ## Good to know
 
-- **Times say where they come from.** Green waves mark a departure announced live. A scheduled time stays grey, and a time kept from offline shows its age.
-- **Vehicle positions are estimated** from their live times: the networks do not publish GPS positions.
-- **The carriage to board** is known for the metro and part of the RER, not for buses or most trains.
-- **Outside Île-de-France**, quality depends on what each network publishes.
-- **One key allows 1,000 requests a day** to each Île-de-France Mobilités service. The app keeps count and slows down by itself when few are left.
+- **Every time says where it comes from.** Two green waves: announced live. Grey: from the timetable. Kept offline: its age is shown.
+- **Vehicle positions are estimated** from their live times when the network does not publish them.
+- **The car to board** is known for the Paris metro and part of the RER. Elsewhere, note it with one touch as you get off: it is remembered next time.
+- **Outside Île-de-France**, live times depend on what each network publishes.
+- **Timetables in Île-de-France** were compared minute by minute with the official files: 462 of 469 stop and line pairs are identical. The C1 cable car, the Montmartre funicular and a few evening or on-demand lines are incomplete.
+- **A key allows 1,000 requests a day** to each Île-de-France Mobilités service. The app counts them and slows down by itself when few are left.
 
 ## Privacy
 
-No account, no ads, no tracking. Your places, trips and settings stay on the phone. Your location only goes to the service that computes a trip, when you ask for one. Nothing goes to Google unless you turn AI on.
+No account, no ads, no tracking, no Idfmium server. Your places, trips and settings stay on the phone. Your location only goes to the service that computes a trip or looks for the stops around you, without your name. An AI only receives something if you add its key.
+
+## Write to us
+
+**[github-appdev@short-link.fr](mailto:github-appdev@short-link.fr)**
+
+- **You use it**: a mistake, an idea, a misplaced stop, a clumsy translation. A [GitHub issue](https://github.com/joynix28/idfmium/issues) works too.
+- **You run a network or work for a local authority**: to be listed, to fix a name or a colour, to add your live times, or to offer the app to your passengers. The simplest way is to publish your timetable as GTFS, in France on [transport.data.gouv.fr](https://transport.data.gouv.fr): Transitous picks it up, and Idfmium with it.
+- **You write code**: it is here to be used, and pull requests are welcome.
+
+## What comes next
+
+- Complete the networks that are still missing, starting with Antibes.
+- Trips computed offline, at least within your town.
+- The same app on iPhone and on computers. Every screen can already be drawn outside Android: that is how the pictures on this page were made.
 
 ## Build
 
@@ -88,25 +187,30 @@ You need JDK 21 and the Android SDK.
 ```
 
 <details>
-<summary>How it is made</summary>
+<summary><b>How it is made</b></summary>
 
-Kotlin and Jetpack Compose, MapLibre for the map, and nothing else at run time but the Android and Kotlin libraries.
+Kotlin and Jetpack Compose, MapLibre for the map, and nothing else at run time but the Android and Kotlin libraries. Comments are in French.
 
 | Folder | Content |
 |---|---|
-| `app/src/main/kotlin/…/core` | Models, geography, stop search, guidance. No Android, and tested. |
-| `…/net`, `…/data` | The services used, trip ranking, embedded data |
+| `app/src/main/kotlin/…/core` | Models, geography, stop search, guidance, languages. No Android there, and tested. |
+| `…/net`, `…/data` | The services asked, the ranking of trips, the data shipped with the app |
 | `…/ui/kit`, `…/ui/view` | The drawing: trip strip, vehicles, line badges, screens |
-| `…/ui/screen`, `…/ui/map` | What links the screens to the phone, and the map |
+| `…/ui/screen`, `…/ui/map` | What ties the screens to the phone, and the map |
 | `…/guide`, `…/notify`, `…/widget` | Background guidance, watched trips, widgets |
-| `tools/apercu` | Draws the screens as pictures on a computer, without a phone |
-| `tools/donnees`, `tools/carte` | Rebuild the embedded data and the map styles |
-| `tools/appareil` | Opens and tours the app on a simulated phone |
+| `app/src/main/assets/langues` | One table per language: the English sentence, then its translation |
+| `tools/apercu`, `tools/affiches` | Draw the screens on a computer, then the pictures on this page |
+| `tools/donnees`, `tools/carte` | Rebuild the shipped data and the map styles |
+| `tools/appareil` | Opens and visits the app on a simulated phone |
+
+Stops, lines and the map of towns are rebuilt every Monday from open data, and phones pick up the new set by themselves.
 
 </details>
 
-## Licence
+## Licence and thanks
 
-[MIT](LICENSE): use, change, share, sell, as long as you credit **joynix28** and keep the licence text. Data and libraries have their own licences, all listed in [NOTICE.md](NOTICE.md).
+[MIT](LICENSE): use, change, share or sell it, as long as you credit **joynix28** and keep the licence text.
 
-Idfmium is not affiliated with Île-de-France Mobilités, RATP, SNCF or Citymapper.
+Idfmium exists thanks to [Transitous](https://transitous.org), [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), [transport.data.gouv.fr](https://transport.data.gouv.fr), [IGN](https://geoservices.ign.fr), [OpenStreetMap](https://www.openstreetmap.org/copyright) and all the networks that open their data. Every source and its licence is listed in [NOTICE.md](NOTICE.md).
+
+Idfmium is not affiliated with Île-de-France Mobilités, RATP, SNCF or any network.

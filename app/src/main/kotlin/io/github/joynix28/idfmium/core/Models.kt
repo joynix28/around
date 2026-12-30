@@ -26,6 +26,9 @@ data class Line(val id: String, val name: String, val mode: Mode, val color: Int
     }
 }
 
+/** « 14 » tient dans un rond ; « Verde » ou « Hammersmith » demandent une plaque arrondie. */
+val Line.round get() = mode == Mode.METRO && name.length <= 3
+
 enum class Kind { STOP, ADDRESS, POI, HERE }
 
 /** Un endroit où aller. @param id « IDFM:71673 », « SNCF:87384008 », ou celui d'un autre réseau. @param clock son fuseau, quand l'heure n'y est pas celle de Paris. */

@@ -88,7 +88,7 @@ fun PasteCard() { var text by remember { mutableStateOf("") }; val found = remem
 fun ServiceCard(s: Service, keys: List<Key>, open: Boolean = false) { val mine = keys.filter { it.of == s.id }; var how by remember(s, open) { mutableStateOf(open) }; val must = s === Services.PRIM
     Card { Column(Modifier.animateContentSize()) {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Icon(if (mine.isEmpty()) Ic.Key else Ic.KeyFill, null, Modifier.size(22.dp), if (mine.isNotEmpty()) Ui.c.live else if (must) Ui.c.late else Ui.c.ink3); Txt(s.name, Modifier.weight(1f), Ui.t.item); if (must) Tagged(tr("Nécessaire", "Required"), Ui.c.late, Ui.c.lateSoft) else Tagged(tr("Facultative", "Optional"), Ui.c.ink2, Ui.c.sunk); Tagged(s.cost.label(), Ui.c.live, Ui.c.liveSoft) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Icon(if (mine.isEmpty()) Ic.Key else Ic.KeyFill, null, Modifier.size(22.dp), if (mine.isNotEmpty()) Ui.c.live else if (must) Ui.c.accent else Ui.c.ink3); Txt(s.name, Modifier.weight(1f), Ui.t.item); if (must) Tagged(tr("Conseillée", "Recommended"), Ui.c.onSoft, Ui.c.soft) else Tagged(tr("Facultative", "Optional"), Ui.c.ink2, Ui.c.sunk); Tagged(s.cost.label(), Ui.c.live, Ui.c.liveSoft) }
             Txt(s.what, style = Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = Ui.c.ink2)
         }
         mine.forEach { Rule(16.dp); KeyRow(it) }

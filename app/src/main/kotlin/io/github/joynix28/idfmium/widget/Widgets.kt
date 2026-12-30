@@ -142,7 +142,7 @@ object Widgets {
         val l = mine(look, s, now).filter { !it.cancelled }; val d = l.firstOrNull() ?: return none(c, k)
         return RemoteViews(c.packageName, R.layout.w_line).apply {
             setImageViewBitmap(R.id.badge, Ink.badge(c, d.line, 28)); txt(R.id.toward, d.toward, k.ink2); val a = l.take(3); listOf(R.id.one, R.id.two, R.id.three).forEachIndexed { i, v -> txt(v, a.getOrNull(i)?.takeIf { i == 0 || w > 150 + i * 60 }?.let { it.hm }, if (i == 0) color(d, k) else k.ink) }
-            if (w >= 230) { setImageViewBitmap(R.id.strip, Ink.track(c, d.line.let { if (k.back == it.color) it.copy(color = it.ink) else it }, 92, 40, k.skin.dark)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
+            if (w >= 230) { setImageViewBitmap(R.id.strip, Ink.track(c, d.line, 92, 40, k.skin)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
         }
     }
 

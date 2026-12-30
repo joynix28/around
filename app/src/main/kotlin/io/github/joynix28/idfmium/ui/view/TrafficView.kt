@@ -63,7 +63,7 @@ interface LineActions { fun back(); fun mine(); fun stop(c: Call); /** La fiche 
 
 @Composable
 fun LineView(s: LineState, now: Long, tab: Int, onTab: (Int) -> Unit, a: LineActions, pad: PaddingValues = PaddingValues()) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) {
-    val l = s.line; val c = Ui.c; val color = l.color.color(); var way by remember { mutableIntStateOf(0) }
+    val l = s.line; val c = Ui.c; val color = c.line(l.color).color(); var way by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxWidth().background(c.card).padding(top = pad.calculateTopPadding())) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { IconButton(Ic.Back, tr("Retour", "Back"), onClick = a::back); Spacer(Modifier.weight(1f)); IconButton(Ic.Map, tr("Voir sur la carte", "See on the map"), onClick = a::map); if (!s.away) IconButton(if (s.mine) Ic.StarFill else Ic.Star, if (s.mine) tr("Retirer de mes lignes", "Remove from my lines") else tr("Suivre cette ligne", "Follow this line"), tint = if (s.mine) Color(0xFFE8A100) else c.ink, onClick = a::mine) }
         Row(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Badge(l, size = 52.dp); Column(Modifier.weight(1f)) { Txt(Words.cap(l.words()), style = Ui.t.title); val about = listOf(l.route, l.network.takeUnless { it in setOf("RER", "Transilien") }.orEmpty()).filter { it.isNotEmpty() }; if (about.isNotEmpty()) Txt(about.joinToString(" · "), style = Ui.t.label, color = c.ink3, lines = 2) } }
@@ -118,7 +118,7 @@ private fun period(p: List<Long>, now: Long): String { val far = p[1] == Long.MA
 /** Les arrêts de haut en bas, et les véhicules entre eux. */
 @Composable
 private fun Plan(l: Line, calls: List<Call>, all: List<Vehicle>, toward: String, now: Long, a: LineActions) {
-    val c = Ui.c; val color = l.color.color(); val index = remember(calls) { calls.withIndex().associate { (it.value.zone ?: it.value.name) to it.index } }
+    val c = Ui.c; val color = c.line(l.color).color(); val index = remember(calls) { calls.withIndex().associate { (it.value.zone ?: it.value.name) to it.index } }
     // Seulement ceux qui vont dans ce sens : leur prochain arrêt vient avant leur suivant sur cette liste.
     val here = remember(all, calls) { all.mapNotNull { v -> val i = v.calls.indexOfFirst { it.time != null && it.time!! > now - 15_000 }.takeIf { it >= 0 } ?: return@mapNotNull null; val n = index[v.calls[i].zone ?: v.calls[i].name] ?: return@mapNotNull null; val m = v.calls.drop(i + 1).firstNotNullOfOrNull { index[it.zone ?: it.name] }; if (m != null && m < n || m == null && Words.alike(v.toward, toward) < 0.4 && n != calls.lastIndex) null else n to v }.groupBy({ it.first }, { it.second }) }
     Column(Modifier.padding(vertical = 8.dp)) { calls.forEachIndexed { i, x ->

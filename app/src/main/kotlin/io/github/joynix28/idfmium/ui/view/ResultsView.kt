@@ -50,7 +50,7 @@ fun ResultsView(s: ResultsState, now: Long, a: ResultsActions, pad: PaddingValue
             l == null -> items(4) { Ghost(168.dp) }
             else -> {
                 item("etat") { Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { if (s.busy) Spinner(size = 13.dp) else Live(size = 12.dp); Txt(s.sources.joinToString(" + ") { it.label } + " · " + Times.ago(s.at, now), Modifier.weight(1f), Ui.t.small, Ui.c.ink3, 1) } }
-                if (s.nokey) item("cle") { Notice(Level.DISTURBED, tr("Il manque votre clé Île-de-France Mobilités", "Your Île-de-France Mobilités key is missing"), tr("Ces trajets viennent de Transitous, un service libre. Touchez pour ajouter la clé, gratuite, et avoir les heures officielles.", "These trips come from Transitous, a free service. Touch to add the key, free too, and get official times."), lines = 4, onClick = a::keys) }
+                if (s.nokey) item("cle") { Notice(Level.INFO, tr("Ajoutez votre clé Île-de-France Mobilités", "Add your Île-de-France Mobilités key"), tr("Ces trajets viennent de Transitous, un service libre. Avec votre clé, gratuite, le calculateur officiel les complète.", "These trips come from Transitous, a free service. With your free key, the official planner completes them."), lines = 4, onClick = a::keys) }
                 else s.why?.let { w -> item("panne") { Notice(Level.INFO, tr("Le service officiel n'a pas répondu.", "The official service did not answer."), w) } }
                 // La nuit : le dire, plutôt que de laisser croire qu'il n'y a que la marche.
                 val first = l.map { it.first }.filter { it.rides.isNotEmpty() && !it.cancelled }.minOfOrNull { it.start }; if (s.wishes.at == null && first != null && first - now > 5_400_000) item("nuit") { Notice(Level.INFO, tr("Plus rien ne passe pour l'instant. Premier départ ", "Nothing is running right now. First departure ") + moment(first, now, s.from.clock) + ".") }
@@ -114,13 +114,13 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
             }
             Strip(j, Modifier.padding(top = 14.dp))
             if (first != null) {
-                val soon = o.journeys.drop(1).filter { !it.cancelled }.take(3).joinToString(" · ") { it.leaves }
+                val soon = o.journeys.drop(1).filter { !it.cancelled }.take(3).joinToString(" · ") { x -> (x.rides.firstOrNull()?.leaves ?: x.leaves) }
                 Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Txt(buildAnnotatedString { withStyle(SpanStyle(color = c.ink)) { append(Words.cap(first.line!!.words()) + tr(" à ", " at ") + first.leaves) }; append(" · ${first.from.name}"); if (first.late >= 2) withStyle(SpanStyle(color = c.late)) { append("  +${first.late} min") } }, style = Ui.t.label, color = c.ink2, lines = 1)
                         if (soon.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + soon, Modifier.padding(top = 2.dp), Ui.t.label, c.ink3, 1)
                     }
-                    first.from.platform?.let { Platform(it) }
+                    first.from.platform?.let { Platform(it, line = first.line) }
                 }
                 j.rides.firstOrNull { it.book?.call == true }?.let { k -> Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Icon(Ic.Phone, null, Modifier.size(15.dp), c.late); Txt(Words.cap(k.line!!.words()) + tr(" : à réserver avant", ": book first"), style = Ui.t.label, color = c.late, lines = 1) } }
             }

@@ -50,4 +50,4 @@ fun VehicleArt(mode: Mode, color: Int, modifier: Modifier = Modifier, height: Dp
     Canvas(modifier.width(height * (d.width / d.height)).height(height).clipToBounds()) { vehicle(d, color, dark, 0f, 0f, size.height / d.height) }
 }
 
-@Composable fun VehicleArt(l: Line, modifier: Modifier = Modifier, height: Dp = 30.dp) = VehicleArt(l.mode, l.color, modifier, height)
+@Composable fun VehicleArt(l: Line, modifier: Modifier = Modifier, height: Dp = 30.dp) = VehicleArt(l.mode, Ui.c.line(l.color), modifier, height)

@@ -78,7 +78,7 @@ object Nav {
             Links.Go.HOME -> home(); Links.Go.WORK -> work(); Links.Go.SEARCH, Links.Go.NEW -> whereTo(); Links.Go.MIC -> { whereTo(); Phone.listen { t -> (top as? SearchPage)?.set(t) } }; Links.Go.ASK -> open(AskPage()); Links.Go.TRAFFIC -> {}
             Links.Go.TRIP -> (a?.let { x -> Graph.store.mine.value.let { m -> m.trips.firstOrNull { it.id == x } ?: m.alarms.firstOrNull { it.trip.id == x }?.trip } ?: runCatching { Jx.decodeFromString(Trip.serializer(), x) }.getOrNull() })?.let(::trip)
             Links.Go.TO -> Links.place(a)?.let { go(it) }; Links.Go.STOP -> Links.place(a)?.let { open(StopPage(it)) }; Links.Go.SCREEN -> (Links.watch(a) ?: Links.place(a)?.let { Watch("", it) })?.let { open(ScreenPage(it)) }; Links.Go.LINE -> Book[a]?.let { open(LinePage(it)) }
-            Links.Go.LIVE -> if (Guide.on || Guide.resume()) open(LivePage()); Links.Go.PLANS -> open(AlarmsPage()); Links.Go.KEYS -> open(KeysPage()); Links.Go.WIDGETS -> open(WidgetsPage()); Links.Go.PLACE_HOME -> setHome(); Links.Go.PLACE_WORK -> setWork()
+            Links.Go.LIVE -> if (Guide.on || Guide.resume()) open(LivePage()); Links.Go.PLANS -> open(AlarmsPage()); Links.Go.KEYS -> open(KeysPage()); Links.Go.WIDGETS -> open(WidgetsPage(io.github.joynix28.idfmium.widget.Family.entries.firstOrNull { it.name == a } ?: io.github.joynix28.idfmium.widget.Family.TRIP)); Links.Go.PLACE_HOME -> setHome(); Links.Go.PLACE_WORK -> setWork()
         }
     }
 }

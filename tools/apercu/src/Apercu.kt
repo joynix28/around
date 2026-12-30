@@ -17,7 +17,8 @@ val fonts = Fonts(FontFamily(font("archivo_regular", FontWeight.Normal), font("a
 /** Dessine un écran dans un fichier. Tailles en dp ; 412 × 915 est un téléphone courant. */
 fun picture(name: String, w: Int = 412, h: Int = 915, scale: Float = 2f, skin: Skin = Day, big: Float = 1f, wait: Long = 900, content: @Composable () -> Unit) {
     val scene = ImageComposeScene((w * scale).toInt(), (h * scale).toInt(), Density(scale)) { Theme(skin, fonts, big) { Box(Modifier.fillMaxSize().background(Ui.c.bg)) { content() } } }
-    var t = 0L; while (t < wait) { scene.render(t * 1_000_000); t += 100 }
+    // Les attentes de l'application passent en temps réel : on leur en laisse.
+    var t = 0L; while (t < wait) { scene.render(t * 1_000_000); t += 100; Thread.sleep(14) }
     val img = scene.render(wait * 1_000_000); File(out, "$name.png").apply { parentFile.mkdirs() }.writeBytes(img.encodeToData()!!.bytes); scene.close(); println("$name.png")
 }
 val out = File(System.getenv("SORTIE") ?: "build/apercu")

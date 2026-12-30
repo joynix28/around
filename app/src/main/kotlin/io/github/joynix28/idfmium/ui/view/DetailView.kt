@@ -74,9 +74,9 @@ private fun StopLine(c: Call, time: Long, above: Color?, below: Color?, last: Bo
 
 @Composable
 private fun RideStep(l: Leg, i: Int, others: List<Departure>, now: Long, a: DetailActions) {
-    val line = l.line!!; val color = line.color.color(); val c = Ui.c; var open by remember { mutableStateOf(false) }
+    val line = l.line!!; val c = Ui.c; val color = c.line(line.color).color(); var open by remember { mutableStateOf(false) }
     Column(Modifier.background(c.card)) {
-        StopLine(l.from, l.start, null, color, plan = if (l.live) l.planStart else null, onClick = { a.stop(l.from) }) { l.from.platform?.let { Platform(it, Modifier.padding(top = 4.dp)) } }
+        StopLine(l.from, l.start, null, color, plan = if (l.live) l.planStart else null, onClick = { a.stop(l.from) }) { l.from.platform?.let { Platform(it, Modifier.padding(top = 4.dp), line = line) } }
         Rail(color) {
             Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp, end = 4.dp).semantics(true) {}, Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.clip(Soft).tap(onClick = { a.line(line) }), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(line, size = 30.dp); Column(Modifier.weight(1f)) { Txt(l.toward, style = Ui.t.strong, lines = 2); Txt(listOfNotNull(line.mode.label(), l.mission.ifEmpty { null }, l.long?.let { if (it) tr("rame longue", "long train") else tr("rame courte", "short train") }).joinToString(" · "), style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = c.ink3) } }

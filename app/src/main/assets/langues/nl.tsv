@@ -143,7 +143,7 @@ December	december
 Free	Gratis
 Free trial, then paid	Gratis proefperiode, daarna betaald
 Paid	Betaald
-Live times for every bus, metro, RER, train and tram in Île-de-France, platforms and official trips. Without it, Île-de-France follows the timetable: a late metro does not show.	Live tijden van alle bussen, metro's, RER, treinen en trams in Île-de-France, de sporen en de officiële reizen. Zonder die sleutel volgt Île-de-France de dienstregeling: een metro met vertraging zie je dan niet.
+The official source for Île-de-France: more live departures, more platforms, line messages and the region's own trips. Without it, live times already work, through a relay run by volunteers.	De officiële bron voor Île-de-France: meer live vertrektijden, meer perrons, berichten per lijn en de reizen van de regio zelf. Zonder werkt realtime al, via een dienst van vrijwilligers.
 Create a free account on prim.iledefrance-mobilites.fr and confirm your e-mail address.	Maak een gratis account op prim.iledefrance-mobilites.fr en bevestig je e-mailadres.
 In your account, open “Mes jetons d'authentification”, then “Générer un jeton”.	Open in je account “Mes jetons d'authentification” en daarna “Générer un jeton”.
 Copy the token at once: the site shows it only once. A new token may cancel the old one.	Kopieer de token meteen: de site toont hem maar één keer. Een nieuwe kan de oude ongeldig maken.
@@ -205,6 +205,7 @@ Checked at␣	Gecontroleerd om␣
 Go home	Naar huis
 live	live
 Plat.	Spoor
+Bay	Perron
 Expand or collapse	Uit- of inklappen
 bike	fiets
 walk	lopen
@@ -389,7 +390,7 @@ Paste	Plakken
 Nothing is copied yet.	Er is nog niets gekopieerd.
 A file	Een bestand
 This file does not open.	Dit bestand gaat niet open.
-Required	Nodig
+Recommended	Aanbevolen
 Optional	Optioneel
 Get a key	Een sleutel krijgen
 Add another key	Nog een sleutel toevoegen
@@ -421,7 +422,7 @@ shops, schools, companies	winkels, scholen, bedrijven
 available bikes	beschikbare fietsen
 More	Meer
 Île-de-France Mobilités is connected	Île-de-France Mobilités is verbonden
-Add the Île-de-France Mobilités one: without it, no live times for the region's metros, trams and buses	Voeg die van Île-de-France Mobilités toe: zonder die sleutel geen live tijden voor metro, tram en bus in de regio
+The Île-de-France Mobilités one adds the official source, for free	Die van Île-de-France Mobilités voegt de officiële bron toe, gratis
 Yours	Voor jou
 Say where you are going	Zeg waar je heen gaat
 Already understands a written trip; a free key makes it smarter	Begrijpt al een geschreven reis; een gratis sleutel maakt hem slimmer
@@ -692,9 +693,9 @@ The way on foot, the right carriage, the stop to get off at, aloud if you like.	
 Your station's screen	Het scherm van je station
 At home, before you go out.	Thuis, voor je vertrekt.
 Your trips are checked for you.	Je reizen worden voor je gecontroleerd.
-One key, to make it work	Eén sleutel, om het te laten werken
-Idfmium has no server: your phone talks directly to the transport services, with your own free key. Without the Île-de-France Mobilités one, live times for the region's metros, trams and buses do not work: only the timetables are left.	Idfmium heeft geen server: je telefoon praat rechtstreeks met de vervoersdiensten, met je eigen gratis sleutel. Zonder die van Île-de-France Mobilités werken de live tijden van metro, tram en bus in de regio niet: dan blijft alleen de dienstregeling over.
-The rest of France, traffic and the map work without any key. The assistant has its own, optional, explained in More, Access keys.	De rest van Frankrijk, het verkeer en de kaart werken zonder sleutel. De assistent heeft een eigen, optionele sleutel, uitgelegd bij Meer, Toegangssleutels.
+One key, to go further	Eén sleutel, voor nog meer
+Idfmium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	Idfmium heeft geen server: uw telefoon praat rechtstreeks met de vervoerders. Alles werkt al zonder sleutel, ook realtime. In Île-de-France voegt uw eigen gratis sleutel de officiële bron toe: meer live vertrektijden en meer perrons.
+You can add it later, in More, Access keys. The assistant has its own, optional, in the same place.	U kunt hem later toevoegen, in Meer, Toegangssleutels. De assistent heeft een eigen, optionele sleutel, op dezelfde plek.
 Two permissions, up to you	Twee toestemmingen, jij kiest
 Everything works without them, a little less well.	Alles werkt ook zonder, alleen iets minder goed.
 Your location	Je locatie
@@ -774,8 +775,8 @@ Walk␣	Lopen:␣
 Show the streets	De straten tonen
 Ask the assistant	Vraag het de assistent
 A place	Een plek
-Your Île-de-France Mobilités key is missing	Je sleutel van Île-de-France Mobilités ontbreekt
-Without it, metros, trams and buses in Île-de-France follow the timetable, not live times. It is free: touch to add it.	Zonder die sleutel volgen metro, tram en bus in Île-de-France de dienstregeling, niet de live tijden. Hij is gratis: tik om hem toe te voegen.
+Add your Île-de-France Mobilités key	Voeg uw sleutel van Île-de-France Mobilités toe
+Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Realtime werkt al zonder, via een vrije dienst. Met de sleutel leest de app ook de officiële bron: meer live vertrektijden en meer perrons. Hij is gratis.
 Idfmium {1} is available	Idfmium {1} is beschikbaar
 Touch to download it from GitHub.	Tik om hem van GitHub te downloaden.
 My trips	Mijn reizen
@@ -833,7 +834,7 @@ Options	Opties
 Kept	Bewaard
 Few changes	Weinig overstappen
 No route	Geen reis
-These trips come from Transitous, a free service. Touch to add the key, free too, and get official times.	Deze reizen komen van Transitous, een vrije dienst. Tik om de sleutel toe te voegen, ook gratis, en de officiële tijden te krijgen.
+These trips come from Transitous, a free service. With your free key, the official planner completes them.	Deze reizen komen van Transitous, een vrije dienst. Met uw gratis sleutel vult de officiële planner ze aan.
 The official service did not answer.	De officiële dienst antwoordde niet.
 Nothing is running right now. First departure␣	Er rijdt nu niets. Eerste vertrek␣
 Earlier	Eerder
@@ -875,7 +876,6 @@ Fairly busy at this hour	Vrij druk op dit uur
 Rather quiet at this hour	Vrij rustig op dit uur
 Usual crowds	Gebruikelijke drukte
 Close	Sluiten
-Plat.␣	Spoor␣
 Reading the board	Het bord wordt gelezen
 No departure announced.	Geen vertrek gemeld.
 Offline, last known times␣	Offline, laatst bekende tijden␣

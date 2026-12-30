@@ -16,8 +16,10 @@ LANGUES = ("FR", "EN", "ES", "IT", "DE", "NL", "PT")
 # Combien de villes par pays : les voisins d'abord, puis le reste de l'Europe.
 PAYS = dict(BE=22, CH=22, LU=3, DE=42, NL=20, IT=48, ES=48, PT=18, GB=40, IE=5, AT=10, DK=6, SE=8, NO=6, FI=6, PL=15, CZ=8, SK=4, HU=6, SI=3, HR=5, RO=6, BG=4, RS=3, GR=3, EE=2, LV=2, LT=3, IS=1, MC=1, AD=1)
 AILLEURS = {"CA": ("Montréal", "Québec", "Toronto", "Ottawa", "Vancouver"), "US": ("New York City", "Boston", "Chicago", "San Francisco", "Washington"), "JP": ("Tokyo", "Osaka", "Kyoto"), "AU": ("Sydney", "Melbourne", "Brisbane"), "NZ": ("Auckland", "Wellington"), "BR": ("São Paulo", "Rio de Janeiro")}
-# Des réseaux que Transitous porte sous un autre nom que celui du catalogue national.
-AUTRES = {"horaires-theoriques-du-reseau-transports-en-commun-lyonnais", "horaires-des-lignes-transilien-1", "flixbus-horaires-theoriques-du-reseau-europeen-1", "blablacar-bus-horaires-theoriques-et-temps-reel-du-reseau-europeen", "reseau-urbain-et-interurbain-dile-de-france-mobilites", "horaires-sncf", "offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt", "offre-de-transport-du-reseau-fluo-grand-est-moselle-57", "donnees-tac-reseau-de-transport-de-grand-chatellerault-2025", "offre-du-reseau-de-transport-interurbain-fluo-grand-est"}
+# Transitous nomme ses flux comme il veut ; sa licence dit de quel jeu de données chacun vient. Ceux-ci ne le disent pas.
+SANS_LIEN = {"lyon-tcl": "horaires-theoriques-du-reseau-transports-en-commun-lyonnais", "transports-faure-28bi": "horaires-theoriques-du-reseau-transports-en-commun-lyonnais", "cars-faure-tcl": "horaires-theoriques-du-reseau-transports-en-commun-lyonnais"}
+# Servis par un autre jeu que le leur.
+AUTRES = {"horaires-des-lignes-transilien-1", "flixbus-horaires-theoriques-du-reseau-europeen-1", "blablacar-bus-horaires-theoriques-et-temps-reel-du-reseau-europeen", "offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt", "offre-de-transport-du-reseau-fluo-grand-est-moselle-57", "donnees-tac-reseau-de-transport-de-grand-chatellerault-2025", "offre-du-reseau-de-transport-interurbain-fluo-grand-est"}
 
 
 def lire(url, essais=4, attente=60):
@@ -137,12 +139,19 @@ def genre(titre, sous):
 def nom(titre):
     t = re.sub(r"^(Réseaux?|Trains) (?:(?:urbains?|périurbains?|interurbains?|scolaires?|maritimes?|européen|national|régionaux|saisonnier|et|TAD zonal|zonal)\b[ ,]*)*(?:de la |de l'|du |des |de |d')?", "", titre).strip(" -–")
     m = re.match(r"^(.+?) \((\d[\dAB]{1,2})\)$", t)
+    if t in ("Corse", "Martinique", "Guadeloupe", "Guyane", "Mayotte"): return ("Bateaux de " if "maritime" in titre else "Cars de ") + t
+    t = re.sub(r"^(bus|zone|navettes?|lignes?) ", lambda x: x[0].capitalize(), t)
     return f"Cars {t}" if m and "interurbain" in titre else (t or titre)
 
 
 def reseaux():
     D = json.loads(lire("https://transport.data.gouv.fr/api/datasets", attente=240)); F = json.loads(lire("https://raw.githubusercontent.com/public-transport/transitous/main/feeds/fr.json"))["sources"]
-    base = lambda s: re.sub(r"--\d+$", "", s["name"]); ok = [s for s in F if not s.get("skip")]; porte = {base(s) for s in ok if s.get("spec", "gtfs") in ("gtfs", "netex")} | AUTRES; vif = {base(s) for s in ok if s.get("spec") in ("gtfs-rt", "siri")}; liens = json.dumps(ok)
+    base = lambda s: re.sub(r"--\d+$", "", s["name"]); numeros = {n: d["slug"] for d in D for n in (d.get("datagouv_id"), d.get("id")) if n}
+    jeu = lambda s: numeros.get(s.get("x-data-gov-fr-dataset-id")) or (s.get("license") or {}).get("url", "").rpartition("/datasets/")[2] or SANS_LIEN.get(base(s)) or base(s)
+    ok = [s for s in F if not s.get("skip")]; flux = collections.defaultdict(set); vif = {jeu(s) for s in ok if s.get("spec") in ("gtfs-rt", "siri")}; liens = json.dumps(ok)
+    for s in ok:
+        if s.get("spec", "gtfs") in ("gtfs", "netex"): flux[jeu(s)].add(base(s))
+    porte = set(flux) | AUTRES
     com = json.loads(lire("https://geo.api.gouv.fr/communes?fields=code,centre,population,codeRegion,codeDepartement,codeEpci&format=json", attente=240)); par = collections.defaultdict(list)
     for x in com:
         c = x["centre"]["coordinates"]; v = (c[1], c[0], (x.get("population") or 0) + 1, x.get("codeRegion") or "")
@@ -160,10 +169,10 @@ def reseaux():
         if any("Monaco" in a["nom"] for a in d["covered_area"]): la, lo, reg = 43.738, 7.424, collections.Counter({"93": w})
         st = [m.get("stats") or {} for m in M]; ici = d["slug"] in porte or any(r["url"] in liens or r["original_url"] in liens for r in R)
         rt = any(r["format"] in ("gtfs-rt", "SIRI", "SIRI Lite") for r in d["resources"]); modes = "".join(sorted({{"tramway": "T", "subway": "M", "metro": "M", "rail": "R", "ferry": "F", "gondola": "G", "cable_car": "G", "funicular": "G", "coach": "C"}.get(m, "B") for r in R for m in (r.get("modes") or [])}))
-        L.append([nom(d["title"]), g, "" if pays else ",".join(r for r, n in reg.most_common(3) if n > w * 0.12 and r), "France" if pays else ", ".join(re.sub(r"^(CA|CC|CU|Métropole) (de |d'|du |des |de la |de l')?", "", a["nom"]) for a in d["covered_area"][:3]), f"{la:.3f}", f"{lo:.3f}", modes, max((s.get("routes_count") or 0 for s in st), default=0), max((s.get("stops_count") or 0 for s in st), default=0), fin, 2 if rt and d["slug"] in vif else 1 if rt else 0, 1 if ici else 0, d["slug"]])
+        L.append([nom(d["title"]), g, "" if pays else ",".join(r for r, n in reg.most_common(3) if n > w * 0.12 and r), "France" if pays else ", ".join(re.sub(r"^(CA|CC|CU|Métropole) (de |d'|du |des |de la |de l')?", "", a["nom"]) for a in d["covered_area"][:3]), f"{la:.3f}", f"{lo:.3f}", modes, max((s.get("routes_count") or 0 for s in st), default=0), max((s.get("stops_count") or 0 for s in st), default=0), fin, 2 if rt and d["slug"] in vif else 1 if rt else 0, 1 if ici else 0, min(flux.get(d["slug"], ()), default=d["slug"]), ",".join(sorted(flux.get(d["slug"], ())))])
     L.sort(key=lambda l: (-int(l[8]), l[0])); vus = set(); L = [l for l in L if not ((simple(l[0]), l[2], l[1]) in vus or vus.add((simple(l[0]), l[2], l[1])))]
-    ecrire(os.path.join(ASSETS, "donnees", "reseaux.tsv"), "Réseaux de France : nom, genre, régions, territoire, latitude, longitude, modes, lignes, arrêts, horaires jusqu'au, temps réel (2 : servi ici), servi ici, identifiant. Point d'accès national transport.data.gouv.fr.", L)
-    return {l[12]: l[0] for l in L}
+    ecrire(os.path.join(ASSETS, "donnees", "reseaux.tsv"), "Réseaux de France : nom, genre, régions, territoire, latitude, longitude, modes, lignes, arrêts, horaires jusqu'au, temps réel (2 : servi ici), servi ici, son flux chez Transitous, tous ses flux. Point d'accès national transport.data.gouv.fr.", L)
+    return {f: l[0] for l in L for f in l[13].split(",") if f}
 
 
 # --- Chaque semaine : ce qui part de chaque ville
@@ -181,7 +190,9 @@ MODE = {"BUS": "B", "TRAM": "T", "SUBWAY": "M", "COACH": "C", "FERRY": "F", "FUN
 
 
 def ville(v, vif, titres):
-    c, reg, n, la, lo, pop = v; q = dict(center=f"{la},{lo}", radius=1500, exactRadius="true", n=220, window=3600, time=QUAND, withAlerts="false", language="fr")
+    # Partout la même heure du matin : à Tokyo ou à Fort-de-France, elle ne vient pas au même moment.
+    c, reg, n, la, lo, pop = v; ecart = round(float(lo) / 15); quand = QUAND if -2 <= ecart <= 3 else (datetime.datetime.fromisoformat(QUAND.replace("Z", "+00:00")) - datetime.timedelta(hours=ecart)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    q = dict(center=f"{la},{lo}", radius=1500, exactRadius="true", n=220, window=3600, time=quand, withAlerts="false", language="fr")
     try: S = json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode(q), 3)).get("stopTimes", [])
     except Exception as e: print("  sans réponse :", n, str(e)[:60]); return None
     if len(S) < 8: return None

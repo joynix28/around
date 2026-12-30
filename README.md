@@ -1,53 +1,139 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="104" alt="Icône d'Idfmium">
+  <img src="docs/images/icone.png" width="96" alt="Icône d'Idfmium">
   <h1>Idfmium</h1>
-  <p><b>Les transports de toute l'Île-de-France, en direct, dans une application Android libre.</b><br>Bus, métro, RER, train, tram, câble, Noctilien. Et le reste de la France aussi.</p>
-  <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Télécharger l'APK</b></a> · <a href="#la-clé-à-ajouter">Ajouter sa clé</a> · <a href="README.en.md">English</a> · <a href="NOTICE.md">Sources et licences</a></p>
+  <p><b>Tous les transports, en direct.</b><br>Bus, métro, RER, tram, train, car, bateau, câble : toute la France, et 37 autres pays.<br>Une application Android libre, gratuite, sans publicité et sans compte.</p>
+  <p>
+    <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Dernière version"></a>
+    <img src="https://img.shields.io/badge/Android-8%20et%20plus-0E9A63" alt="Android 8 et plus">
+    <img src="https://img.shields.io/badge/langues-7-8B2FA8" alt="Sept langues">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFBE00" alt="Licence MIT"></a>
+  </p>
+  <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Télécharger l'APK</b></a> · <a href="#installer">Installer</a> · <a href="#la-clé-dîle-de-france">La clé d'Île-de-France</a> · <a href="#nous-écrire">Nous écrire</a> · <a href="README.en.md">English</a></p>
 </div>
 
-> [!IMPORTANT]
-> **Il faut ajouter votre clé Île-de-France Mobilités, sinon presque rien ne marche.** Elle est gratuite, et l'application vous guide à la première ouverture. Sans elle, il n'y a ni horaires officiels en direct, ni itinéraires officiels, ni état du trafic : il ne reste qu'un service de secours. Le bouton « Plus tard » permet de regarder l'application d'abord.
+<img src="docs/images/fr/accueil.webp" alt="Trois écrans d'Idfmium : des trajets de la gare de Lyon à la tour Eiffel, le détail d'un trajet avec la voiture où monter, et l'écran des départs de Saint-Lazare">
 
-## Ce qu'elle fait
+## De votre porte à la bonne sortie
 
-**Y aller.** De porte à porte, depuis une adresse, un arrêt, un commerce, une école ou un point de la carte. Chaque trajet est dessiné comme un plan de ligne : le bus, le train ou le métro à la couleur de sa ligne, les minutes à pied, la voie, la bonne voiture, la sortie à prendre.
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/fr/guidage-etroit.webp">
+  <img src="docs/images/fr/guidage.webp" alt="Le guidage, de la place des Vosges à l'Arc de Triomphe : choisir, marcher jusqu'à la station, attendre devant la bonne porte, descendre au bon arrêt">
+</picture>
 
-**Être guidé.** Le guidage démarre toujours : avec ou sans position, avec ou sans réseau, et sous terre. Il parle, vibre, montre les prochains arrêts, vous dit quand descendre, et prévient d'un retard ou d'une suppression. L'étape en cours reste visible écran verrouillé.
+- **Chaque trajet est dessiné** comme un plan de ligne : le bus, le métro ou le train à la couleur de sa ligne, et les minutes à pied.
+- **Où monter** : l'avant, le milieu ou l'arrière du train, pour descendre devant la bonne sortie ou la bonne correspondance.
+- **Le guidage** montre le prochain virage, compte les arrêts, parle et vibre. Il continue sous terre et sans réseau, et reste visible écran verrouillé.
+- **Un départ raté, un train supprimé, une correspondance perdue ?** Un autre trajet est cherché tout seul et proposé.
 
-**Attendre moins.** Tous les passages d'un arrêt, et l'écran de votre gare en plein écran : heure, voie, retard, arrêts desservis.
+Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nation avant 9 h ». Les fautes et les noms incomplets passent aussi : « houiles », « chatlet ».
 
-**Voir le réseau.** L'état de chaque ligne, les travaux à venir, les ascenseurs en panne, les plans et fiches horaires. Une carte faite pour les transports, avec toutes les lignes et les véhicules qui avancent.
+## Votre gare, avant de sortir
 
-**Ne plus y penser.** Idfmium vérifie vos trajets à votre place, chaque matin ou toutes les deux heures, et vous dit quand partir et ce qui a changé.
+<img src="docs/images/fr/gare.webp" alt="La page d'un arrêt, l'écran des départs d'une gare et la fiche horaire du métro 14">
 
+- **L'écran de votre gare** en plein écran : heure, voie, retard, gares desservies. Les trains seulement, ou une ligne, une direction, une voie.
+- **La fiche horaire** de n'importe quelle ligne, à n'importe quel arrêt : toute la journée, dans chaque sens, pour les trente prochains jours.
+- **Le trafic** de chaque ligne, les travaux à venir, les ascenseurs en panne, et les plans officiels, lisibles sans réseau.
+- **Vos trajets surveillés** : Idfmium les vérifie chaque matin ou toutes les deux heures, et vous dit quand partir et ce qui a changé.
 
-### Des widgets
+## Partout
 
-Huit familles (trajet, compte à rebours, passages, écran de gare, une ligne, trafic, recherche, lieux) et onze habillages : quatre-vingt-huit widgets. Posez-en autant que vous voulez, chacun avec son trajet, son arrêt, sa ligne ou sa direction. Un bouton les actualise sans ouvrir l'application.
+<img src="docs/images/fr/villes.webp" alt="Des trajets à Lyon, de Bruxelles à Lille, à Genève et à Lisbonne">
 
+Plus de **420 réseaux français**, de la métropole au village, et ceux de **37 autres pays**, sans aucune clé. Un trajet passe les frontières, et chaque heure est celle de l'endroit.
 
-### Pour tout le monde
+<img src="docs/images/fr/partout.webp" alt="La carte des villes où Idfmium marche, en Europe, en France et dans les Hauts-de-France">
 
-- **Mode simple** : grand texte, contraste fort, l'essentiel seulement. Le texte va jusqu'à 175 %, en plus du réglage du téléphone.
-- **Fauteuil roulant** : trajets accessibles et ascenseurs en panne signalés.
-- **Recherche qui comprend** : « houiles », « chatlet » ou « bone nouvelle » trouvent le bon arrêt, même sans réseau.
-- **Assistant facultatif** : « je dois être à Nation demain à 9 h, sans bus ». Il comprend la phrase ; les horaires viennent toujours des transports, jamais de l'IA.
-- Thème clair, sombre ou noir, couleurs de votre fond d'écran, français et anglais.
+Ces chiffres sont vérifiés, pas promis. Chaque semaine, un robot regarde ce qui part vraiment de près de 800 villes ; celle où plus rien ne passe disparaît de la carte. Fin décembre 2026 :
 
-## La clé à ajouter
+- 600 arrêts tirés au sort en Île-de-France : **592 donnent leurs horaires** du mardi suivant.
+- 420 communes tirées au sort dans toute la France, à un arrêt précis : **396 donnent les leurs**.
 
-Idfmium n'a pas de serveur. Votre téléphone parle directement aux services de transport, avec votre clé personnelle.
+<details>
+<summary><b>Région par région</b></summary>
+
+| Région | Par exemple |
+|---|---|
+| Auvergne-Rhône-Alpes | TCL à Lyon, TAG à Grenoble, STAS à Saint-Étienne, T2C à Clermont-Ferrand, Sibra à Annecy, cars de la région |
+| Bourgogne-Franche-Comté | Divia à Dijon, Ginko à Besançon, Optymo à Belfort, Mobigo |
+| Bretagne | STAR à Rennes, Bibus à Brest, Qub à Quimper, Kicéo à Vannes, cars, bateaux et trains BreizhGo |
+| Centre-Val de Loire | TAO à Orléans, Fil Bleu à Tours, Filibus à Chartres, Azalys à Blois, Rémi |
+| Corse | Muvistrada à Ajaccio, Via Bastia |
+| Grand Est | CTS à Strasbourg, Stan à Nancy, Le Met' à Metz, Grand Reims Mobilités, Soléa à Mulhouse, TCAT à Troyes, Fluo |
+| Hauts-de-France | ilévia à Lille, Transvilles à Valenciennes, Ametis à Amiens, Stibus à Maubeuge, Artis à Arras, DK'Bus à Dunkerque |
+| Île-de-France | Tout : métro, RER, Transilien, tram, câble, bus de Paris, de petite et de grande couronne, Noctilien |
+| Normandie | Astuce à Rouen, Twisto à Caen, LiA au Havre, Cap Cotentin, Nomad |
+| Nouvelle-Aquitaine | TBM à Bordeaux, TCL à Limoges, Vitalis à Poitiers, Yélo à La Rochelle, Idelis à Pau |
+| Occitanie | Tisséo à Toulouse, TaM à Montpellier, Tango à Nîmes, Sankéo à Perpignan, TLP à Tarbes et Lourdes, liO |
+| Pays de la Loire | Naolib à Nantes, Irigo à Angers, Setram au Mans, Aléop |
+| Provence-Alpes-Côte d'Azur | Marseille et Aix, Lignes d'Azur à Nice, Mistral à Toulon, Orizo à Avignon, ZOU! |
+| Outre-mer | Guadeloupe, Guyane, La Réunion, Martinique, Mayotte, Nouvelle-Calédonie |
+
+Et les trains de la SNCF, Eurostar, FlixBus et BlaBlaCar Bus. Il manque surtout Antibes (Envibus), les bus de ville de Cahors et de Saumur, les trains de Corse et quelques navettes de ski : leurs horaires ne sont pas encore repris par le service ouvert qu'utilise Idfmium.
+
+</details>
+
+<details>
+<summary><b>Les autres pays</b></summary>
+
+Allemagne, Andorre, Australie, Autriche, Belgique, Brésil, Bulgarie, Canada, Croatie, Danemark, Espagne, Estonie, États-Unis, Finlande, Grèce, Hongrie, Irlande, Islande, Italie, Japon, Lettonie, Lituanie, Luxembourg, Monaco, Norvège, Nouvelle-Zélande, Pays-Bas, Pologne, Portugal, Roumanie, Royaume-Uni, Serbie, Slovaquie, Slovénie, Suède, Suisse, Tchéquie.
+
+La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. En Espagne, en Italie et au Portugal, il manque encore des réseaux de ville, comme le métro de Madrid.
+
+La carte officielle du pays s'affiche en Suisse, en Allemagne, en Belgique, aux Pays-Bas, en Espagne et en Autriche ; en France, celle de l'IGN, avec les photos aériennes d'aujourd'hui et de 1950.
+
+</details>
+
+## Sur l'écran d'accueil
+
+<img src="docs/images/fr/widgets.webp" alt="Des widgets d'Idfmium : un trajet, un compte à rebours, un écran de gare, les prochains passages et le trafic">
+
+Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chacun avec son trajet, son arrêt, sa ligne, sa direction ou sa voie. Un départ passé s'efface tout seul, et un bouton actualise sans ouvrir l'application.
+
+## Pour tout le monde
+
+<img src="docs/images/fr/langues.webp" alt="Le même trajet en français, anglais, espagnol, italien, allemand, néerlandais et portugais">
+
+- **Sept langues** : français, anglais, espagnol, italien, allemand, néerlandais, portugais. On peut écrire son trajet dans chacune.
+- **Mode simple** : grand texte, contraste fort, l'essentiel seulement.
+- **Fauteuil roulant** : trajets accessibles, ascenseurs en panne signalés.
+- **Lecteurs d'écran**, guidage à voix haute et par vibrations, moins d'animations si vous préférez.
+- **Un assistant facultatif** : « je dois être à Nation demain à 9 h, sans bus ». Les demandes simples se comprennent sur le téléphone, sans IA. Pour le reste, ajoutez l'IA de votre choix ; les horaires viennent toujours des transports, jamais d'elle.
+
+## Installer
+
+1. Prenez l'APK de la [dernière version](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone.
+2. Android demande une fois l'autorisation d'installer depuis votre navigateur : acceptez, puis installez.
+3. Ouvrez Idfmium. Tout marche déjà. En Île-de-France, [votre clé gratuite](#la-clé-dîle-de-france) ajoute la source officielle.
+
+Il faut **Android 8** (2017) ou plus récent. Chaque version est ouverte par un robot sur des téléphones simulés d'Android 8 à Android 17. Les tablettes et les téléphones pliants ont leur mise en page. L'application vous prévient quand une nouvelle version sort.
+
+## La clé d'Île-de-France
+
+> [!TIP]
+> **Gratuite, et conseillée si vous vous déplacez en Île-de-France.** Le temps réel y marche déjà sans clé, par un [relais libre](https://github.com/Jouca/IDFM_GTFS-RT) que tiennent des bénévoles. Avec la vôtre, l'application lit aussi la source officielle. Partout ailleurs, aucune clé n'est utile.
+
+| | Sans clé | Avec la clé |
+|---|---|---|
+| Toute la France et les autres pays, trains compris | Oui, avec le temps réel que publie chaque réseau | |
+| Trajets, arrêts, fiches horaires et trafic d'Île-de-France | Oui | Oui |
+| Métros, trams, RER et bus d'Île-de-France **en direct** | Oui, la plupart | Oui, à la source |
+| Voies des trains et des RER | Souvent | Le plus souvent |
+| Messages et itinéraires officiels d'Île-de-France Mobilités | | Oui |
+
+« La plupart », mesuré le 30 décembre 2026 à 7 h autour de douze lieux d'Île-de-France, sans clé : 96 % des trains et des RER, 89 % des bus, 82 % des métros et 75 % des trams étaient annoncés en direct. Les autres suivent la fiche horaire, en gris.
 
 1. Créez un compte gratuit sur [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr).
-2. Dans votre compte, ouvrez **[Mes jetons d'authentification](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification)**, puis générez un jeton. Copiez-le tout de suite : le site ne le montre qu'une fois.
-3. Collez-le dans l'application, à la première ouverture ou dans **Plus, Clés d'accès**. Elle le vérifie aussitôt.
+2. Ouvrez **[Mes jetons d'authentification](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification)** et générez un jeton. Copiez-le tout de suite : le site ne le montre qu'une fois.
+3. Collez-le dans l'application, à la première ouverture ou dans **Plus, Clés d'accès**. Elle l'essaie aussitôt.
 
-### Toutes les clés, et où les obtenir
+<details>
+<summary><b>Toutes les clés, et où les obtenir</b></summary>
 
 | Clé | Ce qu'elle apporte | Prix | Où l'obtenir |
 |---|---|---|---|
-| **Île-de-France Mobilités** | Horaires en direct, itinéraires, trafic, véhicules | Gratuit | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) · **nécessaire** |
-| SNCF (facultatif) | Un calculateur de secours : les trains, leurs voies et leurs retards s'affichent déjà sans cette clé | Gratuit | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/), souvent en panne |
+| **Île-de-France Mobilités** | Le temps réel de la région | Gratuit | [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification) |
+| SNCF | Un calculateur de secours : les trains, leurs voies et leurs retards s'affichent déjà sans elle | Gratuit | [numerique.sncf.com](https://numerique.sncf.com/startup/api/token-developpeur/), souvent en panne |
 | Groq | L'assistant, le plus rapide | Gratuit, limité par jour | [console.groq.com](https://console.groq.com/keys) |
 | Google Gemini | L'assistant, et la recherche avec Google Maps | Gratuit, limité par jour | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | OpenRouter | L'assistant, par les modèles gratuits de plusieurs entreprises | Gratuit, limité par jour | [openrouter.ai](https://openrouter.ai/settings/keys) |
@@ -59,25 +145,38 @@ Idfmium n'a pas de serveur. Votre téléphone parle directement aux services de 
 | DeepSeek | L'assistant | Payant | [platform.deepseek.com](https://platform.deepseek.com/api_keys) |
 | Autre service | L'assistant, par tout service compatible avec OpenAI, même chez vous | | Son adresse et sa clé |
 
-Une seule est nécessaire. Vous pouvez en mettre plusieurs, y compris plusieurs pour le même service : quand l'une est refusée, épuisée ou trop lente, la suivante prend le relais toute seule. Chez Groq et Google, les clés d'un même compte partagent la même limite : une clé chez deux services différents aide plus que deux clés chez le même.
+Vous pouvez en mettre plusieurs, y compris pour le même service : quand l'une est refusée, épuisée ou trop lente, la suivante prend le relais. Les clés d'un même compte partagent la même limite : une clé chez deux services aide plus que deux clés chez le même.
 
-Collez un message ou un fichier qui contient toutes vos clés : l'application les reconnaît, les range et les essaie. Elle les chiffre sur le téléphone et n'envoie chacune qu'au service à qui elle appartient. L'APK publié ici n'en contient aucune : la compilation automatique le vérifie avant chaque publication.
+Collez un message ou un fichier qui contient toutes vos clés : l'application les reconnaît, les range et les essaie. Elle les chiffre sur le téléphone et n'envoie chacune qu'au service à qui elle appartient. L'APK publié ici n'en contient aucune : la compilation le vérifie avant chaque publication.
 
-## Installer
-
-Prenez l'APK dans [Releases](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone. Android 8 ou plus récent. Chaque version est aussi ouverte par un robot sur des téléphones simulés, d'Android 8 à Android 17.
+</details>
 
 ## Ce qu'il faut savoir
 
-- **Les heures disent d'où elles viennent.** Les ondes vertes marquent un passage annoncé en direct. Un horaire théorique reste gris, et un horaire gardé hors connexion affiche son âge.
-- **La place des véhicules est estimée** d'après leurs horaires en direct : les transports ne publient pas leur position GPS.
-- **La voiture où monter** est connue pour le métro et une partie du RER, pas pour les bus ni la plupart des trains.
-- **Hors d'Île-de-France**, la qualité dépend de ce que publie chaque réseau.
+- **Une heure dit d'où elle vient.** Deux ondes vertes : annoncée en direct. En gris : la fiche horaire. Gardée hors connexion : son âge est affiché.
+- **La place des véhicules est estimée** d'après leurs horaires en direct, quand le réseau ne publie pas leur position.
+- **La voiture où monter** est connue pour le métro parisien et une partie du RER. Ailleurs, notez-la d'un geste en descendant : elle est rappelée la fois suivante.
+- **Hors d'Île-de-France**, le temps réel dépend de ce que publie chaque réseau.
+- **Les fiches horaires d'Île-de-France** ont été comparées minute par minute aux fichiers officiels : 462 couples arrêt-ligne sur 469 sont identiques. Le téléphérique C1, le funiculaire de Montmartre et quelques lignes du soir ou à la demande sont incomplets.
 - **Une clé permet 1 000 demandes par jour** à chacun des services d'Île-de-France Mobilités. L'application compte et ralentit d'elle-même quand il en reste peu.
 
 ## Vie privée
 
-Pas de compte, pas de publicité, pas de mesure d'audience. Vos lieux, vos trajets et vos réglages restent sur le téléphone. Votre position ne part que vers le service qui calcule un trajet, quand vous en demandez un. Rien ne va chez Google tant que vous n'activez pas l'IA.
+Pas de compte, pas de publicité, pas de mesure d'audience, pas de serveur Idfmium. Vos lieux, vos trajets et vos réglages restent sur le téléphone. Votre position ne part que vers le service qui calcule un trajet ou cherche les arrêts autour de vous, sans votre nom. Une IA ne reçoit quelque chose que si vous ajoutez sa clé.
+
+## Nous écrire
+
+**[github-appdev@short-link.fr](mailto:github-appdev@short-link.fr)**
+
+- **Vous l'utilisez** : une erreur, une idée, un arrêt mal placé, une traduction maladroite. Un [signalement sur GitHub](https://github.com/joynix28/idfmium/issues) marche aussi.
+- **Vous exploitez un réseau ou travaillez pour une collectivité** : pour y figurer, corriger un nom ou une couleur, ajouter votre temps réel, ou proposer l'application à vos voyageurs. Le plus simple est de publier vos horaires au format GTFS sur [transport.data.gouv.fr](https://transport.data.gouv.fr) : Transitous les reprend, et Idfmium avec lui.
+- **Vous développez** : le code est là pour servir, et les propositions de changement sont bienvenues.
+
+## Et ensuite
+
+- Compléter les réseaux qui manquent encore, à commencer par Antibes.
+- Un trajet qui se calcule sans réseau, au moins dans sa ville.
+- La même application sur iPhone et sur ordinateur. Tous les écrans se dessinent déjà hors d'Android : c'est ainsi que les images de cette page ont été faites.
 
 ## Compiler
 
@@ -88,25 +187,30 @@ Il faut un JDK 21 et le SDK Android.
 ```
 
 <details>
-<summary>Comment c'est fait</summary>
+<summary><b>Comment c'est fait</b></summary>
 
 Kotlin et Jetpack Compose, MapLibre pour la carte, et rien d'autre à l'exécution que les bibliothèques d'Android et de Kotlin.
 
 | Dossier | Contenu |
 |---|---|
-| `app/src/main/kotlin/…/core` | Modèles, géographie, recherche d'arrêts, guidage. Sans Android, et testé. |
+| `app/src/main/kotlin/…/core` | Modèles, géographie, recherche d'arrêts, guidage, langues. Sans Android, et testé. |
 | `…/net`, `…/data` | Les services interrogés, le classement des trajets, les données embarquées |
 | `…/ui/kit`, `…/ui/view` | Le dessin : ruban de trajet, véhicules, plaques de lignes, écrans |
 | `…/ui/screen`, `…/ui/map` | Ce qui relie les écrans au téléphone, et la carte |
 | `…/guide`, `…/notify`, `…/widget` | Guidage en arrière-plan, trajets surveillés, widgets |
-| `tools/apercu` | Dessine les écrans en images sur un ordinateur, sans téléphone |
+| `app/src/main/assets/langues` | Une table par langue : la phrase anglaise, puis sa traduction |
+| `tools/apercu`, `tools/affiches` | Dessinent les écrans sur un ordinateur, puis les images de cette page |
 | `tools/donnees`, `tools/carte` | Refont les données embarquées et les fonds de carte |
 | `tools/appareil` | Ouvre et visite l'application sur un téléphone simulé |
 
+Les arrêts, les lignes et la carte des villes sont refaits chaque lundi à partir des données ouvertes, et les téléphones prennent le nouveau lot d'eux-mêmes.
+
 </details>
 
-## Licence
+## Licence et remerciements
 
-[MIT](LICENSE) : utilisez, modifiez, partagez, vendez, à condition de citer **joynix28** et de garder le texte de la licence. Les données et les bibliothèques ont leurs propres licences, toutes listées dans [NOTICE.md](NOTICE.md).
+[MIT](LICENSE) : utilisez, modifiez, partagez, vendez, à condition de citer **joynix28** et de garder le texte de la licence.
 
-Idfmium n'est affiliée ni à Île-de-France Mobilités, ni à la RATP, ni à la SNCF, ni à Citymapper.
+Idfmium existe grâce à [Transitous](https://transitous.org), à [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), à [transport.data.gouv.fr](https://transport.data.gouv.fr), à l'[IGN](https://geoservices.ign.fr), à [OpenStreetMap](https://www.openstreetmap.org/copyright) et à tous les réseaux qui ouvrent leurs données. Toutes les sources et leurs licences sont dans [NOTICE.md](NOTICE.md).
+
+Idfmium n'est affiliée ni à Île-de-France Mobilités, ni à la RATP, ni à la SNCF, ni à aucun réseau.

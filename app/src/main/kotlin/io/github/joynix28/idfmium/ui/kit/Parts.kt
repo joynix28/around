@@ -70,6 +70,8 @@ import androidx.compose.ui.unit.sp
 import io.github.joynix28.idfmium.core.Level
 import io.github.joynix28.idfmium.core.Line
 import io.github.joynix28.idfmium.core.Mode
+import io.github.joynix28.idfmium.core.quay
+import io.github.joynix28.idfmium.core.round
 import io.github.joynix28.idfmium.core.tr
 
 val Round = RoundedCornerShape(20.dp)
@@ -177,11 +179,11 @@ fun Level.icon(): ImageVector = when (this) { Level.BLOCKED -> Ic.Stop; Level.DI
 /** L'indice d'une ligne, avec la forme de son mode : rond pour le métro, carré doux pour les trains, cartouche pour les bus. */
 @Composable
 fun Badge(l: Line, modifier: Modifier = Modifier, size: Dp = 26.dp) {
-    val big = Ui.t.big; val h = size * (1f + (big - 1f) * 0.6f); val round = l.mode == Mode.METRO; val square = l.mode.heavy
+    val big = Ui.t.big; val h = size * (1f + (big - 1f) * 0.6f); val round = l.round; val square = l.mode.heavy
     val text = l.name; val k = when { round && text.length > 2 -> 0.40f; round && text.length == 2 -> 0.56f; square && text.length > 2 -> 0.44f; text.length > 6 -> 0.48f; else -> 0.60f }
     val style = Ui.t.badge.copy(fontSize = (h.value * k).sp / androidx.compose.ui.platform.LocalDensity.current.fontScale, lineHeight = TextUnit.Unspecified)
-    Box(modifier.then(if (round) Modifier.size(h) else Modifier.height(h).defaultMinSize(minWidth = if (square) h else h * 1.28f)).clip(if (round) CircleShape else RoundedCornerShape(if (square) h * 0.26f else h * 0.22f)).background(l.color.color()).semantics(true) { contentDescription = l.words() }, Alignment.Center) {
-        Txt(text, Modifier.padding(horizontal = if (round) 0.dp else h * 0.20f), style, l.ink.color(), 1)
+    Box(modifier.then(if (round) Modifier.size(h) else Modifier.height(h).defaultMinSize(minWidth = if (square) h else h * 1.28f)).clip(if (l.mode == Mode.METRO) CircleShape else RoundedCornerShape(if (square) h * 0.26f else h * 0.22f)).background(l.color.color()).semantics(true) { contentDescription = l.words() }, Alignment.Center) {
+        Txt(text, Modifier.padding(horizontal = if (round) 0.dp else if (l.mode == Mode.METRO) h * 0.36f else h * 0.20f), style, l.ink.color(), 1)
     }
 }
 
@@ -197,7 +199,7 @@ fun Live(modifier: Modifier = Modifier, size: Dp = 13.dp, color: Color = Ui.c.li
 
 /** La voie, comme sur un panneau de quai. */
 @Composable
-fun Platform(name: String, modifier: Modifier = Modifier, words: Boolean = true) = Row(modifier.clip(RoundedCornerShape(7.dp)).border(1.5.dp, Ui.c.ink, RoundedCornerShape(7.dp)).padding(horizontal = 7.dp, vertical = 2.dp).semantics(true) { contentDescription = tr("voie ", "platform ") + name }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { if (words) Txt(tr("Voie", "Plat."), style = Ui.t.small); Txt(name, style = Ui.t.strong.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) }
+fun Platform(name: String, modifier: Modifier = Modifier, words: Boolean = true, line: Line? = null) = Row(modifier.clip(RoundedCornerShape(7.dp)).border(1.5.dp, Ui.c.ink, RoundedCornerShape(7.dp)).padding(horizontal = 7.dp, vertical = 2.dp).semantics(true) { contentDescription = quay(line, name) }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { if (words) Txt(if (line?.mode?.heavy != false) tr("Voie", "Plat.") else tr("Quai", "Bay"), style = Ui.t.small); Txt(name, style = Ui.t.strong.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) }
 
 @Composable
 fun Tagged(text: String, color: Color = Ui.c.onSoft, back: Color = Ui.c.soft, icon: ImageVector? = null, modifier: Modifier = Modifier) = Row(modifier.clip(RoundedCornerShape(8.dp)).background(back).padding(horizontal = 8.dp, vertical = 4.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { if (icon != null) Icon(icon, null, Modifier.size(14.dp), color); Txt(text, style = Ui.t.label, color = color, lines = 1) }

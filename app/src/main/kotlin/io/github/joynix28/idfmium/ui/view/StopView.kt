@@ -83,7 +83,7 @@ private fun TrainRow(d: Departure, now: Long, onClick: () -> Unit) = Row(Modifie
     Column(Modifier.width(48.dp)) { Txt(d.hm, style = Ui.t.item.copy(textDecoration = if (d.cancelled) TextDecoration.LineThrough else null), color = if (d.cancelled) c.bad else if (d.late >= 1) c.late else c.ink); if (d.late >= 1 && !d.cancelled) Txt("+${d.late} min", style = Ui.t.small, color = c.late) }
     Badge(d.line, size = 26.dp)
     Column(Modifier.weight(1f)) { Txt(d.toward, style = Ui.t.strong, lines = 1); val bits = listOfNotNull(d.mission.ifEmpty { null }, d.long?.let { if (it) tr("long", "long") else tr("court", "short") }); if (d.cancelled) Txt(tr("Supprimé", "Cancelled"), style = Ui.t.label, color = c.bad) else if (bits.isNotEmpty()) Txt(bits.joinToString(" · "), style = Ui.t.small, color = c.ink3) }
-    if (!d.cancelled) { d.platform?.let { Platform(it, words = false) }; Row(Modifier.widthIn(min = 52.dp), Arrangement.spacedBy(3.dp, Alignment.End), Alignment.CenterVertically) { if (d.live) Live(size = 10.dp); Counted(if (d.atStop) tr("à quai", "at stop") else if (m <= 0) tr("arrive", "due") else if (m < 60) "$m min" else "", Ui.t.label, if (d.live) c.live else c.ink2) } }
+    if (!d.cancelled) { d.platform?.let { Platform(it, words = false, line = d.line) }; Row(Modifier.widthIn(min = 52.dp), Arrangement.spacedBy(3.dp, Alignment.End), Alignment.CenterVertically) { if (d.live) Live(size = 10.dp); Counted(if (d.atStop) tr("à quai", "at stop") else if (m <= 0) tr("arrive", "due") else if (m < 60) "$m min" else "", Ui.t.label, if (d.live) c.live else c.ink2) } }
 }
 
 @Composable
@@ -121,7 +121,7 @@ fun ScreenView(s: ScreenState, now: Long, wide: Boolean, a: ScreenActions, pad: 
         @Composable fun Pill(t: String, on: Boolean, f: () -> Unit) = Box(Modifier.clip(RoundedCornerShape(11.dp)).background(if (on) white else Color(0xFF14305F)).tap(onClick = f).heightIn(min = 36.dp).padding(horizontal = 12.dp), Alignment.Center) { Txt(t, style = Ui.t.label, color = if (on) Color(0xFF07152E) else white, lines = 1) }
         if (s.kinds.size > 1) s.kinds.forEach { k -> Pill(k.label(), k == s.kind) { a.kind(k) } }
         if (s.lines.size > 1) { if (s.kinds.size > 1) Box(Modifier.width(1.dp).height(24.dp).background(Color(0xFF2B4A80))); s.lines.take(24).forEach { l -> Box(Modifier.clip(RoundedCornerShape(11.dp)).background(if (s.only == l.id) white else Color.Transparent).tap(onClick = { a.only(if (s.only == l.id) null else l.id) }).padding(4.dp)) { Badge(l, size = 26.dp) } } }
-        if (s.platforms.size > 1) { Box(Modifier.width(1.dp).height(24.dp).background(Color(0xFF2B4A80))); s.platforms.take(30).forEach { v -> Pill(tr("Voie ", "Plat. ") + v, s.platform == v) { a.platform(if (s.platform == v) null else v) } } }
+        if (s.platforms.size > 1) { Box(Modifier.width(1.dp).height(24.dp).background(Color(0xFF2B4A80))); s.platforms.take(30).forEach { v -> Pill(Words.cap(quay(s.departures.firstOrNull { it.platform == v }?.line ?: s.lines.firstOrNull(), v)), s.platform == v) { a.platform(if (s.platform == v) null else v) } } }
         s.toward?.let { t -> Pill("→ $t  ×", true) { a.toward(null) } }
     }
     LazyColumn(Modifier.weight(1f).fillMaxWidth()) {

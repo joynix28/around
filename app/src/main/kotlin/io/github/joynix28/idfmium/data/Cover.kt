@@ -10,15 +10,15 @@ import java.time.LocalDate
  */
 class Cover(read: (String) -> Sequence<String>) {
     /** @param kind U ville, I cars, T trains, B bateau, C câble, S saison, K scolaire, D à la demande, N aéroport, E national. @param live 2 : son temps réel arrive jusqu'ici. */
-    class Network(val name: String, val kind: Char, val regions: List<String>, val area: String, val pt: Pt, val modes: String, val lines: Int, val stops: Int, val until: LocalDate?, val live: Int, val served: Boolean, val feed: String)
+    class Network(val name: String, val kind: Char, val regions: List<String>, val area: String, val pt: Pt, val modes: String, val lines: Int, val stops: Int, val until: LocalDate?, val live: Int, val served: Boolean, val feeds: List<String>)
     class City(val land: String, val region: String, private val names: List<String>, val pt: Pt, val people: Int, val lines: Int, val modes: String, val live: Boolean, val networks: List<String>) { val name get() = names.getOrNull(Lang.rank) ?: names[0]; fun called(q: String) = names.maxOf { Words.alike(q, it) } }
 
     private fun rows(n: String, f: (String) -> Sequence<String>) = f(n).filter { it.isNotEmpty() && it[0] != '#' }.map { it.split('\t') }
-    val networks: List<Network> by lazy { rows("reseaux.tsv", read).filter { it.size >= 13 }.map { r -> Network(r[0], r[1].firstOrNull() ?: 'U', r[2].split(',').filter { it.isNotEmpty() }, r[3], Pt(r[4].toDouble(), r[5].toDouble()), r[6], r[7].toIntOrNull() ?: 0, r[8].toIntOrNull() ?: 0, runCatching { LocalDate.parse(r[9]) }.getOrNull(), r[10].toIntOrNull() ?: 0, r[11] == "1", r[12]) }.toList() }
+    val networks: List<Network> by lazy { rows("reseaux.tsv", read).filter { it.size >= 13 }.map { r -> Network(r[0], r[1].firstOrNull() ?: 'U', r[2].split(',').filter { it.isNotEmpty() }, r[3], Pt(r[4].toDouble(), r[5].toDouble()), r[6], r[7].toIntOrNull() ?: 0, r[8].toIntOrNull() ?: 0, runCatching { LocalDate.parse(r[9]) }.getOrNull(), r[10].toIntOrNull() ?: 0, r[11] == "1", r.getOrNull(13)?.split(',')?.filter { it.isNotEmpty() }?.ifEmpty { null } ?: listOf(r[12])) }.toList() }
     val cities: List<City> by lazy { rows("villes.tsv", read).filter { it.size >= 10 }.map { r -> City(r[0], r[1], r[2].split('|'), Pt(r[3].toDouble(), r[4].toDouble()), r[5].toIntOrNull() ?: 0, r[6].toIntOrNull() ?: 0, r[7], r[8] == "1", r[9].split(" · ").filter { it.isNotEmpty() }) }.toList() }
 
-    private val feeds by lazy { networks.associateBy { it.feed } }
-    /** Le réseau d'une ligne, d'après son numéro : « fr-gtfs-tadao_12 » est à TADAO. */
+    private val feeds by lazy { networks.flatMap { n -> n.feeds.map { it to n } }.toMap() }
+    /** Le réseau d'une ligne, d'après le flux qui la publie : « fr-gtfs-3_T1 » est à TLP, le réseau de Tarbes. */
     fun of(l: Line): Network? = feed(l.id)?.let(feeds::get)
 
     /** Le nom d'un réseau de ville ou de cars. La SNCF garde le sien : ses trains se nomment d'après elle. */

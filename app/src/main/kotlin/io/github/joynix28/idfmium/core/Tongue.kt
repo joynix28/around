@@ -23,13 +23,14 @@ internal object Tongue {
     /** Sans accents, et de la même longueur : ce que l'on y trouve se remplace au même endroit de la vraie phrase. */
     private fun flat(s: String): String = String(CharArray(s.length) { i -> val c = s[i]; if (c.code < 128) c else Normalizer.normalize(c.toString(), Normalizer.Form.NFD)[0] })
 
-    /** Ce qui vaut pour toutes : « à 9 » est une heure, « 9.30 » aussi. */
+    /** Ce qui vaut pour toutes : « demain à 9 » est une heure, « 9.30 » aussi ; « vers 12 rue de la Paix » est une adresse. */
     private const val ALL = """
         \b([01]?\d|2[0-3])\.([0-5]\d)\b → $1:$2
-        \b((?:at|by|a|avant|vers) (?:[01]?\d|2[0-3]))(?!\d|[:.]\d|\s?(?:h|heures?|am|pm|min|m|km)(?![a-z])) → $1 h
+        \b((?:at|by|a|avant|vers) (?:[01]?\d|2[0-3]))(?=\s*(?:$|[,;?!]|\.(?!\d)|(?:a|pour|sans|no|without|ce|du|en|demain|apres|aujourd|tomorrow|today|tonight|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|s'il|svp|please)\b)) → $1 h
     """
 
     private val rules = mapOf(
+        "fr" to "",
         "en" to """
             (?<![:.\d])(\d{1,2})\s?([ap])\.?m\b\.? → $1 h $2m
             \b(\d{1,2})[:.](\d{2})\s?([ap])\.?m\b\.? → $1 h $2 $3m

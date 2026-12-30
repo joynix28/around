@@ -143,7 +143,7 @@ December	dicembre
 Free	Gratis
 Free trial, then paid	Prova gratuita, poi a pagamento
 Paid	A pagamento
-Live times for every bus, metro, RER, train and tram in Île-de-France, platforms and official trips. Without it, Île-de-France follows the timetable: a late metro does not show.	Gli orari in diretta di tutti i bus, metro, RER, treni e tram dell'Île-de-France, i binari e i percorsi ufficiali. Senza, l'Île-de-France segue l'orario previsto: una metro in ritardo non si vede.
+The official source for Île-de-France: more live departures, more platforms, line messages and the region's own trips. Without it, live times already work, through a relay run by volunteers.	La fonte ufficiale dell'Île-de-France: più partenze in diretta, più binari, messaggi delle linee e gli itinerari della regione. Senza, il tempo reale funziona già, grazie a un servizio tenuto da volontari.
 Create a free account on prim.iledefrance-mobilites.fr and confirm your e-mail address.	Crea un account gratuito su prim.iledefrance-mobilites.fr e conferma il tuo indirizzo e-mail.
 In your account, open “Mes jetons d'authentification”, then “Générer un jeton”.	Nel tuo account apri «Mes jetons d'authentification», poi «Générer un jeton».
 Copy the token at once: the site shows it only once. A new token may cancel the old one.	Copia subito il codice: il sito lo mostra una volta sola. Uno nuovo può annullare il vecchio.
@@ -205,6 +205,7 @@ Checked at␣	Controllato alle␣
 Go home	Torna a casa
 live	in diretta
 Plat.	Bin.
+Bay	Banchina
 Expand or collapse	Espandi o riduci
 bike	bici
 walk	a piedi
@@ -389,7 +390,7 @@ Paste	Incolla
 Nothing is copied yet.	Non c'è ancora nulla di copiato.
 A file	Un file
 This file does not open.	Questo file non si apre.
-Required	Necessaria
+Recommended	Consigliata
 Optional	Facoltativa
 Get a key	Ottieni una chiave
 Add another key	Aggiungi un'altra chiave
@@ -421,7 +422,7 @@ shops, schools, companies	negozi, scuole, aziende
 available bikes	bici disponibili
 More	Altro
 Île-de-France Mobilités is connected	Île-de-France Mobilités è collegato
-Add the Île-de-France Mobilités one: without it, no live times for the region's metros, trams and buses	Aggiungi quella di Île-de-France Mobilités: senza, niente tempo reale per metro, tram e bus della regione
+The Île-de-France Mobilités one adds the official source, for free	Quella di Île-de-France Mobilités aggiunge la fonte ufficiale, gratis
 Yours	Per te
 Say where you are going	Di' dove vai
 Already understands a written trip; a free key makes it smarter	Capisce già un percorso scritto; una chiave gratuita lo rende più sveglio
@@ -692,9 +693,9 @@ The way on foot, the right carriage, the stop to get off at, aloud if you like.	
 Your station's screen	Lo schermo della tua stazione
 At home, before you go out.	A casa, prima di uscire.
 Your trips are checked for you.	I tuoi percorsi vengono controllati per te.
-One key, to make it work	Una chiave, per farla funzionare
-Idfmium has no server: your phone talks directly to the transport services, with your own free key. Without the Île-de-France Mobilités one, live times for the region's metros, trams and buses do not work: only the timetables are left.	Idfmium non ha un server: il tuo telefono parla direttamente con i trasporti, con la tua chiave personale gratuita. Senza quella di Île-de-France Mobilités, il tempo reale di metro, tram e bus della regione non funziona: restano solo gli orari previsti.
-The rest of France, traffic and the map work without any key. The assistant has its own, optional, explained in More, Access keys.	Il resto della Francia, il traffico e la mappa funzionano senza chiavi. L'assistente ha la sua, facoltativa, spiegata in Altro, Chiavi di accesso.
+One key, to go further	Una chiave, per andare oltre
+Idfmium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	Idfmium non ha un server: il telefono parla direttamente con i trasporti. Tutto funziona già senza chiave, tempo reale compreso. In Île-de-France, la vostra chiave personale, gratuita, aggiunge la fonte ufficiale: più partenze in diretta e più binari.
+You can add it later, in More, Access keys. The assistant has its own, optional, in the same place.	Potrete aggiungerla più tardi, in Altro, Chiavi di accesso. L'assistente ha la sua, facoltativa, nello stesso posto.
 Two permissions, up to you	Due autorizzazioni, a scelta
 Everything works without them, a little less well.	Tutto funziona anche senza, un po' meno bene.
 Your location	La tua posizione
@@ -774,8 +775,8 @@ Walk␣	Cammina␣
 Show the streets	Vedi le strade
 Ask the assistant	Chiedi all'assistente
 A place	Un luogo
-Your Île-de-France Mobilités key is missing	Manca la tua chiave Île-de-France Mobilités
-Without it, metros, trams and buses in Île-de-France follow the timetable, not live times. It is free: touch to add it.	Senza, metro, tram e bus dell'Île-de-France seguono l'orario previsto, non il tempo reale. È gratuita: tocca per aggiungerla.
+Add your Île-de-France Mobilités key	Aggiungete la vostra chiave Île-de-France Mobilités
+Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Il tempo reale funziona già senza, grazie a un servizio libero. Con la chiave, l'app legge anche la fonte ufficiale: più partenze in diretta e più binari. È gratuita.
 Idfmium {1} is available	Idfmium {1} è disponibile
 Touch to download it from GitHub.	Tocca per scaricarla da GitHub.
 My trips	I miei percorsi
@@ -833,7 +834,7 @@ Options	Opzioni
 Kept	Salvato
 Few changes	Pochi cambi
 No route	Nessun percorso
-These trips come from Transitous, a free service. Touch to add the key, free too, and get official times.	Questi percorsi vengono da Transitous, un servizio libero. Tocca per aggiungere la chiave, anch'essa gratuita, e avere gli orari ufficiali.
+These trips come from Transitous, a free service. With your free key, the official planner completes them.	Questi itinerari vengono da Transitous, un servizio libero. Con la vostra chiave, gratuita, il calcolatore ufficiale li completa.
 The official service did not answer.	Il servizio ufficiale non ha risposto.
 Nothing is running right now. First departure␣	Al momento non passa nulla. Prima partenza␣
 Earlier	Prima
@@ -875,7 +876,6 @@ Fairly busy at this hour	Abbastanza affollata a quest'ora
 Rather quiet at this hour	Piuttosto tranquilla a quest'ora
 Usual crowds	Affollamento abituale
 Close	Chiudi
-Plat.␣	Bin.␣
 Reading the board	Leggo il tabellone
 No departure announced.	Nessuna partenza annunciata.
 Offline, last known times␣	Offline, ultimi orari noti␣

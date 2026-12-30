@@ -30,5 +30,8 @@ object Tint {
         return goal
     }
 
+    /** La couleur officielle, sauf si elle se confond avec ce fond : le bleu nuit d'un Noctilien s'éclaircit sur un écran sombre. */
+    fun on(c: Int, ground: Int): Int { val pale = light(ground) > 0.4; return if (contrast(c, ground) >= if (pale) 1.18 else 1.5) c else readable(c, ground, if (pale) 1.5 else 2.1) }
+
     fun fallback(m: Mode) = when (m) { Mode.METRO -> 0xFF0055C8.toInt(); Mode.RER -> 0xFFD0202E.toInt(); Mode.TRAIN -> 0xFF3A5A9A.toInt(); Mode.TGV -> 0xFF8C1D40.toInt(); Mode.TRAM -> 0xFF00814F.toInt(); Mode.BUS -> 0xFF0A7D8C.toInt(); Mode.NIGHT -> 0xFF27348B.toInt(); Mode.COACH -> 0xFF6A4C93.toInt(); else -> 0xFF55657A.toInt() }
 }

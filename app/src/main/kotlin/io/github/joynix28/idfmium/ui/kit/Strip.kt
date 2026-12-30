@@ -64,7 +64,7 @@ fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp
         if (x > seen) break
         val w = b.min * squeeze + spare * b.weight / total; val l = b.leg; val mid = x + w / 2
         if (l.ride) {
-            val color = l.line!!.color; val part = minOf(w, seen - x); val shown = (part / w).coerceIn(0f, 1f); drawRoundRect(color.color(), Offset(x, y), Size(part.coerceAtLeast(h), h), CornerRadius(h / 2))
+            val color = c.line(l.line!!.color); val part = minOf(w, seen - x); val shown = (part / w).coerceIn(0f, 1f); drawRoundRect(color.color(), Offset(x, y), Size(part.coerceAtLeast(h), h), CornerRadius(h / 2))
             for (e in listOf(x + h / 2, x + part.coerceAtLeast(h) - h / 2)) drawCircle(Color.White, h * 0.27f, Offset(e, y + h / 2))
             val d = Drawings.of(l.mode); vehicle(d, color, c.dark, mid - d.width * k / 2 - late, y - 39.6f * k, k, (if (l.cancelled) 0.35f else 1f) * shown)
             if (labels) label(l.line, "${l.minutes} min", x, w, y + h + 7.dp.toPx(), measure, t, c)
@@ -81,18 +81,18 @@ fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp
 
 /** La plaque d'une ligne, dessinée. Rend sa largeur. */
 fun DrawScope.plate(l: Line, x: Float, y: Float, h: Float, t: Type, m: TextMeasurer, k: Float = 0.60f): Float {
-    val round = l.mode == Mode.METRO; val f = when { round && l.name.length > 2 -> 0.40f; round && l.name.length == 2 -> 0.56f; l.mode.heavy && l.name.length > 2 -> 0.44f; l.name.length > 6 -> 0.48f; else -> k }
-    val r = m.measure(l.name, t.badge.copy(fontSize = (h * f / density / fontScale).sp, color = l.ink.color()), maxLines = 1); val w = if (round) h else maxOf(r.size.width + h * 0.42f, if (l.mode.heavy) h else h * 1.28f)
-    if (round) drawCircle(l.color.color(), h / 2, Offset(x + h / 2, y + h / 2)) else drawRoundRect(l.color.color(), Offset(x, y), Size(w, h), CornerRadius(h * if (l.mode.heavy) 0.26f else 0.22f))
+    val round = l.round; val f = when { round && l.name.length > 2 -> 0.40f; round && l.name.length == 2 -> 0.56f; l.mode.heavy && l.name.length > 2 -> 0.44f; l.name.length > 6 -> 0.48f; else -> k }
+    val r = m.measure(l.name, t.badge.copy(fontSize = (h * f / density / fontScale).sp, color = l.ink.color()), maxLines = 1); val w = if (round) h else maxOf(r.size.width + h * if (l.mode == Mode.METRO) 0.7f else 0.42f, if (l.mode.heavy) h else h * 1.28f)
+    if (round) drawCircle(l.color.color(), h / 2, Offset(x + h / 2, y + h / 2)) else drawRoundRect(l.color.color(), Offset(x, y), Size(w, h), CornerRadius(h * if (l.mode == Mode.METRO) 0.5f else if (l.mode.heavy) 0.26f else 0.22f))
     drawText(r, topLeft = Offset(x + (w - r.size.width) / 2, y + (h - r.size.height) / 2)); return w
 }
 
 private fun DrawScope.label(l: Line, minutes: String, x: Float, w: Float, y: Float, m: TextMeasurer, t: Type, c: Skin) {
-    val h = 19.dp.toPx() * (1 + (t.big - 1) * 0.6f); val round = l.mode == Mode.METRO; val size = if (round && l.name.length > 2) 8.5f else if (round && l.name.length == 2) 11f else 12.5f
-    val r = m.measure(l.name, t.badge.copy(fontSize = (size * (1 + (t.big - 1) * 0.6f)).sp / fontScale, color = l.ink.color()), maxLines = 1); val bw = if (round) h else maxOf(r.size.width + 10.dp.toPx(), if (l.mode.heavy) h else h * 1.3f)
+    val h = 19.dp.toPx() * (1 + (t.big - 1) * 0.6f); val round = l.round; val size = if (round && l.name.length > 2) 8.5f else if (round && l.name.length == 2) 11f else 12.5f
+    val r = m.measure(l.name, t.badge.copy(fontSize = (size * (1 + (t.big - 1) * 0.6f)).sp / fontScale, color = l.ink.color()), maxLines = 1); val bw = if (round) h else maxOf(r.size.width + (if (l.mode == Mode.METRO) 14 else 10).dp.toPx(), if (l.mode.heavy) h else h * 1.3f)
     val u: TextLayoutResult = m.measure(minutes, t.small.copy(color = c.ink2), maxLines = 1); val both = bw + 5.dp.toPx() + u.size.width + 9.dp.toPx() <= w
     val left = x + (w - bw - if (both) 5.dp.toPx() + u.size.width else 0f) / 2
-    if (round) drawCircle(l.color.color(), h / 2, Offset(left + h / 2, y + h / 2)) else drawRoundRect(l.color.color(), Offset(left, y), Size(bw, h), CornerRadius(h * if (l.mode.heavy) 0.27f else 0.22f))
+    if (round) drawCircle(l.color.color(), h / 2, Offset(left + h / 2, y + h / 2)) else drawRoundRect(l.color.color(), Offset(left, y), Size(bw, h), CornerRadius(h * if (l.mode == Mode.METRO) 0.5f else if (l.mode.heavy) 0.27f else 0.22f))
     drawText(r, topLeft = Offset(left + (bw - r.size.width) / 2, y + (h - r.size.height) / 2))
     if (both) drawText(u, topLeft = Offset(left + bw + 5.dp.toPx(), y + (h - u.size.height) / 2))
 }
@@ -112,7 +112,7 @@ private fun hot(b: Board, n: Int): Set<Int> { if (b.of == n && b.car in 1..n) re
  */
 @Composable
 fun Cars(b: Board?, line: Line, modifier: Modifier = Modifier, sign: Tone? = null, onPick: ((Board.Zone) -> Unit)? = null) {
-    val c = Ui.c; val color = line.color.color(); val hotBody = sign?.ink ?: color; val hotPane = sign?.back ?: line.ink.color().copy(alpha = 0.88f)
+    val c = Ui.c; val color = c.line(line.color).color(); val hotBody = sign?.ink ?: color; val hotPane = sign?.back ?: line.ink.color().copy(alpha = 0.88f)
     val coldBody = sign?.ink?.copy(alpha = 0.27f) ?: c.ink3.copy(alpha = 0.26f); val coldPane = sign?.back?.copy(alpha = 0.7f) ?: c.card.copy(alpha = 0.85f); val floor = (sign?.ink ?: c.ink3).copy(alpha = 0.45f); val ink = sign?.ink ?: c.ink; val pale = sign?.ink?.copy(alpha = 0.74f) ?: c.ink3
     val calm = Ui.feel.calm; val n = if (b != null && b.of in 3..10) b.of else 6; val on = b?.let { hot(it, n) }.orEmpty()
     // La rame entre en gare, puis la porte appelle doucement.
@@ -140,6 +140,6 @@ fun Cars(b: Board?, line: Line, modifier: Modifier = Modifier, sign: Tone? = nul
 
 /** La même réponse, en tout petit : six voitures, les bonnes en couleur. */
 @Composable
-fun MiniCars(b: Board, line: Line, modifier: Modifier = Modifier) { val c = Ui.c; val cold = c.ink3.copy(alpha = 0.32f); val color = line.color.color()
+fun MiniCars(b: Board, line: Line, modifier: Modifier = Modifier) { val c = Ui.c; val cold = c.ink3.copy(alpha = 0.32f); val color = c.line(line.color).color()
     Canvas(modifier.width(54.dp).height(11.dp).clearAndSetSemantics { }) { val n = 6; val on = hot(b.copy(car = 0, of = 0), n); val gap = 1.6.dp.toPx(); val w = (size.width - 3.dp.toPx()) / n - gap
         for (i in 1..n) { val x = (n - i) * (w + gap); val k = if (i in on) color else cold; drawRoundRect(k, Offset(x, 0f), Size(w + if (i == 1) 3.dp.toPx() else 0f, size.height), CornerRadius(2.4.dp.toPx())); if (i in on) drawRoundRect(line.ink.color().copy(alpha = 0.85f), Offset(x + w / 2 - 1.3.dp.toPx(), 2.6.dp.toPx()), Size(2.6.dp.toPx(), size.height - 2.6.dp.toPx()), CornerRadius(0.8.dp.toPx())) } } }

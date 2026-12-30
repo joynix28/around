@@ -128,6 +128,8 @@ private object Tiles {
 
 private const val NONE = """{"type":"FeatureCollection","features":[]}"""
 private fun css(c: Int) = "#%06X".format(c and 0xFFFFFF)
+/** La nuit, une ligne presque noire s'éclaircit : sur la carte aussi, elle se voit. */
+private fun css(c: Int, night: Boolean) = css(if (night) Tint.on(c, 0xFF101822.toInt()) else c)
 private fun num(d: Double) = "%.6f".format(java.util.Locale.ROOT, d)
 private fun point(p: Pt) = """{"type":"Point","coordinates":[${num(p.lon)},${num(p.lat)}]}"""
 private fun path(l: List<Pt>) = """{"type":"LineString","coordinates":[${l.joinToString(",") { "[${num(it.lon)},${num(it.lat)}]" }}]}"""
@@ -213,10 +215,10 @@ private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean, font: St
     s.addImage("cone", cone(c, Color(android.graphics.Color.parseColor(blue)))); s.addImage("but", drop(c, skin.accent.let { if (dark) Color(0xFF2B6BE0) else it }, true)); s.addImage("lieu", drop(c, Color(0xFFD33B48), false))
 }
 
-private var network: Pair<String?, String>? = null
-private fun network(only: String?): String { network?.takeIf { it.first == only }?.let { return it.second }; val r = Graph.open.rails
+private var network: Triple<String?, Boolean, String>? = null
+private fun network(only: String?, night: Boolean): String { network?.takeIf { it.first == only && it.second == night }?.let { return it.third }; val r = Graph.open.rails
     val ids = if (only != null) listOf(only) else r.lines.filter { id -> Book[id]?.let { !Book.regional(it) && Book.open(it) } == true }.sortedByDescending { Book[it]!!.mode.ordinal }
-    return set(ids.flatMap { id -> val l = Book[id]!!; r.segments(id).map { feature(path(it), "color" to css(l.color)) } }).also { network = only to it } }
+    return set(ids.flatMap { id -> val l = Book[id]!!; r.segments(id).map { feature(path(it), "color" to css(l.color, night)) } }).also { network = Triple(only, night, it) } }
 
 private fun circle(p: Pt, m: Double): String { val k = cos(Math.toRadians(p.lat)); return """{"type":"Polygon","coordinates":[[${(0..36).joinToString(",") { val a = Math.toRadians(it * 10.0); "[${num(p.lon + Math.sin(a) * m / 111_320 / k)},${num(p.lat + Math.cos(a) * m / 111_320)}]" }}]]}""" }
 
@@ -250,7 +252,7 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
     LaunchedEffect(map) { snapshotFlow { s.seen }.collectLatest { v -> if (v == null || v.zoom < 6.5) return@collectLatest; delay(500); withContext(Dispatchers.Default) { Lands.at(v.centre) }?.let { s.land = it } } }
 
     // Le réseau : pâle dès qu'un trajet est montré, réduit à une ligne quand on la regarde.
-    LaunchedEffect(style, s.line, s.shape, prefs.mapLines) { val x = style ?: return@LaunchedEffect; if (!prefs.mapLines && s.line == null) { x.put("reseau", NONE); return@LaunchedEffect }; val l = s.line; val own = s.shape; val j = withContext(Dispatchers.Default) { if (l != null && own.isNotEmpty()) set(own.map { feature(path(it), "color" to css(l.color)) }) else if (l != null && Book[l.id] == null) NONE else network(l?.id) }; x.put("reseau", j) }
+    LaunchedEffect(style, s.line, s.shape, prefs.mapLines) { val x = style ?: return@LaunchedEffect; if (!prefs.mapLines && s.line == null) { x.put("reseau", NONE); return@LaunchedEffect }; val l = s.line; val own = s.shape; val j = withContext(Dispatchers.Default) { if (l != null && own.isNotEmpty()) set(own.map { feature(path(it), "color" to css(l.color, night)) }) else if (l != null && Book[l.id] == null) NONE else network(l?.id, night) }; x.put("reseau", j) }
     LaunchedEffect(style, s.journey == null, s.line) { val x = style ?: return@LaunchedEffect; val o = if (s.journey != null) 0.16f else if (s.line != null) 1f else 0.9f; val k = if (s.line != null) 1.9f else 1f; fun wide(a: Float, b: Float, d: Float, e: Float) = interpolate(linear(), zoom(), stop(9, a * k), stop(12, b * k), stop(15, d * k), stop(18, e * k))
         x.getLayer("reseau")?.setProperties(lineOpacity(o), lineWidth(wide(0.9f, 2.3f, 4.6f, 7.5f))); x.getLayer("reseau-b")?.setProperties(lineWidth(wide(1.6f, 4f, 7.5f, 11f)), lineColor(if (s.line != null && !night) "#1E2D42" else if (night) "#0C1219" else "#FFFFFF")); x.getLayer("reseau-b")?.setProperties(lineOpacity(if (s.journey != null) 0f else 0.9f)); for (n in listOf("gares", "gares-point", "arrets", "ailleurs", "ailleurs-point")) x.getLayer(n)?.setProperties(visibility(if (s.journey != null && n != "gares") Property.NONE else Property.VISIBLE)) }
     // En guidage, la carte ne montre que le chemin : les commerces s'effacent.
@@ -272,9 +274,9 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
             if (s.others.isEmpty()) show(stations); delay(260); attempt { Open.stops(v.a, v.b) }.onSuccess { l -> show(l.take(400) + stations.filter { a -> l.none { it.modes.any { m -> m.heavy } && Geo.meters(it.pt, a.pt) < 500 } }) } } }
     LaunchedEffect(style, s.journey, s.cue?.leg, s.cue?.along?.let { (it / 12).toInt() }) { val x = style ?: return@LaunchedEffect; val j = s.journey; if (j == null) { for (n in listOf("trajet", "etapes", "plaques")) x.put(n, NONE); return@LaunchedEffect }; val q = s.cue
         val rides = j.legs.withIndex().filter { it.value.ride }
-        val all = withContext(Dispatchers.Default) { set(j.legs.flatMapIndexed { i, l -> val p = l.path.ifEmpty { if (l.ride) l.calls.map { it.pt }.ifEmpty { listOf(l.from.pt, l.to.pt) } else listOf(l.from.pt, l.to.pt) }; val w = if (l.ride) 0 else 1; val col = css(l.line?.color ?: 0); val past = q != null && i < q.leg
+        val all = withContext(Dispatchers.Default) { set(j.legs.flatMapIndexed { i, l -> val p = l.path.ifEmpty { if (l.ride) l.calls.map { it.pt }.ifEmpty { listOf(l.from.pt, l.to.pt) } else listOf(l.from.pt, l.to.pt) }; val w = if (l.ride) 0 else 1; val col = css(l.line?.color ?: 0, night); val past = q != null && i < q.leg
             if (q != null && i == q.leg && !l.ride && q.along > 5) { val t = Track(p); listOf(feature(path(t.slice(0.0, q.along)), "walk" to w, "color" to col, "past" to 1), feature(path(t.slice(q.along, t.length)), "walk" to w, "color" to col, "past" to 0)) } else listOf(feature(path(p), "walk" to w, "color" to col, "past" to if (past) 1 else 0)) }) }
-        x.put("trajet", all); x.put("etapes", set(rides.flatMap { (i, l) -> val n = l.calls.lastIndex; l.calls.mapIndexed { k, y -> val end = k == 0 || k == n; feature(point(y.pt), "color" to css(l.line!!.color), "end" to (if (end) 1 else 0), "name" to (if (end) y.name else ""), "rank" to i) } }))
+        x.put("trajet", all); x.put("etapes", set(rides.flatMap { (i, l) -> val n = l.calls.lastIndex; l.calls.mapIndexed { k, y -> val end = k == 0 || k == n; feature(point(y.pt), "color" to css(l.line!!.color, night), "end" to (if (end) 1 else 0), "name" to (if (end) y.name else ""), "rank" to i) } }))
         x.put("plaques", set(rides.mapNotNull { (_, l) -> val t = Track(l.path.ifEmpty { l.calls.map { it.pt } }); if (t.pts.size < 2) null else feature(point(t.at(t.length / 2)), "icon" to name(l.line!!)) })) }
     LaunchedEffect(style, s.vehicles) { val x = style ?: return@LaunchedEffect; x.put("vehicules", set(s.vehicles.map { v -> feature(point(v.pt), "icon" to name(v.line), "nose" to "n:${v.line.color}", "cap" to v.heading.toInt()) })) }
     LaunchedEffect(style, s.docks) { val x = style ?: return@LaunchedEffect; x.put("velos", set(s.docks.map { d -> feature(point(Pt(d.lat, d.lon)), "icon" to "k:${d.bikes}") })) }
