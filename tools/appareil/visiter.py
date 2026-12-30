@@ -37,8 +37,14 @@ def trajet():
     tap("Garder", exact=True); time.sleep(1); tap("Partir maintenant"); tap("Partir à", exact=True); time.sleep(1); shot("quand"); back(); tap("Options"); time.sleep(1); shot("options"); back()
     p = find("Partez dans") or find("Partez à") or find("Partez")
     if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(12)
-    shot("trajet"); swipe(1900, 700); time.sleep(1); shot("trajet-etapes"); tap("Démarrer", wait=9, must=False); shot("guidage"); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("notification"); sh("cmd statusbar collapse"); time.sleep(1)
-    tap("Étapes", must=False); time.sleep(1); shot("guidage-etapes"); back(); tap("J'y suis", must=False, wait=4); shot("guidage-attente"); tap("Je suis dedans", must=False, wait=5); shot("guidage-bord"); tap("Quitter", must=False, wait=2); shot("arreter"); tap("Arrêter", exact=True, must=False, low=True); fermer(); time.sleep(3); shot("accueil-trajet")
+    shot("trajet"); swipe(1900, 700); time.sleep(1); shot("trajet-etapes"); tap("Démarrer", wait=5, must=False); shot("guidage-autoriser"); tap("Plus tard", must=False, wait=5); shot("guidage"); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("notification"); sh("cmd statusbar collapse"); time.sleep(1)
+    tap("Étapes", must=False); time.sleep(1); shot("guidage-etapes"); back(); tap("J'y suis", must=False, wait=4); shot("guidage-attente"); petite(); tap("Je suis dedans", must=False, wait=5); shot("guidage-bord"); tap("Quitter", must=False, wait=2); shot("arreter"); tap("Arrêter", exact=True, must=False, low=True); fermer(); time.sleep(3); shot("accueil-trajet")
+def petite():
+    """On quitte l'application en plein guidage : la consigne et la carte restent par-dessus les autres, et sur l'écran verrouillé."""
+    sh("input keyevent 3"); time.sleep(6); shot("petite-accueil")
+    if "pinned" not in sh("dumpsys activity activities"): problems.append("la petite fenêtre ne s'est pas ouverte")
+    sh("am start -a android.settings.SETTINGS"); time.sleep(6); shot("petite-reglages"); sh("am force-stop com.android.settings"); launch(); time.sleep(4); shot("petite-retour")
+    sh("input keyevent 223"); time.sleep(3); sh("input keyevent 224"); time.sleep(4); shot("guidage-verrou"); sh("wm dismiss-keyguard"); time.sleep(2); launch()
 def horaires():
     go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); shot("horaires"); swipe(); tap("Gare Saint-Lazare", wait=10, must=False); shot("arret"); tap("Ajouter à mes arrêts"); swipe(); shot("arret-2"); swipe(700, 1800); tap("Écran de gare", must=False, wait=9); shot("ecran-de-gare")
 def fiche():

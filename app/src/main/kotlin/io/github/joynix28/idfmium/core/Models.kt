@@ -110,10 +110,12 @@ data class Leg(
     val reaches get() = Times.hm(end, to.clock)
     /** Arrêts à franchir jusqu'à la descente. */
     val hops get() = (calls.size - 1).coerceAtLeast(1)
+    /** Ce véhicule, comme un passage à l'arrêt où l'on monte. */
+    fun departure() = Departure(line!!, toward, start, planStart, live, cancelled, from.platform, mission, quay = from.quay, trip = trip, zone = from.zone, clock = from.clock)
 }
 
 @Serializable
-data class Journey(val legs: List<Leg>, val source: Source, val made: Long, val cents: Int? = null, val grams: Int? = null, val ref: String? = null) {
+data class Journey(val legs: List<Leg>, val source: Source, val made: Long, val cents: Int? = null, val grams: Int? = null, val ref: String? = null, /** Les étapes déjà en cours, gardées devant un nouveau trajet : [ref] ne les connaît pas. */ val kept: Int = 0) {
     val start get() = legs.first().start
     val end get() = legs.last().end
     val leaves get() = legs.first().leaves

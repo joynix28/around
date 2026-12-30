@@ -22,7 +22,7 @@
 
 - **Every trip is drawn** like a line map: the bus, metro or train in its line's colour, and the minutes on foot.
 - **Where to board**: the front, middle or back of the train, to get off in front of the right exit or the right connection.
-- **Guidance** shows the next turn, counts the stops, speaks and vibrates. It carries on underground and offline, and stays visible on the lock screen.
+- **Guidance** shows the next turn, counts the stops, speaks and vibrates. In another app, it stays on top in a small window. Your bus is followed stop by stop, and if the trip can no longer work, another takes its place. It carries on underground and offline, and reads on the lock screen.
 - **A missed departure, a cancelled train, a broken connection?** Another trip is looked up and offered by itself.
 
 A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation by 9 am”. Typos and unfinished names work too: “houiles”, “chatlet”.

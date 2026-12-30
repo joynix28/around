@@ -83,17 +83,21 @@ class Guidance(start: Journey, private val pace: Pace = Pace.NORMAL) {
     val astray get() = off >= 3
     /** Dans un véhicule qui ne va pas où l'on croit. */
     val strayed get() = lost >= 4
-    /** Toujours à l'arrêt alors que le véhicule est parti. */
+    /** Toujours à l'arrêt alors que le véhicule est parti, et c'est sûr : son heure de départ est en direct. */
     var missed = false; private set
+    /** Toujours à l'arrêt, bien après une heure seulement prévue : en retard ou déjà passé, personne ne le sait. */
+    var overdue = false; private set
+    /** Assis dans un véhicule. */
+    val aboard get() = riding
     val done get() = leg > journey.legs.lastIndex
     private val now0 get() = journey.legs.getOrNull(leg)
 
     private fun track(i: Int) = tracks.getOrPut(i) { Track(journey.legs[i].path.ifEmpty { listOf(journey.legs[i].from.pt, journey.legs[i].to.pt) }) }
 
-    private fun go(i: Int) { leg = i; along = 0.0; off = 0; lost = 0; riding = false; missed = false; stayed = 0 }
+    private fun go(i: Int) { leg = i; along = 0.0; off = 0; lost = 0; riding = false; missed = false; overdue = false; stayed = 0 }
 
     /** « Je suis dedans », « Je suis descendu », « J'y suis » : la personne sait mieux que la machine. */
-    fun next() { val l = now0 ?: return; if (l.ride && !riding) { riding = true; along = 0.0; missed = false } else go(leg + 1) }
+    fun next() { val l = now0 ?: return; if (l.ride && !riding) { riding = true; along = 0.0; missed = false; overdue = false } else go(leg + 1) }
     fun back() { val l = now0; if (l != null && l.ride && riding) { riding = false; along = 0.0 } else if (leg > 0) { go(leg - 1); if (journey.legs[leg].ride) riding = true } }
 
     /** Les mêmes véhicules à de nouvelles heures. */
@@ -110,7 +114,7 @@ class Guidance(start: Journey, private val pace: Pace = Pace.NORMAL) {
         val l = now0 ?: return; if (!l.ride) return
         val shift = d.time - l.start; val legs = journey.legs.toMutableList()
         for (i in leg until legs.size) { val x = legs[i]; legs[i] = x.copy(start = x.start + shift, end = x.end + shift, planStart = if (i == leg) d.plan ?: d.time else x.planStart + shift, planEnd = x.planEnd + shift, live = if (i == leg) d.live else x.live && i == leg, cancelled = false, from = x.from.copy(dep = x.from.dep?.plus(shift), depPlan = x.from.depPlan?.plus(shift), platform = if (i == leg) d.platform else x.from.platform), to = x.to.copy(arr = x.to.arr?.plus(shift), arrPlan = x.to.arrPlan?.plus(shift)), calls = x.calls.map { c -> c.copy(arr = c.arr?.plus(shift), dep = c.dep?.plus(shift), arrPlan = c.arrPlan?.plus(shift), depPlan = c.depPlan?.plus(shift)) }) }
-        journey = journey.copy(legs = legs); missed = false
+        journey = journey.copy(legs = legs); missed = false; overdue = false
     }
 
     fun locate(f: Fix) {
@@ -129,8 +133,8 @@ class Guidance(start: Journey, private val pace: Pace = Pace.NORMAL) {
         }
         val s = t.snap(f.pt) ?: return; val fast = (f.speed ?: 0f) > 4.2f; val from = Geo.meters(f.pt, l.from.pt)
         if (!riding) {
-            if (s.off < 160 && s.along > 130 && (fast || s.along > 350)) { riding = true; along = s.along; missed = false }
-            else if (from < 130 && !fast) { if (stayed == 0L) stayed = f.at; missed = f.at > l.start + 80_000 } else if (from > 130) stayed = 0
+            if (s.off < 160 && s.along > 130 && (fast || s.along > 350)) { riding = true; along = s.along; missed = false; overdue = false }
+            else if (from < 130 && !fast) { if (stayed == 0L) stayed = f.at; missed = l.live && f.at > l.start + 80_000; overdue = !l.live && f.at > l.start + 240_000 } else if (from > 130) stayed = 0
             return
         }
         if (s.off > 450 && f.accuracy < 80) lost++ else if (s.off < 280) lost = 0
@@ -193,6 +197,27 @@ class Guidance(start: Journey, private val pace: Pace = Pace.NORMAL) {
         return Cue(leg, Phase.RIDE, title, "$stop · ${l.reaches}", nextStop = calls[n], hops = left, until = l.end, arrive = end, progress = share(l, part, whole), here = if (known) fix?.pt else t.at(t.length * part), heading = t.heading(t.length * part), along = along, say = say, key = "route$leg" + if (left <= 1) "c" else if (left == 2) "b" else "a", located = known,
             after = next?.let { After(tr("Puis ", "Then ") + it.line!!.words() + tr(" vers ", " towards ") + it.toward, line = it.line) } ?: l.exit?.let { After(tr("Puis sortie ", "Then exit ") + it.words(), exit = true) } ?: journey.legs.getOrNull(leg + 1)?.takeIf { !it.ride && it.meters > 30 }?.let { After(tr("Puis ", "Then ") + Geo.words(it.meters) + tr(" à pied", " on foot"), Turn.STRAIGHT) })
     }
+
+    // --- Quand le trajet ne tient plus
+
+    private val rest get() = journey.legs.drop(leg)
+
+    /** Pourquoi le trajet en cours ne tient plus ; null : tout va bien. */
+    fun trouble(q: Cue): String? = when {
+        done -> null; missed -> tr("Il est parti sans vous", "It left without you"); strayed -> tr("Vous n'êtes plus sur le trajet prévu", "You are no longer on the planned trip"); overdue -> tr("Il devrait déjà être passé", "It should have come by now")
+        rest.any { it.ride && it.cancelled } -> tr("Un véhicule est supprimé", "A vehicle is cancelled"); lost() != null -> tr("Les retards font manquer une correspondance", "Delays break a connection")
+        q.phase == Phase.WALK && q.margin != null && q.margin < -1 && q.located -> tr("Vous arriverez après son départ", "You will get there after it leaves"); else -> null
+    }
+    /** La première correspondance que les retards rendent impossible, et de combien. */
+    private fun lost(): Pair<Leg, Long>? = rest.zipWithNext().firstOrNull { (a, b) -> b.ride && a.end > b.start + 30_000 }?.let { (a, b) -> b to a.end - b.start }
+
+    /** Plus aucun doute, et en direct : ce trajet ne peut plus aboutir. Alors seulement, on peut en changer sans demander. */
+    fun dead(q: Cue, now: Long): Boolean { if (done || strayed) return false; if (rest.any { it.ride && it.cancelled }) return true
+        val next = rest.drop(if (riding) 1 else 0).firstOrNull { it.ride }; if (missed || q.phase == Phase.WALK && q.located && next != null && next.start < now - 45_000) return next?.live == true
+        return rest.zipWithNext().any { (a, b) -> b.ride && (a.live || b.live) && a.end > b.start + 150_000 } }
+
+    /** Le véhicule par qui le trajet ne tient plus : aucune autre proposition ne doit le reprendre. */
+    val culprit: Leg? get() { if (!missed) { rest.firstOrNull { it.ride && it.cancelled }?.let { return it }; lost()?.let { return it.first } }; return rest.drop(if (riding) 1 else 0).firstOrNull { it.ride } }
 
     companion object {
         fun verb(t: Turn) = when (t) { Turn.LEFT -> tr("Tournez à gauche", "Turn left"); Turn.RIGHT -> tr("Tournez à droite", "Turn right"); Turn.SLIGHT_LEFT -> tr("Prenez à gauche", "Bear left"); Turn.SLIGHT_RIGHT -> tr("Prenez à droite", "Bear right"); Turn.UTURN -> tr("Faites demi-tour", "Turn around"); Turn.STAIRS -> tr("Prenez l'escalier", "Take the stairs"); Turn.LIFT -> tr("Prenez l'ascenseur", "Take the lift"); Turn.ARRIVE -> tr("Vous y êtes", "You are there"); Turn.STRAIGHT -> tr("Tout droit", "Straight on") }

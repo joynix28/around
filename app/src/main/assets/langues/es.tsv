@@ -1,4 +1,9 @@
 # La phrase anglaise du code, une tabulation, sa traduction. {1} : ce qui change. ␣ : une espace au bord.
+Leaves {1} at {2}	Sale de {1} a las {2}
+Next stop: yours	Próxima parada: la tuya
+{1} stops away	A {1} paradas de aquí
+{1} stops from yours	A {1} paradas de la tuya
+, past␣	, después de␣
 You have arrived	Has llegado
 You have arrived.	Has llegado.
 then␣	luego␣
@@ -36,6 +41,12 @@ Get off at {1}, in {2} stops.	Baja en {1}, dentro de {2} paradas.
 ␣towards␣	␣dirección␣
 Then exit␣	Luego salida␣
 ␣on foot	␣a pie
+It left without you	Se ha ido sin ti
+You are no longer on the planned trip	Ya no estás en el trayecto previsto
+It should have come by now	Ya debería haber pasado
+A vehicle is cancelled	Un vehículo está cancelado
+Delays break a connection	Los retrasos hacen perder un transbordo
+You will get there after it leaves	Llegarás cuando ya haya salido
 Turn left	Gira a la izquierda
 Turn right	Gira a la derecha
 Bear left	Sigue por la izquierda
@@ -105,14 +116,20 @@ for the quickest way out	para salir antes
 In 80 metres, turn right. Then metro 1, towards Château de Vincennes.	En 80 metros, gira a la derecha. Luego metro 1, dirección Château de Vincennes.
 Searching from here	Buscando desde aquí
 Times last checked {1}	Horarios comprobados {1}
-It left without you	Se ha ido sin ti
-You are no longer on the planned trip	Ya no estás en el trayecto previsto
-A vehicle is cancelled	Un vehículo está cancelado
-Delays break a connection	Los retrasos hacen perder un transbordo
-You will get there after it leaves	Llegarás cuando ya haya salido
+New trip:␣	Nuevo trayecto:␣
+on foot	a pie
+, arriving at {1}.	, llegada a las {1}.
 {1}. Another trip arrives at {2}.	{1}. Otro trayecto llega a las {2}.
+A faster trip	Un trayecto más rápido
+A faster trip arrives at {1}, not {2}.	Un trayecto más rápido llega a las {1}, en vez de las {2}.
 New route.	Nuevo camino.
 My location	Mi ubicación
+Mute	Silenciar
+Unmute	Activar la voz
+I got off	Ya he bajado
+I am on board	Estoy dentro
+I am there	Ya estoy
+Guidance	Guía
 Here is what I found.	Esto es lo que he encontrado.
 I could not finish this search.	No he podido terminar esta búsqueda.
 No Internet connection.	Sin conexión a Internet.
@@ -192,9 +209,6 @@ stops	paradas
 due	llega
 Arrived	Has llegado
 Arrives␣	Llegada␣
-I got off	Ya he bajado
-I am on board	Estoy dentro
-I am there	Ya estoy
 Stop	Parar
 Your trip changes	Tu trayecto cambia
 ␣(cancelled)	␣(cancelado)
@@ -323,7 +337,6 @@ Access keys	Claves de acceso
 Live times and AI	Horarios en directo e IA
 Display	Pantalla
 Theme, text size, simple mode	Tema, tamaño del texto, modo sencillo
-Guidance	Guía
 Voice, vibration, screen	Voz, vibración, pantalla
 Traffic	Tráfico
 Every line	Todas las líneas
@@ -420,6 +433,25 @@ lines, colours, stops, tracks, exits	líneas, colores, paradas, trazados, salida
 Business directory	Directorio de empresas
 shops, schools, companies	tiendas, escuelas, empresas
 available bikes	bicis disponibles
+Recentre	Centrar
+Turn the map the way you walk	Girar el mapa según caminas
+Keep north up	Mantener el norte arriba
+North stays up	El norte se queda arriba
+The map turns with you	El mapa gira contigo
+Keep in a small window	Mantener en una ventana pequeña
+See the whole trip	Ver todo el trayecto
+Stop guidance?	¿Parar la guía?
+You can start it again from the trip.	Puedes volver a empezarla desde el trayecto.
+Following the new trip	Siguiendo el nuevo trayecto
+, then␣	, luego␣
+I get to {1} around {2}	Llego a {1} hacia las {2}
+No GPS signal, often underground. Guidance follows live times.	Sin señal GPS, algo habitual bajo tierra. La guía sigue los horarios en directo.
+Approximate position. It sharpens in the open.	Posición aproximada. Se afina al aire libre.
+Position precise to {1} m.	Posición precisa a {1} m.
+No other trip found.	No se ha encontrado otro trayecto.
+Keep guidance running	Mantener la guía en marcha
+With the screen off or in another app, your phone may stop Idfmium to save battery. Allow it, and guidance follows you to the end.	Con la pantalla apagada o en otra aplicación, tu teléfono puede detener Idfmium para ahorrar batería. Permítelo y la guía te acompaña hasta el final.
+Allow	Permitir
 More	Más
 Île-de-France Mobilités is connected	Île-de-France Mobilités está conectado
 The Île-de-France Mobilités one adds the official source, for free	La de Île-de-France Mobilités añade la fuente oficial, gratis
@@ -449,10 +481,17 @@ Music is lowered for one sentence	La música baja durante una frase
 Vibrate	Vibrar
 Two pulses: left. One long: right. Three: get off	Dos toques: izquierda. Uno largo: derecha. Tres: baja
 Keep the screen on	Mantener la pantalla encendida
+Small window on top	Ventana pequeña en primer plano
+In another app, the next step and the map stay on screen	En otra aplicación, el siguiente paso y el mapa siguen en pantalla
+Change trips by itself	Cambiar de trayecto automáticamente
+Only when yours can no longer work, from live data: cancelled, already gone, connection lost. One touch takes you back	Solo cuando el tuyo ya no es posible, según datos en directo: supresión, salida perdida, transbordo perdido. Un toque basta para volver
+Show on the lock screen	Mostrar en la pantalla de bloqueo
+Guidance only; the rest needs unlocking	Solo la guía; el resto pide desbloquear
+Xiaomi permissions	Permisos de Xiaomi
+In “Other permissions”, accept the lock screen and background windows	En «Otros permisos», acepta la pantalla de bloqueo y las ventanas en segundo plano
 Hear an example	Escuchar un ejemplo
 Phone's voice	Voz del teléfono
 Choose a more natural voice	Elegir una voz más natural
-Keep north up	Mantener el norte arriba
 Otherwise the map turns with you as you walk	Si no, el mapa gira contigo al caminar
 Guidance always starts. Without location, it follows live times and you move the steps forward with a touch. Underground, it carries on by itself.	La guía siempre arranca. Sin ubicación, sigue los horarios en directo y avanzas los pasos con un toque. Bajo tierra, continúa sola.
 Disruptions on my lines	Incidencias en mis líneas
@@ -675,18 +714,6 @@ This departure misses the next connection.	Con esta salida se pierde el siguient
 Search again	Buscar de nuevo
 Kept: board␣	Guardado: sube␣
 ␣next time.	␣la próxima vez.
-Recentre	Centrar
-Turn the map the way you walk	Girar el mapa según caminas
-North stays up	El norte se queda arriba
-The map turns with you	El mapa gira contigo
-See the whole trip	Ver todo el trayecto
-Stop guidance?	¿Parar la guía?
-You can start it again from the trip.	Puedes volver a empezarla desde el trayecto.
-Following the new trip	Siguiendo el nuevo trayecto
-No GPS signal, often underground. Guidance follows live times.	Sin señal GPS, algo habitual bajo tierra. La guía sigue los horarios en directo.
-Approximate position. It sharpens in the open.	Posición aproximada. Se afina al aire libre.
-Position precise to {1} m.	Posición precisa a {1} m.
-No other trip found.	No se ha encontrado otro trayecto.
 All public transport, live	Todo el transporte, en directo
 Paris, Lille, Tarbes, Rennes… all of France and the countries around it, in one free app.	París, Lille, Tarbes, Rennes… toda Francia y los países vecinos, en una sola aplicación libre.
 The real times	Las horas de verdad
@@ -715,7 +742,6 @@ Let's go	Vamos
 Add my key	Añadir mi clave
 Continue	Continuar
 Allowed	Permitido
-Allow	Permitir
 When?	¿Cuándo?
 Now	Ahora
 Leave at	Salir a las
@@ -793,7 +819,6 @@ Looking for the next departures	Buscando las próximas salidas
 Nothing coming up	Nada por ahora
 Cancelled	Cancelado
 Leave in {1} min	Sal en {1} min
-on foot	a pie
 No departure announced	Ninguna salida anunciada
 at stop	en la parada
 You are off the route	Te estás alejando
@@ -807,20 +832,29 @@ Recalculate now	Recalcular ahora
 Long train	Tren largo
 Short train	Tren corto
 +{1} min late	+{1} min de retraso
+Turn back	Da la vuelta
+Finding a new way	Calculando otro camino
+Next at␣	Próximo a las␣
+Looking for the next	Buscando el siguiente
+Other trip: arrives {1}	Otro trayecto: llega {1}
+New route, arriving at␣	Nueva ruta, llegada a las␣
+Back to the old one	Volver al anterior
+OK	De acuerdo
 Precise GPS	GPS preciso
 Weak GPS	GPS débil
 No GPS: timetable	Sin GPS: horarios
 Location is off	Ubicación apagada
 Location not allowed	Ubicación no permitida
 About your location	Sobre tu ubicación
+Arrives at {1}, not {2}	Llega a las {1}, en vez de las {2}
 This trip arrives at␣	Este trayecto llega a las␣
 Looking for another trip	Buscando otro trayecto
 No other trip found yet	Aún no hay otro trayecto
+No thanks	No, gracias
 Others	Otros
 Follow it	Seguirlo
 arrival, in␣	llegada, en␣
-Mute	Silenciar
-Unmute	Activar la voz
+Share my arrival time	Compartir mi hora de llegada
 Stop guidance	Salir de la guía
 Where was the exit? Touch the car, it is kept for next time	¿Dónde estaba la salida? Toca el coche y se guarda para la próxima vez
 At this pace you arrive {1} min too late.	A este paso llegas {1} min tarde.

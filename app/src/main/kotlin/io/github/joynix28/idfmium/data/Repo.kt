@@ -123,13 +123,22 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     /** Ce trajet-là, aux heures de maintenant, chez le service qui l'a trouvé. */
     suspend fun renew(j: Journey): Journey {
         val now = System.currentTimeMillis(); if (j.source != Source.OPEN || j.ref == null) return refresh(listOf(j), now).first()
-        val n = attempt { Open.renew(j) }.getOrNull()?.takeIf { x -> x.legs.size == j.legs.size && x.legs.zip(j.legs).all { (a, b) -> a.ride == b.ride && a.line?.id == b.line?.id } } ?: return rails(refresh(listOf(j), now), now).first()
-        val m = j.copy(made = now, legs = j.legs.zip(n.legs) { a, b -> if (!a.ride) a.copy(start = b.start, end = b.end, planStart = b.planStart, planEnd = b.planEnd) else b.copy(path = a.path, board = a.board, exit = a.exit, toward = a.toward, mission = a.mission.ifEmpty { b.mission }, from = b.from.copy(platform = b.from.platform ?: a.from.platform), to = b.to.copy(platform = b.to.platform ?: a.to.platform)) })
+        val tail = j.legs.drop(j.kept); val head = j.legs.take(j.kept).map { if (it.ride) aboard(it) else it }
+        val n = attempt { Open.renew(j.copy(legs = tail)) }.getOrNull()?.takeIf { x -> x.legs.size == tail.size && x.legs.zip(tail).all { (a, b) -> a.ride == b.ride && a.line?.id == b.line?.id } } ?: return rails(refresh(listOf(j.copy(legs = head + tail)), now), now).first()
+        val m = j.copy(made = now, legs = head + tail.zip(n.legs) { a, b -> if (!a.ride) a.copy(start = b.start, end = b.end, planStart = b.planStart, planEnd = b.planEnd) else b.copy(path = a.path, board = a.board, exit = a.exit, toward = a.toward, mission = a.mission.ifEmpty { b.mission }, from = b.from.copy(platform = b.from.platform ?: a.from.platform), to = b.to.copy(platform = b.to.platform ?: a.to.platform)) })
         return rails(refresh(listOf(settle(m)), now), now).first()
     }
 
     /** Les marches se recalent sur les véhicules qui les entourent. */
     fun settle(j: Journey): Journey = j.settled()
+
+    /** Le véhicule où l'on est assis : son heure d'arrivée, lue sur sa propre course. */
+    private suspend fun aboard(l: Leg): Leg { val r = attempt { run(l.from.place(), l.departure()) }.getOrNull()?.takeIf { it.live } ?: return l
+        val calls = l.calls.map { c -> r.calls.firstOrNull { x -> (x.zone != null && x.zone == c.zone || Geo.meters(x.pt, c.pt) < 90) && abs((x.arrPlan ?: x.depPlan ?: x.time ?: 0) - (c.arrPlan ?: c.depPlan ?: c.time ?: 0)) < 600_000 }?.let { x -> c.copy(arr = x.arr ?: c.arr, dep = x.dep ?: c.dep) } ?: c }
+        val end = calls.lastOrNull()?.arr ?: return l; return l.copy(calls = calls, to = l.to.copy(arr = end), end = end, live = true) }
+
+    /** Où en est le véhicule de cette étape, avant de nous prendre. */
+    suspend fun coming(l: Leg): Pair<Prim.Run, Coming?>? = run(l.from.place(), l.departure())?.let { r -> r to Coming.of(l, r.id, r.calls, r.live && !r.cancelled) }
 
     /** Ce véhicule-là, dans la liste des passages : même ligne, même heure prévue, même mission ou même direction. */
     fun match(l: Leg, all: List<Departure>): Departure? {
@@ -366,3 +375,6 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         while (at.size < minOf(want, calm.size)) at += calm.filter { it !in at }.maxByOrNull { p -> at.minOf { Geo.meters(it, p) } } ?: break
         return Open.ways(l, at).also { if (it.isNotEmpty()) kept2[l.id] = it } }
 }
+
+/** L'arrêt de ce passage, tel qu'on peut l'ouvrir ou l'interroger. */
+fun Call.place() = Place(name, town, lat, lon, Kind.STOP, zone?.let { "IDFM:$it" } ?: quay?.takeIf { it.startsWith(Open.OWN) }, clock = clock)

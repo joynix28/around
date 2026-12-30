@@ -80,7 +80,7 @@ fun TripCard(t: Trip, s: TripNow?, now: Long, a: HomeActions, modifier: Modifier
                     Column(horizontalAlignment = Alignment.End) { Txt(j.reaches, style = Ui.t.item); Txt(Times.span(j.minutes), style = Ui.t.small, color = c.ink3) }
                 }
                 Strip(j, Modifier.padding(top = 12.dp), art = 26.dp)
-                val more = js.filter { it !== j && !it.cancelled }.take(3); if (more.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + more.joinToString(" · ") { it.leaves }, Modifier.padding(top = 8.dp), Ui.t.label, c.ink3)
+                val more = js.filter { it !== j && !it.cancelled }.map { it.leaves }.distinct().filter { it != j.leaves }.take(3); if (more.isNotEmpty()) Txt(tr("Ensuite ", "Then ") + more.joinToString(" · "), Modifier.padding(top = 8.dp), Ui.t.label, c.ink3)
                 j.alerts().filter { it.level.ordinal <= 1 }.minByOrNull { it.level.ordinal }?.let { Notice(it.level, it.title, modifier = Modifier.padding(top = 10.dp), lines = 1) }
             }
         }

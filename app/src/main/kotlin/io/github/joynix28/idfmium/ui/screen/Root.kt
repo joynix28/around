@@ -65,12 +65,13 @@ fun Root() = AppTheme {
     // Une page de plus haut est posée sur la carte : ses boutons savent où finit la barre d'état.
     val high = with(androidx.compose.ui.platform.LocalDensity.current) { insets.calculateTopPadding().roundToPx() }; LaunchedEffect(high) { chart.bar = high }
     val room = with(androidx.compose.ui.platform.LocalDensity.current) { 58.dp.roundToPx() }
-    LaunchedEffect(page, high) { if (page !is LivePage) chart.top = if (page is DetailPage || page is LineMapPage) high + room else high; if (!page.map) chart.moving = false }
+    LaunchedEffect(page, high) { if (page !is LivePage && !io.github.joynix28.idfmium.guide.Small.on) chart.top = if (page is DetailPage || page is LineMapPage) high + room else high; if (!page.map) chart.moving = false }
     // Tablette, pliant ouvert, téléphone couché : les onglets passent à gauche, les panneaux aussi.
     val taken = with(androidx.compose.ui.platform.LocalDensity.current) { (rail + (SIDE + 24).dp).roundToPx() }; LaunchedEffect(wide, page.map, taken) { chart.left = if (wide && page.map) taken else 0 }
     CompositionLocalProvider(LocalBackdrop provides back, LocalWide provides wide) {
         Box(Modifier.fillMaxSize().background(Ui.c.bg)) {
             Box(Modifier.fillMaxSize().backdrop(back)) { ChartView(chart, Modifier.fillMaxSize()) }
+            if (io.github.joynix28.idfmium.guide.Small.on) { SmallView(); return@Box }
             @OptIn(ExperimentalSharedTransitionApi::class) SharedTransitionLayout(Modifier.fillMaxSize()) { AnimatedContent(page, Modifier.fillMaxSize().nestedScroll(follow).backdrop(front).graphicsLayer { val p = pull.value; if (p > 0f) { val s = 1f - 0.09f * p; scaleX = s; scaleY = s; translationX = side * p * 26.dp.toPx(); shape = RoundedCornerShape((30 * p).dp); clip = true; shadowElevation = 18.dp.toPx() * p } }, {
                 if (calm) EnterTransition.None togetherWith ExitTransition.None
                 else if (targetState.tab >= 0 && initialState.tab >= 0) fadeIn(tween(160)) togetherWith fadeOut(tween(90))
@@ -81,7 +82,7 @@ fun Root() = AppTheme {
             AnimatedVisibility(tabs && !wide, Modifier.align(Alignment.BottomCenter), if (calm) EnterTransition.None else fadeIn(tween(160)) + slideInVertically { it / 3 }, if (calm) ExitTransition.None else fadeOut(tween(100))) { Tabs(page.tab, insets.calculateBottomPadding(), listOfNotNull(back, front)) }
             Toast(Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = pad.calculateBottomPadding() + 14.dp))
         }
-        val sheet = Nav.sheet
+        val sheet = Nav.sheet.takeIf { !io.github.joynix28.idfmium.guide.Small.on }
         if (sheet != null) ModalBottomSheet({ Nav.sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Ui.c.card, contentColor = Ui.c.ink, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 0.dp, dragHandle = { Box(Modifier.padding(vertical = 11.dp).size(38.dp, 4.5.dp).clip(RoundedCornerShape(3.dp)).background(Ui.c.rule)) }) { sheet() }
     }
 }

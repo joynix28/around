@@ -98,17 +98,23 @@ object Phone {
         load = a.registerForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { onLoad?.invoke(it) }; onLoad = null }
     }
     fun detach(a: ComponentActivity) { if (activity === a) { activity = null; perms = null; voice = null; save = null; load = null } }
-    fun ask(vararg p: String, then: (Boolean) -> Unit = {}) { onPerms = { r -> then(r.values.any { it }) }; perms?.launch(arrayOf(*p)) }
-    fun listen(f: (String) -> Unit) { onVoice = f; runCatching { voice!!.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, Lang.locale.toLanguageTag()).putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Où allons-nous ?", "Where to?"))) }.onFailure { Nav.tell(tr("Ce téléphone n'a pas de dictée vocale. Celle du clavier fonctionne aussi.", "This phone has no voice input. The keyboard's own works too."), bad = true) } }
-    fun save(name: String, f: (android.net.Uri) -> Unit) { onSave = f; runCatching { save!!.launch(name) } }
-    fun load(f: (android.net.Uri) -> Unit) { onLoad = f; runCatching { load!!.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) } }
+    /** On ouvre soi-même une page du téléphone : ce n'est pas quitter l'application. */ private fun away() { io.github.joynix28.idfmium.guide.Small.busy = System.currentTimeMillis() }
+    fun ask(vararg p: String, then: (Boolean) -> Unit = {}) { away(); onPerms = { r -> then(r.values.any { it }) }; perms?.launch(arrayOf(*p)) }
+    fun listen(f: (String) -> Unit) { away(); onVoice = f; runCatching { voice!!.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, Lang.locale.toLanguageTag()).putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Où allons-nous ?", "Where to?"))) }.onFailure { Nav.tell(tr("Ce téléphone n'a pas de dictée vocale. Celle du clavier fonctionne aussi.", "This phone has no voice input. The keyboard's own works too."), bad = true) } }
+    fun save(name: String, f: (android.net.Uri) -> Unit) { away(); onSave = f; runCatching { save!!.launch(name) } }
+    fun load(f: (android.net.Uri) -> Unit) { away(); onLoad = f; runCatching { load!!.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) } }
     /** La position, avec une phrase claire quand elle est refusée ou éteinte. */
     fun locate(then: (Boolean) -> Unit = {}) {
         if (Graph.where.allowed) { if (Graph.where.off) { Nav.tell(tr("La position est désactivée sur ce téléphone.", "Location is turned off on this phone."), tr("Activer", "Turn on")) { start(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }; then(false) } else then(true); return }
         ask(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION) { ok -> if (!ok && activity?.shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION) == false) Nav.tell(tr("La position est refusée pour Idfmium.", "Location is denied for Idfmium."), tr("Réglages", "Settings")) { app() }; then(ok) }
     }
-    fun start(i: Intent) { runCatching { (activity ?: Graph.app).startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    fun start(i: Intent) { away(); runCatching { (activity ?: Graph.app).startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     fun app() = start(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", Graph.app.packageName, null)))
+    /** Demande au téléphone de ne pas endormir l'application en route. */
+    @Suppress("BatteryLife") fun awake() = start(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + Graph.app.packageName)))
+    val xiaomi get() = android.os.Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")
+    /** Xiaomi a ses propres autorisations : écran verrouillé, fenêtres en arrière-plan. Leur page change de nom selon les versions. */
+    fun special() { away(); val c = activity ?: Graph.app; val i = Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); runCatching { c.startActivity(i) }.onFailure { app() } }
 }
 
 /** L'heure qu'il est, sans redessiner plus que nécessaire. */

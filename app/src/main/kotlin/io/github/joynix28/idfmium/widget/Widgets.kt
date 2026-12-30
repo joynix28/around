@@ -108,7 +108,7 @@ object Widgets {
             txt(R.id.big, if (j.cancelled) tr("Supprimé", "Cancelled") else tr("Partez à ", "Leave at ") + j.leaves, if (j.cancelled) k.skin.bad.toArgb() else if (j.live) k.live else k.ink); txt(R.id.side, "→ " + j.reaches, k.ink)
             val room = w - 28; val tall = h >= 150
             if (h >= 118 && room > 130) { setImageViewBitmap(R.id.strip, Ink.strip(c, j, room, k.skin, if (tall) 26 else 20)); setContentDescription(R.id.strip, say(j)); setViewVisibility(R.id.strip, View.VISIBLE) } else setViewVisibility(R.id.strip, View.GONE)
-            val more = all.filter { it !== j && !it.cancelled }.take(3).joinToString("  ") { it.leaves }; val bad = j.alerts().filter { it.level <= Level.DISTURBED }.minByOrNull { it.level }
+            val more = all.filter { it !== j && !it.cancelled }.map { it.leaves }.distinct().filter { it != j.leaves }.take(3).joinToString("  "); val bad = j.alerts().filter { it.level <= Level.DISTURBED }.minByOrNull { it.level }
             txt(R.id.more, if (!tall && h >= 118) null else bad?.title ?: if (more.isEmpty()) null else tr("Ensuite  ", "Then  ") + more, if (bad != null) k.late else k.ink2)
         }
     }

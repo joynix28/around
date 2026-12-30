@@ -230,7 +230,11 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(texture).compassEnabled(false).logoEnabled(false).attributionEnabled(true).maxZoomPreference(19.4).minZoomPreference(4.0).camera(CameraPosition.Builder().target(LatLng(h.lat, h.lon)).zoom(13.4).build())).apply { onCreate(null) } }
     LaunchedEffect(Unit) { Tiles.check() }
     DisposableEffect(owner) {
-        val o = LifecycleEventObserver { _, e -> when (e) { Lifecycle.Event.ON_START -> view.onStart(); Lifecycle.Event.ON_RESUME -> view.onResume(); Lifecycle.Event.ON_PAUSE -> view.onPause(); Lifecycle.Event.ON_STOP -> view.onStop(); else -> {} } }
+        // Dans la petite fenêtre du guidage, l'écran est « en pause » mais bien visible : la carte continue de se dessiner.
+        var awake = false
+        fun small() = (c as? android.app.Activity)?.isInPictureInPictureMode == true
+        fun wake() { if (!awake) { awake = true; view.onResume() } }; fun rest() { if (awake) { awake = false; view.onPause() } }
+        val o = LifecycleEventObserver { _, e -> when (e) { Lifecycle.Event.ON_START -> { view.onStart(); if (small()) wake() }; Lifecycle.Event.ON_RESUME -> wake(); Lifecycle.Event.ON_PAUSE -> if (!small()) rest(); Lifecycle.Event.ON_STOP -> { rest(); view.onStop() }; else -> {} } }
         owner.lifecycle.addObserver(o)
         view.getMapAsync { m ->
             map = m; view.addOnStyleImageMissingListener { id -> if (':' in id) runCatching { val x = m.style; if (x != null) art(c, id, night)?.let { x.addImage(id, it) } } }; m.uiSettings.apply { attributionGravity = Gravity.TOP or Gravity.START; isRotateGesturesEnabled = true; isTiltGesturesEnabled = true }
@@ -243,7 +247,7 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
                 when { v != null && (f == null || v.second <= f.second) -> s.onVehicle(v.first); f != null -> s.onStop(f.first); poi != null -> { val g = poi.geometry() as? org.maplibre.geojson.Point; s.onPoi(Place(poi.getStringProperty("name"), "", g?.latitude() ?: p.latitude, g?.longitude() ?: p.longitude, Kind.POI)) } }; true }
             m.addOnMapLongClickListener { p -> s.onPoint(Pt(p.latitude, p.longitude)); true }
         }
-        onDispose { owner.lifecycle.removeObserver(o); val st = owner.lifecycle.currentState; if (st.isAtLeast(Lifecycle.State.RESUMED)) view.onPause(); if (st.isAtLeast(Lifecycle.State.STARTED)) view.onStop(); map = null; style = null; view.onDestroy() }
+        onDispose { owner.lifecycle.removeObserver(o); val st = owner.lifecycle.currentState; rest(); if (st.isAtLeast(Lifecycle.State.STARTED)) view.onStop(); map = null; style = null; view.onDestroy() }
     }
     LaunchedEffect(map, prefs.map, dark, server, prefs.map3d, if (prefs.map == MapStyle.PLAN || prefs.map == MapStyle.COLOR) "" else s.land) { val m = map ?: return@LaunchedEffect; val g = withContext(Dispatchers.IO) { Tiles.ground(c, prefs.map, dark, server, s.land) }; style = null
         m.setStyle(Style.Builder().fromJson(g.json)) { x -> runCatching { dress(c, x, g.night, g.vector, g.font); if (!prefs.map3d) x.getLayer("bati3d")?.setProperties(visibility(Property.NONE)) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) }; style = x } }
@@ -294,7 +298,7 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         val t = Track(l.path); val at = bend.second.toDouble().coerceIn(0.0, t.length); val a = (at - 18).coerceAtLeast(0.0); val b = (at + 20).coerceAtMost(t.length); if (b - a < 12) { x.put("virage", NONE); x.put("pointe", NONE) } else { x.put("virage", set(listOf(feature(path(t.slice(a, b)))))); x.put("pointe", set(listOf(feature(point(t.at(b)), "cap" to Geo.bearing(t.at((b - 5).coerceAtLeast(0.0)), t.at(b)).toInt())))) } }
     LaunchedEffect(style, s.pin, s.journey == null) { val x = style ?: return@LaunchedEffect; val j = s.journey; x.put("but", set(listOfNotNull(s.pin?.let { feature(point(it.pt), "icon" to "lieu") }, j?.legs?.last()?.to?.let { feature(point(it.pt), "icon" to "but") }))) }
 
-    LaunchedEffect(map, s.aim, s.bottom, s.top, s.left) { val m = map ?: return@LaunchedEffect; val a = s.aim ?: return@LaunchedEffect; if (s.free) return@LaunchedEffect; repeat(25) { if (view.width == 0) delay(40) }; val d = c.resources.displayMetrics.density; val e = (46 * d).toInt(); val h = view.height; val bottom = s.bottom.coerceAtMost((h * 0.72f).toInt()); val top = s.top.coerceAtMost((h * 0.3f).toInt())
+    LaunchedEffect(map, s.aim, s.bottom, s.top, s.left) { val m = map ?: return@LaunchedEffect; val a = s.aim ?: return@LaunchedEffect; if (s.free) return@LaunchedEffect; repeat(25) { if (view.width == 0) delay(40) }; val d = c.resources.displayMetrics.density; val tiny = io.github.joynix28.idfmium.guide.Small.on; val e = ((if (tiny) 13 else 46) * d).toInt(); val h = view.height; val bottom = s.bottom.coerceAtMost((h * 0.72f).toInt()); val top = s.top.coerceAtMost((h * if (tiny) 0.55f else 0.3f).toInt())
         runCatching {
             val u = if (a.points.size == 1 || a.points.all { Geo.meters(it, a.points[0]) < 40 }) CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(a.points[0].lat, a.points[0].lon)).zoom(a.zoom).bearing(a.up ?: 0.0).tilt(a.tilt).padding(s.left.toDouble(), top.toDouble(), 0.0, bottom.toDouble()).build())
             else { m.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, 0.0)); CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().apply { a.points.forEach { include(LatLng(it.lat, it.lon)) } }.build(), 0.0, 0.0, s.left + e, top + e, e, bottom + e) }

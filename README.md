@@ -22,7 +22,7 @@
 
 - **Chaque trajet est dessiné** comme un plan de ligne : le bus, le métro ou le train à la couleur de sa ligne, et les minutes à pied.
 - **Où monter** : l'avant, le milieu ou l'arrière du train, pour descendre devant la bonne sortie ou la bonne correspondance.
-- **Le guidage** montre le prochain virage, compte les arrêts, parle et vibre. Il continue sous terre et sans réseau, et reste visible écran verrouillé.
+- **Le guidage** montre le prochain virage, compte les arrêts, parle et vibre. Dans une autre application, il reste au premier plan dans une petite fenêtre. Votre bus s'y suit d'arrêt en arrêt, et si le trajet ne peut plus aboutir, un autre prend sa place. Il continue sous terre et sans réseau, et se lit écran verrouillé.
 - **Un départ raté, un train supprimé, une correspondance perdue ?** Un autre trajet est cherché tout seul et proposé.
 
 Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nation avant 9 h ». Les fautes et les noms incomplets passent aussi : « houiles », « chatlet ».

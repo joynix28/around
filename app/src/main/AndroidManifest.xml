@@ -52,6 +52,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:label="Idfmium"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

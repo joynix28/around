@@ -3,11 +3,11 @@ FR	11	Paris	48.8564	2.3525	2103	39	MBR	1	Île-de-France Mobilités (IDFM)
 FR	93	Marseille	43.2965	5.3698	886	44	BTMRFC	1	Métropole Aix-Marseille-Provence · Express ZOU ! · ZOU ! · FlixBus · ZOU ! - Transdev Rail Sud Intermétropole · SNCF TGV, Intercités et TER
 FR	84	Lyon	45.7676	4.8350	519	44	BMTGFR	1	TCL · Cars Ain (01) · SNCF TGV, Intercités et TER
 FR	76	Toulouse	43.6046	1.4442	514	33	BMTRC	1	Tisséo · liO Occitanie · SNCF TGV, Intercités et TER · FlixBus
-FR	93	Nice	43.6960	7.2714	357	28	BTR	1	Lignes d'Azur · Bus Proximité ZOU ! · Express ZOU ! · ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole
+FR	93	Nice	43.6960	7.2714	357	28	BTR	1	Lignes d'Azur · Bus Proximité ZOU ! · ZOU ! · Express ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole
 FR	52	Nantes	47.2184	-1.5545	327	23	BTRC	1	Naolib · SNCF TGV, Intercités et TER · Aléop - Pays de la Loire · Ycéo · Cars Deux-Sèvres (79) · FlixBus
 FR	76	Montpellier	43.5985	3.8968	310	11	TBR	1	TaM · SNCF TGV, Intercités et TER
 FR	44	Strasbourg	48.5734	7.7520	293	20	TBRC	1	CTS · SNCF TGV, Intercités et TER · FlixBus · Südwestdeutsche Verkehrs-AG
-FR	75	Bordeaux	44.8379	-0.5794	267	31	BTF	1	TBM · TBM (Bordeaux Métropole) · Cars Gironde (33)
+FR	75	Bordeaux	44.8379	-0.5794	267	32	BTF	1	TBM · TBM (Bordeaux Métropole) · Cars Gironde (33)
 FR	32	Lille	50.6304	3.0710	238	30	MBTRC	1	ilévia · Hauts-de-France mobilités · Cars Nord (59) · SNCF TGV, Intercités et TER · FlixBus · SNCB · Eurostar
 FR	53	Rennes	48.1114	-1.6801	230	27	BMR	1	STAR · SNCF TGV, Intercités et TER · BreizhGo Car · BreizhGo TER
 FR	93	Toulon	43.1204	5.9325	179	40	BFR	1	Mistral · Bus Proximité ZOU ! · Express ZOU ! · ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole
@@ -32,8 +32,8 @@ FR	44	Metz	49.1196	6.1764	122	45	BRC	1	Le Met' · Fluo Grand Est 57 · SNCF TGV,
 FR	76	Perpignan	42.6994	2.8947	121	33	BRC	1	Sankéo · liO Occitanie · SNCF TGV, Intercités et TER · BlaBlaCar Bus
 FR	27	Besançon	47.2377	6.0239	118	20	BTRC	1	Ginko · Mobigo · SNCF TGV, Intercités et TER · FlixBus
 FR	28	Rouen	49.4434	1.1000	117	30	BTR	1	Astuce · Nomad Car · SNCF TGV, Intercités et TER
-FR	24	Orléans	47.9028	1.9093	116	22	BTR	1	TAO · SNCF TGV, Intercités et TER · Rémi
-FR	28	Caen	49.1811	-0.3731	109	35	BT	0	Twisto · Nomad Car
+FR	24	Orléans	47.9028	1.9093	116	21	BTR	1	TAO · SNCF TGV, Intercités et TER · Rémi
+FR	28	Caen	49.1811	-0.3731	109	35	BT	1	Twisto · Nomad Car
 FR	04	Saint-Paul	-21.0097	55.2696	108	7	B	1	Car Jaune
 FR	44	Mulhouse	47.7505	7.3360	104	27	BTRC	1	SOLEA · SNCF TGV, Intercités et TER · Cars Fluo Grand-Est - Haut-Rhin (68) · Solea · FlixBus
 FR	44	Nancy	48.6929	6.1837	103	25	BR	1	Stan · SUB - Nancy · Cars Fluo Grand-Est - Meurthe-et-Moselle (54) · SNCF TGV, Intercités et TER
@@ -49,11 +49,11 @@ FR	76	Béziers	43.3430	3.2138	81	24	BRC	1	beeMob · SNCF TGV, Intercités et TER
 FR	75	Pau	43.2948	-0.3708	80	22	BR	1	Idelis · Cars Pyrénées-Atlantiques (64) · SNCF TGV, Intercités et TER · liO Occitanie
 FR	75	La Rochelle	46.1596	-1.1513	79	31	BFR	1	Yélo · SNCF TGV, Intercités et TER · Cars Charente-Maritime (17)
 FR	28	Cherbourg-en-Cotentin	49.6424	-1.6244	78	15	BR	1	Cap Cotentin · SNCF TGV, Intercités et TER
-FR	75	Mérignac	44.8450	-0.6565	78	17	BT	1	TBM · TBM (Bordeaux Métropole) · Cars Gironde (33)
-FR	93	Antibes	43.5813	7.1279	77	6	BR	1	Bus Proximité ZOU ! · Express ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole · SNCF TGV, Intercités et TER · ZOU !
-FR	94	Ajaccio	41.9194	8.7391	76	7	B	1	Cars de Corse
-FR	02	Fort-de-France	14.6072	-61.0695	75	36	B	1	Zone Centre (CACEM)
-FR	52	Saint-Nazaire	47.2733	-2.2139	74	25	BR	0	Ycéo
+FR	75	Mérignac	44.8450	-0.6565	78	18	BT	1	TBM · TBM (Bordeaux Métropole) · Cars Gironde (33)
+FR	93	Antibes	43.5813	7.1279	77	6	BR	1	Bus Proximité ZOU ! · Express ZOU ! · ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole · SNCF TGV, Intercités et TER
+FR	94	Ajaccio	41.9194	8.7391	76	7	B	0	Cars de Corse
+FR	02	Fort-de-France	14.6072	-61.0695	75	36	B	0	Zone Centre (CACEM)
+FR	52	Saint-Nazaire	47.2733	-2.2139	74	25	BR	1	Ycéo
 FR	93	Cannes	43.5514	7.0126	74	30	BR	1	Palmbus · Bus Proximité ZOU ! · ZOU ! · Express ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole · SNCF TGV, Intercités et TER
 FR	11	Cergy	49.0525	2.0353	70	15	BR	1	Île-de-France Mobilités (IDFM) · Cars Oise (60)
 FR	32	Calais	50.9526	1.8546	67	17	BR	1	SITAC · Hauts-de-France mobilités
@@ -85,9 +85,9 @@ FR	52	La Roche-sur-Yon	46.6704	-1.4291	54	16	BR	1	Impulsyon · Aléop - Pays de 
 FR	11	Chelles	48.8778	2.5901	54	20	BR	1	Île-de-France Mobilités (IDFM)
 FR	52	Cholet	47.0592	-0.8793	54	19	BR	1	Choletbus · SNCF TGV, Intercités et TER · Cars Deux-Sèvres (79)
 FR	75	Bayonne	43.4934	-1.4752	54	23	BR	1	TXIK TXAK · TXIK TXAK (Pays Basque) · SNCF TGV, Intercités et TER · Cars Landes (40)
-FR	93	Cagnes-sur-Mer	43.6637	7.1488	53	13	BR	1	Lignes d'Azur · Bus Proximité ZOU ! · Express ZOU ! · ZOU !
+FR	93	Cagnes-sur-Mer	43.6637	7.1488	53	13	BR	1	Lignes d'Azur · Bus Proximité ZOU ! · ZOU ! · Express ZOU !
 FR	84	Vaulx-en-Velin	45.7785	4.9202	53	7	B	1	TCL
-FR	32	Saint-Quentin	49.8470	3.2871	52	9	BR	0	Pastel · Cars Somme (80) · Hauts-de-France mobilités · Aisne (02)
+FR	32	Saint-Quentin	49.8470	3.2871	52	9	BR	1	Pastel · Cars Somme (80) · Hauts-de-France mobilités · Aisne (02)
 FR	11	Sartrouville	48.9411	2.1583	52	21	BR	1	Île-de-France Mobilités (IDFM)
 FR	93	Arles	43.6768	4.6274	51	16	BR	1	Envia · ZOU ! · liO Occitanie · Express ZOU ! · Bus Proximité ZOU !
 FR	11	Massy	48.7309	2.2713	51	31	BRT	1	Île-de-France Mobilités (IDFM) · SNCF TGV, Intercités et TER
@@ -98,12 +98,12 @@ FR	52	Les Sables-d'Olonne	46.4969	-1.7844	49	12	BFR	1	Oléane · Aléop - Pays d
 FR	52	Laval	48.0706	-0.7737	49	15	BRC	1	TUL · Aléop - Pays de la Loire · SNCF TGV, Intercités et TER · FlixBus
 FR	28	Évreux	49.0270	1.1515	49	17	BR	1	Transurbain · Nomad Car · SNCF TGV, Intercités et TER · Île-de-France Mobilités (IDFM)
 FR	84	Saint-Priest	45.6946	4.9356	49	10	BTR	1	TCL · SNCF TGV, Intercités et TER
-FR	93	Martigues	43.4055	5.0487	48	3	B	0	Métropole Aix-Marseille-Provence
+FR	93	Martigues	43.4055	5.0487	48	3	B	1	Métropole Aix-Marseille-Provence
 FR	93	Aubagne	43.2924	5.5695	47	3	RB	1	ZOU ! · Express ZOU ! · Bus Proximité ZOU !
 FR	53	Saint-Malo	48.6515	-2.0228	47	13	BR	1	MAT · BreizhGo Car · BreizhGo TER
 FR	24	Blois	47.5886	1.3371	47	29	BR	1	Azalys (Blois) · Rémi · SNCF TGV, Intercités et TER
 FR	75	Brive-la-Gaillarde	45.1595	1.5341	47	15	BR	1	Libéo · Cars Corrèze (19) · SNCF TGV, Intercités et TER
-FR	94	Bastia	42.7023	9.4519	46	2	B	1	Cars de Corse
+FR	94	Bastia	42.7023	9.4519	46	2	B	0	Cars de Corse
 FR	75	Talence	44.8084	-0.5886	46	21	BTR	1	TBM · Cars Gironde (33) · TBM (Bordeaux Métropole) · SNCF TGV, Intercités et TER
 FR	76	Alès	44.1251	4.0775	46	38	BR	1	Alesy · liO Occitanie · SNCF TGV, Intercités et TER · Cars Ardèche (07)
 FR	76	Carcassonne	43.2121	2.3529	46	8	BRC	1	liO Occitanie · SNCF TGV, Intercités et TER · FlixBus
@@ -146,7 +146,7 @@ FR	11	Franconville	48.9861	2.2299	37	13	BR	1	Île-de-France Mobilités (IDFM)
 FR	84	Annemasse	46.1933	6.2341	37	16	BTR	1	TAC Mobilité · Transports Publics Genevois · SNCF TGV, Intercités et TER · Cars Haute-Savoie (74) · CFF
 FR	44	Haguenau	48.8172	7.7876	36	11	BR	1	Ritmo · Cars Fluo Grand-Est - Bas-Rhin (67) · SNCF TGV, Intercités et TER
 FR	32	Creil	49.2606	2.4728	36	18	BR	1	AXO · Cars Oise (60) · Hauts-de-France mobilités · Île-de-France Mobilités (IDFM)
-FR	84	Villefranche-sur-Saône	45.9888	4.7153	36	11	BRC	1	TCL · SNCF TGV, Intercités et TER · Cars Région Express · Express ZOU ! · Cars Ain (01)
+FR	84	Villefranche-sur-Saône	45.9888	4.7153	36	11	BRC	1	TCL · SNCF TGV, Intercités et TER · Cars Région Express · ZOU ! · Cars Ain (01)
 FR	11	Sainte-Geneviève-des-Bois	48.6406	2.3269	35	16	B	1	Île-de-France Mobilités (IDFM)
 FR	84	Roanne	46.0344	4.0727	35	15	BRC	1	Star · TCL · Cars Loire (42) · SNCF TGV, Intercités et TER · Cars Région Express
 FR	27	Mâcon	46.3033	4.8326	35	22	BR	1	TréMA · Mobigo · Cars Ain (01) · SNCF TGV, Intercités et TER
@@ -163,9 +163,9 @@ FR	93	Carpentras	44.0556	5.0488	31	9	BR	1	Bus Proximité ZOU ! · ZOU ! · Expre
 FR	75	Mont-de-Marsan	43.8908	-0.5009	31	8	BR	1	Cars Landes (40) · SNCF TGV, Intercités et TER · Cars Lot-et-Garonne (47) · Cars Pyrénées-Atlantiques (64)
 FR	24	Dreux	48.7360	1.3709	31	12	BR	1	Linead · Rémi · Île-de-France Mobilités (IDFM)
 FR	11	Vigneux-sur-Seine	48.7002	2.4170	31	9	BR	1	Île-de-France Mobilités (IDFM)
-FR	32	Cambrai	50.1762	3.2349	31	33	BR	0	TUC · Cars Nord (59) · Hauts-de-France mobilités
+FR	32	Cambrai	50.1762	3.2349	31	33	BR	1	TUC · Cars Nord (59) · Hauts-de-France mobilités
 FR	75	Châtellerault	46.8180	0.5466	31	3	BR	1	Cars Vienne (86) · SNCF TGV, Intercités et TER
-FR	93	Menton	43.7757	7.5029	30	16	BR	1	Zest · Bus Proximité ZOU ! · Express ZOU !
+FR	93	Menton	43.7757	7.5029	30	16	BR	1	Zest · Bus Proximité ZOU ! · Express ZOU ! · ZOU !
 FR	84	Bourgoin-Jallieu	45.5938	5.2766	30	12	BR	1	Ruban · Cars Isère (38) · SNCF TGV, Intercités et TER
 FR	76	Agde	43.3134	3.4777	29	7	BR	1	Cap’Bus · SNCF TGV, Intercités et TER · ZOU !
 FR	93	Orange	44.1375	4.8072	29	14	BR	1	TCVO · Bus Proximité ZOU ! · ZOU ! · Express ZOU !
@@ -184,18 +184,18 @@ FR	52	Saumur	47.2601	-0.0756	26	8	BR	1	Aléop - Pays de la Loire · SNCF TGV, In
 FR	84	Aurillac	44.9300	2.4455	26	15	BR	1	Trans'Cab · Cars Cantal (15) · SNCF TGV, Intercités et TER
 FR	76	Muret	43.4615	1.3307	26	20	BR	1	Tisséo · liO Occitanie · SNCF TGV, Intercités et TER
 FR	52	Sèvremoine	47.1241	-0.9941	25	1	B	1	Aléop - Pays de la Loire
-FR	32	Hénin-Beaumont	50.4190	2.9467	25	3	RB	0	Hauts-de-France mobilités · Cars Pas-de-Calais (62)
+FR	32	Hénin-Beaumont	50.4190	2.9467	25	3	RB	1	Hauts-de-France mobilités · Cars Pas-de-Calais (62)
 FR	93	Cavaillon	43.8355	5.0375	25	17	BR	1	Cmonbus · Bus Proximité ZOU ! · Express ZOU ! · ZOU !
 FR	28	Alençon	48.4302	0.0820	25	9	BR	1	Altobus (Communauté Urbaine d'Alençon) · Nomad Car · SNCF TGV, Intercités et TER
 FR	75	Saintes	45.7441	-0.6337	25	10	BR	1	Buss · SNCF TGV, Intercités et TER · Cars Charente-Maritime (17)
 FR	28	Vernon	49.0930	1.4855	25	14	BR	1	SNgo! · SN'go! (Vernon, Les Andelys, Seine Normandie · Nomad Car · Île-de-France Mobilités (IDFM) · SNCF TGV, Intercités et TER
 FR	32	Béthune	50.5307	2.6386	25	5	RB	1	Hauts-de-France mobilités · Cars Pas-de-Calais (62) · Pas-de-Calais (62) · SNCF TGV, Intercités et TER
-FR	84	Vichy	46.1244	3.4284	25	12	BR	1	Mobivie · VICHY - MobiVie · SNCF TGV, Intercités et TER · Cars Allier (03)
+FR	84	Vichy	46.1244	3.4284	25	12	BR	1	VICHY - MobiVie · Mobivie · SNCF TGV, Intercités et TER · Cars Allier (03)
 FR	24	Vierzon	47.2213	2.0698	25	12	BR	1	Le Vib' · Rémi · SNCF TGV, Intercités et TER
 FR	75	Libourne	44.9144	-0.2453	25	15	BR	1	Calibus · Cars Gironde (33) · SNCF TGV, Intercités et TER
 FR	27	Montbéliard	47.5102	6.7983	24	13	BR	1	evolitY · SNCF TGV, Intercités et TER
 FR	32	Laon	49.5651	3.6206	24	7	B	0	TUL · Cars Aisne (02)
-FR	76	Rodez	44.3494	2.5760	23	4	B	1	liO Occitanie
+FR	76	Rodez	44.3494	2.5760	23	15	B	1	Agglobus · liO Occitanie
 FR	27	Dole	47.0909	5.4893	23	13	BR	1	Grandole Mobilités · SNCF TGV, Intercités et TER
 FR	75	Rochefort	45.9368	-0.9627	23	7	BRC	1	Cars Régionaux 17 - Charente Maritime · Cars Charente-Maritime (17) · SNCF TGV, Intercités et TER · FlixBus
 FR	11	Deuil-la-Barre	48.9752	2.3284	23	9	BR	1	Île-de-France Mobilités (IDFM)
@@ -205,7 +205,7 @@ FR	44	Saint-Louis	47.5860	7.5611	22	15	BTR	1	Distribus · Basler Verkehrsbetrieb
 FR	93	Manosque	43.8337	5.7823	22	13	BR	1	Bus Proximité ZOU ! · Express ZOU ! · ZOU !
 FR	84	Oyonnax	46.2576	5.6555	22	9	BCR	1	Duobus · Cars Région Express · SNCF TGV, Intercités et TER
 FR	76	Auch	43.6469	0.5831	22	10	BR	1	Alliance · liO Occitanie · SNCF TGV, Intercités et TER
-FR	32	Abbeville	50.1058	1.8341	22	26	BR	0	BAAG · Hauts-de-France mobilités · Cars Somme (80)
+FR	32	Abbeville	50.1058	1.8341	22	26	BR	1	BAAG · Hauts-de-France mobilités · Cars Somme (80)
 FR	75	Villeneuve-sur-Lot	44.4103	0.7060	22	4	B	0	Cars Lot-et-Garonne (47) · Cars Dordogne (24)
 FR	11	Montereau-Fault-Yonne	48.3848	2.9562	22	15	BR	1	Île-de-France Mobilités (IDFM) · SNCF TGV, Intercités et TER
 FR	44	Épernay	49.0438	3.9587	22	8	BR	1	Mouvéo · Hauts-de-France mobilités · SNCF TGV, Intercités et TER · Cars Fluo Grand-Est - Marne (51)
@@ -216,9 +216,9 @@ FR	84	Voiron	45.3627	5.5915	21	15	BR	1	Transports du Pays Voironnais · Lignes d
 FR	11	Ozoir-la-Ferrière	48.7616	2.6721	21	5	B	1	Île-de-France Mobilités (IDFM)
 FR	52	Montaigu-Vendée	46.9743	-1.3138	21	3	RB	1	SNCF TGV, Intercités et TER · Aléop - Pays de la Loire
 FR	76	Plaisance-du-Touch	43.5642	1.2937	21	6	B	1	Tisséo · liO Occitanie
-FR	53	Concarneau	47.8709	-3.9195	20	10	B	1	Coralie · BreizhGo Car
+FR	53	Concarneau	47.8709	-3.9195	20	10	B	0	Coralie · BreizhGo Car
 FR	44	Chaumont	48.1110	5.1395	20	6	BR	1	Cmonbus · SNCF TGV, Intercités et TER
-FR	32	Denain	50.3265	3.3945	20	10	BT	1	Transvilles · Cars Nord (59)
+FR	32	Denain	50.3265	3.3945	20	10	BT	0	Transvilles · Cars Nord (59)
 FR	27	Le Creusot	46.8054	4.4283	20	6	BR	1	MonRéZO · SNCF TGV, Intercités et TER · Mobigo
 FR	44	Forbach	49.1865	6.8954	20	15	BR	1	Forbus · Saarbahn · SNCF TGV, Intercités et TER · DB Regio AG Mitte Region Südwest
 FR	27	Beaune	47.0259	4.8400	20	5	BR	1	Mobigo · SNCF TGV, Intercités et TER
@@ -261,7 +261,7 @@ FR	28	Fécamp	49.7556	0.3811	17	10	BR	1	Ficibus · Nomad Car · SNCF TGV, Interc
 FR	84	Annonay	45.2400	4.6676	17	19	BC	0	CoqueliGO · Cars Ardèche (07) · Cars Loire (42) · Cars Région Express
 FR	53	Lamballe-Armor	48.4687	-2.5171	17	1	R	1	SNCF TGV, Intercités et TER
 FR	52	La Baule-Escoublac	47.2827	-2.3950	16	6	BR	1	Ycéo · Lila · SNCF TGV, Intercités et TER
-FR	44	Verdun	49.1589	5.3867	16	14	B	1	Rezo · Cars Fluo Grand-Est - Meuse (55) · SNCF TGV, Intercités et TER
+FR	44	Verdun	49.1589	5.3867	16	13	B	1	Rezo · Cars Fluo Grand-Est - Meuse (55) · SNCF TGV, Intercités et TER
 FR	84	Valserhône	46.1076	5.8262	16	12	BRC	1	Mobi'Vals · SNCF TGV, Intercités et TER · CFF · Cars Région Express · Cars Haute-Savoie (74) · REGION - cars Région Haute-Savoie
 FR	75	Cestas	44.7412	-0.6844	16	2	B	0	CC Jalle Eau Bourde · Cars Gironde (33)
 FR	27	Lons-le-Saunier	46.6717	5.5586	16	11	BR	1	ECLA Mobilité · Mobigo · SNCF TGV, Intercités et TER
@@ -278,7 +278,7 @@ FR	84	Saint-Julien-en-Genevois	46.1445	6.0812	16	8	BR	1	Transports Publics Genev
 FR	76	Gaillac	43.9018	1.8967	16	10	BR	1	La Navette (Gaillac) · liO Occitanie · SNCF TGV, Intercités et TER
 FR	84	Montbrison	45.6075	4.0630	16	9	BCR	1	Cars Loire (42) · Navette de Montbrison et de Saint Just Saint Rambert · SNCF TGV, Intercités et TER
 FR	84	Ambérieu-en-Bugey	45.9584	5.3596	15	7	BR	1	Cars Ain (01) · SNCF TGV, Intercités et TER
-FR	75	Biscarrosse	44.3958	-1.1669	15	2	B	0	Cars Landes (40)
+FR	75	Biscarrosse	44.3958	-1.1669	15	2	B	1	Cars Landes (40) · Cars Régionaux 40 - Landes (RRTL)
 FR	44	Toul	48.6761	5.8944	15	7	BR	1	Colibri · Cars Fluo Grand-Est - Meurthe-et-Moselle (54) · SNCF TGV, Intercités et TER · Hauts-de-France mobilités
 FR	24	Vendôme	47.7935	1.0669	15	8	BR	1	Move · MOVE · Rémi · SNCF TGV, Intercités et TER
 FR	76	Beaucaire	43.8072	4.6443	15	9	BR	1	Envia · liO Occitanie · SNCF TGV, Intercités et TER · Bus Proximité ZOU ! · ZOU ! · Express ZOU !
@@ -290,13 +290,13 @@ FR	32	Senlis	49.2051	2.5834	15	12	B	0	Cars Oise (60)
 FR	84	Issoire	45.5451	3.2516	15	32	BR	1	Cars Puy-de-Dôme (63) · SNCF TGV, Intercités et TER
 FR	32	Château-Thierry	49.0461	3.4025	15	20	BR	1	Aisne (02) · Cars Aisne (02) · Île-de-France Mobilités (IDFM) · Hauts-de-France mobilités
 FR	27	Vesoul	47.6198	6.1543	15	11	BR	1	moova · Mobigo · SNCF TGV, Intercités et TER
-FR	44	Romilly-sur-Seine	48.5193	3.7267	14	6	RB	1	SNCF TGV, Intercités et TER · Cars Fluo Grand-Est - Aube (10) · Cars Fluo Grand-Est - Marne (51)
+FR	44	Romilly-sur-Seine	48.5193	3.7267	14	7	BR	1	SNCF TGV, Intercités et TER · Cars Fluo Grand-Est - Aube (10) · Cars Fluo Grand-Est - Marne (51)
 FR	52	La Flèche	47.6959	-0.0747	14	4	B	1	Aléop - Pays de la Loire
 FR	24	Montargis	47.9980	2.7313	14	9	BR	1	Amelys · Île-de-France Mobilités (IDFM) · Rémi · SNCF TGV, Intercités et TER
 FR	53	Dinan	48.4541	-2.0474	14	3	BR	1	BreizhGo Car · SNCF TGV, Intercités et TER · BreizhGo TER
 FR	44	Saint-Avold	49.1043	6.7059	14	15	B	1	Transavold · Fluo Grand Est 57 · Forbus
 FR	53	Pontivy	48.0645	-2.9678	14	9	B	1	PondiBUS · BreizhGo Car
-FR	44	Bar-le-Duc	48.7712	5.1623	14	11	B	1	TUB · Cars Fluo Grand-Est - Meuse (55)
+FR	44	Bar-le-Duc	48.7712	5.1623	14	11	B	1	TUB · Cars Fluo Grand-Est - Meuse (55) · SNCF TGV, Intercités et TER
 FR	52	Saint-Brevin-les-Pins	47.2475	-2.1678	14	5	B	1	Brévibus · Ycéo · Aléop - Pays de la Loire
 FR	84	Saint-Genis-Pouilly	46.2437	6.0253	14	4	BC	1	Transports Publics Genevois · Cars Région Express
 FR	28	Flers	48.7500	-0.5758	14	23	BR	1	Nomad Car · Flers · SNCF TGV, Intercités et TER
@@ -307,17 +307,17 @@ FR	76	Castelsarrasin	44.0398	1.1071	14	5	BR	1	liO Occitanie · SNCF TGV, Interci
 FR	53	Auray	47.6665	-2.9836	14	8	B	1	Glazgo · BreizhGo Car
 FR	44	Pont-à-Mousson	48.9031	6.0548	14	7	BR	1	Le Bus · SNCF TGV, Intercités et TER · Cars Fluo Grand-Est - Meurthe-et-Moselle (54)
 FR	93	Sainte-Maxime	43.3101	6.6406	14	11	B	1	Bus Proximité ZOU ! · ZOU !
-FR	53	Douarnenez	48.0918	-4.3305	14	6	B	1	Tudbus · BreizhGo Car
+FR	53	Douarnenez	48.0918	-4.3305	14	6	B	0	Tudbus · BreizhGo Car
 FR	52	Fontenay-le-Comte	46.4656	-0.8061	14	5	B	1	SOVETOURS · Aléop - Pays de la Loire
 FR	93	Bollène	44.2804	4.7484	14	12	BC	1	ZOU ! · Bus Proximité ZOU ! · Cars Drôme (26) · FlixBus
-FR	84	Belleville-en-Beaujolais	46.1095	4.7454	14	8	BRC	1	Cars Ain (01) · SNCF TGV, Intercités et TER · Cars Région Express · Express ZOU !
+FR	84	Belleville-en-Beaujolais	46.1095	4.7454	14	8	BRC	1	Cars Ain (01) · SNCF TGV, Intercités et TER · Cars Région Express · ZOU !
 FR	06	Tsingoni	-12.7902	45.1051	13	1	B	0	TMCO
 FR	32	Méru	49.2362	2.1352	13	7	BR	1	Sablons Bus · Hauts-de-France mobilités · Cars Oise (60)
 FR	75	Thouars	46.9760	-0.2167	13	8	BR	1	T'Bus · Cars Deux-Sèvres (79) · SNCF TGV, Intercités et TER
-FR	32	Caudry	50.1244	3.4102	13	12	BR	0	Arc-en-ciel - Périmètre Caudrésis-Catésis · Cars Nord (59) · Hauts-de-France mobilités
-FR	84	Pierrelatte	44.3759	4.6993	13	14	BR	1	Cars Drôme (26) · Express ZOU ! · ZOU ! · Cars Ardèche (07) · SNCF TGV, Intercités et TER
+FR	32	Caudry	50.1244	3.4102	13	12	BR	1	Arc-en-ciel - Périmètre Caudrésis-Catésis · Cars Nord (59) · Hauts-de-France mobilités
+FR	84	Pierrelatte	44.3759	4.6993	13	14	BR	1	Cars Drôme (26) · ZOU ! · Express ZOU ! · Cars Ardèche (07) · SNCF TGV, Intercités et TER
 FR	28	Argentan	48.7440	-0.0164	13	5	BR	1	Argentan Bus · SNCF TGV, Intercités et TER · Nomad Car
-FR	24	Gien	47.6980	2.6248	13	5	BR	1	Rémi · SNCF TGV, Intercités et TER
+FR	24	Gien	47.6980	2.6248	13	6	BR	1	Rémi · SNCF TGV, Intercités et TER
 FR	84	Genas	45.7320	5.0057	13	2	B	1	TCL
 FR	75	Tulle	45.2658	1.7717	13	6	BR	1	Cars Corrèze (19) · SNCF TGV, Intercités et TER
 FR	84	Bonneville	46.0778	6.4090	13	3	RB	1	SNCF TGV, Intercités et TER · Cars Haute-Savoie (74)
@@ -325,7 +325,7 @@ FR	93	Cuers	43.2370	6.0728	13	9	BR	1	Bus Proximité ZOU ! · ZOU ! · Express ZO
 FR	44	Freyming-Merlebach	49.1469	6.8189	13	10	BRC	1	Fluo Grand Est 57 · Forbus · SNCF TGV, Intercités et TER · FlixBus
 FR	27	Autun	46.9510	4.2989	13	8	B	1	Mobigo · ça roule · SNCF TGV, Intercités et TER
 FR	52	Saint-Hilaire-de-Riez	46.7203	-1.9459	13	6	BR	1	Hilagobus et Gillobus · Aléop - Pays de la Loire · SNCF TGV, Intercités et TER
-FR	32	Tergnier	49.6562	3.2917	13	5	BR	0	Lyneo · Hauts-de-France mobilités
+FR	32	Tergnier	49.6562	3.2917	13	5	BR	1	Lyneo · Hauts-de-France mobilités
 FR	32	Noyon	49.5802	3.0005	12	24	BR	1	Lib'Bus · Cars Oise (60) · Hauts-de-France mobilités
 FR	75	Tarnos	43.5404	-1.4604	12	6	B	1	TXIK TXAK · Cars Landes (40)
 FR	75	Guéret	46.1694	1.8715	12	10	BR	1	agglo'Bus · Cars Creuse (23) · SNCF TGV, Intercités et TER
@@ -345,7 +345,7 @@ FR	84	Brignais	45.6751	4.7588	12	10	BR	1	TCL · SNCF TGV, Intercités et TER
 FR	11	L'Isle-Adam	49.1123	2.2177	12	4	BR	1	Île-de-France Mobilités (IDFM)
 FR	53	Quimperlé	47.8742	-3.5521	12	18	BR	1	TBK · SNCF TGV, Intercités et TER
 FR	76	Mende	44.5177	3.5016	12	6	B	1	TUM · liO Occitanie · SNCF TGV, Intercités et TER
-FR	84	Aubenas	44.6209	4.3900	12	9	BC	1	Tout'enbus · Cars Région Express · Cars Ardèche (07)
+FR	84	Aubenas	44.6209	4.3900	12	9	BC	0	Tout'enbus · Cars Région Express · Cars Ardèche (07)
 FR	28	Gisors	49.2789	1.7778	12	12	BR	1	Cars Oise (60) · Nomad Car · Île-de-France Mobilités (IDFM)
 FR	32	Pont-Sainte-Maxence	49.3013	2.6049	12	9	BR	1	TOHM · Cars Oise (60) · Hauts-de-France mobilités
 FR	52	Sablé-sur-Sarthe	47.8406	-0.3334	12	6	BR	1	Réso · SNCF TGV, Intercités et TER · TAD zonal réseau Aléop - Pays de la Loire · Aléop - Pays de la Loire
@@ -357,7 +357,7 @@ FR	76	Saint-Gaudens	43.1069	0.7236	12	16	BR	1	liO Occitanie · SNCF TGV, Interci
 FR	76	Saint-Cyprien	42.6174	3.0039	12	3	B	1	liO Occitanie
 FR	44	Cernay	47.8085	7.1785	12	14	BTR	1	Cars Fluo Grand-Est - Haut-Rhin (68) · SNCF TGV, Intercités et TER · SOLEA
 FR	28	Barentin	49.5455	0.9526	12	4	BR	1	MOCA · Nomad Car · SNCF TGV, Intercités et TER
-FR	32	Somain	50.3592	3.2812	11	8	BR	0	Eveole · Cars Nord (59) · Hauts-de-France mobilités
+FR	32	Somain	50.3592	3.2812	11	8	BR	1	Eveole · Cars Nord (59) · Hauts-de-France mobilités
 FR	52	Baugé-en-Anjou	47.5403	-0.1011	11	2	B	1	Aléop - Pays de la Loire
 FR	76	Vauvert	43.6907	4.2752	11	4	BR	1	liO Occitanie · SNCF TGV, Intercités et TER
 FR	84	Thiers	45.8557	3.5489	11	9	BR	1	SMTUT · Cars Puy-de-Dôme (63) · SNCF TGV, Intercités et TER
@@ -368,7 +368,7 @@ FR	28	Bolbec	49.5740	0.4743	11	7	B	1	REZO'BUS · Nomad Car
 FR	44	Maizières-lès-Metz	49.2104	6.1603	11	6	BR	1	Fluo Grand Est 57 · SNCF TGV, Intercités et TER
 FR	52	Pontchâteau	47.4368	-2.0896	11	3	BR	1	Ycéo · SNCF TGV, Intercités et TER · Aléop - Pays de la Loire
 FR	44	Saverne	48.7411	7.3624	11	7	BR	1	Cars Fluo Grand-Est - Bas-Rhin (67) · SNCF TGV, Intercités et TER · Hauts-de-France mobilités
-FR	32	Fourmies	50.0182	4.0466	11	8	BR	0	Cars Nord (59) · Hauts-de-France mobilités
+FR	32	Fourmies	50.0182	4.0466	11	8	BR	1	Cars Nord (59) · Hauts-de-France mobilités
 FR	28	Yvetot	49.6164	0.7565	11	6	BR	1	Vikibus · SNCF TGV, Intercités et TER · Nomad Car
 FR	75	Saint-Junien	45.8871	0.9012	11	5	BR	1	Cars Haute-Vienne (87) · SNCF TGV, Intercités et TER
 FR	11	Dourdan	48.5291	2.0157	11	19	BR	1	Île-de-France Mobilités (IDFM) · SNCF TGV, Intercités et TER
@@ -376,11 +376,11 @@ FR	93	Briançon	44.8982	6.6436	11	11	B	1	Altigo · Bus Proximité ZOU ! · Expre
 FR	84	La Roche-sur-Foron	46.0669	6.3120	11	2	RB	1	SNCF TGV, Intercités et TER
 FR	24	Montlouis-sur-Loire	47.3882	0.8274	11	2	BR	1	Rémi · SNCF TGV, Intercités et TER
 FR	93	Le Luc	43.3945	6.3133	11	11	B	1	Le TACO · Bus Proximité ZOU ! · ZOU ! · OZ'CAR
-FR	84	Tournon-sur-Rhône	45.0680	4.8322	11	8	BR	1	Arche Agglo · Cars Ardèche (07) · Cars Drôme (26) · SNCF TGV, Intercités et TER · Express ZOU ! · ZOU !
+FR	84	Tournon-sur-Rhône	45.0680	4.8322	11	8	BR	1	Arche Agglo · Cars Ardèche (07) · Cars Drôme (26) · SNCF TGV, Intercités et TER · ZOU ! · Express ZOU !
 FR	76	Villefranche-de-Rouergue	44.3498	2.0354	11	8	BR	1	Bastibus · liO Occitanie · SNCF TGV, Intercités et TER
 FR	44	Guebwiller	47.9093	7.2109	11	19	B	1	Cars Fluo Grand-Est - Haut-Rhin (68)
 FR	84	Guilherand-Granges	44.9326	4.8714	11	9	BC	1	Citéa · Cars Région Express · Cars Ardèche (07)
-FR	94	Porto-Vecchio	41.5914	9.2788	11	4	B	0	A Citadina · A Berlina
+FR	94	Porto-Vecchio	41.5914	9.2788	11	4	B	1	A Citadina · A Berlina
 FR	24	Issoudun	46.9477	1.9887	11	3	BR	1	Rémi · SNCF TGV, Intercités et TER
 FR	84	Tarare	45.8953	4.4337	10	7	BR	1	TCL · SNCF TGV, Intercités et TER
 FR	11	Serris	48.8566	2.7860	10	22	BRC	1	Île-de-France Mobilités (IDFM) · SNCF TGV, Intercités et TER · FlixBus
@@ -420,7 +420,7 @@ CH		Berne|Bern|Berna|Berna|Bern|Bern|Berna	46.9481	7.4474	121	32	BTR	1	Städtisc
 CH		Winterthur	47.5056	8.7241	111	15	BR	1	Stadtbus Winterthur · CFF · PostAuto · THURBO · SBB
 CH		Lucerne|Lucerne|Lucerna|Lucerna|Luzern|Luzern|Lucerna	47.0505	8.3064	81	32	BRGFC	1	Verkehrsbetriebe Luzern · PostAuto · CFF · Auto AG Rothenburg · Automobil Rottal · Zentralbahn · Schweizerische Südostbahn (sob)
 CH		Saint-Gall|St. Gallen|San Galo|San Gallo|St. Gallen|Sankt Gallen|São Galo	47.4239	9.3748	75	28	BRG	1	Verkehrsbetriebe der Stadt St.Gallen · PostAuto · Regiobus Gossau SG · Appenzeller Bahnen (ab) · Mühleggbahn · THURBO · CFF
-CH		Lugano	46.0101	8.9600	63	36	BRG	1	Trasporti Pubblici Luganesi · Autolinee Regionali Luganesi · PostAuto · CFF · ASF AUTOLINEE · Società Funicolare Cassarate-Monte Brè · Trenord
+CH		Lugano	46.0101	8.9600	63	36	BRG	1	Trasporti Pubblici Luganesi · Autolinee Regionali Luganesi · PostAuto · CFF · Società Funicolare Cassarate-Monte Brè · Trenord · ASF AUTOLINEE
 CH		Bienne|Biel/Bienne|Biena|Bienne|Biel/Bienne|Biel/Bienne|Bienna	47.1371	7.2461	55	22	BGR	1	Verkehrsbetriebe Biel · Automobildienste Aare Seeland mobil · PostAuto · CFF · BLS AG (bls) · Aare Seeland mobil (bti) · SBB Infrastruktur AG Ersatzverkehr
 CH		Thun	46.7512	7.6217	43	20	BR	1	STI Bus · BLS AG (bls) · CFF · SBB
 CH		Bellinzone|Bellinzona|Bellinzona|Bellinzona|Bellinzona|Bellinzona|Bellinzona	46.1928	9.0170	43	13	BR	1	PostAuto · CFF · Autolinee FART · Trenord · Trenitalia · Schweizerische Südostbahn (sob)
@@ -484,7 +484,7 @@ NL		Amsterdam|Amsterdam|Ámsterdam|Amsterdam|Amsterdam|Amsterdam|Amesterdão	52.
 NL		La Haye|The Hague|La Haya|L'Aia|Den Haag|Den Haag|Haia	52.0767	4.2986	474	19	TB	1	HTM · EBS
 NL		Utrecht	52.0908	5.1222	376	44	BRT	1	U-OV · NS · Qbuzz · Bravo (Arriva) · Nederlandse Spoorwegen · NS International
 NL		Groningue|Groningen|Groninga|Groninga|Groningen|Groningen|Groninga	53.2192	6.5667	244	40	BRC	1	Qbuzz · Arriva · NS · FlixBus
-NL		Eindhoven	51.4408	5.4778	235	47	BRC	1	Bravo (Hermes) · Bravo (Arriva) · NS · FlixBus · European Sleeper
+NL		Eindhoven	51.4408	5.4778	235	48	BRC	1	Bravo (Hermes) · Bravo (Arriva) · NS · FlixBus · European Sleeper
 NL		Tilburg	51.5555	5.0913	221	21	BR	1	Bravo (Arriva) · NS · De Lijn
 NL		Breda	51.5866	4.7760	184	24	BR	1	Bravo (Arriva) · NS · SNCB · NS International
 NL		Nijmegen	51.8425	5.8528	177	27	BR	1	RRReis · NIAG · NS · Arriva · Bravo (Arriva) · Busverkehr Rheinland · Transdev
@@ -501,18 +501,19 @@ NL		Zwolle	52.5125	6.0944	129	32	BR	1	RRReis · NS · Blauwnet
 NL		Leeuwarden	53.2027	5.8097	124	39	BR	1	Qbuzz · Arriva · NS
 IT		Rome|Rome|Roma|Roma|Rom|Rome|Roma	41.8919	12.5113	2318	45	BTR	1	Atac · ATR Mobility · Trenitalia · Italo · Cotral
 IT		Milan|Milan|Milán|Milano|Mailand|Milaan|Milão	45.4643	9.1895	1371	2	RB	1	Trenord · Autoguidovie
-IT		Naples|Naples|Nápoles|Napoli|Neapel|Napels|Nápoles	40.8522	14.2681	909	47	BTRC	1	Azienda Napoletana Mobilità · Trenitalia · Eav srl - Divisione Ferrovia · FlixBus · Italo
-IT		Palerme|Palermo|Palermo|Palermo|Palermo|Palermo|Palermo	38.1166	13.3636	648	28	BRC	1	Trenitalia · Prestia e Comandè · Azienda Siciliana Trasporti · Segesta · SAIS Autolinee · Autoservizi Salemi · Gallo
+IT		Naples|Naples|Nápoles|Napoli|Neapel|Napels|Nápoles	40.8522	14.2681	909	19	RC	1	Trenitalia · Eav srl - Divisione Ferrovia · FlixBus · Italo
+IT		Turin|Turin|Turín|Torino|Turin|Turijn|Turim	45.0705	7.6868	847	65	BTMR	1	GTT Servizio Urbano · Cavourese · GTT Servizio Extraurbano · Trenitalia · ATAP Biella e Vercelli · GTT Servizi Turistici · Italo
+IT		Palerme|Palermo|Palermo|Palermo|Palermo|Palermo|Palermo	38.1166	13.3636	648	44	BTR	1	AMAT Palermo · Trenitalia · Prestia e Comandè · SAIS Autolinee · Segesta · Azienda Siciliana Trasporti · Autoservizi Salemi
 IT		Gênes|Genoa|Génova|Genova|Genua|Genua|Génova	44.4048	8.9444	580	48	BMRGC	1	AMT Genova · Trenitalia · FlixBus
-IT		Bologne|Bologna|Bolonia|Bologna|Bologna|Bologna|Bolonha	44.4938	11.3387	394	89	BRC	1	TPER · Trenitalia · Italo · FlixBus · BlaBlaCar Bus
+IT		Bologne|Bologna|Bolonia|Bologna|Bologna|Bologna|Bolonha	44.4938	11.3387	394	81	BRC	1	TPER · Trenitalia · Italo · FlixBus · BlaBlaCar Bus
 IT		Florence|Florence|Florencia|Firenze|Florenz|Florence|Florença	43.7792	11.2463	367	49	BTR	1	at - Firenze urbano · GEST · at - Firenze extraurbano · Trenitalia · at - Regionali · Italo · at - Arezzo extraurbano
 IT		Bari	41.1207	16.8698	316	36	BRC	1	Amtab · Trenitalia · FlixBus
 IT		Catane|Catania|Catania|Catania|Catania|Catanië|Catânia	37.4922	15.0704	311	24	B	1	Azienda Metropolitana Trasporti Catania · Consorzio Stabile Siciliano Mobilità Est (Lo
-IT		Vérone|Verona|Verona|Verona|Verona|Verona|Verona	45.4385	10.9938	258	56	BRC	1	ATV · Trenitalia · FlixBus · Italo · Trenord · DB Fernverkehr
+IT		Vérone|Verona|Verona|Verona|Verona|Verona|Verona	45.4385	10.9938	258	52	BRC	1	ATV · Trenitalia · FlixBus · Italo · Trenord · DB Fernverkehr
 IT		Messine|Messina|Messina|Messina|Messina|Messina|Messina	38.1939	15.5526	219	31	BR	1	Messina · SAIS Autolinee · Trenitalia · Giuntabustrasporti
 IT		Trieste|Trieste|Trieste|Trieste|Triest|Triëst|Trieste	45.6495	13.7768	204	44	BTCRF	1	TPL FVG · FlixBus · Trenitalia
-IT		Padua	45.4080	11.8859	203	60	BR	1	BUSITALIA VENETO · BUSITALIA · ACTVs.p.a · Trenitalia · Italo
-IT		Brescia	45.5356	10.2147	200	34	BMRC	1	Brescia Trasporti · Arriva Italia · Trenord · Trenitalia · FlixBus
+IT		Padua	45.4080	11.8859	203	54	BR	1	BUSITALIA VENETO · BUSITALIA · ACTVs.p.a · Trenitalia · Italo
+IT		Brescia	45.5356	10.2147	200	18	BMRC	1	Brescia Trasporti · Trenord · Trenitalia · FlixBus
 IT		Parme|Parma|Parma|Parma|Parma|Parma|Parma	44.7993	10.3262	198	31	BR	1	GT TEPP · Trenitalia
 IT		Prato	43.8805	11.0970	195	14	BR	1	at - Prato urbano · at - Prato extraurbano · at - Regionali · Trenitalia · at - Firenze extraurbano
 IT		Modène|Modena|Módena|Modena|Modena|Modena|Módena	44.6478	10.9254	184	23	BR	1	SETA · TPER · Trenitalia
@@ -523,10 +524,10 @@ IT		Cagliari	39.2305	9.1192	149	13	BT	0	ARST SpA - Trasporti Regionali Della Sar
 IT		Rimini	44.0575	12.5653	148	20	BR	1	Start Romagna · Trenitalia
 IT		Mestre	45.4917	12.2454	147	39	BTRC	1	ACTVs.p.a · Trenitalia · FlixBus · Italo · BUSITALIA VENETO
 IT		Foggia	41.4584	15.5519	137	42	BRC	1	ATAF Foggia · Trenitalia · FlixBus
-IT		Ferrare|Ferrara|Ferrara|Ferrara|Ferrara|Ferrara|Ferrara	44.8380	11.6206	132	24	BR	1	TPER · Trenitalia · Italo
+IT		Ferrare|Ferrara|Ferrara|Ferrara|Ferrara|Ferrara|Ferrara	44.8380	11.6206	132	23	BR	1	TPER · Trenitalia · Italo
 IT		Acilia-Castel Fusano-Ostia Antica	41.7634	12.3308	129	7	B	0	Atac · BIS
 IT		Salerne|Salerno|Salerno|Salerno|Salerno|Salerno|Salerno	40.6754	14.7933	125	1	R	1	Trenitalia
-IT		Monza	45.5800	9.2725	124	8	BR	1	Autoguidovie · Trenord · ASF AUTOLINEE
+IT		Monza	45.5800	9.2725	124	7	BR	1	Autoguidovie · Trenord · ASF AUTOLINEE
 IT		Syracuse|Syracuse|Siracusa|Siracusa|Syrakus|Syracuse|Siracusa	37.0754	15.2866	121	14	BC	0	SAIS Autolinee · Azienda Siciliana Trasporti · Interbus · FlixBus
 IT		Bergame|Bergamo|Bérgamo|Bergamo|Bergamo|Bergamo|Bérgamo	45.6960	9.6672	121	14	BRC	1	Trenord · ASF AUTOLINEE · FlixBus
 IT		Trente|Trento|Trento|Trento|Trient|Trente|Trento	46.0679	11.1211	120	39	BGR	1	Trentino trasporti · Trenitalia
@@ -537,10 +538,10 @@ IT		Vicenza	45.5467	11.5475	111	7	RBC	1	Trenitalia · BUSITALIA VENETO · Italo 
 IT		Terni	42.5633	12.6433	111	15	RBC	1	Trenitalia · Cotral · FlixBus · Contram Mobilita s.c.p.a.
 IT		Pise|Pisa|Pisa|Pisa|Pisa|Pisa|Pisa	43.7085	10.4036	109	27	BR	1	at - Pisa urbano · at - Pisa extraurbano · Trenitalia · at - Lucca extraurbano
 IT		Bolzano|Bolzano|Bolzano|Bolzano|Bozen|Bozen|Bolzano	46.4907	11.3398	107	23	B	1	altoadigemobilità
-IT		Piacenza	45.0524	9.6934	103	32	BR	1	SETA · STAR Mobility · Trenitalia · Trenord
+IT		Piacenza	45.0524	9.6934	103	32	BR	1	SETA · Trenitalia · STAR Mobility · Trenord
 IT		Novare|Novara|Novara|Novara|Novara|Novara|Novara	45.4469	8.6212	101	20	BR	1	SUN Novara – Servizi Urbani Novaresi · Societa Trasporti Novaresi S.r.l. a socio un · Trenitalia · Baranzelli Natur · S.A.F. · Trenord · Autoguidovie
 IT		Arezzo	43.4628	11.8807	100	26	BR	1	at - Arezzo urbano · at - Arezzo extraurbano · at - Regionali · Trenitalia · T.F.T.
-IT		Udine	46.0693	13.2371	100	43	B	1	TPL FVG
+IT		Udine	46.0693	13.2371	100	42	B	1	TPL FVG
 IT		Andria	41.2312	16.2980	99	6	C	0	FlixBus
 IT		Cesena	44.1391	12.2431	97	18	BR	1	Start Romagna · Trenitalia
 IT		La Spezia	44.1030	9.8238	93	2	RB	1	Trenitalia
@@ -550,7 +551,7 @@ ES		Barcelone|Barcelona|Barcelona|Barcellona|Barcelona|Barcelona|Barcelona	41.38
 ES		Valence|Valencia|Valencia|Valencia|Valencia|Valencia|Valência	39.4739	-0.3797	824	63	BMTR	1	EMT Valencia · Metro Valencia · Renfe Cercanias · ALSA · València - Benifaió · Alacant - València · Renfe
 ES		Saragosse|Zaragoza|Zaragoza|Saragozza|Saragossa|Zaragoza|Saragoça	41.6561	-0.8773	686	24	B	0	T01 - Áreas de Jacetania y Alto Gallego con · ALSA · LA VELOZ · T12 - Área del Campo de Belchite con Zaragoz · T06 - Áreas del Bajo Aragón con Zaragoza · T04 - Área de Monegros con Huesca y Zaragoza · T13 - Áreas de la Comunidad de Calatayud y e
 ES		Séville|Seville|Sevilla|Siviglia|Sevilla|Sevilla|Sevilha	37.3828	-5.9732	686	55	BMTR	1	Transportes Urbanos de Sevilla S.A.M. · Metro de Sevilla · Red de Consorcios de Transporte de Andalucía · Renfe Cercanias · Renfe
-ES		Malaga|Málaga|Málaga|Malaga|Málaga|Málaga|Málaga	36.7202	-4.4203	592	68	BMR	1	EMTMALAGA · Metro de Málaga · Red de Consorcios de Transporte de Andalucía · ALSA · Renfe Cercanias · Renfe · iryo
+ES		Malaga|Málaga|Málaga|Malaga|Málaga|Málaga|Málaga	36.7202	-4.4203	592	67	BMR	1	EMTMALAGA · Metro de Málaga · Red de Consorcios de Transporte de Andalucía · ALSA · Renfe Cercanias · Renfe
 ES		Murcie|Murcia|Murcia|Murcia|Murcia|Murcia|Múrcia	37.9870	-1.1300	471	12	TBR	1	Tranvia de Murcia · ALSA · Renfe Cercanias · Renfe
 ES		Palma de Majorque|Palma de Mallorca|Palma de Mallorca|Palma di Maiorca|Palma|Palma de Mallorca|Palma de Maiorca	39.5694	2.6502	438	24	BRM	0	Moventis · SFM R4 · Sagalés-Caldentey · Grupo Ruiz
 ES		Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas de Gran Canaria|Las Palmas	28.1018	-15.4157	383	21	B	0	Guaguas Municipales
@@ -570,7 +571,7 @@ ES		Oviedo	43.3603	-5.8448	220	26	BR	1	Transportes Unidos de Asturias · Automó
 ES		Terrassa	41.5667	2.0167	218	21	BR	1	FGC · Marfina Bus · La Vallesana · Transportes Generales de Olesa · Transports Generals d'Olesa · Renfe Cercanias · SA Alsina Graells de Auto Transportes
 ES		Badalona	41.4500	2.2474	217	22	BMR	1	DIREXIS TUSGSAL · TMB · Empresa Casas · Renfe Cercanias · CASAS · Empresa Sagalés, SA i Empresa Casas
 ES		Carthagène|Cartagena|Cartagena|Cartagena|Cartagena|Cartagena|Cartagena	37.6020	-0.9840	213	25	BR	1	ALSA · Renfe Cercanias · Renfe
-ES		Jerez de la Frontera	36.6865	-6.1361	212	5	RB	1	Renfe · Renfe Cercanias · ALSA
+ES		Jerez de la Frontera	36.6865	-6.1361	212	26	BR	1	Red de Consorcios de Transporte de Andalucía · Renfe · Renfe Cercanias · ALSA
 ES		Sabadell	41.5433	2.1094	211	17	BR	1	Marfina Bus · La Vallesana · FGC · Ferrocarriles y Transportes · Empresa Sagalés · Cingles Bus · Renfe Cercanias
 ES		Santa Cruz de Ténérife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife	28.4682	-16.2546	211	45	BF	0	TITSA · Fred. Olsen Express
 ES		Pampelune|Pamplona|Pamplona|Pamplona|Pamplona|Pamplona|Pamplona	42.8169	-1.6432	208	28	B	0	TCC Pamplona · ALSA · BAZTAN BIDASOA ULTZAMA MOVILIDAD · Álavabus
@@ -580,7 +581,7 @@ ES		Alcalá de Henares	40.4821	-3.3600	193	38	BR	1	Consorcio Regional de Transpo
 ES		Fuenlabrada	40.2842	-3.7942	190	14	BR	1	Consorcio Regional de Transportes de Madrid · FUENLABRADA EMT · Renfe Cercanias
 ES		Leganés	40.3272	-3.7635	188	18	BR	1	Consorcio Regional de Transportes de Madrid · Renfe Cercanias · Renfe
 ES		Getafe	40.3057	-3.7330	187	28	BR	1	Consorcio Regional de Transportes de Madrid · Renfe Cercanias · ALSA
-ES		Saint-Sébastien|Donostia-San Sebastián|San Sebastián|San Sebastián|Donostia/San Sebastián|San Sebastian|San Sebastián	43.3128	-1.9750	185	70	BRC	1	Dbus · Lur-m-05 sociedad Concesionaria Interurbano · Lur-e-01 ekialdebus Garraio Taldea · Euskotren Trena · Renfe Cercanias · Lur-m-02 euskotrenbideak-ferrocarriles Vasco · Lur-dg-07 avanza Movilidad Gipuzkoa
+ES		Saint-Sébastien|Donostia-San Sebastián|San Sebastián|San Sebastián|Donostia/San Sebastián|San Sebastian|San Sebastián	43.3128	-1.9750	185	71	BRC	1	Dbus · Lur-m-05 sociedad Concesionaria Interurbano · Lur-e-01 ekialdebus Garraio Taldea · Euskotren Trena · Renfe Cercanias · Lur-m-02 euskotrenbideak-ferrocarriles Vasco · Lur-dg-07 avanza Movilidad Gipuzkoa
 ES		Castelló de la Plana|Castelló de la Plana|Castellón de la Plana|Castellón de la Plana|Castellón de la Plana|Castellón de la Plana|Castelló de la Plana	39.9857	-0.0493	183	32	BRC	1	TUCS · TRAM Castelló de la Plana · Vilafranca del Cid-València · Castelló de la Plana - Alcañiz i Castelló de · Castelló de la Plana-València amb prolongaci · Renfe · FlixBus
 ES		Burgos	42.3411	-3.7018	176	23	B	0	SMYT · ALSA
 ES		Santander	43.4659	-3.8049	173	25	BRFC	1	ALSA · Turytrans · Renfe Cercanias · Los Reginas · Autobuses Palomera · Renfe · FlixBus
@@ -694,11 +695,11 @@ PL		Cracovie|Kraków|Cracovia|Cracovia|Krakau|Krakau|Cracóvia	50.0614	19.9366	8
 PL		Wrocław|Wrocław|Breslavia|Breslavia|Breslau|Wrocław|Wrocław	51.1029	17.0301	672	61	TBRC	1	MPK Tramwaje · MPK Autobusy · NOWAK TRANSPORT · Koleje Dolnośląskie · POLBUS-PKS · PKP Intercity · FlixBus
 PL		Łódź	51.7706	19.4739	639	54	BTRC	1	Zarząd Dróg i Transportu w Łodzi · MF Transport · Łódzka Kolej Aglomeracyjna · FlixBus · Mix-Trans · PolRegio · Kasz-Bus
 PL		Poznań|Poznań|Poznań|Poznań|Posen|Poznań|Poznań	52.4069	16.9299	536	34	RBC	1	Koleje Wielkopolskie · PKS Poznań · PKP Intercity · PolRegio · FlixBus
-PL		Gdańsk|Gdańsk|Gdansk|Danzica|Danzig|Gdańsk|Gdańsk	54.3523	18.6491	487	38	TBRC	1	Zarząd Transportu Miejskiego w Gdańsku · PKP SKM Trójmiasto · Komunikacja Miejska Tczew · PKP Intercity · UAB Kautra · PolRegio
+PL		Gdańsk|Gdańsk|Gdansk|Danzica|Danzig|Gdańsk|Gdańsk	54.3523	18.6491	487	38	TBRC	1	Zarząd Transportu Miejskiego w Gdańsku · PKP SKM Trójmiasto · Urząd Miejski w Tczewie · PKP Intercity · UAB Kautra · PolRegio
 PL		Szczecin|Szczecin|Szczecin|Stettino|Stettin|Szczecin|Estetino	53.4289	14.5530	395	40	TBRC	1	ZDiTM Szczecin · PolRegio · FlixBus · Nahreisezug · DB Regio AG Nordost
 PL		Lublin|Lublin|Lublin|Lublino|Lublin|Lublin|Lublin	51.2506	22.5701	336	42	B	0	ZDiTM Lublin
 PL		Bydgoszcz	53.1235	18.0076	330	35	BT	0	ZDMiKP Bydgoszcz
-PL		Białystok	53.1333	23.1643	295	57	B	1	Białostocka Komunikacja Miejska · PKS Nova · Gmina Zabłudów · Gmina Dobrzyniewo Duże w porozumieniu między · Gmina Dobrzyniewo Duże · Turośń Kościelna
+PL		Białystok	53.1333	23.1643	295	57	B	1	Zarząd Białostockiej Komunikacji Miejskiej · PKS Nova · Gmina Zabłudów · Gmina Dobrzyniewo Duże w porozumieniu między · Gmina Dobrzyniewo Duże · Turośń Kościelna
 PL		Katowice	50.2597	19.0217	286	91	BTR	1	ZTM – Zarząd Transportu Metropolitalnego · Koleje Śląskie · PKP Intercity · PolRegio
 PL		Gdynia	54.5189	18.5319	257	45	BRC	1	ZKM Gdynia · PKP SKM Trójmiasto · PolRegio · PKP Intercity · FlixBus
 PL		Częstochowa	50.7965	19.1241	248	9	RC	1	PKP Intercity · Koleje Śląskie · PolRegio · Łódzka Kolej Aglomeracyjna · FlixBus
@@ -753,7 +754,7 @@ LT		Klaipėda	55.7068	21.1391	172	38	BCF	1	Klaipėdos keleivinis transportas · 
 IS		Reykjavik|Reykjavík|Reikiavik|Reykjavík|Reykjavík|Reykjavik|Reykjavík	64.1355	-21.8954	118	15	B	1	Strætó BS
 MC		Monaco|Monaco|Mónaco|Principato di Monaco|Monaco|Monaco|Mónaco	43.7372	7.4215	32	21	BR	1	Compagnie des Autobus de Monaco · Zest · Bus Proximité ZOU ! · Express ZOU ! · ZOU !
 AD		Andorra la Vella	42.5078	1.5211	20	8	B	1	Andorra Bus
-CA		Toronto	43.6533	-79.3839	2794	19	RBC	1	GO Transit · UP Express · FlixBus-us · VIA Rail · Greyhound-us · Adirondack Trailways · Ontario Northland
+CA		Toronto	43.6533	-79.3839	2794	25	TBMRC	1	TTC · GO Transit · UP Express · FlixBus-us · Adirondack Trailways · VIA Rail
 CA		Montréal|Montreal|Montreal|Montréal|Montreal|Montreal|Montreal	45.5088	-73.5878	1762	19	BM	0	Société de transport de Montréal
 CA		Ottawa	45.4112	-75.6981	1017	49	BT	0	OC Transpo · STO
 CA		Vancouver	49.2497	-123.1193	662	7	BM	0	TransLink

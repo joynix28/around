@@ -59,6 +59,22 @@ fun main(a: Array<String>) = runBlocking {
         }
         println("demandes : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
+    if ("ligne" in a) {
+        // Une ligne à un endroit : chaque passage, prévu et réel. essai.sh ligne 44.8448 -0.5741 D
+        val cover = Cover { n -> res("donnees/$n") }; Direct.table = { cover.direct }; Open.doubles = { cover.doubles }; Open.named = { cover.name(it) }
+        val (la, lo, name) = a.drop(1); val d = Open.departures(Place("ici", "", la.toDouble(), lo.toDouble(), Kind.ADDRESS), 350); for (x in d.filter { it.line.name == name }.sortedBy { it.time }.take(24)) println("  ${x.hm} (prévu ${Times.hm(x.plan ?: 0)}) ${if (x.live) "direct ${x.late}" else "prévu"} → ${x.toward} ${if (x.cancelled) "SUPPRIMÉ" else ""} ${x.trip} quai ${x.quay}"); return@runBlocking
+    }
+    if ("approche" in a) {
+        // Le guidage, sans aucune clé : où en est le véhicule que l'on attend, et la suite refaite depuis l'arrêt où l'on descend.
+        val cover = Cover { n -> res("donnees/$n") }; Direct.table = { cover.direct }; Open.doubles = { cover.doubles }; Open.named = { cover.name(it) }; val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null)
+        val all = listOf(Triple("Paris", Pt(48.8676, 2.3636), Pt(48.8322, 2.3561)), Triple("Paris bus", Pt(48.8606, 2.3376), Pt(48.8462, 2.3717)), Triple("Houilles", Pt(48.9225, 2.1890), Pt(48.8484, 2.3959)), Triple("Lille", Pt(50.6365, 3.0635), Pt(50.6240, 3.1290)), Triple("Bordeaux", Pt(44.8448, -0.5741), Pt(44.8257, -0.5567)), Triple("Montpellier", Pt(43.6045, 3.8806), Pt(43.6370, 3.8490)), Triple("Grenoble", Pt(45.1907, 5.7147), Pt(45.1930, 5.7680)), Triple("Lisbonne", Pt(38.7139, -9.1394), Pt(38.6970, -9.2030)), Triple("Porto", Pt(41.1496, -8.6110), Pt(41.1579, -8.6291)), Triple("Zurich", Pt(47.3779, 8.5403), Pt(47.4108, 8.5441)))
+        for ((n, p, q) in all.filter { x -> a.size < 2 || a.drop(1).any { x.first.startsWith(it) } }) { val now = System.currentTimeMillis(); println("== $n")
+            val l = attempt { repo.plan(Place(n, "", p.lat, p.lon, Kind.ADDRESS), Place("but", "", q.lat, q.lon, Kind.ADDRESS), Wishes()) }.onFailure { println("     trajets ERREUR $it") }.getOrNull()?.options.orEmpty()
+            for (o in l.take(3)) { val j = o.first; val r = j.rides.firstOrNull() ?: continue; val c = attempt { repo.coming(r) }.onFailure { println("     ERREUR $it") }.getOrNull()
+                println("   ${j.leaves}→${j.reaches} : ${r.line!!.name} ${r.toward.take(22)} à ${r.leaves}${if (r.live) " direct +${r.late}" else ""}, " + if (c == null) "course inconnue" else "${c.first.calls.size} arrêts, direct=${c.first.live} : ${c.second?.words(now) ?: "rien à dire"}" + (c.second?.let { " (place ${"%.1f".format(it.place(now))} sur ${it.calls.lastIndex})" } ?: ""))
+                val e = attempt { repo.plan(r.to.place(), Place("but", "", q.lat, q.lon, Kind.ADDRESS), Wishes(at = r.end)) }.getOrNull()?.options?.firstOrNull()?.first; if (e != null) { val k = j.copy(legs = listOf(r) + e.legs, kept = 1, ref = e.ref, source = e.source).settled(); val m = attempt { repo.renew(k) }.getOrNull(); println("      à bord, la suite : " + k.legs.joinToString(" › ") { x -> if (x.ride) "${x.line!!.name}[${x.leaves}-${x.reaches}]" else "${x.minutes}'" } + " ; revérifiée : " + (m?.legs?.joinToString(" › ") { x -> if (x.ride) "${x.line!!.name}[${x.leaves}-${x.reaches}]${if (x.live) "*" else ""}" else "${x.minutes}'" } ?: "échec")) } } }
+        println("demandes : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
+    }
     if ("ailleurs" in a) {
         // Le reste de la France, sans aucune clé : chercher, voir ce qui passe, y aller, suivre un véhicule.
         val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis()

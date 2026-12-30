@@ -38,7 +38,9 @@ object Notices {
     fun clearGuide(c: Context) = NotificationManagerCompat.from(c).cancel(GUIDE_ID)
 
     /** Ce qui se voit dans la notification : elle n'est refaite que si cela change. */
-    fun key(s: Guide.State): String { val q = s.cue; val m = Times.left(q.until, System.currentTimeMillis()); return "${q.leg}${q.phase}${q.title}${q.text}$m${q.hops}${q.turn}${if (q.phase == Phase.WALK) q.turnIn / 20 else 0}${(q.progress * 60).toInt()}${s.news}${s.journey.end / 60_000}" }
+    fun key(s: Guide.State): String { val q = s.cue; val m = Times.left(q.until, System.currentTimeMillis()); return "${q.leg}${q.phase}${q.title}${q.text}$m${q.hops}${q.turn}${if (q.phase == Phase.WALK) q.turnIn / 20 else 0}${(q.progress * 60).toInt()}${s.news}${s.journey.end / 60_000}${coming(s)}" }
+    /** Où en est le véhicule que l'on attend. */
+    private fun coming(s: Guide.State) = s.coming?.takeIf { s.cue.phase == Phase.WAIT }?.words(System.currentTimeMillis())
 
     /** La carte vivante. Dès Android 16, elle se voit aussi dans la barre d'état, avec le trajet dessiné aux couleurs de ses lignes. */
     fun guide(c: Context, s: Guide.State?): Notification {
@@ -50,8 +52,8 @@ object Notices {
         // Le trajet dessiné n'existe que depuis Android 16, et des systèmes de constructeur le refusent : ailleurs, une barre simple et tout le texte.
         val done = (q.progress * 1000).toInt().coerceIn(0, 1000); val rich = if (Build.VERSION.SDK_INT < 36) null else runCatching { NotificationCompat.ProgressStyle().setStyledByProgress(false).setProgress(done).setProgressSegments(j.legs.filter { it.end > it.start }.map { x -> NotificationCompat.ProgressStyle.Segment(((x.end - x.start) * 1000 / whole).toInt().coerceAtLeast(1)).setColor(x.line?.color ?: 0xFF9AA8BA.toInt()) }).also { s -> l?.line?.let { s.setProgressTrackerIcon(IconCompat.createWithBitmap(Ink.vehicle(c, it, 26))) } } }.getOrNull()
         l?.line?.let { b.setLargeIcon(Ink.badge(c, it, 40)) }
-        b.setContentTitle(title).setContentText(s.news ?: if (q.phase == Phase.RIDE && q.hops <= 1 && q.after != null) q.text + " · " + q.after.text else q.text).setSubText(tr("Arrivée ", "Arrives ") + Times.hm(q.arrive, j.legs.last().to.clock)).setRequestPromotedOngoing(true).setShortCriticalText(short)
-        if (rich != null) b.setStyle(rich) else b.setProgress(1000, done, false).setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(s.news ?: q.text, q.after?.text).joinToString("\n")))
+        b.setContentTitle(title).setContentText(s.news ?: if (q.phase == Phase.RIDE && q.hops <= 1 && q.after != null) q.text + " · " + q.after.text else coming(s) ?: q.text).setSubText(tr("Arrivée ", "Arrives ") + Times.hm(q.arrive, j.legs.last().to.clock)).setRequestPromotedOngoing(true).setShortCriticalText(short)
+        if (rich != null) b.setStyle(rich) else b.setProgress(1000, done, false).setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(s.news ?: q.text, coming(s), q.after?.text).joinToString("\n")))
         if (q.phase == Phase.WAIT && q.until > now) b.setWhen(q.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true) else b.setShowWhen(false)
         fun act(a: String, id: Int) = PendingIntent.getService(c, id, GuideService.intent(c, a), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         if (q.phase != Phase.DONE) b.addAction(0, when (q.phase) { Phase.RIDE -> tr("Je suis descendu", "I got off"); Phase.WAIT -> tr("Je suis dedans", "I am on board"); else -> tr("J'y suis", "I am there") }, act(GuideService.NEXT, 11))

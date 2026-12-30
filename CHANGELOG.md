@@ -1,5 +1,18 @@
 # Versions
 
+## 1.5.3
+
+- Le guidage au premier plan : si vous passez à une autre application, la prochaine étape et la carte restent affichées dans une petite fenêtre. Un geste la rouvre en grand.
+- Il se lit aussi sur l'écran verrouillé, sans déverrouiller le téléphone. Le reste de l'application, lui, reste derrière le verrou.
+- Votre bus, votre tram ou votre train avance vers vous, d'arrêt en arrêt : « À 3 arrêts d'ici, après Mairie ». Seulement quand ses heures sont en direct.
+- Quand votre trajet ne peut plus aboutir (véhicule supprimé, départ parti, correspondance perdue), un autre prend sa place tout seul, le dit, et un geste ramène l'ancien. Assis dans un véhicule, on garde ce véhicule : seule la suite change.
+- Un trajet plus rapide apparaît en route ? Il est proposé, sans rien imposer.
+- À l'arrêt, la carte montre à la fois vous et le bus qui arrive.
+- Un bus dont l'heure n'est que prévue n'est plus dit « parti » : il est peut-être en retard.
+- Partager son heure d'arrivée depuis le guidage.
+- Au premier guidage, l'application demande au téléphone de ne pas l'endormir en route.
+- Une marche compte aussi les couloirs jusqu'au quai.
+
 ## 1.5.2
 
 - Le temps réel de bien plus de villes : quand Transitous ne le relaie pas, l'application le lit chez le réseau lui-même. Montpellier, Marseille et son métro, Clermont-Ferrand, Saint-Étienne, Le Mans, Grenoble, Niort, Rochefort, Menton, Auxerre, les trams de Bordeaux, et davantage de bus en direct à Lille, Nice, Bayonne, Vannes, Angers, Metz, Chartres…

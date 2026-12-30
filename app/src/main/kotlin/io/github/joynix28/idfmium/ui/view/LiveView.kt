@@ -2,9 +2,12 @@
 package io.github.joynix28.idfmium.ui.view
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -17,18 +20,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.ui.kit.*
 
-/** @param askSeat demander où était la sortie, en descendant d'un train que personne ne décrit. @param better un autre trajet, quand celui-ci ne tient plus. */
-class LiveState(val journey: Journey, val cue: Cue, val voice: Boolean, val checked: Long, val others: List<Departure> = emptyList(), val missed: Boolean = false, val news: String? = null, val askSeat: Boolean = false, val gps: Gps = Gps.GOOD, val fix: Fix? = null, val why: String? = null, val better: Journey? = null, val seeking: Boolean = false)
-interface LiveActions { fun quit(); fun voice(); fun next(); fun back(); fun steps(); fun take(d: Departure); fun replan(); fun seat(z: Board.Zone) {}; /** Recalculer tout de suite. */ fun again() {}; fun follow(j: Journey) {}; fun gps() {} }
+/** @param askSeat demander où était la sortie, en descendant d'un train que personne ne décrit. @param better un autre trajet, quand celui-ci ne tient plus. @param quick il arrive seulement plus tôt, rien ne presse. @param coming le véhicule attendu. @param changed pourquoi le trajet vient de changer tout seul. */
+class LiveState(val journey: Journey, val cue: Cue, val voice: Boolean, val checked: Long, val others: List<Departure> = emptyList(), val missed: Boolean = false, val news: String? = null, val askSeat: Boolean = false, val gps: Gps = Gps.GOOD, val fix: Fix? = null, val why: String? = null, val better: Journey? = null, val seeking: Boolean = false, val quick: Boolean = false, val coming: Coming? = null, val changed: String? = null)
+interface LiveActions { fun quit(); fun voice(); fun next(); fun back(); fun steps(); fun take(d: Departure); fun replan(); fun seat(z: Board.Zone) {}; /** Recalculer tout de suite. */ fun again() {}; fun follow(j: Journey) {}; fun gps() {}; /** Revenir au trajet d'avant. */ fun undo() {}; /** Garder ce trajet, ranger le bandeau. */ fun dismiss() {}; /** Dire à quelqu'un quand on arrive. */ fun share() {} }
 
 private val WALK = Color(0xFF077A48); private val WALK_DEEP = Color(0xFF05643A); private val PLATE = Color(0xFF12429B); private val PLATE_DEEP = Color(0xFF0C3079); private val ALARM = Color(0xFFB01625); private val ALARM_DEEP = Color(0xFF8E0E1B)
 
@@ -50,7 +57,7 @@ fun LiveSign(s: LiveState, now: Long, modifier: Modifier = Modifier, onAgain: ((
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), Arrangement.spacedBy(12.dp)) {
             AnimatedContent(q.phase to q.leg, transitionSpec = { if (calm) quiet() else (slideInHorizontally(tween(Motion.CALM, easing = Motion.out)) { it / 5 } + fadeIn(tween(Motion.CALM))) togetherWith (slideOutHorizontally(tween(Motion.QUICK)) { -it / 6 } + fadeOut(tween(Motion.QUICK))) }, label = "consigne") { (phase, _) ->
                 Row(Modifier, Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-                    when { phase == Phase.DONE -> Done(size = 54.dp, color = ink); (phase == Phase.WAIT || phase == Phase.RIDE) && l?.line != null -> Emblem(l.line, tone)
+                    when { phase == Phase.DONE -> Done(size = 54.dp, color = ink); (phase == Phase.WAIT || phase == Phase.RIDE) && l?.line != null -> Emblem(l.line)
                         else -> AnimatedContent(if (q.off) Turn.UTURN else if (phase == Phase.SOON) null else q.turn ?: Turn.STRAIGHT, transitionSpec = { if (calm) quiet() else (scaleIn(tween(Motion.CALM, easing = Motion.out), 0.6f) + fadeIn(tween(Motion.QUICK))) togetherWith (scaleOut(tween(Motion.QUICK), 1.25f) + fadeOut(tween(Motion.QUICK))) }, label = "sens") { t -> Icon(t?.icon() ?: Ic.Clock, null, Modifier.size(56.dp), ink) } }
                     Column(Modifier.weight(1f)) {
                         when {
@@ -69,6 +76,7 @@ fun LiveSign(s: LiveState, now: Long, modifier: Modifier = Modifier, onAgain: ((
                 val bits = listOfNotNull(l.from.platform?.let { Words.cap(quay(l.line, it)) }, l.long?.let { if (it) tr("Rame longue", "Long train") else tr("Rame courte", "Short train") }, if (l.late >= 1) tr("+${l.late} min de retard", "+${l.late} min late") else null)
                 // Sur le quai, c'est ce qui compte : où se mettre, dessiné.
                 l.board?.let { b -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Txt(tr("Montez ", "Board ") + b.words() + if (b.of > 0) tr(", voiture ${b.car} sur ${b.of}", ", car ${b.car} of ${b.of}") else "", style = Ui.t.head, color = ink); Cars(b, l.line!!, sign = tone); if (b.goal.isNotEmpty()) Txt(Words.cap(b.goal), style = Ui.t.label, color = pale) } }
+                s.coming?.let { Approach(it, now) }
                 if (bits.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { bits.forEach { Txt(it, Modifier.clip(RoundedCornerShape(9.dp)).background(ink.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 5.dp), Ui.t.label, ink) } }
             }
             if (q.phase == Phase.RIDE && l != null) NextStops(l, q, hot, tone)
@@ -81,7 +89,58 @@ fun LiveSign(s: LiveState, now: Long, modifier: Modifier = Modifier, onAgain: ((
 
 /** La plaque de la ligne sur son propre fond : cerclée de blanc, elle s'en détache toujours. */
 @Composable
-private fun Emblem(l: Line, t: Tone) = Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) { Box(Modifier.clip(RoundedCornerShape(if (l.mode == Mode.METRO) 30.dp else 14.dp)).background(Color.White).padding(4.dp)) { Badge(l, size = 44.dp) } }
+private fun Emblem(l: Line, size: Dp = 44.dp) = Box(Modifier.clip(RoundedCornerShape(if (l.mode == Mode.METRO) 30.dp else 14.dp)).background(Color.White).padding(4.dp)) { Badge(l, size = size) }
+
+/**
+ * Le véhicule attendu, qui avance vers nous d'arrêt en arrêt. Rien ne s'affiche quand ses heures ne sont que
+ * prévues : on ne montre pas un bus que l'on ne voit pas.
+ * @param here on l'attend à l'arrêt ; sinon, on y va encore.
+ */
+@Composable
+fun Approach(a: Coming, now: Long, modifier: Modifier = Modifier, here: Boolean = true, back: Color = Ui.c.card) { val words = a.words(now, here) ?: return; val c = Ui.c; val calm = Ui.feel.calm
+    val last = a.calls.lastIndex; val span = minOf(5, last).coerceAtLeast(1); val far = a.place(now) < last - span; val spot = ((a.place(now) - (last - span)) / span).coerceIn(0.0, 1.0).toFloat()
+    val at = if (calm) spot else animateFloatAsState(spot, tween(1_000, easing = LinearEasing), label = "approche").value; val beat = if (calm) 0.5f else breath(1_300, 0.25f)
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(back).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 9.dp), Arrangement.spacedBy(4.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(37.dp)) { val color = c.line(a.line.color).color(); val d = Drawings.of(a.line.mode); val k = 26.dp.toPx() / 40f; val w = d.width * k; val y = 30.dp.toPx(); val h = 5.dp.toPx(); val from = w / 2 + 2.dp.toPx(); val to = size.width - 9.dp.toPx(); fun x(v: Float) = from + (to - from) * v
+            // Derrière lui, la ligne est pâle ; devant, elle est pleine jusqu'à nous.
+            drawRoundRect(color.copy(alpha = 0.26f), Offset(if (far) 0f else x(0f) - h / 2, y - h / 2), Size(to - (if (far) 0f else x(0f) - h / 2), h), CornerRadius(h / 2)); drawRoundRect(color, Offset(x(at), y - h / 2), Size((to - x(at)).coerceAtLeast(0f), h), CornerRadius(h / 2))
+            for (i in 0 until span) { val v = i / span.toFloat(); drawCircle(if (v < at) color.copy(alpha = 0.5f) else color, 4.2.dp.toPx(), Offset(x(v), y)); drawCircle(c.card, 2.dp.toPx(), Offset(x(v), y)) }
+            drawCircle(color.copy(alpha = 0.32f * beat), 9.dp.toPx(), Offset(to, y)); drawCircle(c.ink, 6.4.dp.toPx(), Offset(to, y)); drawCircle(c.card, 3.dp.toPx(), Offset(to, y))
+            vehicle(d, c.line(a.line.color), c.dark, x(at) - w / 2, y - h / 2 - 39.6f * k + 1.dp.toPx(), k) }
+        Row(Modifier, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Live(size = 13.dp); Txt(words, Modifier.weight(1f), Ui.t.label, c.ink, 2) }
+    } }
+
+/** La consigne réduite à l'essentiel : une fenêtre grande comme deux timbres, lue du coin de l'œil dans une autre application. */
+@Composable
+fun SmallSign(s: LiveState, now: Long, modifier: Modifier = Modifier) { val q = s.cue; val l = s.journey.legs.getOrNull(q.leg); val t = tone(s); val ink = t.ink; val pale = ink.copy(alpha = 0.86f); val m = if (l == null) 0 else Times.left(l.start, now)
+    val (big, note) = when { q.off -> tr("Demi-tour", "Turn back") to tr("Nouveau chemin en calcul", "Finding a new way"); s.missed -> tr("Il est parti", "It has left") to (s.others.firstOrNull { it.time > now }?.let { tr("Prochain à ", "Next at ") + it.hm } ?: tr("Recherche du suivant", "Looking for the next"))
+        q.phase == Phase.DONE -> tr("Arrivé", "Arrived") to q.text; q.phase == Phase.SOON -> tr("Départ ", "Leave ") + (l?.leaves ?: "") to (q.after?.text ?: "")
+        q.phase == Phase.WALK -> (if (q.turn != null && q.turn != Turn.STRAIGHT && q.turnIn <= 14) tr("Maintenant", "Now") else Geo.words(if (q.turnIn > 0) q.turnIn else q.metersLeft)) to (if (q.turn == null || q.turn == Turn.STRAIGHT) l?.to?.name.orEmpty() else q.street.ifEmpty { q.title })
+        q.phase == Phase.WAIT && l != null -> (if (l.cancelled) tr("Supprimé", "Cancelled") else if (m <= 0) tr("Il arrive", "Arriving") else if (m < 60) "$m min" else l.leaves) to (s.coming?.words(now) ?: l.from.platform?.let { Words.cap(quay(l.line, it)) } ?: l.toward)
+        else -> (if (q.hops <= 1) tr("Descendez", "Get off") else tr("${q.hops} arrêts", "${q.hops} stops")) to (l?.to?.name.orEmpty()) }
+    Column(modifier.fillMaxWidth().background(t.back)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+            if ((q.phase == Phase.WAIT || q.phase == Phase.RIDE) && l?.line != null) Emblem(l.line, 32.dp) else Icon(when { q.phase == Phase.DONE -> Ic.Check; q.off -> Ic.UTurn; q.phase == Phase.SOON -> Ic.Clock; else -> (q.turn ?: Turn.STRAIGHT).icon() }, null, Modifier.size(38.dp), ink)
+            Column(Modifier.weight(1f)) { Txt(big, style = Ui.t.title, color = ink, lines = 1); Txt(note, style = Ui.t.label, color = pale, lines = 2) }
+        }
+        val warn = s.why != null; val a = q.after; if (warn || a != null && q.phase != Phase.DONE && !q.off) Row(Modifier.fillMaxWidth().background(t.deep).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
+            if (warn) { Icon(Ic.Warn, null, Modifier.size(16.dp), ink); Txt(s.better?.let { tr("Autre trajet : arrivée ${it.reaches}", "Other trip: arrives ${it.reaches}") } ?: s.why!!, Modifier.weight(1f), Ui.t.small, ink, 2) }
+            else { a!!.turn?.let { Icon(it.icon(), null, Modifier.size(16.dp), ink) }; if (a.exit) Icon(Ic.Exit, null, Modifier.size(16.dp), ink); a.line?.let { Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White).padding(1.5.dp)) { Badge(it, size = 17.dp) } }; Txt(a.text, Modifier.weight(1f), Ui.t.small, ink, 1) } }
+    } }
+
+/** Sous la petite carte : l'heure d'arrivée, et le chemin déjà fait. */
+@Composable
+fun SmallFoot(s: LiveState, modifier: Modifier = Modifier) { val c = Ui.c; val q = s.cue
+    Column(modifier.fillMaxWidth()) { Row(Modifier.padding(start = 8.dp, bottom = 8.dp).clip(RoundedCornerShape(12.dp)).background(c.card).padding(horizontal = 10.dp, vertical = 5.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Icon(Ic.Flag, null, Modifier.size(14.dp), c.ink2); Txt(Times.hm(q.arrive, s.journey.legs.last().to.clock), style = Ui.t.strong, color = c.ink) }
+        Box(Modifier.fillMaxWidth().height(5.dp).background(c.sunk)) { Box(Modifier.fillMaxWidth(q.progress.coerceIn(0.02f, 1f)).fillMaxHeight().background(c.accent)) } } }
+
+/** Le trajet vient de changer tout seul : pourquoi, et de quoi revenir en arrière. */
+@Composable
+fun ChangedCard(why: String, j: Journey, a: LiveActions, modifier: Modifier = Modifier) { val c = Ui.c
+    Column(modifier.fillMaxWidth().clip(Round).background(c.soft).padding(14.dp), Arrangement.spacedBy(12.dp)) {
+        Row(Modifier, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Icon(Ic.Route, null, Modifier.size(20.dp), c.onSoft); Column(Modifier.weight(1f)) { Txt(tr("Trajet recalculé, arrivée à ", "New route, arriving at ") + j.reaches, style = Ui.t.item, color = c.onSoft); Txt(why, style = Ui.t.label, color = c.onSoft.copy(alpha = 0.86f)) } }
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { QuietButton(tr("Revenir à l'ancien", "Back to the old one"), Modifier.weight(1.3f), onClick = a::undo); MainButton(tr("D'accord", "OK"), Modifier.weight(1f), Ic.Check, onClick = a::dismiss) }
+    } }
 
 /** Les arrêts qui viennent, sur une petite ligne ; un point y avance avec le véhicule. */
 @Composable
@@ -99,9 +158,9 @@ fun GpsChip(g: Gps, fix: Fix?, riding: Boolean, modifier: Modifier = Modifier, o
 /** L'autre trajet, trouvé tout seul quand le premier ne tient plus. */
 @Composable
 fun BetterCard(s: LiveState, a: LiveActions, modifier: Modifier = Modifier) { val c = Ui.c; val j = s.better
-    Column(modifier.fillMaxWidth().clip(Round).background(c.lateSoft).padding(14.dp), Arrangement.spacedBy(12.dp)) {
-        Row(Modifier, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { if (s.seeking) Spinner(size = 20.dp, color = c.late) else Icon(Ic.Warn, null, Modifier.size(20.dp), c.late); Column(Modifier.weight(1f)) { Txt(s.why.orEmpty(), style = Ui.t.item); Txt(if (j != null) tr("Ce trajet arrive à ", "This trip arrives at ") + j.reaches else if (s.seeking) tr("Recherche d'un autre trajet", "Looking for another trip") else tr("Aucun autre trajet trouvé pour l'instant", "No other trip found yet"), style = Ui.t.label, color = c.ink2) } }
-        if (j != null) { Strip(j, art = 24.dp); Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { QuietButton(tr("Autres", "Others"), Modifier.weight(1f), onClick = a::replan); MainButton(tr("Le suivre", "Follow it"), Modifier.weight(1.5f), Ic.Check) { a.follow(j) } } }
+    Column(modifier.fillMaxWidth().clip(Round).background(if (s.quick) c.liveSoft else c.lateSoft).padding(14.dp), Arrangement.spacedBy(12.dp)) {
+        Row(Modifier, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { if (s.seeking) Spinner(size = 20.dp, color = c.late) else Icon(if (s.quick) Ic.Bolt else Ic.Warn, null, Modifier.size(20.dp), if (s.quick) c.live else c.late); Column(Modifier.weight(1f)) { Txt(s.why.orEmpty(), style = Ui.t.item); Txt(if (j != null && s.quick) tr("Arrivée à ${j.reaches} au lieu de ${s.journey.reaches}", "Arrives at ${j.reaches}, not ${s.journey.reaches}") else if (j != null) tr("Ce trajet arrive à ", "This trip arrives at ") + j.reaches else if (s.seeking) tr("Recherche d'un autre trajet", "Looking for another trip") else tr("Aucun autre trajet trouvé pour l'instant", "No other trip found yet"), style = Ui.t.label, color = c.ink2) } }
+        if (j != null) { Strip(j, art = 24.dp); Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { if (s.quick) QuietButton(tr("Non merci", "No thanks"), Modifier.weight(1f), onClick = a::dismiss) else QuietButton(tr("Autres", "Others"), Modifier.weight(1f), onClick = a::replan); MainButton(tr("Le suivre", "Follow it"), Modifier.weight(1.5f), Ic.Check) { a.follow(j) } } }
         else if (!s.seeking) QuietButton(tr("Réessayer", "Try again"), Modifier.fillMaxWidth(), Ic.Refresh, onClick = a::again)
     } }
 
@@ -114,11 +173,13 @@ fun LivePanel(s: LiveState, now: Long, a: LiveActions, modifier: Modifier = Modi
             Rolling(Times.hm(q.arrive, s.journey.legs.last().to.clock), Ui.t.clock)
             Txt(tr("arrivée, dans ", "arrival, in ") + Times.span(((q.arrive - now) / 60_000).toInt().coerceAtLeast(0)) + if (q.phase == Phase.WALK) " · " + Geo.words(q.metersLeft) else "", style = Ui.t.label, color = c.ink2)
         }
+        IconButton(Ic.Share, tr("Partager mon heure d'arrivée", "Share my arrival time"), back = c.sunk, onClick = a::share); Spacer(Modifier.width(8.dp))
         IconButton(if (s.voice) Ic.Voice else Ic.VoiceOff, if (s.voice) tr("Couper la voix", "Mute") else tr("Remettre la voix", "Unmute"), back = c.sunk, onClick = a::voice); Spacer(Modifier.width(8.dp))
         IconButton(Ic.Close, tr("Quitter le guidage", "Stop guidance"), back = c.badSoft, tint = c.bad, onClick = a::quit)
     }
     Strip(s.journey, art = 24.dp, at = q.progress)
-    if (s.why != null) BetterCard(s, a) else s.news?.let { Notice(Level.DISTURBED, it, onClick = a::replan) }
+    if (s.changed != null) ChangedCard(s.changed, s.journey, a) else if (s.why != null) BetterCard(s, a) else s.news?.let { Notice(Level.DISTURBED, it, onClick = a::replan) }
+    if (q.phase == Phase.WALK || q.phase == Phase.SOON) s.coming?.let { Approach(it, now, here = false, back = c.sunk) }
     if (s.askSeat) s.journey.legs.getOrNull(q.leg - 1)?.line?.let { SeatAsk(it, title = tr("Où était la sortie ? Touchez la voiture, c'est retenu pour la prochaine fois", "Where was the exit? Touch the car, it is kept for next time"), onPick = a::seat) }
     val m = q.margin
     // Partir à l'heure dite n'est pas être en retard : on ne presse que si l'on traîne vraiment.

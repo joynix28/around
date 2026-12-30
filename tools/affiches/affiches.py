@@ -84,12 +84,15 @@ def tout(e, s, l):
 
 # --- Les widgets, découpés dans les photos d'un vrai téléphone (tools/appareil), qui a 2,625 points par dp.
 
+HAUT_CARTE = 29
 TAILLES = dict(trajet=(320, 190), compte=(158, 158), passages=(320, 190), gare=(320, 190), ligne=(320, 110), trafic=(320, 130), recherche=(320, 76), lieux=(320, 110))
 
 
 def widget(photo, famille, rang=0, reglage=False):
     """Une carte découpée au ras de ses bords. @param rang son habillage, de haut en bas de la page. @param reglage la carte de la page de réglage."""
-    d = 2.625; w, h = (round(v * d) for v in TAILLES[famille]); y = 353 if reglage else 633; i = Image.open(photo).convert("RGB"); px = i.load()
+    d = 2.625; w, h = (round(v * d) for v in TAILLES[famille]); y = 353; i = Image.open(photo).convert("RGB"); px = i.load()
+    # Le fond dégradé commence plus ou moins bas, selon la longueur du texte au-dessus ; la carte est toujours à la même distance.
+    if not reglage: page = px[540, 555]; y = HAUT_CARTE + next(y for y in range(560, 900) if all(sum(abs(a - b) for a, b in zip(px[60, y + k], page)) > 60 for k in (0, 8)))
     if not reglage: y += rang * (h + 198)
     r = round(28 * d); ss = 4; m = Image.new("L", (w * ss, h * ss), 0); ImageDraw.Draw(m).rounded_rectangle((ss, ss, w * ss - ss, h * ss - ss), r * ss, fill=255); c = i.crop(((1080 - w) // 2, y, (1080 - w) // 2 + w, y + h)).convert("RGBA"); c.putalpha(m.resize((w, h), Image.LANCZOS)); return c
 

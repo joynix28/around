@@ -2,17 +2,25 @@
 package io.github.joynix28.idfmium
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import io.github.joynix28.idfmium.guide.Guide
+import io.github.joynix28.idfmium.guide.Small
 import io.github.joynix28.idfmium.notify.Notices
 import io.github.joynix28.idfmium.notify.Planner
+import io.github.joynix28.idfmium.ui.screen.LivePage
 import io.github.joynix28.idfmium.ui.screen.Nav
 import io.github.joynix28.idfmium.ui.screen.Phone
 import io.github.joynix28.idfmium.ui.screen.Root
 import io.github.joynix28.idfmium.ui.screen.WelcomePage
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(s: Bundle?) {
@@ -20,8 +28,13 @@ class MainActivity : ComponentActivity() {
         if (!Graph.store.prefs.value.welcomed && Nav.stack.isEmpty()) Nav.stack += WelcomePage() else if (s == null) Nav.follow(intent)
         if (Graph.store.ongoing() != null) Guide.resume()
         setContent { Root() }; Planner.set(this)
+        // Le téléphone sait à chaque étape ce que doit faire la petite fenêtre si l'on part maintenant.
+        lifecycleScope.launch { combine(Guide.state.map { it?.cue?.phase }.distinctUntilChanged(), Graph.store.prefs.map { it.small to it.voice }.distinctUntilChanged()) { a, b -> a to b }.collect { Small.set(this@MainActivity) } }
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); Nav.follow(i) }
     override fun onResume() { super.onResume(); Phone.turn++ }
+    override fun onUserLeaveHint() { super.onUserLeaveHint(); Small.leaving(this) }
+    /** Dans la petite fenêtre, seul le guidage reste ; agrandie, elle rouvre sa page. */
+    override fun onPictureInPictureModeChanged(on: Boolean, c: Configuration) { super.onPictureInPictureModeChanged(on, c); Small.on = on; if (on) Nav.sheet = null else if (Guide.on && Nav.top !is LivePage) Nav.open(LivePage()) }
     override fun onDestroy() { Phone.detach(this); super.onDestroy() }
 }

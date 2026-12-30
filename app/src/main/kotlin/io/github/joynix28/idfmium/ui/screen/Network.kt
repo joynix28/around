@@ -110,7 +110,7 @@ class LinePage(private val l: Line, start: Int = 0, private val near: Place? = n
     }
     override fun back() { Nav.back() }
     override fun mine() { val on = l.id in Graph.store.mine.value.lines; Graph.store.keep { it.copy(lines = if (on) it.lines - l.id else it.lines + l.id) }; io.github.joynix28.idfmium.notify.Planner.set(Graph.app); if (!on) { Nav.tell(tr("Vous serez prévenu si la ligne est perturbée.", "You will be told if the line is disrupted.")); if (!io.github.joynix28.idfmium.notify.Notices.allowed(Graph.app) && android.os.Build.VERSION.SDK_INT >= 33) Phone.ask("android.permission.POST_NOTIFICATIONS") } }
-    private fun place(c: Call) = Graph.open.stops.find(c.zone)?.let(Graph.open.stops::place) ?: io.github.joynix28.idfmium.guide.Guide.place(c)
+    private fun place(c: Call) = Graph.open.stops.find(c.zone)?.let(Graph.open.stops::place) ?: c.place()
     override fun stop(c: Call) = Nav.open(StopPage(place(c)))
     override fun times(c: Call, toward: String) = Nav.open(SheetPage(place(c), l, toward))
     override fun vehicle(v: Vehicle) { Nav.sheet = { VehicleSheet(v) } }
@@ -127,7 +127,7 @@ class LineMapPage(private val l: Line, private val near: Place? = null) : Page()
     override fun Show(pad: PaddingValues) {
         LaunchedEffect(Unit) { chart.clear(); chart.line = l; chart.onStop = { Nav.stop(it) }; chart.onVehicle = { v -> Nav.sheet = { VehicleSheet(v) } }; chart.onPoint = {}; chart.onPoi = {}; val rail = withContext(Dispatchers.Default) { Graph.open.rails.segments(l.id).flatten() }; chart.fit(rail.ifEmpty { Graph.open.stops.on(l).map { Pt(it.lat.toDouble(), it.lon.toDouble()) } })
             // Un bus, ou une ligne d'une autre ville : son tracé rue par rue vient de ses propres courses.
-            if (rail.isEmpty()) attempt { Graph.repo.trace(l, near) }.onSuccess { t -> chart.shape = t.map { x -> x.path.ifEmpty { x.calls.map { it.pt } } }; if (away) chart.stops = t.flatMap { it.calls }.map(io.github.joynix28.idfmium.guide.Guide::place).distinctBy { it.key }; chart.fit(chart.shape.flatten()) }.onFailure { error = it.say } }
+            if (rail.isEmpty()) attempt { Graph.repo.trace(l, near) }.onSuccess { t -> chart.shape = t.map { x -> x.path.ifEmpty { x.calls.map { it.pt } } }; if (away) chart.stops = t.flatMap { it.calls }.map { it.place() }.distinctBy { it.key }; chart.fit(chart.shape.flatten()) }.onFailure { error = it.say } }
         Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { val r = if (Graph.repo.prim.ready && !away) attempt { Graph.repo.runs(l.id) }.getOrNull()?.takeIf { it.isNotEmpty() } else null
             if (r != null) { error = null; repeat(15) { val t = System.currentTimeMillis(); val v = withContext(Dispatchers.Default) { Graph.repo.place(r, t) }; chart.vehicles = v; n = v.size; delay(2_000) } }
             // Sans clé, le service ouvert dit aussi ce qui roule : chaque véhicule entre deux arrêts, avancé seconde par seconde.
