@@ -42,7 +42,7 @@ object Sncf {
                     "PtSituationElement" -> if (live && trains.isNotEmpty() && to > 0) note()?.takeUnless(::idle)?.let { out += it } } }
             fun of(w: String) = listOf("Summary", "Description", "Detail").map { said["$w.$it"].orEmpty() }
             fun note(): Note? { val french = of("fr"); val mine = of(lang).takeIf { it.any(String::isNotEmpty) } ?: french; val body = mine[2].ifEmpty { mine[1] }.ifEmpty { mine[0] }; if (body.isEmpty()) return null
-                return Note(id, trains, from, to, title(mine[0], mine[1], body), body, french.joinToString(". ")) } }
+                return Note(id, trains, from, to, title(mine[0], mine[1], body).let { t -> if (mine == french) t else t.replace(" : ", ": ") }, body, french.joinToString(". ")) } }
         javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(b.inputStream(), h); return out }
 
     /** Des travaux annoncés pour un autre mois, un conseil de voyage : rien sur ce train-là. */

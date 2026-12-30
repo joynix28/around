@@ -31,7 +31,8 @@ class Talk(private val c: Context) {
     private val prefs get() = Graph.store.prefs.value
 
     private fun open(then: () -> Unit) { if (ready) { then(); return }; queue += then; if (tts != null) return
-        tts = TextToSpeech(c) { s -> val t = tts; if (t == null || s != TextToSpeech.SUCCESS) { queue.clear(); tts = null; return@TextToSpeech }
+        tts = TextToSpeech(c) { s -> val t = tts; // Aucun moteur de voix : ceux qui attendaient l'apprennent, au lieu d'attendre toujours.
+            if (t == null || s != TextToSpeech.SUCCESS) { tts = null; while (queue.isNotEmpty()) runCatching { queue.removeFirst()() }; return@TextToSpeech }
             runCatching { t.setAudioAttributes(look); t.setOnUtteranceProgressListener(object : UtteranceProgressListener() { override fun onStart(id: String?) {}; override fun onDone(id: String?) = rest(); @Deprecated("ancien Android") override fun onError(id: String?) = again(); override fun onError(id: String?, code: Int) = again() }) }
             ready = true; while (queue.isNotEmpty()) runCatching { queue.removeFirst()() } } }
     private fun rest() { audio.abandonAudioFocusRequest(focus) }
@@ -45,7 +46,7 @@ class Talk(private val c: Context) {
         val known = t.setLanguage(Lang.locale) >= TextToSpeech.LANG_AVAILABLE; val l = all(t); val mine = l.firstOrNull { it.name == prefs.speaker && !(fell && it.isNetworkConnectionRequired) }
         // Celle que la personne a réglée dans son téléphone reste, sauf si une autre, déjà là, parle nettement mieux.
         val best = l.maxByOrNull(::rank); val now = t.voice; (mine ?: best?.takeIf { now == null || now.locale.language != Lang.locale.language || now.isNetworkConnectionRequired || it.quality > now.quality })?.let { t.voice = it }
-        t.setSpeechRate(prefs.pace); tuned = want; return known || l.isNotEmpty() }
+        t.setSpeechRate(prefs.pace); val ok = known || l.isNotEmpty(); tuned = want.takeIf { ok }; return ok }
 
     fun say(text: String) = open { val t = tts ?: return@open; if (!tune(t)) return@open; last = text; audio.requestAudioFocus(focus)
         // Une phrase à peine commencée se finit ; une consigne plus ancienne laisse la place à la nouvelle.

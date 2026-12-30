@@ -229,8 +229,10 @@ class Guidance(start: Journey, private val pace: Pace = Pace.NORMAL) {
         fun news(old: Journey, new: Journey, from: Int, now: Long): String? {
             for (i in from until min(old.legs.size, new.legs.size)) {
                 val a = old.legs[i]; val b = new.legs[i]; if (!b.ride || b.end < now) continue; val n = Words.cap(b.line!!.words())
-                if (b.cancelled && !a.cancelled) return tr("$n de ${Times.hm(b.planStart, b.from.clock)} supprimé.", "$n at ${Times.hm(b.planStart, b.from.clock)} is cancelled.")
-                if (b.start > now && abs(b.start - a.start) >= 120_000) return tr("$n part à ${b.leaves} au lieu de ${a.leaves}.", "$n now leaves at ${b.leaves}, not ${a.leaves}.")
+                // Pourquoi, quand le réseau le dit : « Panne de signalisation entre Agen et Toulouse. »
+                val why = b.alerts.firstOrNull { it.level == Level.DISTURBED && it.id.startsWith("sncf:") }?.title?.substringAfter(": ", "")?.takeIf { it.isNotEmpty() }?.let { " " + Words.cap(it) + "." }.orEmpty()
+                if (b.cancelled && !a.cancelled) return tr("$n de ${Times.hm(b.planStart, b.from.clock)} supprimé.", "$n at ${Times.hm(b.planStart, b.from.clock)} is cancelled.") + why
+                if (b.start > now && abs(b.start - a.start) >= 120_000) return tr("$n part à ${b.leaves} au lieu de ${a.leaves}.", "$n now leaves at ${b.leaves}, not ${a.leaves}.") + why
                 if (b.start > now && a.from.platform != null && b.from.platform != null && a.from.platform != b.from.platform) return tr("Changement de quai : ", "Platform change: ") + b.line.words() + ", " + quay(b.line, b.from.platform) + "."
             }
             return if (new.broken && !old.broken) tr("Les retards font manquer une correspondance.", "Delays break a connection.") else null

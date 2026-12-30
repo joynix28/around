@@ -236,7 +236,7 @@ private fun circle(p: Pt, m: Double): String { val k = cos(Math.toRadians(p.lat)
 fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) {
     val c = LocalContext.current; val dark = Ui.c.dark; val prefs by Graph.store.prefs.collectAsState(); val server by Tiles.server; val owner = LocalLifecycleOwner.current
     var map by remember { mutableStateOf<MapLibreMap?>(null) }; var style by remember { mutableStateOf<Style?>(null) }
-    val night by rememberUpdatedState(if (prefs.map == MapStyle.OLD) false else dark || prefs.map == MapStyle.SATELLITE || prefs.map == MapStyle.PAST); val view = remember { MapLibre.getInstance(c); val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
+    val night by rememberUpdatedState(if (prefs.map == MapStyle.OLD) false else dark || prefs.map == MapStyle.SATELLITE || prefs.map == MapStyle.PAST); val view = remember { MapLibre.getInstance(c); runCatching { org.maplibre.android.offline.OfflineManager.getInstance(c).setMaximumAmbientCacheSize(50L * 1_048_576, object : org.maplibre.android.offline.OfflineManager.FileSourceCallback { override fun onSuccess() {}; override fun onError(message: String) {} }) }; val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
         MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(texture).compassEnabled(false).logoEnabled(false).attributionEnabled(true).maxZoomPreference(19.4).minZoomPreference(4.0).camera(CameraPosition.Builder().target(LatLng(h.lat, h.lon)).zoom(13.4).build())).apply { onCreate(null) } }
     LaunchedEffect(Unit) { Tiles.check() }
     DisposableEffect(owner) {

@@ -159,6 +159,9 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     /** Le numéro d'arrêt d'Île-de-France de cet endroit, même décrit par un autre service. */
     fun zone(p: Place): String? = p.zone ?: if (p.kind == Kind.STOP && p.open == null && p.uic == null && Geo.inIdf(p.pt)) open.stops.near(p.pt, 300.0).filter { Words.alike(p.name, it.first.name) > 0.6 }.minByOrNull { it.second }?.first?.zone else null
 
+    /** Les derniers passages gardés servent hors connexion : ceux des soixante derniers arrêts regardés suffisent. */
+    fun tidy() { runCatching { shelf?.listFiles { f -> f.name.startsWith("arret_") }.orEmpty().sortedByDescending { it.lastModified() }.drop(60).forEach { it.delete() } } }
+
     suspend fun departures(p: Place, ttl: Long = 20_000): Table {
         val r = attempt { ask(p, ttl) }
         r.getOrNull()?.let { t -> if (t.departures.isNotEmpty()) runCatching { file(p)?.writeText(Jx.encodeToString(Table.serializer(), t.copy(departures = t.departures.take(120)))) }; return t }
