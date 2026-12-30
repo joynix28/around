@@ -13,7 +13,7 @@ import collections, concurrent.futures, csv, datetime, gzip, io, json, math, os,
 import xml.etree.ElementTree as ET
 
 ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.join(ICI, "..", ".."); ASSETS = os.path.join(RACINE, "app", "src", "main", "assets")
-AGENT = {"User-Agent": "Idfmium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)", "Accept-Encoding": "gzip"}
+AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)", "Accept-Encoding": "gzip"}
 LANGUES = ("FR", "EN", "ES", "IT", "DE", "NL", "PT")
 # Combien de villes par pays : les voisins d'abord, puis le reste de l'Europe.
 PAYS = dict(BE=22, CH=22, LU=3, DE=42, NL=20, IT=48, ES=48, PT=18, GB=40, IE=5, AT=10, DK=6, SE=8, NO=6, FI=6, PL=15, CZ=8, SK=4, HU=6, SI=3, HR=5, RO=6, BG=4, RS=3, GR=3, EE=2, LV=2, LT=3, IS=1, MC=1, AD=1)
@@ -238,7 +238,7 @@ def lire_siri(b):
     return courses, prevus
 
 
-SIRI = """<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Body><sw:GetEstimatedTimetable xmlns:sw="http://wsdl.siri.org.uk" xmlns:siri="http://www.siri.org.uk/siri"><ServiceRequestInfo><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:RequestorRef>open-data</siri:RequestorRef><siri:MessageIdentifier>Idfmium::1</siri:MessageIdentifier></ServiceRequestInfo><Request version="2.0:FR-IDF-2.4"><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:MessageIdentifier>Idfmium::1</siri:MessageIdentifier></Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>"""
+SIRI = """<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Body><sw:GetEstimatedTimetable xmlns:sw="http://wsdl.siri.org.uk" xmlns:siri="http://www.siri.org.uk/siri"><ServiceRequestInfo><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:RequestorRef>open-data</siri:RequestorRef><siri:MessageIdentifier>IDFMium::1</siri:MessageIdentifier></ServiceRequestInfo><Request version="2.0:FR-IDF-2.4"><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:MessageIdentifier>IDFMium::1</siri:MessageIdentifier></Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>"""
 # Ceux-là répondent arrêt par arrêt. M réso demande un en-tête Origin, que l'application envoie ; à Marseille, API Mobilité
 # RTM (réutilisation déclarée sur data.gouv.fr, tenue par un bénévole) relit le SIRI de la Métropole.
 ARRET_PAR_ARRET = {"horaires-theoriques-du-reseau-tag": ("", "OTP", "https://data.mobilites-m.fr/api/routers/default/index/stops/SEM:{}/stoptimes"),

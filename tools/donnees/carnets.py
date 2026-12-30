@@ -11,7 +11,7 @@ import collections, csv, datetime, gzip, io, json, os, re, sys, unicodedata, url
 
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 ASSETS = os.path.join(RACINE, "app", "src", "main", "assets", "donnees"); SORTIE = os.path.join(RACINE, "donnees", "carnets")
-AGENT = {"User-Agent": "Idfmium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
+AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
 CLES = "0123456789abcdefghijklmnopqrstuvwxyz"
 # Au-delà, un fichier ne serait plus petit : ces réseaux-là ont leur place dans le calculateur.
 MAXIMUM = 900_000

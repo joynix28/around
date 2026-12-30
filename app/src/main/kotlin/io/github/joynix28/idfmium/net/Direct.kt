@@ -173,7 +173,7 @@ object Direct {
         }
         javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(b.inputStream(), h); return Feed(out) }
 
-    private fun ask(now: Long): String { val t = Times.toIso(now); val head = "<siri:RequestTimestamp>$t</siri:RequestTimestamp>"; val tail = "<siri:MessageIdentifier>Idfmium::${now / 1000}</siri:MessageIdentifier>"
+    private fun ask(now: Long): String { val t = Times.toIso(now); val head = "<siri:RequestTimestamp>$t</siri:RequestTimestamp>"; val tail = "<siri:MessageIdentifier>IDFMium::${now / 1000}</siri:MessageIdentifier>"
         return "<S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><sw:GetEstimatedTimetable xmlns:sw=\"http://wsdl.siri.org.uk\" xmlns:siri=\"http://www.siri.org.uk/siri\"><ServiceRequestInfo>$head<siri:RequestorRef>open-data</siri:RequestorRef>$tail</ServiceRequestInfo><Request version=\"2.0:FR-IDF-2.4\">$head$tail</Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>" }
 
     // --- Un arrêt à la fois, comme à Grenoble
@@ -337,16 +337,16 @@ object Direct {
     /** Les étapes d'un trajet, ou la course entière d'un véhicule. @param plan un trajet proposé, qu'il faut encore pouvoir prendre. @param here l'arrêt d'où l'on suit cette course : on sait déjà qu'elle y est annoncée. */
     suspend fun legs(l: List<JsonElement>, now: Long = System.currentTimeMillis(), plan: Boolean = false, here: Pt? = null): List<JsonElement> {
         val keys = l.map { e -> val mid = e.all("intermediateStops"); key(e, if (mid.size < 2) listOf(e["from"], e["to"]) else (listOf(e["from"]) + mid + e["to"]).let { c -> listOfNotNull(c.firstOrNull { (planned(it) ?: 0) > now + 60_000 }, here?.let { h -> c.minByOrNull { Geo.meters(Pt(it.num("lat") ?: 0.0, it.num("lon") ?: 0.0), h) } }, e["from"], c.firstOrNull { (planned(it) ?: 0) > now - 240_000 }, e["to"]).distinct() }, !plan) }; val found = find(keys, true)
-        return l.mapIndexed { i, e -> val k = keys[i]; val t = found[i]; if (k == null || t == null) e else ride(e as JsonObject, k.tag, t, if (plan) now else null, k.from.kind == Kind.PAIR).let { x -> if (t.all { it.sure } || !x.yes("realTime")) x else JsonObject((x - PLAN).mapValues { (n, v) -> if (n == "from" || n == "to") JsonObject((v as JsonObject) - PLAN) else if (n == "intermediateStops") JsonArray((v as JsonArray).map { JsonObject((it as JsonObject) - PLAN) }) else v }) } } }
+        return l.mapIndexed { i, e -> val k = keys[i]; val t = found[i]; if (k == null || t == null) e else ride(e as JsonObject, k.tag, t, if (plan) now else null, k.from.kind).let { x -> if (t.all { it.sure } || !x.yes("realTime")) x else JsonObject((x - PLAN).mapValues { (n, v) -> if (n == "from" || n == "to") JsonObject((v as JsonObject) - PLAN) else if (n == "intermediateStops") JsonArray((v as JsonArray).map { JsonObject((it as JsonObject) - PLAN) }) else v }) } } }
 
-    private fun ride(e: JsonObject, tag: String, t: List<Trip>, now: Long?, plain: Boolean): JsonObject { fun id(c: JsonElement?) = c.str("stopId")?.removePrefix(tag + "_").orEmpty().let { if (plain) nu(it) else it }
+    private fun ride(e: JsonObject, tag: String, t: List<Trip>, now: Long?, kind: Kind): JsonObject { fun id(c: JsonElement?) = c.str("stopId")?.removePrefix(tag + "_").orEmpty().let { if (kind == Kind.PAIR) nu(it) else it }
          if (t.any { it.off }) return JsonObject(e + mapOf("cancelled" to YES, "realTime" to YES))
-        // Un réseau annonce les arrêts qui restent : ceux d'avant le premier sont passés, même si leur heure n'est pas venue.
-        val all = listOf(e["from"]) + e.all("intermediateStops") + e["to"]; val told = t.flatMap { it.stops }.filter { it.how == 0 }.mapTo(HashSet()) { it.id }; val first = all.indexOfFirst { id(it) in told }; val past = System.currentTimeMillis() - 30_000
+        // Un réseau annonce les arrêts qui restent : ceux d'avant le premier sont passés, même si leur heure n'est pas venue. Sauf s'il répond un arrêt à la fois : on n'en a demandé que quelques-uns.
+        val all = listOf(e["from"]) + e.all("intermediateStops") + e["to"]; val told = t.flatMap { it.stops }.filter { it.how == 0 }.mapTo(HashSet()) { it.id }; val first = if (kind.single) -1 else all.indexOfFirst { id(it) in told }; val past = System.currentTimeMillis() - 30_000
         // Il est déjà passé à l'arrêt où il fallait le prendre : ce départ est du passé, il ne sera plus proposé.
-        if (now != null) { val d = Times.iso(e["from"].str("scheduledDeparture")); if (d != null && (first > 0 || seen(t, id(e["from"]), null, d)?.gone == true)) minOf(d, now - 120_000).let { g -> return JsonObject(e + mapOf("startTime" to iso(g), "from" to JsonObject((e["from"] as JsonObject) + ("departure" to iso(g))), "realTime" to YES)) } }
+        if (now != null) { val d = Times.iso(e["from"].str("scheduledDeparture")); if (d != null && (first > 0 || !kind.single && seen(t, id(e["from"]), null, d)?.gone == true)) minOf(d, now - 120_000).let { g -> return JsonObject(e + mapOf("startTime" to iso(g), "from" to JsonObject((e["from"] as JsonObject) + ("departure" to iso(g))), "realTime" to YES)) } }
         var shift: Long? = null; var last = 0L; var any = false; var skip = false
-        fun fix(k: Int): JsonElement { val c = all[k]; val a = Times.iso(c.str("scheduledArrival")); val d = Times.iso(c.str("scheduledDeparture")); val x = seen(t, id(c), a, d)
+        fun fix(k: Int): JsonElement { val c = all[k]; val a = Times.iso(c.str("scheduledArrival")); val d = Times.iso(c.str("scheduledDeparture")); val x = seen(t, id(c), a, d).takeIf { it?.gone != true || !kind.single }
             if (k < first || x?.gone == true) return stamp(c, Seen(a?.let { minOf(it, past) }, d?.let { minOf(it, past) }, false))
             // Entre deux arrêts annoncés, le retard du dernier se garde.
             val y = x ?: shift?.let { s -> Seen(a?.plus(s), d?.plus(s), false) } ?: return c!!

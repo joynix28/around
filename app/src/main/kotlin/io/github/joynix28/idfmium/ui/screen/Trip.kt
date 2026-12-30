@@ -165,7 +165,4 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
     override fun site(url: String) { Links.web(Graph.app, url) }
     override fun show(i: Int) { val l = j.legs.getOrNull(i) ?: return; chart.fit(l.path.ifEmpty { listOf(l.from.pt, l.to.pt) }); if (sheet.top) sheet.to(1) }
     override fun alert(a: Alert, l: Line?) { Nav.sheet = { AlertSheet(a, l) } }
-    override fun seat(leg: Int, z: Board.Zone?) { val l = j.legs.getOrNull(leg) ?: return; keepSeat(l, z); j = Graph.repo.enrich(j.copy(legs = j.legs.map { if (it === l) it.copy(board = null) else it }), to, wishes) }
 }
-/** Retient où monter pour ce quai d'arrivée. */
-internal fun keepSeat(l: Leg, z: Board.Zone?) { val k = Graph.repo.spot(l); Graph.store.keep { it.copy(seats = if (z == null) it.seats - k else it.seats + (k to z)) }; if (z != null) Nav.tell(tr("Retenu : montez ", "Kept: board ") + Board(zone = z).words() + tr(" la prochaine fois.", " next time.")) }

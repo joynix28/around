@@ -1,5 +1,15 @@
 # Versions
 
+## 1.5.7
+
+- L'application s'écrit maintenant **IDFMium**, en deux couleurs. À l'ouverture, un véhicule traverse l'écran et découvre son nom : un métro, un RER, un bus, un tram, un TGV ou un train, à la couleur d'une vraie ligne. Un doigt posé la passe ; avec « moins d'animations », elle ne se joue pas.
+- **Deux cartes de Carto**, en couleurs ou presque blanche, et noire la nuit. Sans clé. À choisir dans Plus, Carte, à côté de celles d'IDFMium, de l'IGN et de la vue du ciel.
+- **Où monter : l'application conseille, elle ne demande plus rien.** La question « où était la sortie ? » a disparu.
+- La fiche horaire d'une gare n'a plus de trou : les trains suivis en direct en disparaissaient pendant quatre heures.
+- À Grenoble, à Marseille et à Bruxelles, un arrêt encore à venir ne passe plus pour déjà quitté.
+
+**D'où viennent les heures ?** Les deux ondes vertes : le réseau suit ce véhicule, et son heure est relue toutes les 20 à 60 secondes, par Transitous ou chez le réseau lui-même. En gris : sa fiche officielle, celle dont se sert aussi son site, relue chaque nuit. Quand un réseau garde son temps réel derrière une clé privée, comme à Annecy, à Limoges ou à Pau, l'application montre l'heure prévue et le dit. [La liste, réseau par réseau](https://github.com/joynix28/idfmium/blob/main/docs/temps-reel.md).
+
 ## 1.5.6
 
 - Valenciennes et ses trams, Arras, Fréjus et Saint-Raphaël, Chamonix, Vitré, La Baule et Aubenas en direct. Ces réseaux suivent leurs véhicules sous d'autres numéros que ceux de leur fiche : l'application les reconnaît à leur arrêt et à leur terminus, en regardant tous les départs prévus autour.

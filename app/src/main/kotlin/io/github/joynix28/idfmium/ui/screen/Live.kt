@@ -31,7 +31,7 @@ import io.github.joynix28.idfmium.ui.view.*
 import kotlinx.coroutines.*
 
 /** Ce que les vues montrent du guidage, en grand comme en petit. */
-private fun state(s: Guide.State, p: Prefs, askSeat: Boolean = false) = LiveState(s.journey, s.cue, p.voice, s.checked, s.others, s.missed, s.news ?: s.trouble, askSeat, s.gps, s.fix, s.better?.why, s.better?.journey, s.better?.busy == true, s.better?.quick == true, s.coming, s.changed?.why)
+private fun state(s: Guide.State, p: Prefs) = LiveState(s.journey, s.cue, p.voice, s.checked, s.others, s.missed, s.news ?: s.trouble, s.gps, s.fix, s.better?.why, s.better?.journey, s.better?.busy == true, s.better?.quick == true, s.coming, s.changed?.why)
 
 /**
  * La carte suit le guidage : au sol dans le sens de la marche, plus haut dans un véhicule. À l'arrêt, elle montre
@@ -61,13 +61,13 @@ fun SmallView() { val g by Guide.state.collectAsState(); val prefs by Graph.stor
             SmallSign(live, now, Modifier.onSizeChanged { chart.top = it.height }); SmallFoot(live, Modifier.align(Alignment.BottomStart).onSizeChanged { chart.bottom = it.height }) } } }
 
 class LivePage : Page(), LiveActions {
-    override val map get() = true; private val chart get() = Nav.chart; private var steps by mutableStateOf(false); private var busy by mutableStateOf(false); /** L'étape pour laquelle on a déjà répondu. */ private var told by mutableIntStateOf(-1)
+    override val map get() = true; private val chart get() = Nav.chart; private var steps by mutableStateOf(false); private var busy by mutableStateOf(false)
     override fun leave() { Guide.watched = false; super.leave() }
     @Composable
     override fun Show(pad: PaddingValues) {
         val g by Guide.state.collectAsState(); val prefs by Graph.store.prefs.collectAsState(); val now = rememberNow(1_000); val view = LocalView.current; var high by remember { mutableIntStateOf(0) }; val d = androidx.compose.ui.platform.LocalDensity.current
         val s = g; LaunchedEffect(s == null) { if (s == null) { delay(50); if (Guide.state.value == null && Nav.top === this@LivePage) Nav.back() } }; if (s == null) return
-        val before = s.journey.legs.getOrNull(s.cue.leg - 1)?.takeIf { it.ride && s.cue.phase != Phase.RIDE && it.board == null && (it.line!!.mode.heavy || it.line.mode == Mode.METRO) }; val live = state(s, prefs, before != null && told != s.cue.leg)
+        val live = state(s, prefs)
         DisposableEffect(prefs.wakeScreen) { view.keepScreenOn = prefs.wakeScreen; Guide.watched = true; onDispose { view.keepScreenOn = false; Guide.watched = false } }
         DisposableEffect(Unit) { chart.note = with(d) { 44.dp.roundToPx() }; onDispose { chart.note = 0 } }
         LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onVehicle = {}; chart.onPoint = {}; chart.onPoi = {}; chart.free = false }
@@ -98,13 +98,12 @@ class LivePage : Page(), LiveActions {
         io.github.joynix28.idfmium.system.Links.share(Graph.app, tr("J'arrive à $to vers $at", "I get to $to around $at") + (if (by.isEmpty()) "" else " ($by)") + ".") }
     override fun dismiss() = Guide.dismiss()
     override fun gps() { when (Guide.state.value?.gps) { Gps.DENIED -> Phone.locate { }; Gps.OFF -> Phone.start(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)); Gps.LOST -> Nav.tell(tr("Le GPS ne répond pas, souvent sous terre. Le guidage suit les horaires en direct.", "No GPS signal, often underground. Guidance follows live times.")); Gps.WEAK -> Nav.tell(tr("Position approximative. Elle se précise à l'air libre.", "Approximate position. It sharpens in the open.")); else -> Nav.tell(tr("Position précise à ${Guide.state.value?.fix?.accuracy?.toInt() ?: 0} m.", "Position precise to ${Guide.state.value?.fix?.accuracy?.toInt() ?: 0} m.")) } }
-    override fun seat(z: Board.Zone) { val s = Guide.state.value ?: return; val l = s.journey.legs.getOrNull(s.cue.leg - 1)?.takeIf { it.ride } ?: return; told = s.cue.leg; keepSeat(l, z) }
     override fun replan() { if (busy) return; busy = true; scope.launch { attempt { Guide.replan() }.onSuccess { l -> val o = l.firstOrNull(); if (o == null) Nav.tell(tr("Aucun autre trajet trouvé.", "No other trip found."), bad = true) else Nav.sheet = { OtherTrips(l) { j -> Nav.sheet = null; Guide.follow(j) } } }.onFailure { Nav.tell(it.say, bad = true) }; busy = false } }
 }
 
 /** Ce que le téléphone doit autoriser pour que le guidage tienne jusqu'au bout. Demandé une fois, au premier guidage. */
 @Composable
-fun KeepGoing() = Page0(tr("Garder le guidage en route", "Keep guidance running"), tr("Écran éteint ou dans une autre application, votre téléphone peut arrêter Idfmium pour économiser la batterie. Autorisez-le, et le guidage vous suit jusqu'à l'arrivée.", "With the screen off or in another app, your phone may stop Idfmium to save battery. Allow it, and guidance follows you to the end.")) {
+fun KeepGoing() = Page0(tr("Garder le guidage en route", "Keep guidance running"), tr("Écran éteint ou dans une autre application, votre téléphone peut arrêter IDFMium pour économiser la batterie. Autorisez-le, et le guidage vous suit jusqu'à l'arrivée.", "With the screen off or in another app, your phone may stop IDFMium to save battery. Allow it, and guidance follows you to the end.")) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { MainButton(tr("Autoriser", "Allow"), Modifier.fillMaxWidth(), Ic.Battery) { Nav.sheet = null; Phone.awake() }; QuietButton(tr("Plus tard", "Later"), Modifier.fillMaxWidth()) { Nav.sheet = null } } }
 /** Vrai une seule fois : le téléphone endort l'application, et on ne l'a jamais proposé. */
 fun drowsy(): Boolean { if (Graph.store.flag("eveil") || Graph.app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(Graph.app.packageName)) return false; Graph.store.flag("eveil", true); return true }

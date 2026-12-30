@@ -29,6 +29,8 @@ object Services {
         tr("Copiez le jeton tout de suite : le site ne le montre qu'une fois. Un nouveau jeton peut annuler l'ancien.", "Copy the token at once: the site shows it only once. A new token may cancel the old one.")) }
     val SNCF = Service("SNCF", "SNCF", false, Service.Cost.FREE, "https://numerique.sncf.com/startup/api/token-developpeur/", Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), words = { tr("Facultative. Les trains de toute la France, leurs voies et leurs retards s'affichent déjà sans clé. Celle-ci ajoute seulement le calculateur de la SNCF en secours.", "Optional. Trains all over France, their platforms and delays already show without a key. This one only adds SNCF's own planner as a backup.") }) { listOf(
         tr("Le site de la SNCF qui donne les clés tombe souvent en panne. S'il ne s'ouvre pas, passez : rien ne vous manquera.", "The SNCF site that hands out keys is often down. If it does not open, skip it: you will miss nothing."), tr("S'il s'ouvre, remplissez le formulaire avec votre adresse e-mail : la clé arrive par e-mail.", "If it opens, fill in the form with your e-mail address: the key comes by e-mail.")) }
+    val CARTO = Service("CARTO", "Carto", false, Service.Cost.FREE, "https://carto.com/basemaps/apikey", words = { tr("Facultative. La carte Carto s'affiche déjà sans clé. Si elle demande un jour la sienne, elle est gratuite et ne demande aucun compte.", "Optional. The Carto map already shows without a key. Should it ask for one some day, it is free and needs no account.") }) { listOf(
+        tr("Ouvrez carto.com/basemaps/apikey et donnez votre adresse e-mail.", "Open carto.com/basemaps/apikey and give your e-mail address."), tr("La clé arrive par e-mail en une minute : collez-la ici.", "The key comes by e-mail within a minute: paste it here.")) }
 
     // --- IA. Toutes facultatives.
 
@@ -57,7 +59,7 @@ object Services {
     val OTHER = Service("OTHER", tr("Autre service", "Another service"), true, Service.Cost.PAID, "", null, "", rx("mini", "flash", "small", "fast"), emptyList(), 2_500,
         { tr("Tout service compatible avec OpenAI : donnez son adresse, qui finit souvent par /v1.", "Any OpenAI-compatible service: give its address, which often ends in /v1.") }) { emptyList() }
 
-    val all = listOf(PRIM, SNCF, GROQ, GEMINI, OPENROUTER, CEREBRAS, MISTRAL, OPENAI, ANTHROPIC, XAI, DEEPSEEK, OTHER)
+    val all = listOf(PRIM, SNCF, CARTO, GROQ, GEMINI, OPENROUTER, CEREBRAS, MISTRAL, OPENAI, ANTHROPIC, XAI, DEEPSEEK, OTHER)
     val transit get() = all.filter { !it.ai }
     val ai get() = all.filter { it.ai }
     operator fun get(id: String): Service? = all.firstOrNull { it.id == id }

@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <color name="email">#12429B</color>
     <color name="fond">#F1F4F8</color>
-    <style name="Idfmium" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="IDFMium" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">@color/email</item>
         <item name="android:windowBackground">@color/fond</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

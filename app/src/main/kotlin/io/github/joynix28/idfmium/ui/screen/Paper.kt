@@ -58,7 +58,7 @@ private object Desk {
 
     /** Écrit à côté puis remplace : une coupure ne laisse pas de document abîmé. @param days au-delà, il est repris s'il y a du réseau. */
     suspend fun fetch(u: String, end: String = ".pdf", days: Int = 30, onPart: (Float) -> Unit = {}): File = withContext(Dispatchers.IO) { val f = file(u, end); val old = f.length() > 0; if (old && System.currentTimeMillis() - f.lastModified() < days * 86_400_000L) return@withContext f
-        try { require(u.startsWith("https://")); val c = URL(u).openConnection() as HttpURLConnection; c.connectTimeout = 9_000; c.readTimeout = 25_000; c.setRequestProperty("User-Agent", "Idfmium/${Http.version} (+${Http.HOME})")
+        try { require(u.startsWith("https://")); val c = URL(u).openConnection() as HttpURLConnection; c.connectTimeout = 9_000; c.readTimeout = 25_000; c.setRequestProperty("User-Agent", "IDFMium/${Http.version} (+${Http.HOME})")
             try { if (c.responseCode !in 200..299) throw Fault(Fault.Kind.SERVER, c.responseCode); val whole = c.contentLengthLong; val t = File(f.path + ".neuf"); var n = 0L
                 c.inputStream.use { i -> t.outputStream().use { o -> val b = ByteArray(64 * 1024); while (true) { ensureActive(); val k = i.read(b); if (k < 0) break; n += k; if (n > 80_000_000) throw Fault(Fault.Kind.REFUSED); o.write(b, 0, k); if (whole > 0) onPart(n / whole.toFloat()) } } }
                 if (n < 100) throw Fault(Fault.Kind.NOTHING); f.delete(); t.renameTo(f); f } finally { c.disconnect() }

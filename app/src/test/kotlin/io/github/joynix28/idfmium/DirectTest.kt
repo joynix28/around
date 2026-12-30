@@ -170,4 +170,12 @@ class DirectTest {
         serve(feed(now, trip("v2", "7", stop("R", now + 3 * m, null))), all); val early = Direct.legs(listOf(leg("p2", now - 3 * m)), now).single(); assertTrue(early.yes("realTime")); assertTrue("il est passé là", Times.iso(early.all("intermediateStops")[0].str("departure"))!! < System.currentTimeMillis()); assertEquals(now + 3 * m, Times.iso(early["to"].str("arrival")))
         // Sans la liste des autres départs, on ne reconnaît personne.
         serve(feed(now, trip("v9", "7", stop("P", now + 47 * m, null), stop("R", now + 59 * m, null))), "{}"); assertFalse(Direct.legs(listOf(leg("p3", now + 42 * m)), now, plan = true).single().yes("realTime")) }
+
+    @Test fun a_network_asked_stop_by_stop_never_calls_a_stop_passed() = runBlocking { val m = 60_000L; val zero = java.time.LocalDate.now(PARIS).atStartOfDay(PARIS).toInstant().toEpochMilli() / 1000; val s = now / 1000 - zero
+        fun call(id: String, t: Long) = """{"name":"$id","stopId":"fr-ville_$id","lat":43.6,"lon":3.88,"arrival":"${Times.toIso(t)}","departure":"${Times.toIso(t)}","scheduledArrival":"${Times.toIso(t)}","scheduledDeparture":"${Times.toIso(t)}"}"""
+        val leg = parse("""{"mode":"BUS","from":${call("P", now + 20 * m)},"to":${call("R", now + 32 * m)},"startTime":"${Times.toIso(now + 20 * m)}","endTime":"${Times.toIso(now + 32 * m)}","realTime":false,"routeId":"fr-ville_7","tripId":"${day}_08:00_fr-ville_77","routeShortName":"7","headsign":"X","intermediateStops":[${call("Q", now + 25 * m)}]}""")
+        // Seul le terminus sait déjà que ce bus roule, avec trois minutes de retard : l'arrêt de départ n'est pas « passé » pour autant.
+        val source = listOf(Direct.Source("ville", "", Direct.Kind.OTP, "https://exemple.test/{}/${System.nanoTime()}", Pt(43.6, 3.88))); Direct.table = { source }
+        Http.carrier = { url, _, _ -> 200 to if ("/R/" in url) """[{"times":[{"stopId":"SEM:R","scheduledArrival":${s + 1_920},"realtimeArrival":${s + 2_100},"arrivalDelay":180,"realtime":true,"realtimeState":"UPDATED","serviceDay":$zero,"tripId":"SEM:77"}]}]""" else "[]" }
+        val r = Direct.legs(listOf(leg), now, plan = true).single(); assertEquals("toujours à prendre dans vingt minutes", now + 20 * m, Times.iso(r["from"].str("departure"))); assertEquals(now + 35 * m, Times.iso(r["to"].str("arrival"))) }
 }

@@ -100,8 +100,10 @@ private object Tiles {
     /** @param font la police que sert ce fond, pour écrire nos noms avec. @param vector un vrai plan dessiné, où nos lignes passent sous les noms de rues. */
     class Ground(val json: String, val font: String = "Noto Sans Bold", val vector: Boolean = false, val night: Boolean = false)
 
-    private val PLANS = listOf(MapStyle.IGN, MapStyle.CARTO, MapStyle.PAST, MapStyle.OLD)
+    private val PLANS = listOf(MapStyle.IGN, MapStyle.LIGHT, MapStyle.PAST, MapStyle.OLD)
     suspend fun ground(c: Context, s: MapStyle, dark: Boolean, server: String, land: String): Ground { fun own(n: String) = c.assets.open("carte/$n.json").bufferedReader().use { it.readText() }.replace(MAIN, server)
+        // Celle de Carto est la même partout.
+        if (s.carto) return carto(if (dark) "dark-matter" else if (s == MapStyle.CARTO) "voyager" else "positron")?.let { Ground(it, "Open Sans Bold", vector = true, night = dark) } ?: Ground(own(if (dark) "plan-nuit" else "plan-jour"), vector = true, night = dark)
         val sheet = Atlas.of(land)
         // Hors de France : le ciel et la carte officielle du pays où l'on est, ou à défaut notre plan.
         if (land != "FR" && s == MapStyle.SATELLITE) { val sky = sheet?.sky; val now = "\"tiles\":[\"${sky ?: Atlas.SKY}\"],\"tileSize\":256,\"maxzoom\":${if (sky != null) sheet.skyMax else 14},\"attribution\":${quote(if (sky != null) sheet.credit else Atlas.SKY_CREDIT)}"; return Ground(SKY.replace(own("satellite")) { now }, vector = true, night = true) }
@@ -110,10 +112,14 @@ private object Tiles {
         return when (s) {
             MapStyle.SATELLITE -> Ground(own("satellite"), vector = true, night = true)
             // Le plan de l'IGN vient de l'IGN : son dessin est repris chaque semaine, comme ses tuiles.
-            MapStyle.IGN, MapStyle.CARTO -> Graph.shelf.text(if (s == MapStyle.IGN) "plan-ign.json" else "plan-ign-clair.json", "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/" + (if (s == MapStyle.IGN) "standard" else "epure") + ".json", 7) { "\"layers\"" in it && "plan_ign" in it }?.let { ign(it, dark) }?.let { Ground(it, "Source Sans Pro Bold", night = dark) } ?: Ground(own("ign"))
+            MapStyle.IGN, MapStyle.LIGHT -> Graph.shelf.text(if (s == MapStyle.IGN) "plan-ign.json" else "plan-ign-clair.json", "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/" + (if (s == MapStyle.IGN) "standard" else "epure") + ".json", 7) { "\"layers\"" in it && "plan_ign" in it }?.let { ign(it, dark) }?.let { Ground(it, "Source Sans Pro Bold", night = dark) } ?: Ground(own("ign"))
             MapStyle.PAST -> Ground(photo("ORTHOIMAGERY.ORTHOPHOTOS.1950-1965", "BDORTHOHISTORIQUE", "png", 18, server), night = true); MapStyle.OLD -> Ground(photo("GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40", "normal", "jpeg", 15, server))
             else -> Ground(own(if (dark) "plan-nuit" else "plan-jour"), vector = true, night = dark)
         } }
+    /** Le dessin de Carto, repris chez elle chaque jour. Il s'affiche sans clé ; avec la vôtre, chacune de ses adresses la porte. */
+    private suspend fun carto(name: String): String? { val key = Graph.vault.keys.value.firstOrNull { it.on && it.of == io.github.joynix28.idfmium.net.Services.CARTO.id }?.secret; val json = Graph.shelf.text("carto-$name.json", "https://basemaps.cartocdn.com/gl/$name-gl-style/style.json", 1) { "\"layers\"" in it && "cartocdn" in it } ?: return null
+        return if (key == null) json else CARTO.replace(json) { it.value + (if ('?' in it.value) "&key=" else "?key=") + android.net.Uri.encode(key) } }
+    private val CARTO = Regex("https://[a-z.-]*basemaps\\.cartocdn\\.com/[^\"]*")
     private fun photo(layer: String, look: String, kind: String, max: Int, server: String) = raster(layer, "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=$layer&STYLE=$look&FORMAT=image/$kind&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", max, 6, "© <a href=\"https://geoservices.ign.fr/\">IGN</a>", server)
     private val SKY = Regex("\"tiles\":\\s*\\[\"https://data\\.geopf\\.fr[^\\]]*],\\s*\"tileSize\":\\s*256,\\s*\"maxzoom\":\\s*\\d+,\\s*\"attribution\":\\s*\"(?:[^\"\\\\]|\\\\.)*\"")
     /** Une carte faite d'images. La nuit, on la voile, faute de pouvoir la redessiner. */
@@ -181,7 +187,9 @@ private fun name(l: Line) = "v:${l.name.replace("|", "")}|${l.mode.ordinal}|${l.
 private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean, font: String) {
     for (i in listOf("reseau", "ailleurs", "gares", "arrets", "trajet", "etapes", "plaques", "velos", "vehicules", "but", "cercle", "moi", "virage", "pointe")) s.addSource(GeoJsonSource(i, NONE))
     val skin = if (dark) Night else Day; val halo = if (dark) "#0C1219" else "#FFFFFF"; val ink = if (dark) "#E4EAF3" else "#1E2D42"; val blue = if (dark) "#5B95FF" else "#1D5FD6"
-    fun under(l: Layer) { if (vector && s.getLayer("eau-nom") != null) s.addLayerBelow(l, "eau-nom") else s.addLayer(l) }
+    // Nos lignes passent sous les noms : ceux de notre plan, ou les derniers calques d'un autre.
+    val names = if (!vector) null else s.getLayer("eau-nom")?.id ?: s.layers.let { l -> l.getOrNull(l.indexOfLast { it !is SymbolLayer } + 1)?.id }
+    fun under(l: Layer) { if (names != null) s.addLayerBelow(l, names) else s.addLayer(l) }
     fun w(a: Float, b: Float, d: Float, e: Float) = interpolate(linear(), zoom(), stop(9, a), stop(12, b), stop(15, d), stop(18, e))
     under(LineLayer("reseau-b", "reseau").withProperties(lineColor(halo), lineWidth(w(1.6f, 4f, 7.5f, 11f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(0.9f)))
     under(LineLayer("reseau", "reseau").withProperties(lineColor(toColor(get("color"))), lineWidth(w(0.9f, 2.3f, 4.6f, 7.5f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(0.9f)))
@@ -251,7 +259,7 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         }
         onDispose { owner.lifecycle.removeObserver(o); val st = owner.lifecycle.currentState; rest(); if (st.isAtLeast(Lifecycle.State.STARTED)) view.onStop(); map = null; style = null; view.onDestroy() }
     }
-    LaunchedEffect(map, prefs.map, dark, server, prefs.map3d, if (prefs.map == MapStyle.PLAN || prefs.map == MapStyle.COLOR) "" else s.land) { val m = map ?: return@LaunchedEffect; val g = withContext(Dispatchers.IO) { Tiles.ground(c, prefs.map, dark, server, s.land) }; style = null
+    LaunchedEffect(map, prefs.map, dark, server, prefs.map3d, if (prefs.map == MapStyle.PLAN || prefs.map == MapStyle.COLOR || prefs.map.carto) "" else s.land) { val m = map ?: return@LaunchedEffect; val g = withContext(Dispatchers.IO) { Tiles.ground(c, prefs.map, dark, server, s.land) }; style = null
         m.setStyle(Style.Builder().fromJson(g.json)) { x -> runCatching { dress(c, x, g.night, g.vector, g.font); if (!prefs.map3d) x.getLayer("bati3d")?.setProperties(visibility(Property.NONE)) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) }; style = x } }
 
     // Le pays sous nos yeux. Vu de trop loin, on n'en change pas : une frontière à l'écran ne doit pas faire clignoter la carte.

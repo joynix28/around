@@ -82,6 +82,7 @@ fun Root() = AppTheme {
             AnimatedVisibility(tabs && !wide, Modifier.align(Alignment.BottomCenter), if (calm) EnterTransition.None else fadeIn(tween(160)) + slideInVertically { it / 3 }, if (calm) ExitTransition.None else fadeOut(tween(100))) { Tabs(page.tab, insets.calculateBottomPadding(), listOfNotNull(back, front)) }
             Toast(Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = pad.calculateBottomPadding() + 14.dp))
         }
+        Nav.opening?.let { who -> if (calm) LaunchedEffect(Unit) { Nav.opening = null } else io.github.joynix28.idfmium.ui.view.Opening(who) { Nav.opening = null } }
         val sheet = Nav.sheet.takeIf { !io.github.joynix28.idfmium.guide.Small.on }
         if (sheet != null) ModalBottomSheet({ Nav.sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Ui.c.card, contentColor = Ui.c.ink, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 0.dp, dragHandle = { Box(Modifier.padding(vertical = 11.dp).size(38.dp, 4.5.dp).clip(RoundedCornerShape(3.dp)).background(Ui.c.rule)) }) { sheet() }
     }

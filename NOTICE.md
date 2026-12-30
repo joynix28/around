@@ -1,7 +1,7 @@
 # Sources et licences · Sources and licences
 
-Le code d'Idfmium est sous licence [MIT](LICENSE), © 2026 joynix28. Ce qui suit vient d'ailleurs.
-Idfmium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follows comes from elsewhere.
+Le code d'IDFMium est sous licence [MIT](LICENSE), © 2026 joynix28. Ce qui suit vient d'ailleurs.
+IDFMium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follows comes from elsewhere.
 
 ## Services interrogés par le téléphone · Services the phone talks to
 
@@ -23,6 +23,7 @@ Idfmium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follo
 | [Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) | Commerces, écoles · Shops, schools | Licence Ouverte 2.0 |
 | [Vélib' Métropole](https://opendata.paris.fr) | Vélos disponibles · Bikes available | Licence Ouverte |
 | [OpenFreeMap](https://openfreemap.org), [LFMaps](https://lfmaps.fr) | Tuiles de la carte · Map tiles | Données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL ; schéma © [OpenMapTiles](https://www.openmaptiles.org), CC BY 4.0 |
+| [CARTO](https://carto.com/basemaps/) | Deux cartes au choix · Two maps to choose from | © CARTO, données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL ; [conditions](https://carto.com/legal/basemap-terms/) |
 | [swisstopo](https://www.swisstopo.admin.ch), [basemap.de](https://basemap.de) (BKG), [IGN/NGI Belgique](https://www.ngi.be), [PDOK](https://www.pdok.nl) (Kadaster), [IGN España](https://www.ign.es) (SCNE), [basemap.at](https://basemap.at) | Carte officielle de chaque pays voisin, et ses photos aériennes · Official map of each neighbouring country, and its aerial photos | Données ouvertes ; mention affichée sur la carte · Open data; credit shown on the map (basemap.de, PDOK, IGN España, basemap.at : CC BY 4.0) |
 | [Sentinel-2 cloudless 2016](https://s2maps.eu), EOX | Vue du ciel ailleurs · Aerial view elsewhere | CC BY 4.0, contient des données Copernicus Sentinel modifiées · contains modified Copernicus Sentinel data |
 | [routing.openstreetmap.de](https://routing.openstreetmap.de) | Chemins à pied, en secours · Walking routes, fallback | ODbL |
@@ -59,6 +60,6 @@ Les fichiers de `app/src/main/assets/donnees` qui viennent de jeux sous ODbL res
 | [Archivo](https://github.com/Omnibus-Type/Archivo), les caractères · the typeface | SIL Open Font License 1.1, [texte](LICENCES/Archivo-OFL.txt) |
 | [Phosphor Icons](https://phosphoricons.com), les icônes · the icons | MIT, [texte](LICENCES/Phosphor-MIT.txt) |
 
-Les véhicules, le ruban de trajet et l'icône ont été dessinés pour Idfmium. · The vehicles, the trip strip and the icon were drawn for Idfmium.
+Les véhicules, le ruban de trajet et l'icône ont été dessinés pour IDFMium. · The vehicles, the trip strip and the icon were drawn for IDFMium.
 
 Les noms et les couleurs de lignes appartiennent à Île-de-France Mobilités et aux exploitants, et ne servent qu'à désigner leurs lignes. · Line names and colours belong to Île-de-France Mobilités and the operators, and are only used to refer to their lines.

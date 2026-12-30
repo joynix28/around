@@ -50,6 +50,7 @@ object Keys {
     private suspend fun check(k: Key): State { val one = Ring { listOf(k.secret) }; return when (k.service) {
         Services.PRIM -> { Prim(one).departures(Graph.repo.big.first().zone.orEmpty(), 0); State(true, tr("Marche", "Working") + (Http.left("PRIM · passages")?.let { tr(" · $it demandes restantes aujourd'hui", " · $it requests left today") } ?: "")) }
         Services.SNCF -> { trains(one).search("nantes", null); State(true, tr("Marche", "Working")) }
+        Services.CARTO -> { io.github.joynix28.idfmium.net.Http.get("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json?" + io.github.joynix28.idfmium.net.Http.q("key" to k.secret)); State(true, tr("Marche", "Working")) }
         else -> { val t = Graph.repo.ai.check(k); if (t.ok) State(true, tr("Marche", "Working") + " · " + seconds(t.ms) + " · " + t.model.substringAfterLast('/')) else State(false, t.why) }
     } }
 }
@@ -62,7 +63,7 @@ class KeysPage(private val first: String? = null) : Page() {
         Column(Modifier.fillMaxSize().background(Ui.c.bg).imePadding()) { Bar(tr("Clés d'accès", "Access keys"), pad)
             Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 32.dp + pad.calculateBottomPadding()), Arrangement.spacedBy(12.dp)) {
                 PasteCard()
-                val transit: @Composable () -> Unit = { Title(tr("Transports", "Transport")); Services.transit.forEach { ServiceCard(it, keys, it.id == first || it === Services.PRIM && keys.none { k -> k.of == it.id }) } }
+                val transit: @Composable () -> Unit = { Title(tr("Transports et carte", "Transport and map")); Services.transit.forEach { ServiceCard(it, keys, it.id == first || it === Services.PRIM && keys.none { k -> k.of == it.id }) } }
                 val brains: @Composable () -> Unit = { Title(tr("Assistant", "Assistant")); BrainCard(keys, p.ai) }
                 if (first != null && Services[first]?.ai != false) { brains(); transit() } else { transit(); brains() }
                 Title(tr("Sans clé", "No key needed")); FreeCard()
@@ -75,7 +76,7 @@ class KeysPage(private val first: String? = null) : Page() {
 fun PasteCard() { var text by remember { mutableStateOf("") }; val found = remember(text) { if (text.isBlank()) emptyList() else Services.find(text) }
     Card { Column(Modifier.padding(16.dp).animateContentSize(), Arrangement.spacedBy(12.dp)) {
         Txt(tr("Collez toutes vos clés d'un coup", "Paste all your keys at once"), style = Ui.t.item)
-        Txt(tr("Un message, une note, un fichier : Idfmium reconnaît chaque clé et la range. Elles restent chiffrées sur ce téléphone.", "A message, a note, a file: Idfmium recognises each key and files it. They stay encrypted on this phone."), style = Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = Ui.c.ink2)
+        Txt(tr("Un message, une note, un fichier : IDFMium reconnaît chaque clé et la range. Elles restent chiffrées sur ce téléphone.", "A message, a note, a file: IDFMium recognises each key and files it. They stay encrypted on this phone."), style = Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = Ui.c.ink2)
         Field(text, tr("Coller ou écrire ici", "Paste or type here"), secret = true, icon = Ic.Key, end = { if (text.isNotEmpty()) IconButton(Ic.Close, tr("Effacer", "Clear"), tint = Ui.c.ink3, glyph = 18.dp) { text = "" } }) { text = it }
         if (text.isNotBlank()) Txt(if (found.isEmpty()) tr("Aucune clé reconnue pour l'instant.", "No key recognised yet.") else tr("Reconnu : ", "Recognised: ") + found.joinToString(", ") { it.service.name }, style = Ui.t.label, color = if (found.isEmpty()) Ui.c.ink3 else Ui.c.live)
         if (found.isNotEmpty()) MainButton(tr("Enregistrer", "Save"), Modifier.fillMaxWidth(), Ic.Check) { if (Keys.take(text)) text = "" }
@@ -127,7 +128,7 @@ private fun KeySheet(id: String) { val keys by Graph.vault.keys.collectAsState()
 @Composable
 private fun BrainCard(keys: List<Key>, on: Boolean) { val mine = keys.filter { it.service?.ai == true }.sortedBy { Graph.repo.ai.speed(it) }; var all by remember { mutableStateOf(mine.isEmpty()) }
     Card { Column(Modifier.animateContentSize()) {
-        Item(Ic.Spark, tr("Utiliser l'IA dans Idfmium", "Use AI in Idfmium"), note = tr("Facultatif. Vos questions partent chez l'IA qui répond, jamais les horaires.", "Optional. Your questions go to the AI that answers."), on = on && mine.isNotEmpty(), tint = if (on && mine.isNotEmpty()) Ui.c.accent else Ui.c.ink3) { if (mine.isEmpty()) all = true else Graph.store.set { it.copy(ai = !it.ai) } }
+        Item(Ic.Spark, tr("Utiliser l'IA dans IDFMium", "Use AI in IDFMium"), note = tr("Facultatif. Vos questions partent chez l'IA qui répond, jamais les horaires.", "Optional. Your questions go to the AI that answers."), on = on && mine.isNotEmpty(), tint = if (on && mine.isNotEmpty()) Ui.c.accent else Ui.c.ink3) { if (mine.isEmpty()) all = true else Graph.store.set { it.copy(ai = !it.ai) } }
         mine.forEach { Rule(16.dp); KeyRow(it) }
         if (mine.isNotEmpty()) Txt(if (mine.size == 1) tr("Ajoutez une deuxième IA, d'un autre fournisseur : elle répondra quand celle-ci sera saturée.", "Add a second AI from another provider: it will answer when this one is overloaded.") else tr("La plus rapide répond. Si elle est saturée ou trop lente, la suivante prend le relais toute seule.", "The fastest one answers. If it is overloaded or slow, the next one takes over by itself."), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), Ui.c.ink3)
         Rule(0.dp); if (!all) Txt(tr("Ajouter une IA", "Add an AI"), Modifier.fillMaxWidth().tap { all = true }.padding(16.dp), Ui.t.strong, Ui.c.accent)
@@ -139,4 +140,4 @@ private fun AddSheet(s: Service) = Column(Modifier.fillMaxWidth().imePadding().v
 
 /** Tout ce qui marche déjà, sans compte ni clé. */
 @Composable
-private fun FreeCard() = Card { Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) { for ((a, b) in listOf("Transitous" to tr("trajets et passages en France et ailleurs", "trips and departures in France and beyond"), "IGN" to tr("adresses, chemins à pied, photos aériennes", "addresses, walking routes, aerial photos"), "OpenFreeMap" to tr("fond de carte", "map background"), tr("Données ouvertes d'Île-de-France Mobilités", "Île-de-France Mobilités open data") to tr("lignes, couleurs, arrêts, tracés, sorties", "lines, colours, stops, tracks, exits"), tr("Annuaire des entreprises", "Business directory") to tr("magasins, écoles, entreprises", "shops, schools, companies"), "Vélib' Métropole" to tr("vélos disponibles", "available bikes"))) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon(Ic.Ok, null, Modifier.padding(top = 1.dp).size(17.dp), Ui.c.live); Column { Txt(a, style = Ui.t.strong); Txt(b, style = Ui.t.small, color = Ui.c.ink3) } } } }
+private fun FreeCard() = Card { Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) { for ((a, b) in listOf("Transitous" to tr("trajets et passages en France et ailleurs", "trips and departures in France and beyond"), "IGN" to tr("adresses, chemins à pied, photos aériennes", "addresses, walking routes, aerial photos"), "OpenFreeMap" to tr("fond de carte", "map background"), "Carto" to tr("deux autres cartes, à choisir dans les réglages", "two more maps, to pick in the settings"), tr("Données ouvertes d'Île-de-France Mobilités", "Île-de-France Mobilités open data") to tr("lignes, couleurs, arrêts, tracés, sorties", "lines, colours, stops, tracks, exits"), tr("Annuaire des entreprises", "Business directory") to tr("magasins, écoles, entreprises", "shops, schools, companies"), "Vélib' Métropole" to tr("vélos disponibles", "available bikes"))) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon(Ic.Ok, null, Modifier.padding(top = 1.dp).size(17.dp), Ui.c.live); Column { Txt(a, style = Ui.t.strong); Txt(b, style = Ui.t.small, color = Ui.c.ink3) } } } }

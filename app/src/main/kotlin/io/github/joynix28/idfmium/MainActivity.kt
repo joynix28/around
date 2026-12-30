@@ -27,10 +27,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(s); Graph.start(this); enableEdgeToEdge(); Phone.attach(this); Notices.channels(this)
         if (!Graph.store.prefs.value.welcomed && Nav.stack.isEmpty()) Nav.stack += WelcomePage() else if (s == null) Nav.follow(intent)
         if (Graph.store.ongoing() != null) Guide.resume()
+        // Ouverte par son icône, une seule fois : un widget, une notification ou un guidage en cours vont droit au but.
+        if (s == null && !opened && intent.action == Intent.ACTION_MAIN && Graph.store.ongoing() == null) Nav.opening = io.github.joynix28.idfmium.ui.view.passerby((System.currentTimeMillis() / 1_000).toInt()); opened = true
         setContent { Root() }; Planner.set(this)
         // Le téléphone sait à chaque étape ce que doit faire la petite fenêtre si l'on part maintenant.
         lifecycleScope.launch { combine(Guide.state.map { it?.cue?.phase }.distinctUntilChanged(), Graph.store.prefs.map { it.small to it.voice }.distinctUntilChanged()) { a, b -> a to b }.collect { Small.set(this@MainActivity) } }
     }
+    private companion object { var opened = false }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); Nav.follow(i) }
     override fun onResume() { super.onResume(); Phone.turn++ }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); Small.leaving(this) }

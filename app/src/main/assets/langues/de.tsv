@@ -169,6 +169,9 @@ Copy the token at once: the site shows it only once. A new token may cancel the 
 Optional. Trains all over France, their platforms and delays already show without a key. This one only adds SNCF's own planner as a backup.	Optional. Züge in ganz Frankreich, ihre Gleise und Verspätungen sehen Sie schon ohne Schlüssel. Dieser fügt nur die Auskunft der SNCF als Reserve hinzu.
 The SNCF site that hands out keys is often down. If it does not open, skip it: you will miss nothing.	Die SNCF-Seite für die Schlüssel ist oft gestört. Wenn sie sich nicht öffnet, überspringen Sie sie: Ihnen entgeht nichts.
 If it opens, fill in the form with your e-mail address: the key comes by e-mail.	Wenn sie sich öffnet, füllen Sie das Formular mit Ihrer E-Mail-Adresse aus: Der Schlüssel kommt per E-Mail.
+Optional. The Carto map already shows without a key. Should it ask for one some day, it is free and needs no account.	Freiwillig. Die Carto-Karte erscheint schon ohne Schlüssel. Sollte sie eines Tages einen verlangen, ist er kostenlos und braucht kein Konto.
+Open carto.com/basemaps/apikey and give your e-mail address.	Öffnen Sie carto.com/basemaps/apikey und geben Sie Ihre E-Mail-Adresse an.
+The key comes by e-mail within a minute: paste it here.	Der Schlüssel kommt innerhalb einer Minute per E-Mail: hier einfügen.
 The fastest: answers often come within a second. The free part is limited each day, model by model.	Die schnellste: Antworten kommen oft in einer Sekunde. Der kostenlose Teil ist pro Tag und Modell begrenzt.
 Open console.groq.com and sign in with Google, GitHub or an e-mail address.	Öffnen Sie console.groq.com und melden Sie sich mit Google, GitHub oder einer E-Mail-Adresse an.
 In “API Keys”, touch “Create API Key” and give it a name.	Tippen Sie unter „API Keys“ auf „Create API Key“ und geben Sie ihm einen Namen.
@@ -226,9 +229,6 @@ Expand or collapse	Auf- oder zuklappen
 bike	Fahrrad
 walk	zu Fuß
 Board␣	Einstieg␣
-The exit was at the back	Der Ausgang war hinten
-The exit was in the middle	Der Ausgang war in der Mitte
-The exit was at the front	Der Ausgang war vorne
 Rear	Hinten
 Middle	Mitte
 Front	Vorne
@@ -242,12 +242,12 @@ Without them, nothing can tell you	Ohne sie kann Sie nichts informieren
 Allow background work	Arbeiten im Hintergrund erlauben
 Xiaomi, Samsung and others put apps to sleep; this avoids a miss	Xiaomi, Samsung und andere legen Apps schlafen; das verhindert Ausfälle
 Autostart	Autostart
-A Xiaomi setting: turn Idfmium on in the list	Eine Xiaomi-Einstellung: Idfmium in der Liste aktivieren
+A Xiaomi setting: turn IDFMium on in the list	Eine Xiaomi-Einstellung: IDFMium in der Liste aktivieren
 Tell me at the exact time	Zur genauen Zeit melden
 Otherwise the alert may be a few minutes late	Sonst kann die Meldung ein paar Minuten zu spät kommen
 Add	Hinzufügen
 Leave without checking the time	Losgehen, ohne auf die Uhr zu sehen
-Choose a trip, days and a time. Idfmium checks live times, then tells you when to leave and what has changed.	Wählen Sie einen Weg, Tage und eine Uhrzeit. Idfmium prüft die Echtzeit und sagt Ihnen, wann Sie losgehen müssen und was sich geändert hat.
+Choose a trip, days and a time. IDFMium checks live times, then tells you when to leave and what has changed.	Wählen Sie einen Weg, Tage und eine Uhrzeit. IDFMium prüft die Echtzeit und sagt Ihnen, wann Sie losgehen müssen und was sich geändert hat.
 Watch a trip	Einen Weg überwachen
 Arrive at␣	Ankunft um␣
 Leaving at␣	Abfahrt um␣
@@ -394,9 +394,10 @@ keys saved	Schlüssel gespeichert
 This phone could not encrypt the key. Nothing was saved.	Dieses Telefon konnte den Schlüssel nicht verschlüsseln. Nichts wurde gespeichert.
 Working	Funktioniert
 ␣· {1} requests left today	␣· heute noch {1} Anfragen
+Transport and map	Verkehr und Karte
 No key needed	Ohne Schlüssel
 Paste all your keys at once	Alle Schlüssel auf einmal einfügen
-A message, a note, a file: Idfmium recognises each key and files it. They stay encrypted on this phone.	Eine Nachricht, eine Notiz, eine Datei: Idfmium erkennt jeden Schlüssel und ordnet ihn ein. Sie bleiben verschlüsselt auf diesem Telefon.
+A message, a note, a file: IDFMium recognises each key and files it. They stay encrypted on this phone.	Eine Nachricht, eine Notiz, eine Datei: IDFMium erkennt jeden Schlüssel und ordnet ihn ein. Sie bleiben verschlüsselt auf diesem Telefon.
 Paste or type here	Hier einfügen oder schreiben
 Clear	Leeren
 No key recognised yet.	Noch kein Schlüssel erkannt.
@@ -422,7 +423,7 @@ Check now	Jetzt prüfen
 Use this key	Diesen Schlüssel verwenden
 Open␣	Öffnen:␣
 Remove	Entfernen
-Use AI in Idfmium	KI in Idfmium verwenden
+Use AI in IDFMium	KI in IDFMium verwenden
 Optional. Your questions go to the AI that answers.	Optional. Ihre Fragen gehen an die KI, die antwortet.
 Add a second AI from another provider: it will answer when this one is overloaded.	Fügen Sie eine zweite KI eines anderen Anbieters hinzu: Sie antwortet, wenn diese überlastet ist.
 The fastest one answers. If it is overloaded or slow, the next one takes over by itself.	Die schnellste antwortet. Ist sie überlastet oder langsam, übernimmt die nächste von selbst.
@@ -430,6 +431,7 @@ Add an AI	Eine KI hinzufügen
 trips and departures in France and beyond	Verbindungen und Abfahrten in Frankreich und darüber hinaus
 addresses, walking routes, aerial photos	Adressen, Fußwege, Luftbilder
 map background	Kartenhintergrund
+two more maps, to pick in the settings	zwei weitere Karten, in den Einstellungen wählbar
 Île-de-France Mobilités open data	Offene Daten von Île-de-France Mobilités
 lines, colours, stops, tracks, exits	Linien, Farben, Haltestellen, Strecken, Ausgänge
 Business directory	Firmenverzeichnis
@@ -452,7 +454,7 @@ Approximate position. It sharpens in the open.	Ungefähre Position. Im Freien wi
 Position precise to {1} m.	Position auf {1} m genau.
 No other trip found.	Keine andere Verbindung gefunden.
 Keep guidance running	Führung aktiv halten
-With the screen off or in another app, your phone may stop Idfmium to save battery. Allow it, and guidance follows you to the end.	Bei ausgeschaltetem Bildschirm oder in einer anderen App kann Ihr Telefon Idfmium anhalten, um Akku zu sparen. Erlauben Sie es, und die Führung begleitet Sie bis zum Ziel.
+With the screen off or in another app, your phone may stop IDFMium to save battery. Allow it, and guidance follows you to the end.	Bei ausgeschaltetem Bildschirm oder in einer anderen App kann Ihr Telefon IDFMium anhalten, um Akku zu sparen. Erlauben Sie es, und die Führung begleitet Sie bis zum Ziel.
 Allow	Erlauben
 More	Mehr
 Île-de-France Mobilités is connected	Île-de-France Mobilités ist verbunden
@@ -468,13 +470,14 @@ Walking, modes, accessibility	Fußweg, Verkehrsmittel, Barrierefreiheit
 My preferences	Meine Vorlieben
 Voice, vibration, map direction	Stimme, Vibration, Kartenausrichtung
 denied	nicht erlaubt
+IDFMium, Carto, IGN or aerial view	IDFMium, Carto, IGN oder Luftbild
 Language	Sprache
 phone's	des Telefons
 Data and privacy	Daten und Privatsphäre
 Diagnostics	Diagnose
 Check each service	Jeden Dienst prüfen
 Tell others about the app	Die App weiterempfehlen
-Idfmium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	Idfmium: Busse, Metros, Trams und Züge in ganz Frankreich und den Nachbarländern, in einer freien App ohne Werbung.␣
+IDFMium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	IDFMium: Busse, Metros, Trams und Züge in ganz Frankreich und den Nachbarländern, in einer freien App ohne Werbung.␣
 Write to us	Schreiben Sie uns
 About	Über die App
 The phone's	Die des Telefons
@@ -522,16 +525,16 @@ Open data of␣	Offene Daten vom␣
 . Checked every day, by itself.	. Täglich von selbst geprüft.
 running	läuft
 Refresh	Aktualisieren
-Your places, trips and settings stay on this phone. There is no account, no Idfmium server, no ads and no tracking.	Ihre Orte, Wege und Einstellungen bleiben auf diesem Telefon. Es gibt kein Konto, keinen Idfmium-Server, keine Werbung und kein Tracking.
+Your places, trips and settings stay on this phone. There is no account, no IDFMium server, no ads and no tracking.	Ihre Orte, Wege und Einstellungen bleiben auf diesem Telefon. Es gibt kein Konto, keinen IDFMium-Server, keine Werbung und kein Tracking.
 Your location is only used to compute a trip or to guide you. It then goes to the service doing that, without your name.	Ihr Standort dient nur dazu, einen Weg zu berechnen oder Sie zu führen. Er geht dann an den Dienst, der das berechnet, ohne Ihren Namen.
-Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. An AI only if you add its key: it then receives your question and the times found.	Genutzte Dienste: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. Eine KI nur, wenn Sie ihren Schlüssel hinzufügen: Sie erhält dann Ihre Frage und die gefundenen Zeiten.
+Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, and Carto if you pick its map. An AI only if you add its key: it then receives your question and the times found.	Genutzte Dienste: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, und Carto, wenn Sie dessen Karte wählen. Eine KI nur, wenn Sie ihren Schlüssel hinzufügen: Sie erhält dann Ihre Frage und die gefundenen Zeiten.
 Save to a file	In einer Datei sichern
 Places, trips and settings. Never the keys.	Orte, Wege und Einstellungen. Niemals die Schlüssel.
 Backup saved	Sicherung gespeichert
 Saving failed.	Speichern fehlgeschlagen.
 Restore from a file	Aus einer Datei wiederherstellen
 Everything is back	Alles ist wieder da
-This file is not an Idfmium backup.	Diese Datei ist keine Idfmium-Sicherung.
+This file is not an IDFMium backup.	Diese Datei ist keine IDFMium-Sicherung.
 Erase everything	Alles löschen
 Erase everything?	Alles löschen?
 Your places, trips, settings and keys will be removed from this phone.	Ihre Orte, Wege, Einstellungen und Schlüssel werden von diesem Telefon entfernt.
@@ -576,6 +579,7 @@ stations in the rest of France	Bahnhöfe im übrigen Frankreich
 addresses, walking routes, map, aerial photos of today and of 1950, 19th-century army map	Adressen, Fußwege, Karte, Luftbilder von heute und von 1950, Militärkarte aus dem 19. Jahrhundert
 map data	Kartendaten
 map tiles	Kartenkacheln
+two maps to choose from	zwei Karten zur Auswahl
 spare tiles	Ersatzkacheln
 official maps of the countries around	amtliche Karten der Nachbarländer
 open data	offene Daten
@@ -593,7 +597,7 @@ MIT licence: copy, change, share, crediting joynix28.	MIT-Lizenz: kopieren, änd
 The code on GitHub	Der Code auf GitHub
 Check for an update	Nach Updates suchen
 You have the latest version.	Sie haben die neueste Version.
-Idfmium {1} is available.	Idfmium {1} ist verfügbar.
+IDFMium {1} is available.	IDFMium {1} ist verfügbar.
 Report a problem	Ein Problem melden
 A question, an idea, a network, a company:␣	Eine Frage, eine Idee, ein Netz, eine Firma:␣
 All the licences	Alle Lizenzen
@@ -607,7 +611,7 @@ Work saved	Arbeit gespeichert
 Shared point	Geteilter Punkt
 This phone has no voice input. The keyboard's own works too.	Dieses Telefon hat keine Spracheingabe. Die der Tastatur geht auch.
 Location is turned off on this phone.	Der Standort ist auf diesem Telefon ausgeschaltet.
-Location is denied for Idfmium.	Der Standort ist für Idfmium nicht erlaubt.
+Location is denied for IDFMium.	Der Standort ist für IDFMium nicht erlaubt.
 Added to your stops	Zu Ihren Haltestellen hinzugefügt
 Traffic up to date	Verkehrslage aktuell
 Line number, stop	Liniennummer, Haltestelle
@@ -678,6 +682,7 @@ From here, you can	Von hier aus können Sie
 The map	Die Karte
 Aerial photos taken between 1950 and 1965, with today's lines.	Luftbilder von 1950 bis 1965, mit den heutigen Linien.
 Army map drawn from 1820 to 1866, with today's lines.	Militärkarte von 1820 bis 1866, mit den heutigen Linien.
+Maps:␣	Karten:␣
 Metro, RER, train and tram lines	Metro-, RER-, Zug- und Tramlinien
 Live vehicles	Fahrzeuge live
 Positions computed from live times	Positionen aus den Echtzeitdaten berechnet
@@ -686,13 +691,14 @@ Shared bikes	Leihräder
 Vélib', V'Lille, vélo STAR… around the centre of the map	Vélib', V'Lille, vélo STAR… rund um die Kartenmitte
 Aerial	Luftbild
 Light IGN	IGN hell
+Light Carto	Carto hell
 In 1950	1950
 In 1850	1850
 No shared bikes published here.	Hier sind keine Leihräder veröffentlicht.
 RER A: slow service	RER A: verlangsamter Betrieb
 Touch a look to set it up and place it.	Tippen Sie auf ein Design, um es einzustellen und zu platzieren.
 Place on the home screen	Auf den Startbildschirm legen
-Your home screen does not allow placing it from here. Long-press it, then Widgets, Idfmium.	Ihr Startbildschirm erlaubt das Platzieren von hier nicht. Halten Sie ihn gedrückt, dann Widgets, Idfmium.
+Your home screen does not allow placing it from here. Long-press it, then Widgets, IDFMium.	Ihr Startbildschirm erlaubt das Platzieren von hier nicht. Halten Sie ihn gedrückt, dann Widgets, IDFMium.
 Look	Design
 Which stop?	Welche Haltestelle?
 Find a stop	Haltestelle suchen
@@ -721,8 +727,6 @@ Leave {1}, arrive {2} ({3})	Abfahrt {1}, Ankunft {2} ({3})
 • {1} min walk	• {1} min zu Fuß
 This departure misses the next connection.	Mit dieser Abfahrt klappt der nächste Anschluss nicht.
 Search again	Neu suchen
-Kept: board␣	Gemerkt: Einstieg␣
-␣next time.	␣beim nächsten Mal.
 All public transport, live	Alle Verkehrsmittel, live
 Paris, Lille, Tarbes, Rennes… all of France and the countries around it, in one free app.	Paris, Lille, Tarbes, Rennes… ganz Frankreich und die Nachbarländer, in einer einzigen freien App.
 The real times	Die echten Zeiten
@@ -733,7 +737,7 @@ Your station's screen	Die Anzeige Ihres Bahnhofs
 At home, before you go out.	Zu Hause, bevor Sie losgehen.
 Your trips are checked for you.	Ihre Wege werden für Sie geprüft.
 One key, to go further	Ein Schlüssel für mehr
-Idfmium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	Idfmium hat keinen Server: Ihr Telefon spricht direkt mit den Verkehrsdiensten. Alles läuft schon ohne Schlüssel, auch die Echtzeit. In Île-de-France ergänzt Ihr eigener kostenloser Schlüssel die offizielle Quelle: mehr Abfahrten in Echtzeit und mehr Gleise.
+IDFMium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	IDFMium hat keinen Server: Ihr Telefon spricht direkt mit den Verkehrsdiensten. Alles läuft schon ohne Schlüssel, auch die Echtzeit. In Île-de-France ergänzt Ihr eigener kostenloser Schlüssel die offizielle Quelle: mehr Abfahrten in Echtzeit und mehr Gleise.
 You can add it later, in More, Access keys. The assistant has its own, optional, in the same place.	Sie können ihn später hinzufügen, unter Mehr, Zugangsschlüssel. Der Assistent hat seinen eigenen, freiwilligen, am selben Ort.
 Two permissions, up to you	Zwei Berechtigungen, ganz wie Sie möchten
 Everything works without them, a little less well.	Alles funktioniert auch ohne, nur etwas weniger gut.
@@ -770,7 +774,7 @@ Fast	Schnell
 Longest walk	Längster Fußweg
 Do not use	Nicht nutzen
 Reset	Zurücksetzen
-Map of the towns where Idfmium works	Karte der Orte, an denen Idfmium funktioniert
+Map of the towns where IDFMium works	Karte der Orte, an denen IDFMium funktioniert
 In town	In der Stadt
 Between towns	Zwischen Städten
 Boats	Schiffe
@@ -804,10 +808,8 @@ short train	kurzer Zug
 This one is cancelled. Pick another departure.	Diese Fahrt fällt aus. Wählen Sie eine andere Abfahrt.
 The network's website	Die Website des Netzes
 , car {1} of {2}	, Wagen {1} von {2}
-Your own mark. Change it	Ihre eigene Notiz. Ändern
 Other departures	Andere Abfahrten
 Take this one	Diesen nehmen
-Where is the exit? Touch the car, it is kept	Wo ist der Ausgang? Tippen Sie auf den Wagen, er wird gemerkt
 Ride␣	Radfahren:␣
 Walk␣	Zu Fuß:␣
 Show the streets	Straßen anzeigen
@@ -815,7 +817,7 @@ Ask the assistant	Den Assistenten fragen
 A place	Ein Ort
 Add your Île-de-France Mobilités key	Ihren Schlüssel von Île-de-France Mobilités hinzufügen
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Die Echtzeit läuft schon ohne ihn, über einen freien Dienst. Mit ihm liest die App auch die offizielle Quelle: mehr Abfahrten in Echtzeit und mehr Gleise. Er ist kostenlos.
-Idfmium {1} is available	Idfmium {1} ist verfügbar
+IDFMium {1} is available	IDFMium {1} ist verfügbar
 Touch to download it from GitHub.	Tippen Sie, um sie von GitHub zu laden.
 My trips	Meine Wege
 Lines	Linien
@@ -865,7 +867,6 @@ Follow it	Verfolgen
 arrival, in␣	Ankunft in␣
 Share my arrival time	Meine Ankunftszeit teilen
 Stop guidance	Navigation beenden
-Where was the exit? Touch the car, it is kept for next time	Wo war der Ausgang? Tippen Sie auf den Wagen, er wird fürs nächste Mal gemerkt
 At this pace you arrive {1} min too late.	In diesem Tempo kommen Sie {1} min zu spät.
 It is tight: walk faster.	Es wird knapp: Gehen Sie schneller.
 Steps	Schritte

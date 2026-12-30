@@ -62,9 +62,9 @@ enum class Turn { STRAIGHT, LEFT, RIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, UTURN, STAIR
 @Serializable
 data class Step(val turn: Turn, val street: String, val meters: Int, val at: Int = 0)
 
-/** Où monter. @param car la voiture, sur [of] ; 0 quand seule la zone est connue. @param goal pourquoi là. @param mine un repère noté par la personne, et non une donnée officielle. */
+/** Où monter. @param car la voiture, sur [of] ; 0 quand seule la zone est connue. @param goal pourquoi là. */
 @Serializable
-data class Board(val car: Int = 0, val of: Int = 0, val zone: Zone, val by: String = "", val goal: String = "", val mine: Boolean = false) {
+data class Board(val car: Int = 0, val of: Int = 0, val zone: Zone, val by: String = "", val goal: String = "") {
     enum class Zone { FRONT, MIDDLE, BACK }
     fun words(): String = when (zone) { Zone.FRONT -> tr("à l'avant", "at the front"); Zone.MIDDLE -> tr("au milieu", "in the middle"); Zone.BACK -> tr("à l'arrière", "at the back") }
 }

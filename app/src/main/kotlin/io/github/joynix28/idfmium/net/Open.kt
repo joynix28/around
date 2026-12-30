@@ -256,11 +256,14 @@ object Open {
     /**
      * La fiche horaire d'un quai : tout ce qui en part dans la journée, de trois heures du matin à la fin de la nuit
      * suivante, à l'heure prévue. Ce quai seul : quelques kilo-octets, même pour le métro 1.
+     * @param rail un train : toute la gare. Dès qu'il est suivi, il passe du numéro de la gare à celui de sa vraie voie, et sa fiche aurait un trou de quatre heures.
      */
-    suspend fun sheet(quay: String, at: Pt, day: java.time.LocalDate, clock: String?): List<Departure> { val from = day.atTime(3, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli()
+    suspend fun sheet(quay: String, at: Pt, day: java.time.LocalDate, clock: String?, rail: Boolean = false): List<Departure> { val from = day.atTime(3, 0).atZone(Times.zone(clock)).toInstant().toEpochMilli()
         if (Local.mine(quay)) return Local.departures(at, 1, from, 5_000, 90_000, stop = quay, exact = true).mapNotNull(::departure)
         val id = if (quay.all(Char::isDigit)) quays[quay] ?: (IDF + "IDFM:" + quay) else quay
-        return parse(Http.get("$API/stoptimes?" + Http.q("stopId" to id, "center" to "%.5f,%.5f".format(java.util.Locale.ROOT, at.lat, at.lon), "radius" to 1, "exactRadius" to true, "n" to 1, "window" to 90_000, "time" to Times.toIso(from), "withAlerts" to false, "language" to Lang.code), ttl = 1_800_000, timeout = 25_000)).all("stopTimes").mapNotNull(::departure).filter { (it.plan ?: it.time) in from..from + 90_000_000L }.distinctBy { listOf(it.line.id, it.toward, it.plan ?: it.time, it.mission) } }
+        return parse(Http.get("$API/stoptimes?" + Http.q("stopId" to id.takeUnless { rail }, "center" to "%.5f,%.5f".format(java.util.Locale.ROOT, at.lat, at.lon), "radius" to if (rail) 350 else 1, "exactRadius" to true, "mode" to TRAINS.takeIf { rail }, "n" to 1, "window" to 90_000, "time" to Times.toIso(from), "withAlerts" to false, "language" to Lang.code), ttl = 1_800_000, timeout = 25_000)).all("stopTimes").mapNotNull(::departure).filter { (it.plan ?: it.time) in from..from + 90_000_000L }.distinctBy { listOf(it.line.id, it.toward, it.plan ?: it.time, it.mission) } }
+
+    private const val TRAINS = "SUBURBAN,REGIONAL_RAIL,REGIONAL_FAST_RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL"
 
     /** Tout ce qui part d'ici en une heure, d'un grand pôle comme d'un village. */
     suspend fun hour(p: Place, meters: Int, at: Long): List<Departure> = both({ Local.departures(p.pt, if (p.open != null) 110 else meters, at, 1_500, 5_400, stop = p.open) }) { parse(Http.get("$API/stoptimes?" + Http.q("stopId" to p.open?.takeUnless(Local::mine), "center" to "${p.lat},${p.lon}", "radius" to if (p.open != null) 110 else meters, "n" to 1, "window" to 5_400, "time" to Times.toIso(at), "withAlerts" to false, "language" to Lang.code), ttl = 600_000, timeout = 20_000)).all("stopTimes") }.mapNotNull(::departure)

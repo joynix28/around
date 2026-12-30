@@ -169,6 +169,9 @@ Copy the token at once: the site shows it only once. A new token may cancel the 
 Optional. Trains all over France, their platforms and delays already show without a key. This one only adds SNCF's own planner as a backup.	Optioneel. Treinen in heel Frankrijk, hun sporen en vertragingen zie je al zonder sleutel. Deze voegt alleen de planner van de SNCF toe als reserve.
 The SNCF site that hands out keys is often down. If it does not open, skip it: you will miss nothing.	De SNCF-site die de sleutels geeft, ligt er vaak uit. Opent hij niet, sla hem dan over: je mist niets.
 If it opens, fill in the form with your e-mail address: the key comes by e-mail.	Opent hij wel, vul dan het formulier in met je e-mailadres: de sleutel komt per e-mail.
+Optional. The Carto map already shows without a key. Should it ask for one some day, it is free and needs no account.	Optioneel. De Carto-kaart werkt al zonder sleutel. Vraagt ze er ooit een, dan is die gratis en zonder account.
+Open carto.com/basemaps/apikey and give your e-mail address.	Open carto.com/basemaps/apikey en geef je e-mailadres op.
+The key comes by e-mail within a minute: paste it here.	De sleutel komt binnen een minuut per e-mail: plak hem hier.
 The fastest: answers often come within a second. The free part is limited each day, model by model.	De snelste: het antwoord komt vaak binnen een seconde. Het gratis deel is per dag en per model beperkt.
 Open console.groq.com and sign in with Google, GitHub or an e-mail address.	Open console.groq.com en log in met Google, GitHub of een e-mailadres.
 In “API Keys”, touch “Create API Key” and give it a name.	Tik bij “API Keys” op “Create API Key” en geef hem een naam.
@@ -226,9 +229,6 @@ Expand or collapse	Uit- of inklappen
 bike	fiets
 walk	lopen
 Board␣	Instappen␣
-The exit was at the back	De uitgang was achteraan
-The exit was in the middle	De uitgang was in het midden
-The exit was at the front	De uitgang was vooraan
 Rear	Achter
 Middle	Midden
 Front	Voor
@@ -242,12 +242,12 @@ Without them, nothing can tell you	Zonder meldingen kan niets je waarschuwen
 Allow background work	Werken op de achtergrond toestaan
 Xiaomi, Samsung and others put apps to sleep; this avoids a miss	Xiaomi, Samsung en andere laten apps slapen; dit voorkomt een gemiste melding
 Autostart	Automatisch starten
-A Xiaomi setting: turn Idfmium on in the list	Een instelling van Xiaomi: zet Idfmium aan in de lijst
+A Xiaomi setting: turn IDFMium on in the list	Een instelling van Xiaomi: zet IDFMium aan in de lijst
 Tell me at the exact time	Waarschuw me op de exacte tijd
 Otherwise the alert may be a few minutes late	Anders kan de melding een paar minuten te laat komen
 Add	Toevoegen
 Leave without checking the time	Vertrek zonder op de klok te kijken
-Choose a trip, days and a time. Idfmium checks live times, then tells you when to leave and what has changed.	Kies een reis, dagen en een tijd. Idfmium controleert de live tijden en zegt wanneer je moet vertrekken en wat er veranderd is.
+Choose a trip, days and a time. IDFMium checks live times, then tells you when to leave and what has changed.	Kies een reis, dagen en een tijd. IDFMium controleert de live tijden en zegt wanneer je moet vertrekken en wat er veranderd is.
 Watch a trip	Een reis bewaken
 Arrive at␣	Aankomen om␣
 Leaving at␣	Vertrekken om␣
@@ -394,9 +394,10 @@ keys saved	sleutels opgeslagen
 This phone could not encrypt the key. Nothing was saved.	Deze telefoon kon de sleutel niet versleutelen. Er is niets opgeslagen.
 Working	Werkt
 ␣· {1} requests left today	␣· vandaag nog {1} verzoeken
+Transport and map	Vervoer en kaart
 No key needed	Zonder sleutel
 Paste all your keys at once	Plak al je sleutels in één keer
-A message, a note, a file: Idfmium recognises each key and files it. They stay encrypted on this phone.	Een bericht, een notitie, een bestand: Idfmium herkent elke sleutel en zet hem op zijn plek. Ze blijven versleuteld op deze telefoon.
+A message, a note, a file: IDFMium recognises each key and files it. They stay encrypted on this phone.	Een bericht, een notitie, een bestand: IDFMium herkent elke sleutel en zet hem op zijn plek. Ze blijven versleuteld op deze telefoon.
 Paste or type here	Plak of typ hier
 Clear	Wissen
 No key recognised yet.	Nog geen sleutel herkend.
@@ -422,7 +423,7 @@ Check now	Nu controleren
 Use this key	Deze sleutel gebruiken
 Open␣	Open␣
 Remove	Verwijderen
-Use AI in Idfmium	AI gebruiken in Idfmium
+Use AI in IDFMium	AI gebruiken in IDFMium
 Optional. Your questions go to the AI that answers.	Optioneel. Je vragen gaan naar de AI die antwoordt.
 Add a second AI from another provider: it will answer when this one is overloaded.	Voeg een tweede AI van een andere aanbieder toe: die antwoordt als deze overbelast is.
 The fastest one answers. If it is overloaded or slow, the next one takes over by itself.	De snelste antwoordt. Is die overbelast of traag, dan neemt de volgende het vanzelf over.
@@ -430,6 +431,7 @@ Add an AI	Een AI toevoegen
 trips and departures in France and beyond	reizen en vertrektijden in Frankrijk en daarbuiten
 addresses, walking routes, aerial photos	adressen, looproutes, luchtfoto's
 map background	kaartachtergrond
+two more maps, to pick in the settings	twee extra kaarten, te kiezen in de instellingen
 Île-de-France Mobilités open data	Open data van Île-de-France Mobilités
 lines, colours, stops, tracks, exits	lijnen, kleuren, haltes, tracés, uitgangen
 Business directory	Bedrijvengids
@@ -452,7 +454,7 @@ Approximate position. It sharpens in the open.	Positie bij benadering. In de ope
 Position precise to {1} m.	Positie tot op {1} m nauwkeurig.
 No other trip found.	Geen andere reis gevonden.
 Keep guidance running	Begeleiding actief houden
-With the screen off or in another app, your phone may stop Idfmium to save battery. Allow it, and guidance follows you to the end.	Met het scherm uit of in een andere app kan uw telefoon Idfmium stoppen om batterij te sparen. Sta het toe en de begeleiding volgt u tot het einde.
+With the screen off or in another app, your phone may stop IDFMium to save battery. Allow it, and guidance follows you to the end.	Met het scherm uit of in een andere app kan uw telefoon IDFMium stoppen om batterij te sparen. Sta het toe en de begeleiding volgt u tot het einde.
 Allow	Toestaan
 More	Meer
 Île-de-France Mobilités is connected	Île-de-France Mobilités is verbonden
@@ -468,13 +470,14 @@ Walking, modes, accessibility	Lopen, vervoer, toegankelijkheid
 My preferences	Mijn voorkeuren
 Voice, vibration, map direction	Stem, trillen, richting van de kaart
 denied	geweigerd
+IDFMium, Carto, IGN or aerial view	IDFMium, Carto, IGN of luchtfoto
 Language	Taal
 phone's	van de telefoon
 Data and privacy	Gegevens en privacy
 Diagnostics	Diagnose
 Check each service	Elke dienst controleren
 Tell others about the app	Vertel anderen over de app
-Idfmium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	Idfmium: bussen, metro's, trams en treinen in heel Frankrijk en de buurlanden, in een vrije app zonder reclame.␣
+IDFMium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	IDFMium: bussen, metro's, trams en treinen in heel Frankrijk en de buurlanden, in een vrije app zonder reclame.␣
 Write to us	Schrijf ons
 About	Over de app
 The phone's	Die van de telefoon
@@ -522,16 +525,16 @@ Open data of␣	Open data van␣
 . Checked every day, by itself.	. Elke dag vanzelf gecontroleerd.
 running	bezig
 Refresh	Vernieuwen
-Your places, trips and settings stay on this phone. There is no account, no Idfmium server, no ads and no tracking.	Je plekken, reizen en instellingen blijven op deze telefoon. Er is geen account, geen Idfmium-server, geen reclame en geen tracking.
+Your places, trips and settings stay on this phone. There is no account, no IDFMium server, no ads and no tracking.	Je plekken, reizen en instellingen blijven op deze telefoon. Er is geen account, geen IDFMium-server, geen reclame en geen tracking.
 Your location is only used to compute a trip or to guide you. It then goes to the service doing that, without your name.	Je locatie dient alleen om een reis te berekenen of je de weg te wijzen. Ze gaat dan naar de dienst die dat doet, zonder je naam.
-Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. An AI only if you add its key: it then receives your question and the times found.	Gebruikte diensten: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap. Een AI alleen als je haar sleutel toevoegt: die krijgt dan je vraag en de gevonden tijden.
+Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, and Carto if you pick its map. An AI only if you add its key: it then receives your question and the times found.	Gebruikte diensten: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, en Carto als je die kaart kiest. Een AI alleen als je haar sleutel toevoegt: die krijgt dan je vraag en de gevonden tijden.
 Save to a file	Opslaan in een bestand
 Places, trips and settings. Never the keys.	Plekken, reizen en instellingen. Nooit de sleutels.
 Backup saved	Back-up opgeslagen
 Saving failed.	Opslaan is mislukt.
 Restore from a file	Terugzetten uit een bestand
 Everything is back	Alles is terug
-This file is not an Idfmium backup.	Dit bestand is geen back-up van Idfmium.
+This file is not an IDFMium backup.	Dit bestand is geen back-up van IDFMium.
 Erase everything	Alles wissen
 Erase everything?	Alles wissen?
 Your places, trips, settings and keys will be removed from this phone.	Je plekken, reizen, instellingen en sleutels worden van deze telefoon verwijderd.
@@ -576,6 +579,7 @@ stations in the rest of France	stations in de rest van Frankrijk
 addresses, walking routes, map, aerial photos of today and of 1950, 19th-century army map	adressen, looproutes, kaart, luchtfoto's van nu en van 1950, stafkaart uit de 19e eeuw
 map data	kaartgegevens
 map tiles	kaarttegels
+two maps to choose from	twee kaarten om uit te kiezen
 spare tiles	reservetegels
 official maps of the countries around	officiële kaarten van de buurlanden
 open data	open data
@@ -593,7 +597,7 @@ MIT licence: copy, change, share, crediting joynix28.	MIT-licentie: kopieer, wij
 The code on GitHub	De code op GitHub
 Check for an update	Zoeken naar een update
 You have the latest version.	Je hebt de nieuwste versie.
-Idfmium {1} is available.	Idfmium {1} is beschikbaar.
+IDFMium {1} is available.	IDFMium {1} is beschikbaar.
 Report a problem	Een probleem melden
 A question, an idea, a network, a company:␣	Een vraag, een idee, een netwerk, een bedrijf:␣
 All the licences	Alle licenties
@@ -607,7 +611,7 @@ Work saved	Werk opgeslagen
 Shared point	Gedeeld punt
 This phone has no voice input. The keyboard's own works too.	Deze telefoon heeft geen spraakinvoer. Die van het toetsenbord werkt ook.
 Location is turned off on this phone.	Locatie staat uit op deze telefoon.
-Location is denied for Idfmium.	Locatie is geweigerd voor Idfmium.
+Location is denied for IDFMium.	Locatie is geweigerd voor IDFMium.
 Added to your stops	Toegevoegd aan je haltes
 Traffic up to date	Verkeer bijgewerkt
 Line number, stop	Lijnnummer, halte
@@ -678,6 +682,7 @@ From here, you can	Vanaf hier kun je
 The map	De kaart
 Aerial photos taken between 1950 and 1965, with today's lines.	Luchtfoto's van 1950 tot 1965, met de lijnen van nu.
 Army map drawn from 1820 to 1866, with today's lines.	Stafkaart getekend van 1820 tot 1866, met de lijnen van nu.
+Maps:␣	Kaarten:␣
 Metro, RER, train and tram lines	Metro-, RER-, trein- en tramlijnen
 Live vehicles	Live voertuigen
 Positions computed from live times	Posities berekend uit de live tijden
@@ -686,13 +691,14 @@ Shared bikes	Deelfietsen
 Vélib', V'Lille, vélo STAR… around the centre of the map	Vélib', V'Lille, vélo STAR… rond het midden van de kaart
 Aerial	Luchtfoto
 Light IGN	IGN licht
+Light Carto	Carto licht
 In 1950	In 1950
 In 1850	In 1850
 No shared bikes published here.	Hier zijn geen deelfietsen bekend.
 RER A: slow service	RER A: vertraagde dienst
 Touch a look to set it up and place it.	Tik op een uiterlijk om het in te stellen en te plaatsen.
 Place on the home screen	Op het startscherm zetten
-Your home screen does not allow placing it from here. Long-press it, then Widgets, Idfmium.	Je startscherm laat plaatsen vanaf hier niet toe. Houd het ingedrukt, dan Widgets, Idfmium.
+Your home screen does not allow placing it from here. Long-press it, then Widgets, IDFMium.	Je startscherm laat plaatsen vanaf hier niet toe. Houd het ingedrukt, dan Widgets, IDFMium.
 Look	Uiterlijk
 Which stop?	Welke halte?
 Find a stop	Een halte zoeken
@@ -721,8 +727,6 @@ Leave {1}, arrive {2} ({3})	Vertrek {1}, aankomst {2} ({3})
 • {1} min walk	• {1} min lopen
 This departure misses the next connection.	Met dit vertrek mis je de volgende overstap.
 Search again	Opnieuw zoeken
-Kept: board␣	Onthouden: instappen␣
-␣next time.	␣de volgende keer.
 All public transport, live	Al het vervoer, live
 Paris, Lille, Tarbes, Rennes… all of France and the countries around it, in one free app.	Parijs, Lille, Tarbes, Rennes… heel Frankrijk en de buurlanden, in één vrije app.
 The real times	De echte tijden
@@ -733,7 +737,7 @@ Your station's screen	Het scherm van je station
 At home, before you go out.	Thuis, voor je vertrekt.
 Your trips are checked for you.	Je reizen worden voor je gecontroleerd.
 One key, to go further	Eén sleutel, voor nog meer
-Idfmium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	Idfmium heeft geen server: uw telefoon praat rechtstreeks met de vervoerders. Alles werkt al zonder sleutel, ook realtime. In Île-de-France voegt uw eigen gratis sleutel de officiële bron toe: meer live vertrektijden en meer perrons.
+IDFMium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	IDFMium heeft geen server: uw telefoon praat rechtstreeks met de vervoerders. Alles werkt al zonder sleutel, ook realtime. In Île-de-France voegt uw eigen gratis sleutel de officiële bron toe: meer live vertrektijden en meer perrons.
 You can add it later, in More, Access keys. The assistant has its own, optional, in the same place.	U kunt hem later toevoegen, in Meer, Toegangssleutels. De assistent heeft een eigen, optionele sleutel, op dezelfde plek.
 Two permissions, up to you	Twee toestemmingen, jij kiest
 Everything works without them, a little less well.	Alles werkt ook zonder, alleen iets minder goed.
@@ -770,7 +774,7 @@ Fast	Snel
 Longest walk	Verste looproute
 Do not use	Niet gebruiken
 Reset	Herstellen
-Map of the towns where Idfmium works	Kaart van de plaatsen waar Idfmium werkt
+Map of the towns where IDFMium works	Kaart van de plaatsen waar IDFMium werkt
 In town	In de stad
 Between towns	Tussen de steden
 Boats	Boten
@@ -804,10 +808,8 @@ short train	korte trein
 This one is cancelled. Pick another departure.	Deze rijdt niet. Kies een ander vertrek.
 The network's website	De website van het netwerk
 , car {1} of {2}	, rijtuig {1} van {2}
-Your own mark. Change it	Je eigen notitie. Wijzigen
 Other departures	Andere vertrektijden
 Take this one	Deze nemen
-Where is the exit? Touch the car, it is kept	Waar is de uitgang? Tik op het rijtuig, het wordt onthouden
 Ride␣	Fietsen:␣
 Walk␣	Lopen:␣
 Show the streets	De straten tonen
@@ -815,7 +817,7 @@ Ask the assistant	Vraag het de assistent
 A place	Een plek
 Add your Île-de-France Mobilités key	Voeg uw sleutel van Île-de-France Mobilités toe
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Realtime werkt al zonder, via een vrije dienst. Met de sleutel leest de app ook de officiële bron: meer live vertrektijden en meer perrons. Hij is gratis.
-Idfmium {1} is available	Idfmium {1} is beschikbaar
+IDFMium {1} is available	IDFMium {1} is beschikbaar
 Touch to download it from GitHub.	Tik om hem van GitHub te downloaden.
 My trips	Mijn reizen
 Lines	Lijnen
@@ -865,7 +867,6 @@ Follow it	Volgen
 arrival, in␣	aankomst, over␣
 Share my arrival time	Mijn aankomsttijd delen
 Stop guidance	Navigatie stoppen
-Where was the exit? Touch the car, it is kept for next time	Waar was de uitgang? Tik op het rijtuig, het wordt onthouden voor de volgende keer
 At this pace you arrive {1} min too late.	In dit tempo kom je {1} min te laat.
 It is tight: walk faster.	Het wordt krap: loop door.
 Steps	Stappen

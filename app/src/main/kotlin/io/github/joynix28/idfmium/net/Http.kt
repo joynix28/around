@@ -113,7 +113,7 @@ object Http {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 9_000; c.readTimeout = timeout
-            c.setRequestProperty("User-Agent", "Idfmium/$version (+$HOME)"); c.setRequestProperty("Accept", "application/json"); c.setRequestProperty("Accept-Encoding", "gzip")
+            c.setRequestProperty("User-Agent", "IDFMium/$version (+$HOME)"); c.setRequestProperty("Accept", "application/json"); c.setRequestProperty("Accept-Encoding", "gzip")
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             // Une clé ne suit jamais une redirection vers un autre site.
             if (headers.isNotEmpty()) c.instanceFollowRedirects = false
@@ -133,7 +133,7 @@ object Http {
     suspend fun bytes(url: String, body: String? = null, headers: Map<String, String> = emptyMap(), timeout: Int = 6_000): ByteArray = carrier?.let { val (c, t) = it(url, headers, body); judge(c, t).toByteArray(Charsets.ISO_8859_1) } ?: runInterruptible(Dispatchers.IO) {
         require(url.startsWith("https://")); val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = timeout; c.readTimeout = timeout; c.setRequestProperty("User-Agent", "Idfmium/$version (+$HOME)"); c.setRequestProperty("Accept", "*/*"); c.setRequestProperty("Accept-Encoding", "gzip"); headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
+            c.connectTimeout = timeout; c.readTimeout = timeout; c.setRequestProperty("User-Agent", "IDFMium/$version (+$HOME)"); c.setRequestProperty("Accept", "*/*"); c.setRequestProperty("Accept-Encoding", "gzip"); headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (body != null) { c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
             val code = c.responseCode; count(url, c, code); if (code !in 200..299) judge(code, "")
             val out = java.io.ByteArrayOutputStream(65_536); (if (c.contentEncoding.equals("gzip", true)) GZIPInputStream(c.inputStream, 32_768) else c.inputStream).use { s -> val b = ByteArray(32_768); while (true) { val n = s.read(b); if (n < 0) break; out.write(b, 0, n); if (out.size() > 16_000_000) throw IOException("trop gros") } }

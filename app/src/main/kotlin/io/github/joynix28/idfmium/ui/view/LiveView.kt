@@ -33,9 +33,9 @@ import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.ui.kit.*
 
-/** @param askSeat demander où était la sortie, en descendant d'un train que personne ne décrit. @param better un autre trajet, quand celui-ci ne tient plus. @param quick il arrive seulement plus tôt, rien ne presse. @param coming le véhicule attendu. @param changed pourquoi le trajet vient de changer tout seul. */
-class LiveState(val journey: Journey, val cue: Cue, val voice: Boolean, val checked: Long, val others: List<Departure> = emptyList(), val missed: Boolean = false, val news: String? = null, val askSeat: Boolean = false, val gps: Gps = Gps.GOOD, val fix: Fix? = null, val why: String? = null, val better: Journey? = null, val seeking: Boolean = false, val quick: Boolean = false, val coming: Coming? = null, val changed: String? = null)
-interface LiveActions { fun quit(); fun voice(); fun next(); fun back(); fun steps(); fun take(d: Departure); fun replan(); fun seat(z: Board.Zone) {}; /** Recalculer tout de suite. */ fun again() {}; fun follow(j: Journey) {}; fun gps() {}; /** Revenir au trajet d'avant. */ fun undo() {}; /** Garder ce trajet, ranger le bandeau. */ fun dismiss() {}; /** Dire à quelqu'un quand on arrive. */ fun share() {} }
+/** @param better un autre trajet, quand celui-ci ne tient plus. @param quick il arrive seulement plus tôt, rien ne presse. @param coming le véhicule attendu. @param changed pourquoi le trajet vient de changer tout seul. */
+class LiveState(val journey: Journey, val cue: Cue, val voice: Boolean, val checked: Long, val others: List<Departure> = emptyList(), val missed: Boolean = false, val news: String? = null, val gps: Gps = Gps.GOOD, val fix: Fix? = null, val why: String? = null, val better: Journey? = null, val seeking: Boolean = false, val quick: Boolean = false, val coming: Coming? = null, val changed: String? = null)
+interface LiveActions { fun quit(); fun voice(); fun next(); fun back(); fun steps(); fun take(d: Departure); fun replan(); /** Recalculer tout de suite. */ fun again() {}; fun follow(j: Journey) {}; fun gps() {}; /** Revenir au trajet d'avant. */ fun undo() {}; /** Garder ce trajet, ranger le bandeau. */ fun dismiss() {}; /** Dire à quelqu'un quand on arrive. */ fun share() {} }
 
 private val WALK = Color(0xFF077A48); private val WALK_DEEP = Color(0xFF05643A); private val PLATE = Color(0xFF12429B); private val PLATE_DEEP = Color(0xFF0C3079); private val ALARM = Color(0xFFB01625); private val ALARM_DEEP = Color(0xFF8E0E1B)
 
@@ -180,7 +180,6 @@ fun LivePanel(s: LiveState, now: Long, a: LiveActions, modifier: Modifier = Modi
     Strip(s.journey, art = 24.dp, at = q.progress)
     if (s.changed != null) ChangedCard(s.changed, s.journey, a) else if (s.why != null) BetterCard(s, a) else s.news?.let { Notice(Level.DISTURBED, it, onClick = a::replan) }
     if (q.phase == Phase.WALK || q.phase == Phase.SOON) s.coming?.let { Approach(it, now, here = false, back = c.sunk) }
-    if (s.askSeat) s.journey.legs.getOrNull(q.leg - 1)?.line?.let { SeatAsk(it, title = tr("Où était la sortie ? Touchez la voiture, c'est retenu pour la prochaine fois", "Where was the exit? Touch the car, it is kept for next time"), onPick = a::seat) }
     val m = q.margin
     // Partir à l'heure dite n'est pas être en retard : on ne presse que si l'on traîne vraiment.
     if (q.phase == Phase.WALK && m != null && (m < 0 || m < 2 && l != null && q.until > l.end + 60_000)) Notice(if (m < 0) Level.BLOCKED else Level.DISTURBED, if (m < 0) tr("À ce rythme, vous arrivez ${-m} min trop tard.", "At this pace you arrive ${-m} min too late.") else tr("C'est juste : pressez le pas.", "It is tight: walk faster."))

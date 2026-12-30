@@ -12,7 +12,7 @@ RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 SORTIE = os.path.join(RACINE, "app", "src", "main", "assets", "donnees")
 CACHE = sys.argv[1] if len(sys.argv) > 1 else None
 IDFM = "https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/{}/exports/json"
-AGENT = {"User-Agent": "Idfmium-donnees/2.0 (+https://github.com/joynix28/idfmium)", "Accept": "application/json"}
+AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium)", "Accept": "application/json"}
 
 
 def lire(url, essais=4):

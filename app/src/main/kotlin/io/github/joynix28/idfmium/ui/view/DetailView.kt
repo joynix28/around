@@ -30,7 +30,7 @@ import io.github.joynix28.idfmium.ui.kit.*
 
 /** @param others pour chaque étape, les prochains départs de la même ligne, en direct. */
 class DetailState(val journey: Journey, val others: Map<Int, List<Departure>> = emptyMap(), val saved: Boolean = false, val watched: Boolean = false, val busy: Boolean = false)
-interface DetailActions { fun start(); fun save(); fun share(); fun watch(); fun take(leg: Int, d: Departure); fun stop(c: Call); fun line(l: Line); fun show(i: Int); fun alert(a: Alert, l: Line?); /** Ouvre le site du réseau, pour réserver. */ fun site(url: String) {}; /** Retient où monter sur ce trajet-là ; null l'oublie. */ fun seat(leg: Int, z: Board.Zone?) {} }
+interface DetailActions { fun start(); fun save(); fun share(); fun watch(); fun take(leg: Int, d: Departure); fun stop(c: Call); fun line(l: Line); fun show(i: Int); fun alert(a: Alert, l: Line?); /** Ouvre le site du réseau, pour réserver. */ fun site(url: String) {} }
 
 /** L'en-tête : ce que l'on retient d'un trajet avant d'en lire les étapes. */
 @Composable
@@ -84,8 +84,7 @@ private fun RideStep(l: Leg, i: Int, others: List<Departure>, now: Long, a: Deta
                 if (l.cancelled) Notice(Level.BLOCKED, tr("Ce passage est supprimé. Choisissez un autre départ.", "This one is cancelled. Pick another departure."))
                 l.alerts.sortedBy { it.level.ordinal }.take(2).forEach { x -> Notice(x.level, x.title, onClick = { a.alert(x, line) }) }
                 l.book?.let { k -> Row(Modifier.fillMaxWidth().clip(Soft).background(if (k.call) c.lateSoft else c.sunk).then(if (k.site.isNotEmpty()) Modifier.tap(onClick = { a.site(k.site) }) else Modifier).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Icon(if (k.call) Ic.Phone else Ic.Ticket, null, Modifier.size(19.dp), if (k.call) c.late else c.ink2); Column(Modifier.weight(1f)) { Txt(k.words(), style = Ui.t.label); if (k.site.isNotEmpty()) Txt(tr("Le site du réseau", "The network's website"), style = Ui.t.small, color = c.accent) } } }
-                l.board?.let { b -> Column(Modifier.fillMaxWidth().clip(Soft).background(c.sunk).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) { Txt(buildAnnotatedString { append(tr("Montez ", "Board ")); append(b.words()); if (b.of > 0) withStyle(SpanStyle(color = c.ink2, fontWeight = FontWeight.Normal)) { append(tr(", voiture ${b.car} sur ${b.of}", ", car ${b.car} of ${b.of}")) } }, style = Ui.t.item); if (b.goal.isNotEmpty()) Txt(b.goal, style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = c.ink2); Cars(b, line)
-                    if (b.mine) Txt(tr("Votre repère. Le changer", "Your own mark. Change it"), Modifier.clip(Tight).tap { a.seat(i, null) }.padding(vertical = 3.dp), Ui.t.label, c.accent) } } ?: if (line.mode.heavy || line.mode == Mode.METRO) SeatAsk(line) { a.seat(i, it) } else Unit
+                l.board?.let { b -> Column(Modifier.fillMaxWidth().clip(Soft).background(c.sunk).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) { Txt(buildAnnotatedString { append(tr("Montez ", "Board ")); append(b.words()); if (b.of > 0) withStyle(SpanStyle(color = c.ink2, fontWeight = FontWeight.Normal)) { append(tr(", voiture ${b.car} sur ${b.of}", ", car ${b.car} of ${b.of}")) } }, style = Ui.t.item); if (b.goal.isNotEmpty()) Txt(b.goal, style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = c.ink2); Cars(b, line) } }
                 val more = others.filter { it.time > now - 20_000 && kotlin.math.abs(it.time - l.start) > 40_000 }.take(4)
                 if (more.isNotEmpty()) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) { Txt(tr("Autres départs", "Other departures"), style = Ui.t.small, color = c.ink3); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { more.forEach { d -> Row(Modifier.clip(Tight).background(c.sunk).tap(tr("Prendre ce départ", "Take this one"), onClick = { a.take(i, d) }).heightIn(min = 38.dp).padding(horizontal = 11.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { if (d.live) Live(size = 10.dp); Txt(d.hm, style = Ui.t.label.copy(textDecoration = if (d.cancelled) androidx.compose.ui.text.style.TextDecoration.LineThrough else null), color = if (d.cancelled) c.bad else c.ink) } } } }
                 val n = l.calls.size - 2; val words = count(l.hops, "arrêt", "stop") + " · ${l.minutes} min"
@@ -97,10 +96,6 @@ private fun RideStep(l: Leg, i: Int, others: List<Departure>, now: Long, a: Deta
         StopLine(l.to, l.end, color, null, plan = if (l.live) l.planEnd else null, onClick = { a.stop(l.to) }) { l.exit?.let { e -> Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Icon(Ic.Exit, null, Modifier.size(15.dp), c.ink2); Txt(tr("Sortie ", "Exit ") + e.words(), style = Ui.t.label, color = c.ink2, lines = 2) } } }
     }
 }
-
-/** Aucune donnée publique ne dit où monter ici : la rame est là quand même, et la voiture que l'on touche est retenue. */
-@Composable
-fun SeatAsk(line: Line, modifier: Modifier = Modifier, title: String = tr("Où sera la sortie ? Touchez la voiture, c'est retenu", "Where is the exit? Touch the car, it is kept"), onPick: (Board.Zone) -> Unit) = Column(modifier.fillMaxWidth().clip(Soft).background(Ui.c.sunk).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(6.dp)) { Txt(title, style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = Ui.c.ink2); Cars(null, line, onPick = onPick) }
 
 @Composable
 private fun Rail(color: Color, content: @Composable () -> Unit) = Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 12.dp)) { Spacer(Modifier.width(HOUR)); Box(Modifier.width(RAIL).fillMaxHeight().drawBehind { drawLine(color, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 9.dp.toPx()) }); Box(Modifier.weight(1f)) { content() } }

@@ -39,6 +39,7 @@ object Nav {
     val chart = Chart(); val home by lazy { HomePage() }; val times by lazy { TimesPage() }; val traffic by lazy { TrafficPage() }; val more by lazy { MorePage() }
     val stack = mutableStateListOf<Page>()
     val top: Page get() = stack.lastOrNull() ?: home
+    /** L'application vient de s'ouvrir par son icône : celui qui passe sur l'écran d'ouverture. */ var opening by mutableStateOf<Line?>(null)
     /** Le sens de la dernière navigation, pour l'animation. */ var forward by mutableStateOf(true); private set
     var sheet by mutableStateOf<(@Composable () -> Unit)?>(null)
     var note by mutableStateOf<Note?>(null); private set
@@ -106,7 +107,7 @@ object Phone {
     /** La position, avec une phrase claire quand elle est refusée ou éteinte. */
     fun locate(then: (Boolean) -> Unit = {}) {
         if (Graph.where.allowed) { if (Graph.where.off) { Nav.tell(tr("La position est désactivée sur ce téléphone.", "Location is turned off on this phone."), tr("Activer", "Turn on")) { start(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }; then(false) } else then(true); return }
-        ask(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION) { ok -> if (!ok && activity?.shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION) == false) Nav.tell(tr("La position est refusée pour Idfmium.", "Location is denied for Idfmium."), tr("Réglages", "Settings")) { app() }; then(ok) }
+        ask(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION) { ok -> if (!ok && activity?.shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION) == false) Nav.tell(tr("La position est refusée pour IDFMium.", "Location is denied for IDFMium."), tr("Réglages", "Settings")) { app() }; then(ok) }
     }
     fun start(i: Intent) { away(); runCatching { (activity ?: Graph.app).startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     fun app() = start(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", Graph.app.packageName, null)))

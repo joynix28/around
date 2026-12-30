@@ -63,7 +63,7 @@ def part(f):
 
 def fin():
     """Range le journal et dit ce qui n'a pas marché."""
-    log = adb("logcat", "-d", "-v", "time", timeout=120); open(f"{OUT}/journal.txt", "w").write("\n".join(l for l in log.splitlines() if "Idfmium" in l or "idfmium" in l or "AndroidRuntime" in l or "Mbgl" in l)[-400_000:])
+    log = adb("logcat", "-d", "-v", "time", timeout=120); open(f"{OUT}/journal.txt", "w").write("\n".join(l for l in log.splitlines() if "IDFMium" in l or "idfmium" in l or "AndroidRuntime" in l or "Mbgl" in l)[-400_000:])
     bad = [l for l in log.splitlines() if "Fermeture inattendue" in l]
     if bad: problems.append(f"{len(bad)} fermeture(s)")
     open(f"{OUT}/problemes.txt", "w").write("\n".join(problems) or "aucun"); print("\n".join(problems) or "aucun problème")

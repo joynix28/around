@@ -76,17 +76,12 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         val seat = if (l.mode == Mode.METRO || l.mode.heavy) open.seat(l.to.quay, way(track ?: stops, true), next?.from?.quay, next?.let { n -> way(open.rails.along(n.line!!.id, n.calls.take(2).map { it.pt }) ?: n.calls.map { it.pt }, false) }, if (walkOut) to?.pt ?: j.legs.last().to.pt else null, w.wheelchair) else null
         val exit = (seat?.second ?: l.exit?.let { e -> open.exit(e.id)?.let { o -> o.copy(name = Places.sign(o.name).ifEmpty { e.name }) } ?: e })?.takeIf { walkOut && it.words().isNotEmpty() }
         val goal = if (next != null) tr("pour changer vers ", "to change to ") + next.line!!.words() else exit?.let { tr("pour la sortie ", "for exit ") + it.words() } ?: tr("pour sortir au plus vite", "for the quickest way out")
-        val board = (seat?.first ?: l.board)?.copy(goal = goal) ?: seats()[spot(l)]?.let { z -> Board(zone = z, goal = goal, mine = true) }
+        val board = (seat?.first ?: l.board)?.copy(goal = goal)
         l.copy(path = track ?: l.path.ifEmpty { stops }, board = board, exit = exit, alerts = l.alerts.filter { it.level != Level.LIFT || w.wheelchair })
     })
 
     /** Le cap d'un train quand il arrive, ou quand il part. */
     private fun way(p: List<Pt>, end: Boolean): Double? { if (p.size < 2) return null; val t = Track(p); val m = minOf(160.0, t.length); return if (end) Geo.bearing(t.at(t.length - m), t.at(t.length)) else Geo.bearing(t.at(0.0), t.at(m)) }
-
-    /** Les repères notés par la personne, là où aucune donnée publique ne dit où monter. */
-    @Volatile var seats: () -> Map<String, Board.Zone> = { emptyMap() }
-    /** Un quai d'arrivée, dans un sens : la même place y sert à chaque fois. */
-    fun spot(l: Leg): String = l.line!!.id + "|" + (l.to.zone ?: Words.plain(l.to.name)) + "|" + (l.calls.getOrNull(l.calls.lastIndex - 1)?.let { it.zone ?: Words.plain(it.name) } ?: "")
 
     /** Les heures de cet instant, d'après les passages aux arrêts où l'on monte. Peu de demandes : trois arrêts au plus. */
     suspend fun refresh(l: List<Journey>, now: Long): List<Journey> = coroutineScope {
@@ -356,7 +351,7 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
         return seen.groupBy { it.quay!! to it.way }.map { (k, d) -> Quay(k.first, k.second, d.groupingBy { it.toward }.eachCount().entries.sortedByDescending { it.value }.map { it.key }) to d.size }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.way to it.words } }
 
     /** Sa fiche horaire à ce quai, ce jour-là. */
-    suspend fun sheet(p: Place, l: Line, q: Quay, day: java.time.LocalDate): List<Departure> = Open.sheet(q.id, p.pt, day, p.clock).filter { it.line.id == l.id && (q.way == null || it.way == null || it.way == q.way) }
+    suspend fun sheet(p: Place, l: Line, q: Quay, day: java.time.LocalDate): List<Departure> { val rail = l.mode.heavy && q.way != null; return Open.sheet(q.id, p.pt, day, p.clock, rail).filter { it.line.id == l.id && (it.way == q.way || !rail && (q.way == null || it.way == null)) } }
 
     /** Tout ce qui roule sur une ligne, sans clé : ce que le service ouvert voit dans son cadre, réduit à elle. */
     suspend fun hops(l: Line): List<Open.Hop> { val s = open.stops.on(l); if (s.isEmpty()) return emptyList(); val (z, fine) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4

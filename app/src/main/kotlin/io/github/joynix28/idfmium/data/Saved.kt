@@ -22,7 +22,8 @@ data class Alarm(val id: String, val trip: Trip, val days: Set<Int>, val minute:
 enum class Look { AUTO, DAY, NIGHT, BLACK }
 enum class Colors { IDFMIUM, WALLPAPER }
 /** Les fonds de carte. CARTO : le plan clair de l'IGN, sous le nom gardé par les anciens réglages. PAST : les photos aériennes de 1950. OLD : la carte d'état-major du XIXe siècle. */
-enum class MapStyle { PLAN, COLOR, SATELLITE, IGN, CARTO, PAST, OLD }
+/** Les fonds de carte. LIGHT : le plan clair de l'IGN. CARTO et POSITRON : ceux de Carto, en couleurs ou presque blanc ; la nuit, sa carte noire. */
+enum class MapStyle { PLAN, COLOR, SATELLITE, IGN, CARTO, PAST, OLD, LIGHT, POSITRON; val carto get() = this == CARTO || this == POSITRON }
 
 @Serializable
 data class Prefs(
@@ -33,6 +34,6 @@ data class Prefs(
 
 /** Tout ce qui appartient à la personne. Reste sur le téléphone. */
 @Serializable
-data class Mine(val home: Place? = null, val work: Place? = null, val places: List<Place> = emptyList(), val recents: List<Place> = emptyList(), val trips: List<Trip> = emptyList(), val watches: List<Watch> = emptyList(), val lines: List<String> = emptyList(), val alarms: List<Alarm> = emptyList(), val wishes: Wishes = Wishes(), /** Où monter, noté par la personne. */ val seats: Map<String, Board.Zone> = emptyMap()) {
+data class Mine(val home: Place? = null, val work: Place? = null, val places: List<Place> = emptyList(), val recents: List<Place> = emptyList(), val trips: List<Trip> = emptyList(), val watches: List<Watch> = emptyList(), val lines: List<String> = emptyList(), val alarms: List<Alarm> = emptyList(), val wishes: Wishes = Wishes()) {
     val known get() = listOfNotNull(home, work) + places + watches.map { it.stop } + recents
 }

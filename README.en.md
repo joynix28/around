@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="96" alt="Idfmium icon">
-  <h1>Idfmium</h1>
+  <img src="docs/images/icone.png" width="96" alt="IDFMium icon">
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nom-nuit.svg"><img src="docs/images/nom.svg" height="74" alt="IDFMium"></picture></h1>
   <p><b>All public transport, live.</b><br>Bus, metro, RER, tram, train, coach, boat, cable car: all of France, and 37 other countries.<br>A free and open-source Android app, with no ads and no account.</p>
   <p>
     <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Latest version"></a>
@@ -11,7 +11,7 @@
   <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Download the APK</b></a> · <a href="#install">Install</a> · <a href="#the-île-de-france-key">The Île-de-France key</a> · <a href="#write-to-us">Write to us</a> · <a href="README.md">Français</a></p>
 </div>
 
-<img src="docs/images/en/accueil.webp" alt="Three Idfmium screens: trips from Gare de Lyon to the Eiffel Tower, a trip with the car to board, and the Saint-Lazare departure board">
+<img src="docs/images/en/accueil.webp" alt="Three IDFMium screens: trips from Gare de Lyon to the Eiffel Tower, a trip with the car to board, and the Saint-Lazare departure board">
 
 ## From your door to the right exit
 
@@ -34,15 +34,15 @@ A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation
 - **Your station's screen**, full size: time, platform, delay, stations served. Trains only, or one line, one direction, one platform.
 - **The timetable** of any line, at any stop: the whole day, in each direction, for the next thirty days.
 - **Traffic** on every line, works to come, broken lifts, and the official maps, readable offline.
-- **Watched trips**: Idfmium checks them every morning or every two hours, then tells you when to leave and what has changed.
+- **Watched trips**: IDFMium checks them every morning or every two hours, then tells you when to leave and what has changed.
 
 ## Everywhere
 
 <img src="docs/images/en/villes.webp" alt="Trips in Lyon, from Brussels to Lille, in Geneva and in Lisbon">
 
-More than **420 French networks**, from big cities to villages, and those of **37 other countries**, without any key. A trip can cross borders, and every time shown is the local one.
+More than **450 French networks**, from big cities to villages, and those of **37 other countries**, without any key. A trip can cross borders, and every time shown is the local one.
 
-<img src="docs/images/en/partout.webp" alt="The map of the towns where Idfmium works, in Europe, in France and in Hauts-de-France">
+<img src="docs/images/en/partout.webp" alt="The map of the towns where IDFMium works, in Europe, in France and in Hauts-de-France">
 
 These figures are checked, not promised. Every week, a robot looks at what really leaves from nearly 800 towns; one where nothing runs any more disappears from the map. At the end of December 2026:
 
@@ -80,13 +80,25 @@ Andorra, Australia, Austria, Belgium, Brazil, Bulgaria, Canada, Croatia, Czechia
 
 Belgium, Switzerland, Luxembourg, the Netherlands and Germany are almost complete. So is Portugal, with trains, Lisbon and Porto live. In Spain and Italy, many cities are live, such as Bilbao, Vitoria, Córdoba, Málaga, Venice or Verona; others only have their timetables, and a few networks are still missing, such as the Madrid metro. [What is live, network by network](docs/temps-reel.md#portugal), in French.
 
-The country's official map is shown in Switzerland, Germany, Belgium, the Netherlands, Spain and Austria; in France, the IGN one, with aerial photos of today and of 1950.
+Four maps to choose from everywhere: the app's own, two from Carto, and the aerial view. The country's official map is also shown in Switzerland, Germany, Belgium, the Netherlands, Spain and Austria; in France, the IGN one, with aerial photos of today and of 1950.
 
 </details>
 
+## Where the times come from
+
+| What you see | Where it comes from | How often it is renewed |
+|---|---|---|
+| **Two green waves**: a live time | The network itself, which tracks its vehicles. Through [Transitous](https://transitous.org), or read straight from the network when Transitous does not have it | Every 20 to 60 seconds while the screen is open |
+| **In grey**: the scheduled time | The official timetable the network publishes, the one its own website uses too | Read again every night |
+| A few small networks, from Antibes to Courchevel | Their official timetable, read by the phone | Rebuilt every night |
+| Train delays and platforms | The SNCF open feed, and Île-de-France Mobilités with your key | Every 45 seconds to two minutes |
+| The list of networks, their towns and what is live | A robot that tries each network | Every week |
+
+**Why not live everywhere?** Some networks track their buses but keep that information for their own website, behind a private key: Annecy, Limoges, Pau… The app only uses what is open to everyone. There, it shows the scheduled time, and says so. [The list, network by network](docs/temps-reel.md).
+
 ## On your home screen
 
-<img src="docs/images/en/widgets.webp" alt="Idfmium widgets: a trip, a countdown, a station screen, the next departures and traffic">
+<img src="docs/images/en/widgets.webp" alt="IDFMium widgets: a trip, a countdown, a station screen, the next departures and traffic">
 
 Eight kinds of widgets, eleven looks. Place as many as you like, each with its own trip, stop, line, direction or platform. A departure that has gone clears by itself, and a button refreshes without opening the app.
 
@@ -104,7 +116,7 @@ Eight kinds of widgets, eleven looks. Place as many as you like, each with its o
 
 1. Get the APK from the [latest version](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone.
 2. Android asks once for permission to install from your browser: accept, then install.
-3. Open Idfmium. Everything already works. In Île-de-France, [your free key](#the-île-de-france-key) adds the official source.
+3. Open IDFMium. Everything already works. In Île-de-France, [your free key](#the-île-de-france-key) adds the official source.
 
 You need **Android 8** (2017) or later. A robot opens every version on simulated phones from Android 8 to Android 17. Tablets and foldables have their own layout. The app tells you when a new version is out.
 
@@ -155,7 +167,7 @@ Paste a message or a file that holds all your keys: the app recognises, files an
 
 - **Every time says where it comes from.** Two green waves: announced live. Grey: from the timetable. Kept offline: its age is shown.
 - **Vehicle positions are estimated** from their live times when the network does not publish them.
-- **The car to board** is known for the Paris metro and part of the RER. Elsewhere, note it with one touch as you get off: it is remembered next time.
+- **The car to board** is known for the whole Paris metro and for RER A and B. Where nobody publishes where the stairs are, the app says nothing rather than guess.
 - **Outside Île-de-France**, live times come from Transitous, or from the network itself when Transitous does not have them. Some networks publish none: [the list, network by network](docs/temps-reel.md) (in French).
 - **When Transitous does not have a network**, the phone reads its official timetable itself and works out departures and trips on its own: Antibes, the shuttles of Courchevel, Les 2 Alpes or Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… These timetables are read again every morning.
 - **Timetables in Île-de-France** were compared minute by minute with the official files: 462 of 469 stop and line pairs are identical. The C1 cable car, the Montmartre funicular and a few evening or on-demand lines are incomplete.
@@ -163,14 +175,14 @@ Paste a message or a file that holds all your keys: the app recognises, files an
 
 ## Privacy
 
-No account, no ads, no tracking, no Idfmium server. Your places, trips and settings stay on the phone. Your location only goes to the service that computes a trip or looks for the stops around you, without your name. An AI only receives something if you add its key.
+No account, no ads, no tracking, no IDFMium server. Your places, trips and settings stay on the phone. Your location only goes to the service that computes a trip or looks for the stops around you, without your name. An AI only receives something if you add its key.
 
 ## Write to us
 
 **[github-appdev@short-link.fr](mailto:github-appdev@short-link.fr)**
 
 - **You use it**: a mistake, an idea, a misplaced stop, a clumsy translation. A [GitHub issue](https://github.com/joynix28/idfmium/issues) works too.
-- **You run a network or work for a local authority**: to be listed, to fix a name or a colour, to add your live times, or to offer the app to your passengers. The simplest way is to publish your timetable as GTFS, in France on [transport.data.gouv.fr](https://transport.data.gouv.fr): Transitous picks it up, and Idfmium with it.
+- **You run a network or work for a local authority**: to be listed, to fix a name or a colour, to add your live times, or to offer the app to your passengers. The simplest way is to publish your timetable as GTFS, in France on [transport.data.gouv.fr](https://transport.data.gouv.fr): Transitous picks it up, and IDFMium with it.
 - **You write code**: it is here to be used, and pull requests are welcome.
 
 ## What comes next
@@ -212,6 +224,6 @@ Stops, lines and the map of towns are rebuilt every Monday from open data, and p
 
 [MIT](LICENSE): use, change, share or sell it, as long as you credit **joynix28** and keep the licence text.
 
-Idfmium exists thanks to [Transitous](https://transitous.org), [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), [transport.data.gouv.fr](https://transport.data.gouv.fr), [IGN](https://geoservices.ign.fr), [OpenStreetMap](https://www.openstreetmap.org/copyright) and all the networks that open their data. Every source and its licence is listed in [NOTICE.md](NOTICE.md).
+IDFMium exists thanks to [Transitous](https://transitous.org), [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), [transport.data.gouv.fr](https://transport.data.gouv.fr), [IGN](https://geoservices.ign.fr), [OpenStreetMap](https://www.openstreetmap.org/copyright) and all the networks that open their data. Every source and its licence is listed in [NOTICE.md](NOTICE.md).
 
-Idfmium is not affiliated with Île-de-France Mobilités, RATP, SNCF or any network.
+IDFMium is not affiliated with Île-de-France Mobilités, RATP, SNCF or any network.

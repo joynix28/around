@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="96" alt="Icône d'Idfmium">
-  <h1>Idfmium</h1>
+  <img src="docs/images/icone.png" width="96" alt="Icône d'IDFMium">
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nom-nuit.svg"><img src="docs/images/nom.svg" height="74" alt="IDFMium"></picture></h1>
   <p><b>Tous les transports, en direct.</b><br>Bus, métro, RER, tram, train, car, bateau, câble : toute la France, et 37 autres pays.<br>Une application Android libre, gratuite, sans publicité et sans compte.</p>
   <p>
     <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Dernière version"></a>
@@ -11,7 +11,7 @@
   <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Télécharger l'APK</b></a> · <a href="#installer">Installer</a> · <a href="#la-clé-dîle-de-france">La clé d'Île-de-France</a> · <a href="#nous-écrire">Nous écrire</a> · <a href="README.en.md">English</a></p>
 </div>
 
-<img src="docs/images/fr/accueil.webp" alt="Trois écrans d'Idfmium : des trajets de la gare de Lyon à la tour Eiffel, le détail d'un trajet avec la voiture où monter, et l'écran des départs de Saint-Lazare">
+<img src="docs/images/fr/accueil.webp" alt="Trois écrans d'IDFMium : des trajets de la gare de Lyon à la tour Eiffel, le détail d'un trajet avec la voiture où monter, et l'écran des départs de Saint-Lazare">
 
 ## De votre porte à la bonne sortie
 
@@ -34,15 +34,15 @@ Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nat
 - **L'écran de votre gare** en plein écran : heure, voie, retard, gares desservies. Les trains seulement, ou une ligne, une direction, une voie.
 - **La fiche horaire** de n'importe quelle ligne, à n'importe quel arrêt : toute la journée, dans chaque sens, pour les trente prochains jours.
 - **Le trafic** de chaque ligne, les travaux à venir, les ascenseurs en panne, et les plans officiels, lisibles sans réseau.
-- **Vos trajets surveillés** : Idfmium les vérifie chaque matin ou toutes les deux heures, et vous dit quand partir et ce qui a changé.
+- **Vos trajets surveillés** : IDFMium les vérifie chaque matin ou toutes les deux heures, et vous dit quand partir et ce qui a changé.
 
 ## Partout
 
 <img src="docs/images/fr/villes.webp" alt="Des trajets à Lyon, de Bruxelles à Lille, à Genève et à Lisbonne">
 
-Plus de **420 réseaux français**, de la métropole au village, et ceux de **37 autres pays**, sans aucune clé. Un trajet passe les frontières, et chaque heure est celle de l'endroit.
+Plus de **450 réseaux français**, de la métropole au village, et ceux de **37 autres pays**, sans aucune clé. Un trajet passe les frontières, et chaque heure est celle de l'endroit.
 
-<img src="docs/images/fr/partout.webp" alt="La carte des villes où Idfmium marche, en Europe, en France et dans les Hauts-de-France">
+<img src="docs/images/fr/partout.webp" alt="La carte des villes où IDFMium marche, en Europe, en France et dans les Hauts-de-France">
 
 Ces chiffres sont vérifiés, pas promis. Chaque semaine, un robot regarde ce qui part vraiment de près de 800 villes ; celle où plus rien ne passe disparaît de la carte. Fin décembre 2026 :
 
@@ -80,13 +80,25 @@ Allemagne, Andorre, Australie, Autriche, Belgique, Brésil, Bulgarie, Canada, Cr
 
 La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. Le Portugal l'est aussi, avec les trains, Lisbonne et Porto en direct. En Espagne et en Italie, bien des villes sont en direct, comme Bilbao, Vitoria, Cordoue, Malaga, Venise ou Vérone ; d'autres n'ont que leurs horaires, et quelques réseaux manquent encore, comme le métro de Madrid. [Ce qui est en direct, réseau par réseau](docs/temps-reel.md#portugal).
 
-La carte officielle du pays s'affiche en Suisse, en Allemagne, en Belgique, aux Pays-Bas, en Espagne et en Autriche ; en France, celle de l'IGN, avec les photos aériennes d'aujourd'hui et de 1950.
+Quatre cartes au choix partout : celle de l'application, deux de Carto, et la vue du ciel. La carte officielle du pays s'affiche aussi en Suisse, en Allemagne, en Belgique, aux Pays-Bas, en Espagne et en Autriche ; en France, celle de l'IGN, avec les photos aériennes d'aujourd'hui et de 1950.
 
 </details>
 
+## D'où viennent les heures
+
+| Ce que vous voyez | D'où ça vient | Quand c'est refait |
+|---|---|---|
+| **Deux ondes vertes** : l'heure en direct | Le réseau lui-même, qui suit ses véhicules. Par [Transitous](https://transitous.org), ou lu directement chez lui quand Transitous ne l'a pas | Toutes les 20 à 60 secondes, tant que l'écran est ouvert |
+| **En gris** : l'heure prévue | La fiche officielle que publie le réseau, celle dont se sert aussi son propre site | Relue chaque nuit |
+| Quelques petits réseaux, d'Antibes à Courchevel | Leur fiche officielle, lue par le téléphone | Refaite chaque nuit |
+| Retards et voies des trains | Le flux ouvert de la SNCF, et Île-de-France Mobilités avec votre clé | Toutes les 45 secondes à deux minutes |
+| La liste des réseaux, de leurs villes et de ce qui est en direct | Un robot, qui essaie chaque réseau | Chaque semaine |
+
+**Pourquoi pas du direct partout ?** Certains réseaux suivent leurs bus, mais gardent cette information pour leur site, derrière une clé privée : Annecy, Limoges, Pau… L'application n'utilise que ce qui est ouvert à tous. Là, elle montre l'heure prévue, et le dit. [La liste, réseau par réseau](docs/temps-reel.md).
+
 ## Sur l'écran d'accueil
 
-<img src="docs/images/fr/widgets.webp" alt="Des widgets d'Idfmium : un trajet, un compte à rebours, un écran de gare, les prochains passages et le trafic">
+<img src="docs/images/fr/widgets.webp" alt="Des widgets d'IDFMium : un trajet, un compte à rebours, un écran de gare, les prochains passages et le trafic">
 
 Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chacun avec son trajet, son arrêt, sa ligne, sa direction ou sa voie. Un départ passé s'efface tout seul, et un bouton actualise sans ouvrir l'application.
 
@@ -104,7 +116,7 @@ Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chac
 
 1. Prenez l'APK de la [dernière version](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone.
 2. Android demande une fois l'autorisation d'installer depuis votre navigateur : acceptez, puis installez.
-3. Ouvrez Idfmium. Tout marche déjà. En Île-de-France, [votre clé gratuite](#la-clé-dîle-de-france) ajoute la source officielle.
+3. Ouvrez IDFMium. Tout marche déjà. En Île-de-France, [votre clé gratuite](#la-clé-dîle-de-france) ajoute la source officielle.
 
 Il faut **Android 8** (2017) ou plus récent. Chaque version est ouverte par un robot sur des téléphones simulés d'Android 8 à Android 17. Les tablettes et les téléphones pliants ont leur mise en page. L'application vous prévient quand une nouvelle version sort.
 
@@ -155,7 +167,7 @@ Collez un message ou un fichier qui contient toutes vos clés : l'application le
 
 - **Une heure dit d'où elle vient.** Deux ondes vertes : annoncée en direct. En gris : la fiche horaire. Gardée hors connexion : son âge est affiché.
 - **La place des véhicules est estimée** d'après leurs horaires en direct, quand le réseau ne publie pas leur position.
-- **La voiture où monter** est connue pour le métro parisien et une partie du RER. Ailleurs, notez-la d'un geste en descendant : elle est rappelée la fois suivante.
+- **La voiture où monter** est connue pour tout le métro parisien et les RER A et B. Là où personne ne publie où sont les escaliers, l'application ne dit rien plutôt que de deviner.
 - **Hors d'Île-de-France**, le temps réel vient de Transitous, ou du réseau lui-même quand Transitous ne l'a pas. Certains réseaux n'en publient aucun : [la liste, réseau par réseau](docs/temps-reel.md).
 - **Quand Transitous n'a pas un réseau**, le téléphone lit lui-même sa fiche horaire officielle, et calcule les passages et les trajets tout seul : Antibes, navettes de Courchevel, des 2 Alpes ou de l'Alpe d'Huez, Cahors, Morlaix, Porto, Coimbra, Aveiro… Ces fiches sont relues chaque matin.
 - **Les fiches horaires d'Île-de-France** ont été comparées minute par minute aux fichiers officiels : 462 couples arrêt-ligne sur 469 sont identiques. Le téléphérique C1, le funiculaire de Montmartre et quelques lignes du soir ou à la demande sont incomplets.
@@ -163,14 +175,14 @@ Collez un message ou un fichier qui contient toutes vos clés : l'application le
 
 ## Vie privée
 
-Pas de compte, pas de publicité, pas de mesure d'audience, pas de serveur Idfmium. Vos lieux, vos trajets et vos réglages restent sur le téléphone. Votre position ne part que vers le service qui calcule un trajet ou cherche les arrêts autour de vous, sans votre nom. Une IA ne reçoit quelque chose que si vous ajoutez sa clé.
+Pas de compte, pas de publicité, pas de mesure d'audience, pas de serveur IDFMium. Vos lieux, vos trajets et vos réglages restent sur le téléphone. Votre position ne part que vers le service qui calcule un trajet ou cherche les arrêts autour de vous, sans votre nom. Une IA ne reçoit quelque chose que si vous ajoutez sa clé.
 
 ## Nous écrire
 
 **[github-appdev@short-link.fr](mailto:github-appdev@short-link.fr)**
 
 - **Vous l'utilisez** : une erreur, une idée, un arrêt mal placé, une traduction maladroite. Un [signalement sur GitHub](https://github.com/joynix28/idfmium/issues) marche aussi.
-- **Vous exploitez un réseau ou travaillez pour une collectivité** : pour y figurer, corriger un nom ou une couleur, ajouter votre temps réel, ou proposer l'application à vos voyageurs. Le plus simple est de publier vos horaires au format GTFS sur [transport.data.gouv.fr](https://transport.data.gouv.fr) : Transitous les reprend, et Idfmium avec lui.
+- **Vous exploitez un réseau ou travaillez pour une collectivité** : pour y figurer, corriger un nom ou une couleur, ajouter votre temps réel, ou proposer l'application à vos voyageurs. Le plus simple est de publier vos horaires au format GTFS sur [transport.data.gouv.fr](https://transport.data.gouv.fr) : Transitous les reprend, et IDFMium avec lui.
 - **Vous développez** : le code est là pour servir, et les propositions de changement sont bienvenues.
 
 ## Et ensuite
@@ -212,6 +224,6 @@ Les arrêts, les lignes et la carte des villes sont refaits chaque lundi à part
 
 [MIT](LICENSE) : utilisez, modifiez, partagez, vendez, à condition de citer **joynix28** et de garder le texte de la licence.
 
-Idfmium existe grâce à [Transitous](https://transitous.org), à [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), à [transport.data.gouv.fr](https://transport.data.gouv.fr), à l'[IGN](https://geoservices.ign.fr), à [OpenStreetMap](https://www.openstreetmap.org/copyright) et à tous les réseaux qui ouvrent leurs données. Toutes les sources et leurs licences sont dans [NOTICE.md](NOTICE.md).
+IDFMium existe grâce à [Transitous](https://transitous.org), à [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), à [transport.data.gouv.fr](https://transport.data.gouv.fr), à l'[IGN](https://geoservices.ign.fr), à [OpenStreetMap](https://www.openstreetmap.org/copyright) et à tous les réseaux qui ouvrent leurs données. Toutes les sources et leurs licences sont dans [NOTICE.md](NOTICE.md).
 
-Idfmium n'est affiliée ni à Île-de-France Mobilités, ni à la RATP, ni à la SNCF, ni à aucun réseau.
+IDFMium n'est affiliée ni à Île-de-France Mobilités, ni à la RATP, ni à la SNCF, ni à aucun réseau.

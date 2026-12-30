@@ -34,7 +34,7 @@ object Links {
 
     fun web(c: Context, url: String): Boolean = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     /** Une adresse pour tout le monde. La version y est écrite, pour ne pas avoir à la demander. */
-    fun mail(c: Context) { val to = io.github.joynix28.idfmium.ui.screen.MAIL; val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$to?subject=" + Uri.encode("Idfmium " + io.github.joynix28.idfmium.BuildConfig.VERSION_NAME))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); if (runCatching { c.startActivity(i) }.isFailure) share(c, to) }
+    fun mail(c: Context) { val to = io.github.joynix28.idfmium.ui.screen.MAIL; val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$to?subject=" + Uri.encode("IDFMium " + io.github.joynix28.idfmium.BuildConfig.VERSION_NAME))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); if (runCatching { c.startActivity(i) }.isFailure) share(c, to) }
     fun share(c: Context, text: String) { runCatching { c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
 }
 
