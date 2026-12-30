@@ -106,7 +106,7 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
                         when {
                             j.cancelled -> Txt(tr("Supprimé", "Cancelled"), style = Ui.t.strong, color = c.bad)
                             j.broken -> Txt(tr("Correspondance manquée", "Connection missed"), style = Ui.t.strong, color = c.bad)
-                            planned || left > 90 -> Txt(Words.cap(Times.dayLabel(j.start, now, j.clock)) + if (planned) "" else tr(", dans ", ", in ") + Times.span(left), style = Ui.t.strong, color = c.ink2)
+                            planned || left >= 60 -> Txt(Words.cap(Times.dayLabel(j.start, now, j.clock)) + if (planned) "" else tr(", dans ", ", in ") + Times.span(left), style = Ui.t.strong, color = c.ink2)
                             else -> { if (j.live) Live(size = 12.dp); Counted(if (left <= 0) tr("Partez maintenant", "Leave now") else tr("Partez dans $left min", "Leave in $left min"), Ui.t.strong, if (j.live) c.live else c.ink2) }
                         }
                     }
