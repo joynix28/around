@@ -21,6 +21,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Refaire les fichiers
         run: python3 tools/donnees/construire.py
+      # Par où l'on quitte chaque quai de train, d'après OpenStreetMap. Si la récolte est maigre, ou si ses conseils
+      # ne s'accordent plus assez avec ceux de la RATP, la table de la semaine d'avant reste.
+      - name: Refaire les issues des quais
+        run: |
+          chmod +x gradlew
+          { sudo apt-get update -q && sudo apt-get install -y -q osmium-tool && pip install -q --break-system-packages osmium==4.4.0 && python3 tools/donnees/portes.py \
+            && ./gradlew :app:testDebugUnitTest --tests '*DeckTest'; } || git checkout -- app/src/main/assets/donnees/portes.tsv
       - name: Vérifier où l'application marche
         run: python3 tools/donnees/monde.py || git checkout -- app/src/main/assets/donnees/{reseaux,villes,direct,doubles}.tsv docs/temps-reel.md
       - name: Les essayer

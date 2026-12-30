@@ -39,6 +39,6 @@ class Fresh(private val dir: File, private val shipped: (String) -> Sequence<Str
         const val HOME = "https://raw.githubusercontent.com/joynix28/idfmium/main/app/src/main/assets/donnees/"
         val FILES = listOf("lignes.tsv", "arrets.tsv", "gares.tsv", "rails.tsv", "voitures.tsv", "sorties.tsv", "quais.tsv", "confort.tsv", "affluence.tsv", "date.tsv")
         /** Venus après : un lot pris par une version d'avant ne les a pas, et reste bon. */
-        val MORE = listOf("reseaux.tsv", "villes.tsv", "direct.tsv", "doubles.tsv", "carnets.tsv")
+        val MORE = listOf("reseaux.tsv", "villes.tsv", "direct.tsv", "doubles.tsv", "carnets.tsv", "portes.tsv")
     }
 }
