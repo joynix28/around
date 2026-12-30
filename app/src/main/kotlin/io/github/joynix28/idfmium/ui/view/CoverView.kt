@@ -66,7 +66,7 @@ fun CoverMap(s: CoverState, modifier: Modifier = Modifier, height: Dp = 330.dp, 
     val cx = remember { Animatable(goal.first.x) }; val cy = remember { Animatable(goal.first.y) }; val wide = remember { Animatable(goal.second) }; val rise = remember { Animatable(if (calm) 1f else 0f) }
     LaunchedEffect(goal) { val m = if (calm) tween<Float>(0) else spring(0.92f, 130f, 0.00001f); launch { cx.animateTo(goal.first.x, m) }; launch { cy.animateTo(goal.first.y, m) }; launch { wide.animateTo(goal.second, m) } }
     LaunchedEffect(Unit) { rise.animateTo(1f, tween(1_300, easing = Motion.out)) }
-    val me = remember(s.here) { s.here?.let(flat::of) }; val words = tr("Carte des villes où IDFMium marche", "Map of the towns where IDFMium works")
+    val me = remember(s.here) { s.here?.let(flat::of) }; val words = tr("Carte des villes où Around marche", "Map of the towns where Around works")
     Canvas(modifier.fillMaxWidth().height(height).clipToBounds().semantics { contentDescription = words }.pointerInput(goal) { detectTapGestures { p -> val k = size.width / wide.value; val q = flat.back(Offset(cx.value + (p.x - size.width / 2) / k, cy.value + (p.y - size.height / 2) / k))
         val r = regions.firstOrNull { q in it.shape }; val l = lands.firstOrNull { q in it.shape }; onPick(if (r != null && (s.zone.land == "FR" || s.zone.region != null)) Zone("FR", if (s.zone.region == r.code) null else r.code) else if (l == null || l.code !in served) Zone.ALL else if (s.zone.land == l.code) Zone.ALL else Zone(l.code)) } }) {
         val k = size.width / wide.value; val line = 1f / k; val from = me ?: flat.of(Pt(48.86, 2.35))

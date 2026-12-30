@@ -114,7 +114,7 @@ fun MapButtons(modifier: Modifier = Modifier, layers: Boolean = true, onLocate: 
 /** Une nouvelle version sur GitHub ? Demandé une fois par jour au plus. */
 object Updates {
     suspend fun check(force: Boolean = false): String? { val s = Graph.store; val now = System.currentTimeMillis(); val known = s.widgetData(-1)
-        if (force || now - s.long("maj") > 86_400_000) attempt { parse(Http.get("https://api.github.com/repos/joynix28/idfmium/releases/latest", timeout = 8_000)).str("tag_name") }.onSuccess { v -> s.long("maj", now); s.widgetData(-1, v?.removePrefix("v")) }
+        if (force || now - s.long("maj") > 86_400_000) attempt { parse(Http.get("https://api.github.com/repos/joynix28/around/releases/latest", timeout = 8_000)).str("tag_name") }.onSuccess { v -> s.long("maj", now); s.widgetData(-1, v?.removePrefix("v")) }
         return (s.widgetData(-1) ?: known)?.takeIf { newer(it, BuildConfig.VERSION_NAME.substringBefore('-')) } }
     fun newer(a: String, b: String): Boolean { val x = a.split('.').map { it.toIntOrNull() ?: 0 }; val y = b.split('.').map { it.toIntOrNull() ?: 0 }; for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }; if (d != 0) return d > 0 }; return false }
 }

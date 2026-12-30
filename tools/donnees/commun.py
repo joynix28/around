@@ -4,7 +4,7 @@ alléger un tracé et le coder comme le lit le téléphone."""
 import gzip, math, os, time, unicodedata, urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.join(ICI, "..", ".."); ASSETS = os.path.join(RACINE, "app", "src", "main", "assets"); DONNEES = os.path.join(ASSETS, "donnees")
-AGENT = {"User-Agent": "IDFMium-donnees/2.0 (+https://github.com/joynix28/idfmium; github-appdev@short-link.fr)"}
+AGENT = {"User-Agent": "Around-donnees/2.0 (+https://github.com/joynix28/around; github-appdev@short-link.fr)"}
 
 
 def lire(url, attente=120, essais=1, corps=None, **entetes):

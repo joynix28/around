@@ -13,7 +13,7 @@ fun res(n: String) = object {}.javaClass.getResourceAsStream("/$n")!!.bufferedRe
 val curl: suspend (String, Map<String, String>, String?) -> Pair<Int, String> = { url, headers, body ->
     val p = ProcessBuilder("curl", "-s", "-L", "--proto-redir", "=https", "-m", "40", "--compressed", "-w", "\n%{http_code}", "-K", "-").redirectErrorStream(false).start()
     fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
-    p.outputStream.bufferedWriter().use { w -> w.write("url = \"${esc(url)}\"\n"); headers.forEach { (k, v) -> w.write("header = \"${esc("$k: $v")}\"\n") }; if (headers.keys.none { it == "User-Agent" }) w.write("user-agent = \"IDFMium/essais (+https://github.com/joynix28/idfmium)\"\n"); if (body != null) { if ("Content-Type" !in headers) w.write("header = \"Content-Type: application/json\"\n"); w.write("data-binary = \"${esc(body)}\"\n") } }
+    p.outputStream.bufferedWriter().use { w -> w.write("url = \"${esc(url)}\"\n"); headers.forEach { (k, v) -> w.write("header = \"${esc("$k: $v")}\"\n") }; if (headers.keys.none { it == "User-Agent" }) w.write("user-agent = \"Around/essais (+https://github.com/joynix28/around)\"\n"); if (body != null) { if ("Content-Type" !in headers) w.write("header = \"Content-Type: application/json\"\n"); w.write("data-binary = \"${esc(body)}\"\n") } }
     val raw = p.inputStream.readBytes(); val out = String(raw, if ("situation-exchange" in url || Direct.table().any { url.startsWith(it.url.substringBefore("{")) && !it.kind.single } || Local.table().any { it.live == url }) Charsets.ISO_8859_1 else Charsets.UTF_8); p.waitFor(); val i = out.lastIndexOf('\n'); (out.substring(i + 1).trim().toIntOrNull() ?: 0) to out.substring(0, i.coerceAtLeast(0))
 }
 

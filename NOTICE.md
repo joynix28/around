@@ -1,7 +1,7 @@
 # Sources et licences · Sources and licences
 
-Le code d'IDFMium est sous licence [MIT](LICENSE), © 2026 joynix28. Ce qui suit vient d'ailleurs.
-IDFMium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follows comes from elsewhere.
+Le code d'Around est sous licence [MIT](LICENSE), © 2026 joynix28. Ce qui suit vient d'ailleurs.
+Around's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follows comes from elsewhere.
 
 ## Services interrogés par le téléphone · Services the phone talks to
 
@@ -65,6 +65,6 @@ Les fichiers de `app/src/main/assets/donnees` qui viennent de jeux sous ODbL res
 | [Archivo](https://github.com/Omnibus-Type/Archivo), les caractères · the typeface | SIL Open Font License 1.1, [texte](LICENCES/Archivo-OFL.txt) |
 | [Phosphor Icons](https://phosphoricons.com), les icônes · the icons | MIT, [texte](LICENCES/Phosphor-MIT.txt) |
 
-Les véhicules, le ruban de trajet et l'icône ont été dessinés pour IDFMium. · The vehicles, the trip strip and the icon were drawn for IDFMium.
+Les véhicules, le ruban de trajet et l'icône ont été dessinés pour Around. · The vehicles, the trip strip and the icon were drawn for Around.
 
 Les noms et les couleurs de lignes appartiennent à Île-de-France Mobilités et aux exploitants, et ne servent qu'à désigner leurs lignes. · Line names and colours belong to Île-de-France Mobilités and the operators, and are only used to refer to their lines.

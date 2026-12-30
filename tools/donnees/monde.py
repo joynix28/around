@@ -213,7 +213,7 @@ def lire_siri(b):
     return courses, prevus
 
 
-SIRI = """<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Body><sw:GetEstimatedTimetable xmlns:sw="http://wsdl.siri.org.uk" xmlns:siri="http://www.siri.org.uk/siri"><ServiceRequestInfo><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:RequestorRef>open-data</siri:RequestorRef><siri:MessageIdentifier>IDFMium::1</siri:MessageIdentifier></ServiceRequestInfo><Request version="2.0:FR-IDF-2.4"><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:MessageIdentifier>IDFMium::1</siri:MessageIdentifier></Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>"""
+SIRI = """<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Body><sw:GetEstimatedTimetable xmlns:sw="http://wsdl.siri.org.uk" xmlns:siri="http://www.siri.org.uk/siri"><ServiceRequestInfo><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:RequestorRef>open-data</siri:RequestorRef><siri:MessageIdentifier>Around::1</siri:MessageIdentifier></ServiceRequestInfo><Request version="2.0:FR-IDF-2.4"><siri:RequestTimestamp>{0}</siri:RequestTimestamp><siri:MessageIdentifier>Around::1</siri:MessageIdentifier></Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>"""
 # Ceux-là répondent arrêt par arrêt. M réso demande un en-tête Origin, que l'application envoie ; à Marseille, API Mobilité
 # RTM (réutilisation déclarée sur data.gouv.fr, tenue par un bénévole) relit le SIRI de la Métropole.
 ARRET_PAR_ARRET = {"horaires-theoriques-du-reseau-tag": ("", "OTP", "https://data.mobilites-m.fr/api/routers/default/index/stops/SEM:{}/stoptimes"),
@@ -234,7 +234,7 @@ def essayer(genre, url, P, entiers=False):
     if genre in ("OTP", "RTM"):
         n = 0
         for a in [a for a, _ in collections.Counter(p[2] for p in P).most_common(6)]:
-            r = json.loads(commun.lire(url.replace("{}", a), 30, Origin="https://github.com/joynix28/idfmium") or b"[]"); time.sleep(1)
+            r = json.loads(commun.lire(url.replace("{}", a), 30, Origin="https://github.com/joynix28/around") or b"[]"); time.sleep(1)
             if genre == "OTP": c = {coeur(t["tripId"].partition(":")[2]) for m in r if isinstance(m, dict) for t in m.get("times", []) if t.get("realtime")}; n += sum(coeur(p[0]) in c for p in P if p[2] == a)
             else: c = {(d["route_id"], int(datetime.datetime.fromisoformat(d["AimedDepartureTime"]).timestamp()) // 60) for d in r.get("departures", []) if d.get("ExpectedDepartureTime") and d.get("AimedDepartureTime")}; n += sum((p[1], p[3] // 60) in c for p in P if p[2] == a)
         return n, ""

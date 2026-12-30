@@ -1,17 +1,17 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="84" alt="IDFMium icon">
-  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ouverture-nuit.webp"><img src="docs/images/ouverture.webp" width="460" alt="IDFMium"></picture></h1>
+  <img src="docs/images/icone.png" width="84" alt="Around icon">
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ouverture-nuit.webp"><img src="docs/images/ouverture.webp" width="460" alt="Around"></picture></h1>
   <p><b>All public transport, live.</b><br>Bus, metro, RER, tram, train, coach, boat, cable car: all of France, and 37 other countries.<br>A free and open-source Android app, with no ads and no account.</p>
   <p>
-    <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Latest version"></a>
+    <a href="https://github.com/joynix28/around/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/around?label=version&color=12429B" alt="Latest version"></a>
     <img src="https://img.shields.io/badge/Android-8%20and%20later-0E9A63" alt="Android 8 and later">
     <img src="https://img.shields.io/badge/languages-7-8B2FA8" alt="Seven languages">
     <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFBE00" alt="MIT licence"></a>
   </p>
-  <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Download the APK</b></a> · <a href="#install">Install</a> · <a href="#the-île-de-france-key">The Île-de-France key</a> · <a href="#write-to-us">Write to us</a> · <a href="README.md">Français</a></p>
+  <p><a href="https://github.com/joynix28/around/releases/latest"><b>Download the APK</b></a> · <a href="#install">Install</a> · <a href="#the-île-de-france-key">The Île-de-France key</a> · <a href="#write-to-us">Write to us</a> · <a href="README.md">Français</a></p>
 </div>
 
-<img src="docs/images/en/accueil.webp" alt="Three IDFMium screens: trips from Gare de Lyon to the Eiffel Tower, a trip with the car to board, and the Saint-Lazare departure board">
+<img src="docs/images/en/accueil.webp" alt="Three Around screens: trips from Gare de Lyon to the Eiffel Tower, a trip with the car to board, and the Saint-Lazare departure board">
 
 ## From your door to the right exit
 
@@ -38,7 +38,7 @@ A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation
 - **Your station's screen**, full size: time, platform, delay, stations served. Trains only, or one line, one direction, one platform.
 - **The timetable** of any line, at any stop: the whole day, in each direction, for the next thirty days.
 - **Traffic** on every line, works to come, broken lifts, and the official maps, readable offline.
-- **Watched trips**: IDFMium checks them every morning or every two hours, then tells you when to leave and what has changed.
+- **Watched trips**: Around checks them every morning or every two hours, then tells you when to leave and what has changed.
 
 ## Everywhere
 
@@ -46,7 +46,7 @@ A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation
 
 More than **450 French networks**, from big cities to villages, and those of **37 other countries**, without any key. A trip can cross borders, and every time shown is the local one.
 
-<img src="docs/images/en/partout.webp" alt="The map of the towns where IDFMium works, in Europe, in France and in Hauts-de-France">
+<img src="docs/images/en/partout.webp" alt="The map of the towns where Around works, in Europe, in France and in Hauts-de-France">
 
 These figures are checked, not promised. Every week, a robot looks at what really leaves from nearly 800 towns; one where nothing runs any more disappears from the map. At the end of December 2026:
 
@@ -104,7 +104,7 @@ Four maps to choose from everywhere: the app's own, two from Carto, and the aeri
 
 ## On your home screen
 
-<img src="docs/images/en/widgets.webp" alt="IDFMium widgets: a trip, a countdown, a station screen, the next departures and traffic">
+<img src="docs/images/en/widgets.webp" alt="Around widgets: a trip, a countdown, a station screen, the next departures and traffic">
 
 Eight kinds of widgets, eleven looks. Place as many as you like, each with its own trip, stop, line, direction or platform. A departure that has gone clears by itself, a cancelled one is struck through, and a button refreshes without opening the app. The trip one also tells the platform, and where to board.
 
@@ -120,11 +120,13 @@ Eight kinds of widgets, eleven looks. Place as many as you like, each with its o
 
 ## Install
 
-1. Get the APK from the [latest version](https://github.com/joynix28/idfmium/releases/latest) and open it on your phone.
+1. Get the APK from the [latest version](https://github.com/joynix28/around/releases/latest) and open it on your phone.
 2. Android asks once for permission to install from your browser: accept, then install.
-3. Open IDFMium. Everything already works. In Île-de-France, [your free key](#the-île-de-france-key) adds the official source.
+3. Open Around. Everything already works. In Île-de-France, [your free key](#the-île-de-france-key) adds the official source.
 
 You need **Android 8** (2017) or later. A robot opens every version on simulated phones from Android 8 to Android 17. Tablets and foldables have their own layout. The app tells you when a new version is out.
+
+Around was called **IDFMium** until version 1.6. It installs over it: your places, keys and widgets stay where they are.
 
 ## The Île-de-France key
 
@@ -181,14 +183,14 @@ Paste a message or a file that holds all your keys: the app recognises, files an
 
 ## Privacy
 
-No account, no ads, no tracking, no IDFMium server. Your places, trips and settings stay on the phone. Your location only goes to the service that computes a trip or looks for the stops around you, without your name. An AI only receives something if you add its key.
+No account, no ads, no tracking, no Around server. Your places, trips and settings stay on the phone. Your location only goes to the service that computes a trip or looks for the stops around you, without your name. An AI only receives something if you add its key.
 
 ## Write to us
 
 **[github-appdev@short-link.fr](mailto:github-appdev@short-link.fr)**
 
-- **You use it**: a mistake, an idea, a misplaced stop, a clumsy translation. A [GitHub issue](https://github.com/joynix28/idfmium/issues) works too.
-- **You run a network or work for a local authority**: to be listed, to fix a name or a colour, to add your live times, or to offer the app to your passengers. The simplest way is to publish your timetable as GTFS, in France on [transport.data.gouv.fr](https://transport.data.gouv.fr): Transitous picks it up, and IDFMium with it.
+- **You use it**: a mistake, an idea, a misplaced stop, a clumsy translation. A [GitHub issue](https://github.com/joynix28/around/issues) works too.
+- **You run a network or work for a local authority**: to be listed, to fix a name or a colour, to add your live times, or to offer the app to your passengers. The simplest way is to publish your timetable as GTFS, in France on [transport.data.gouv.fr](https://transport.data.gouv.fr): Transitous picks it up, and Around with it.
 - **You write code**: it is here to be used, and pull requests are welcome.
 
 ## What comes next
@@ -230,6 +232,6 @@ Stops, lines and the map of towns are rebuilt every Monday from open data, and p
 
 [MIT](LICENSE): use, change, share or sell it, as long as you credit **joynix28** and keep the licence text.
 
-IDFMium exists thanks to [Transitous](https://transitous.org), [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), [transport.data.gouv.fr](https://transport.data.gouv.fr), [IGN](https://geoservices.ign.fr), [OpenStreetMap](https://www.openstreetmap.org/copyright) and all the networks that open their data. Every source and its licence is listed in [NOTICE.md](NOTICE.md).
+Around exists thanks to [Transitous](https://transitous.org), [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), [transport.data.gouv.fr](https://transport.data.gouv.fr), [IGN](https://geoservices.ign.fr), [OpenStreetMap](https://www.openstreetmap.org/copyright) and all the networks that open their data. Every source and its licence is listed in [NOTICE.md](NOTICE.md).
 
-IDFMium is not affiliated with Île-de-France Mobilités, RATP, SNCF or any network.
+Around is not affiliated with Île-de-France Mobilités, RATP, SNCF or any network.

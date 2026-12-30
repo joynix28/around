@@ -107,7 +107,7 @@ object Phone {
     /** La position, avec une phrase claire quand elle est refusée ou éteinte. */
     fun locate(then: (Boolean) -> Unit = {}) {
         if (Graph.where.allowed) { if (Graph.where.off) { Nav.tell(tr("La position est désactivée sur ce téléphone.", "Location is turned off on this phone."), tr("Activer", "Turn on")) { start(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }; then(false) } else then(true); return }
-        ask(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION) { ok -> if (!ok && activity?.shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION) == false) Nav.tell(tr("La position est refusée pour IDFMium.", "Location is denied for IDFMium."), tr("Réglages", "Settings")) { app() }; then(ok) }
+        ask(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION) { ok -> if (!ok && activity?.shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION) == false) Nav.tell(tr("La position est refusée pour Around.", "Location is denied for Around."), tr("Réglages", "Settings")) { app() }; then(ok) }
     }
     fun start(i: Intent) { away(); runCatching { (activity ?: Graph.app).startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     fun app() = start(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", Graph.app.packageName, null)))

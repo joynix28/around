@@ -3,7 +3,7 @@ package io.github.joynix28.idfmium.ui.map
 
 /**
  * La carte officielle de chaque pays, telle que son institut géographique la publie, ouverte et sans clé.
- * Là où il n'y en a pas, le plan d'IDFMium, dessiné sur OpenStreetMap, prend sa place.
+ * Là où il n'y en a pas, le plan d'Around, dessiné sur OpenStreetMap, prend sa place.
  */
 internal object Atlas {
     /** @param style un plan vectoriel complet ; sinon des images, [tiles]. @param sky ses photos aériennes. */

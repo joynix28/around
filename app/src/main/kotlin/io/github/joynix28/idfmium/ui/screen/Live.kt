@@ -103,7 +103,7 @@ class LivePage : Page(), LiveActions {
 
 /** Ce que le téléphone doit autoriser pour que le guidage tienne jusqu'au bout. Demandé une fois, au premier guidage. */
 @Composable
-fun KeepGoing() = Page0(tr("Garder le guidage en route", "Keep guidance running"), tr("Écran éteint ou dans une autre application, votre téléphone peut arrêter IDFMium pour économiser la batterie. Autorisez-le, et le guidage vous suit jusqu'à l'arrivée.", "With the screen off or in another app, your phone may stop IDFMium to save battery. Allow it, and guidance follows you to the end.")) {
+fun KeepGoing() = Page0(tr("Garder le guidage en route", "Keep guidance running"), tr("Écran éteint ou dans une autre application, votre téléphone peut arrêter Around pour économiser la batterie. Autorisez-le, et le guidage vous suit jusqu'à l'arrivée.", "With the screen off or in another app, your phone may stop Around to save battery. Allow it, and guidance follows you to the end.")) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { MainButton(tr("Autoriser", "Allow"), Modifier.fillMaxWidth(), Ic.Battery) { Nav.sheet = null; Phone.awake() }; QuietButton(tr("Plus tard", "Later"), Modifier.fillMaxWidth()) { Nav.sheet = null } } }
 /** Vrai une seule fois : le téléphone endort l'application, et on ne l'a jamais proposé. */
 fun drowsy(): Boolean { if (Graph.store.flag("eveil") || Graph.app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(Graph.app.packageName)) return false; Graph.store.flag("eveil", true); return true }

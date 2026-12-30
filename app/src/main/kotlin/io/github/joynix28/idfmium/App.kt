@@ -63,7 +63,7 @@ object Graph {
         // Les réseaux que le calculateur ne sert pas : leur liste est relue chaque jour, leur fiche horaire quand on passe chez eux.
         fun day(l: List<String>) = l.firstOrNull { it.startsWith("#date") }?.substringAfter('\t').orEmpty()
         fun locals(): List<Local.Entry> { val a = shipped("carnets.tsv").toList(); val b = shelf.read("carnets.tsv")?.lines().orEmpty(); return Local.entries((if (day(b) > day(a)) b else a).asSequence()) }
-        var mine: List<Local.Entry>? = null; Local.table = { mine ?: locals().also { mine = it } }; Local.load = { e -> shelf.pack(e.file, e.mark, "https://raw.githubusercontent.com/joynix28/idfmium/main/donnees/carnets/${e.file}.gz") }
+        var mine: List<Local.Entry>? = null; Local.table = { mine ?: locals().also { mine = it } }; Local.load = { e -> shelf.pack(e.file, e.mark, io.github.joynix28.idfmium.net.Http.RAW + "donnees/carnets/${e.file}.gz") }
         scope.launch(Dispatchers.IO) { delay(6_000); shelf.text("carnets.tsv", Fresh.HOME + "carnets.tsv", 1) { "#date" in it && it.count { c -> c == '\n' } > 5 }; mine = null }
         val keys = { vault.keys.value }; repo = Repo(first, keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })) { towns }; where = Locator(app)
         // Les arrêts sont prêts avant la première lettre tapée.

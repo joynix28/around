@@ -39,12 +39,12 @@
         android:fullBackupContent="@xml/backup_old"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="IDFMium"
+        android:label="Around"
         android:largeHeap="true"
         android:localeConfig="@xml/locales"
         android:resizeableActivity="true"
         android:supportsRtl="true"
-        android:theme="@style/IDFMium"
+        android:theme="@style/Around"
         tools:targetApi="36">
 
         <activity
@@ -52,7 +52,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|keyboard|keyboardHidden|navigation|locale|layoutDirection|colorMode|fontWeightAdjustment|grammaticalGender"
             android:exported="true"
             android:launchMode="singleTask"
-            android:label="IDFMium"
+            android:label="Around"
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -73,7 +73,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".widget.ConfigActivity" android:exported="true" android:label="IDFMium" android:theme="@style/IDFMium" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".widget.ConfigActivity" android:exported="true" android:label="Around" android:theme="@style/Around" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
 

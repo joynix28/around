@@ -127,7 +127,7 @@
 - La fiche horaire d'une gare n'a plus de trou : les trains suivis en direct en disparaissaient pendant quatre heures.
 - À Grenoble, à Marseille et à Bruxelles, un arrêt encore à venir ne passe plus pour déjà quitté.
 
-**D'où viennent les heures ?** Les deux ondes vertes : le réseau suit ce véhicule, et son heure est relue toutes les 20 à 60 secondes, par Transitous ou chez le réseau lui-même. En gris : sa fiche officielle, celle dont se sert aussi son site, relue chaque nuit. Quand un réseau garde son temps réel derrière une clé privée, comme à Annecy, à Limoges ou à Pau, l'application montre l'heure prévue et le dit. [La liste, réseau par réseau](https://github.com/joynix28/idfmium/blob/main/docs/temps-reel.md).
+**D'où viennent les heures ?** Les deux ondes vertes : le réseau suit ce véhicule, et son heure est relue toutes les 20 à 60 secondes, par Transitous ou chez le réseau lui-même. En gris : sa fiche officielle, celle dont se sert aussi son site, relue chaque nuit. Quand un réseau garde son temps réel derrière une clé privée, comme à Annecy, à Limoges ou à Pau, l'application montre l'heure prévue et le dit. [La liste, réseau par réseau](https://github.com/joynix28/around/blob/main/docs/temps-reel.md).
 
 ## 1.5.6
 

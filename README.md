@@ -1,17 +1,17 @@
 <div align="center">
-  <img src="docs/images/icone.png" width="84" alt="Icône d'IDFMium">
-  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ouverture-nuit.webp"><img src="docs/images/ouverture.webp" width="460" alt="IDFMium"></picture></h1>
+  <img src="docs/images/icone.png" width="84" alt="Icône d'Around">
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/ouverture-nuit.webp"><img src="docs/images/ouverture.webp" width="460" alt="Around"></picture></h1>
   <p><b>Tous les transports, en direct.</b><br>Bus, métro, RER, tram, train, car, bateau, câble : toute la France, et 37 autres pays.<br>Une application Android libre, gratuite, sans publicité et sans compte.</p>
   <p>
-    <a href="https://github.com/joynix28/idfmium/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/idfmium?label=version&color=12429B" alt="Dernière version"></a>
+    <a href="https://github.com/joynix28/around/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/around?label=version&color=12429B" alt="Dernière version"></a>
     <img src="https://img.shields.io/badge/Android-8%20et%20plus-0E9A63" alt="Android 8 et plus">
     <img src="https://img.shields.io/badge/langues-7-8B2FA8" alt="Sept langues">
     <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFBE00" alt="Licence MIT"></a>
   </p>
-  <p><a href="https://github.com/joynix28/idfmium/releases/latest"><b>Télécharger l'APK</b></a> · <a href="#installer">Installer</a> · <a href="#la-clé-dîle-de-france">La clé d'Île-de-France</a> · <a href="#nous-écrire">Nous écrire</a> · <a href="README.en.md">English</a></p>
+  <p><a href="https://github.com/joynix28/around/releases/latest"><b>Télécharger l'APK</b></a> · <a href="#installer">Installer</a> · <a href="#la-clé-dîle-de-france">La clé d'Île-de-France</a> · <a href="#nous-écrire">Nous écrire</a> · <a href="README.en.md">English</a></p>
 </div>
 
-<img src="docs/images/fr/accueil.webp" alt="Trois écrans d'IDFMium : des trajets de la gare de Lyon à la tour Eiffel, le détail d'un trajet avec la voiture où monter, et l'écran des départs de Saint-Lazare">
+<img src="docs/images/fr/accueil.webp" alt="Trois écrans d'Around : des trajets de la gare de Lyon à la tour Eiffel, le détail d'un trajet avec la voiture où monter, et l'écran des départs de Saint-Lazare">
 
 ## De votre porte à la bonne sortie
 
@@ -38,7 +38,7 @@ Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nat
 - **L'écran de votre gare** en plein écran : heure, voie, retard, gares desservies. Les trains seulement, ou une ligne, une direction, une voie.
 - **La fiche horaire** de n'importe quelle ligne, à n'importe quel arrêt : toute la journée, dans chaque sens, pour les trente prochains jours.
 - **Le trafic** de chaque ligne, les travaux à venir, les ascenseurs en panne, et les plans officiels, lisibles sans réseau.
-- **Vos trajets surveillés** : IDFMium les vérifie chaque matin ou toutes les deux heures, et vous dit quand partir et ce qui a changé.
+- **Vos trajets surveillés** : Around les vérifie chaque matin ou toutes les deux heures, et vous dit quand partir et ce qui a changé.
 
 ## Partout
 
@@ -46,7 +46,7 @@ Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nat
 
 Plus de **450 réseaux français**, de la métropole au village, et ceux de **37 autres pays**, sans aucune clé. Un trajet passe les frontières, et chaque heure est celle de l'endroit.
 
-<img src="docs/images/fr/partout.webp" alt="La carte des villes où IDFMium marche, en Europe, en France et dans les Hauts-de-France">
+<img src="docs/images/fr/partout.webp" alt="La carte des villes où Around marche, en Europe, en France et dans les Hauts-de-France">
 
 Ces chiffres sont vérifiés, pas promis. Chaque semaine, un robot regarde ce qui part vraiment de près de 800 villes ; celle où plus rien ne passe disparaît de la carte. Fin décembre 2026 :
 
@@ -104,7 +104,7 @@ Quatre cartes au choix partout : celle de l'application, deux de Carto, et la vu
 
 ## Sur l'écran d'accueil
 
-<img src="docs/images/fr/widgets.webp" alt="Des widgets d'IDFMium : un trajet, un compte à rebours, un écran de gare, les prochains passages et le trafic">
+<img src="docs/images/fr/widgets.webp" alt="Des widgets d'Around : un trajet, un compte à rebours, un écran de gare, les prochains passages et le trafic">
 
 Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chacun avec son trajet, son arrêt, sa ligne, sa direction ou sa voie. Un départ passé s'efface tout seul, un départ supprimé se barre, et un bouton actualise sans ouvrir l'application. Celui d'un trajet dit aussi la voie, et où monter.
 
@@ -120,11 +120,13 @@ Huit familles de widgets, onze habillages. Posez-en autant que vous voulez, chac
 
 ## Installer
 
-1. Prenez l'APK de la [dernière version](https://github.com/joynix28/idfmium/releases/latest) et ouvrez-le sur votre téléphone.
+1. Prenez l'APK de la [dernière version](https://github.com/joynix28/around/releases/latest) et ouvrez-le sur votre téléphone.
 2. Android demande une fois l'autorisation d'installer depuis votre navigateur : acceptez, puis installez.
-3. Ouvrez IDFMium. Tout marche déjà. En Île-de-France, [votre clé gratuite](#la-clé-dîle-de-france) ajoute la source officielle.
+3. Ouvrez Around. Tout marche déjà. En Île-de-France, [votre clé gratuite](#la-clé-dîle-de-france) ajoute la source officielle.
 
 Il faut **Android 8** (2017) ou plus récent. Chaque version est ouverte par un robot sur des téléphones simulés d'Android 8 à Android 17. Les tablettes et les téléphones pliants ont leur mise en page. L'application vous prévient quand une nouvelle version sort.
+
+Around s'appelait **IDFMium** jusqu'à la version 1.6. Elle s'installe par-dessus : vos lieux, vos clés et vos widgets restent en place.
 
 ## La clé d'Île-de-France
 
@@ -181,14 +183,14 @@ Collez un message ou un fichier qui contient toutes vos clés : l'application le
 
 ## Vie privée
 
-Pas de compte, pas de publicité, pas de mesure d'audience, pas de serveur IDFMium. Vos lieux, vos trajets et vos réglages restent sur le téléphone. Votre position ne part que vers le service qui calcule un trajet ou cherche les arrêts autour de vous, sans votre nom. Une IA ne reçoit quelque chose que si vous ajoutez sa clé.
+Pas de compte, pas de publicité, pas de mesure d'audience, pas de serveur Around. Vos lieux, vos trajets et vos réglages restent sur le téléphone. Votre position ne part que vers le service qui calcule un trajet ou cherche les arrêts autour de vous, sans votre nom. Une IA ne reçoit quelque chose que si vous ajoutez sa clé.
 
 ## Nous écrire
 
 **[github-appdev@short-link.fr](mailto:github-appdev@short-link.fr)**
 
-- **Vous l'utilisez** : une erreur, une idée, un arrêt mal placé, une traduction maladroite. Un [signalement sur GitHub](https://github.com/joynix28/idfmium/issues) marche aussi.
-- **Vous exploitez un réseau ou travaillez pour une collectivité** : pour y figurer, corriger un nom ou une couleur, ajouter votre temps réel, ou proposer l'application à vos voyageurs. Le plus simple est de publier vos horaires au format GTFS sur [transport.data.gouv.fr](https://transport.data.gouv.fr) : Transitous les reprend, et IDFMium avec lui.
+- **Vous l'utilisez** : une erreur, une idée, un arrêt mal placé, une traduction maladroite. Un [signalement sur GitHub](https://github.com/joynix28/around/issues) marche aussi.
+- **Vous exploitez un réseau ou travaillez pour une collectivité** : pour y figurer, corriger un nom ou une couleur, ajouter votre temps réel, ou proposer l'application à vos voyageurs. Le plus simple est de publier vos horaires au format GTFS sur [transport.data.gouv.fr](https://transport.data.gouv.fr) : Transitous les reprend, et Around avec lui.
 - **Vous développez** : le code est là pour servir, et les propositions de changement sont bienvenues.
 
 ## Et ensuite
@@ -230,6 +232,6 @@ Les arrêts, les lignes et la carte des villes sont refaits chaque lundi à part
 
 [MIT](LICENSE) : utilisez, modifiez, partagez, vendez, à condition de citer **joynix28** et de garder le texte de la licence.
 
-IDFMium existe grâce à [Transitous](https://transitous.org), à [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), à [transport.data.gouv.fr](https://transport.data.gouv.fr), à l'[IGN](https://geoservices.ign.fr), à [OpenStreetMap](https://www.openstreetmap.org/copyright) et à tous les réseaux qui ouvrent leurs données. Toutes les sources et leurs licences sont dans [NOTICE.md](NOTICE.md).
+Around existe grâce à [Transitous](https://transitous.org), à [Île-de-France Mobilités](https://prim.iledefrance-mobilites.fr), à [transport.data.gouv.fr](https://transport.data.gouv.fr), à l'[IGN](https://geoservices.ign.fr), à [OpenStreetMap](https://www.openstreetmap.org/copyright) et à tous les réseaux qui ouvrent leurs données. Toutes les sources et leurs licences sont dans [NOTICE.md](NOTICE.md).
 
-IDFMium n'est affiliée ni à Île-de-France Mobilités, ni à la RATP, ni à la SNCF, ni à aucun réseau.
+Around n'est affiliée ni à Île-de-France Mobilités, ni à la RATP, ni à la SNCF, ni à aucun réseau.

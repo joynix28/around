@@ -256,12 +256,12 @@ Without them, nothing can tell you	Sin ellas, nada puede avisarte
 Allow background work	Permitir el trabajo en segundo plano
 Xiaomi, Samsung and others put apps to sleep; this avoids a miss	Xiaomi, Samsung y otros duermen las aplicaciones; esto evita un olvido
 Autostart	Inicio automático
-A Xiaomi setting: turn IDFMium on in the list	Ajuste propio de Xiaomi: activa IDFMium en la lista
+A Xiaomi setting: turn Around on in the list	Ajuste propio de Xiaomi: activa Around en la lista
 Tell me at the exact time	Avisarme a la hora exacta
 Otherwise the alert may be a few minutes late	Si no, el aviso puede llegar unos minutos tarde
 Add	Añadir
 Leave without checking the time	Sal sin mirar la hora
-Choose a trip, days and a time. IDFMium checks live times, then tells you when to leave and what has changed.	Elige un trayecto, los días y una hora. IDFMium comprueba los horarios en directo y te dice cuándo salir y qué ha cambiado.
+Choose a trip, days and a time. Around checks live times, then tells you when to leave and what has changed.	Elige un trayecto, los días y una hora. Around comprueba los horarios en directo y te dice cuándo salir y qué ha cambiado.
 Watch a trip	Vigilar un trayecto
 Arrive at␣	Llegar a las␣
 Leaving at␣	Salir a las␣
@@ -409,7 +409,7 @@ Working	Funciona
 Transport and map	Transporte y mapa
 No key needed	Sin clave
 Paste all your keys at once	Pega todas tus claves de una vez
-A message, a note, a file: IDFMium recognises each key and files it. They stay encrypted on this phone.	Un mensaje, una nota, un archivo: IDFMium reconoce cada clave y la coloca. Se quedan cifradas en este teléfono.
+A message, a note, a file: Around recognises each key and files it. They stay encrypted on this phone.	Un mensaje, una nota, un archivo: Around reconoce cada clave y la coloca. Se quedan cifradas en este teléfono.
 Paste or type here	Pega o escribe aquí
 Clear	Borrar
 No key recognised yet.	Ninguna clave reconocida por ahora.
@@ -435,7 +435,7 @@ Check now	Comprobar ahora
 Use this key	Usar esta clave
 Open␣	Abrir␣
 Remove	Quitar
-Use AI in IDFMium	Usar la IA en IDFMium
+Use AI in Around	Usar la IA en Around
 Optional. Your questions go to the AI that answers.	Opcional. Tus preguntas van a la IA que responde.
 Add a second AI from another provider: it will answer when this one is overloaded.	Añade una segunda IA de otro proveedor: responderá cuando esta esté saturada.
 The fastest one answers. If it is overloaded or slow, the next one takes over by itself.	Responde la más rápida. Si está saturada o va lenta, la siguiente toma el relevo sola.
@@ -466,7 +466,7 @@ Approximate position. It sharpens in the open.	Posición aproximada. Se afina al
 Position precise to {1} m.	Posición precisa a {1} m.
 No other trip found.	No se ha encontrado otro trayecto.
 Keep guidance running	Mantener la guía en marcha
-With the screen off or in another app, your phone may stop IDFMium to save battery. Allow it, and guidance follows you to the end.	Con la pantalla apagada o en otra aplicación, tu teléfono puede detener IDFMium para ahorrar batería. Permítelo y la guía te acompaña hasta el final.
+With the screen off or in another app, your phone may stop Around to save battery. Allow it, and guidance follows you to the end.	Con la pantalla apagada o en otra aplicación, tu teléfono puede detener Around para ahorrar batería. Permítelo y la guía te acompaña hasta el final.
 Allow	Permitir
 More	Más
 Île-de-France Mobilités is connected	Île-de-France Mobilités está conectado
@@ -482,14 +482,14 @@ Walking, modes, accessibility	A pie, medios, accesibilidad
 My preferences	Mis preferencias
 Voice, vibration, map direction	Voz, vibración, sentido del mapa
 denied	denegado
-IDFMium, Carto, IGN or aerial view	IDFMium, Carto, IGN o vista aérea
+Around, Carto, IGN or aerial view	Around, Carto, IGN o vista aérea
 Language	Idioma
 phone's	del teléfono
 Data and privacy	Datos y privacidad
 Diagnostics	Diagnóstico
 Check each service	Comprobar cada servicio
 Tell others about the app	Dar a conocer la aplicación
-IDFMium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	IDFMium: los buses, metros, tranvías y trenes de toda Francia y de los países vecinos, en una aplicación libre y sin anuncios.␣
+Around: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	Around: los buses, metros, tranvías y trenes de toda Francia y de los países vecinos, en una aplicación libre y sin anuncios.␣
 Write to us	Escríbenos
 About	Acerca de
 The phone's	El del teléfono
@@ -548,7 +548,7 @@ Open data of␣	Datos abiertos del␣
 . Checked every day, by itself.	. Se comprueban cada día, solos.
 running	en curso
 Refresh	Actualizar
-Your places, trips and settings stay on this phone. There is no account, no IDFMium server, no ads and no tracking.	Tus lugares, trayectos y ajustes se quedan en este teléfono. No hay cuenta, ni servidor de IDFMium, ni anuncios, ni seguimiento.
+Your places, trips and settings stay on this phone. There is no account, no Around server, no ads and no tracking.	Tus lugares, trayectos y ajustes se quedan en este teléfono. No hay cuenta, ni servidor de Around, ni anuncios, ni seguimiento.
 Your location is only used to compute a trip or to guide you. It then goes to the service doing that, without your name.	Tu ubicación solo sirve para calcular un trayecto o guiarte. Entonces va al servicio que hace ese cálculo, sin tu nombre.
 Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, and Carto if you pick its map. An AI only if you add its key: it then receives your question and the times found.	Servicios usados: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, y Carto si eliges su mapa. Una IA solo si añades su clave: recibe entonces tu pregunta y los horarios encontrados.
 Save to a file	Guardar en un archivo
@@ -557,7 +557,7 @@ Backup saved	Copia guardada
 Saving failed.	No se ha podido guardar.
 Restore from a file	Recuperar una copia
 Everything is back	Todo ha vuelto
-This file is not an IDFMium backup.	Este archivo no es una copia de IDFMium.
+This file is not an Around backup.	Este archivo no es una copia de Around.
 Erase everything	Borrar todo
 Erase everything?	¿Borrar todo?
 Your places, trips, settings and keys will be removed from this phone.	Tus lugares, trayectos, ajustes y claves se eliminarán de este teléfono.
@@ -620,7 +620,7 @@ MIT licence: copy, change, share, crediting joynix28.	Licencia MIT: copia, cambi
 The code on GitHub	El código en GitHub
 Check for an update	Buscar una actualización
 You have the latest version.	Tienes la última versión.
-IDFMium {1} is available.	IDFMium {1} está disponible.
+Around {1} is available.	Around {1} está disponible.
 Report a problem	Avisar de un problema
 A question, an idea, a network, a company:␣	Una pregunta, una idea, una red, una empresa:␣
 All the licences	Todas las licencias
@@ -634,7 +634,7 @@ Work saved	Trabajo guardado
 Shared point	Punto compartido
 This phone has no voice input. The keyboard's own works too.	Este teléfono no tiene dictado. El del teclado también sirve.
 Location is turned off on this phone.	La ubicación está desactivada en este teléfono.
-Location is denied for IDFMium.	La ubicación está denegada para IDFMium.
+Location is denied for Around.	La ubicación está denegada para Around.
 Added to your stops	Añadido a tus paradas
 Traffic up to date	Tráfico al día
 Line number, stop	Número de línea, parada
@@ -720,7 +720,7 @@ No shared bikes published here.	No hay bicis compartidas publicadas aquí.
 RER A: slow service	RER A: servicio lento
 Touch a look to set it up and place it.	Toca un estilo para ajustarlo y colocarlo.
 Place on the home screen	Colocar en la pantalla de inicio
-Your home screen does not allow placing it from here. Long-press it, then Widgets, IDFMium.	Tu pantalla de inicio no deja colocarlo desde aquí. Mantenla pulsada y luego Widgets, IDFMium.
+Your home screen does not allow placing it from here. Long-press it, then Widgets, Around.	Tu pantalla de inicio no deja colocarlo desde aquí. Mantenla pulsada y luego Widgets, Around.
 Look	Estilo
 Which stop?	¿Qué parada?
 Find a stop	Buscar una parada
@@ -759,7 +759,7 @@ Your station's screen	La pantalla de tu estación
 At home, before you go out.	En casa, antes de salir.
 Your trips are checked for you.	Tus trayectos se comprueban por ti.
 One key, to go further	Una clave, para ir más lejos
-IDFMium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	IDFMium no tiene servidor: su teléfono habla directamente con los transportes. Todo funciona ya sin clave, incluido el tiempo real. En Île-de-France, su clave personal, gratuita, añade la fuente oficial: más salidas en directo y más andenes.
+Around has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	Around no tiene servidor: su teléfono habla directamente con los transportes. Todo funciona ya sin clave, incluido el tiempo real. En Île-de-France, su clave personal, gratuita, añade la fuente oficial: más salidas en directo y más andenes.
 You can add it later, in More, Access keys. The assistant has its own, optional, in the same place.	Podrá añadirla más tarde, en Más, Claves de acceso. El asistente tiene la suya, opcional, en el mismo sitio.
 Two permissions, up to you	Dos permisos, tú decides
 Everything works without them, a little less well.	Todo funciona sin ellos, un poco peor.
@@ -797,7 +797,7 @@ Normally	Normal
 Longest walk	Máximo a pie
 Do not use	No usar
 Reset	Restablecer
-Map of the towns where IDFMium works	Mapa de las ciudades donde funciona IDFMium
+Map of the towns where Around works	Mapa de las ciudades donde funciona Around
 In town	En la ciudad
 Between towns	Entre ciudades
 Boats	Barcos
@@ -842,7 +842,7 @@ Ask the assistant	Preguntar al asistente
 A place	Un lugar
 Add your Île-de-France Mobilités key	Añada su clave de Île-de-France Mobilités
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	El tiempo real ya funciona sin ella, gracias a un servicio libre. Con ella, la aplicación lee también la fuente oficial: más salidas en directo y más andenes. Es gratuita.
-IDFMium {1} is available	IDFMium {1} está disponible
+Around {1} is available	Around {1} está disponible
 Touch to download it from GitHub.	Toca para descargarla de GitHub.
 My trips	Mis trayectos
 Lines	Líneas

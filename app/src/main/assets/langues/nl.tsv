@@ -256,12 +256,12 @@ Without them, nothing can tell you	Zonder meldingen kan niets je waarschuwen
 Allow background work	Werken op de achtergrond toestaan
 Xiaomi, Samsung and others put apps to sleep; this avoids a miss	Xiaomi, Samsung en andere laten apps slapen; dit voorkomt een gemiste melding
 Autostart	Automatisch starten
-A Xiaomi setting: turn IDFMium on in the list	Een instelling van Xiaomi: zet IDFMium aan in de lijst
+A Xiaomi setting: turn Around on in the list	Een instelling van Xiaomi: zet Around aan in de lijst
 Tell me at the exact time	Waarschuw me op de exacte tijd
 Otherwise the alert may be a few minutes late	Anders kan de melding een paar minuten te laat komen
 Add	Toevoegen
 Leave without checking the time	Vertrek zonder op de klok te kijken
-Choose a trip, days and a time. IDFMium checks live times, then tells you when to leave and what has changed.	Kies een reis, dagen en een tijd. IDFMium controleert de live tijden en zegt wanneer je moet vertrekken en wat er veranderd is.
+Choose a trip, days and a time. Around checks live times, then tells you when to leave and what has changed.	Kies een reis, dagen en een tijd. Around controleert de live tijden en zegt wanneer je moet vertrekken en wat er veranderd is.
 Watch a trip	Een reis bewaken
 Arrive at␣	Aankomen om␣
 Leaving at␣	Vertrekken om␣
@@ -409,7 +409,7 @@ Working	Werkt
 Transport and map	Vervoer en kaart
 No key needed	Zonder sleutel
 Paste all your keys at once	Plak al je sleutels in één keer
-A message, a note, a file: IDFMium recognises each key and files it. They stay encrypted on this phone.	Een bericht, een notitie, een bestand: IDFMium herkent elke sleutel en zet hem op zijn plek. Ze blijven versleuteld op deze telefoon.
+A message, a note, a file: Around recognises each key and files it. They stay encrypted on this phone.	Een bericht, een notitie, een bestand: Around herkent elke sleutel en zet hem op zijn plek. Ze blijven versleuteld op deze telefoon.
 Paste or type here	Plak of typ hier
 Clear	Wissen
 No key recognised yet.	Nog geen sleutel herkend.
@@ -435,7 +435,7 @@ Check now	Nu controleren
 Use this key	Deze sleutel gebruiken
 Open␣	Open␣
 Remove	Verwijderen
-Use AI in IDFMium	AI gebruiken in IDFMium
+Use AI in Around	AI gebruiken in Around
 Optional. Your questions go to the AI that answers.	Optioneel. Je vragen gaan naar de AI die antwoordt.
 Add a second AI from another provider: it will answer when this one is overloaded.	Voeg een tweede AI van een andere aanbieder toe: die antwoordt als deze overbelast is.
 The fastest one answers. If it is overloaded or slow, the next one takes over by itself.	De snelste antwoordt. Is die overbelast of traag, dan neemt de volgende het vanzelf over.
@@ -466,7 +466,7 @@ Approximate position. It sharpens in the open.	Positie bij benadering. In de ope
 Position precise to {1} m.	Positie tot op {1} m nauwkeurig.
 No other trip found.	Geen andere reis gevonden.
 Keep guidance running	Begeleiding actief houden
-With the screen off or in another app, your phone may stop IDFMium to save battery. Allow it, and guidance follows you to the end.	Met het scherm uit of in een andere app kan uw telefoon IDFMium stoppen om batterij te sparen. Sta het toe en de begeleiding volgt u tot het einde.
+With the screen off or in another app, your phone may stop Around to save battery. Allow it, and guidance follows you to the end.	Met het scherm uit of in een andere app kan uw telefoon Around stoppen om batterij te sparen. Sta het toe en de begeleiding volgt u tot het einde.
 Allow	Toestaan
 More	Meer
 Île-de-France Mobilités is connected	Île-de-France Mobilités is verbonden
@@ -482,14 +482,14 @@ Walking, modes, accessibility	Lopen, vervoer, toegankelijkheid
 My preferences	Mijn voorkeuren
 Voice, vibration, map direction	Stem, trillen, richting van de kaart
 denied	geweigerd
-IDFMium, Carto, IGN or aerial view	IDFMium, Carto, IGN of luchtfoto
+Around, Carto, IGN or aerial view	Around, Carto, IGN of luchtfoto
 Language	Taal
 phone's	van de telefoon
 Data and privacy	Gegevens en privacy
 Diagnostics	Diagnose
 Check each service	Elke dienst controleren
 Tell others about the app	Vertel anderen over de app
-IDFMium: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	IDFMium: bussen, metro's, trams en treinen in heel Frankrijk en de buurlanden, in een vrije app zonder reclame.␣
+Around: buses, metros, trams and trains all over France and the countries around it, in a free app without ads.␣	Around: bussen, metro's, trams en treinen in heel Frankrijk en de buurlanden, in een vrije app zonder reclame.␣
 Write to us	Schrijf ons
 About	Over de app
 The phone's	Die van de telefoon
@@ -548,7 +548,7 @@ Open data of␣	Open data van␣
 . Checked every day, by itself.	. Elke dag vanzelf gecontroleerd.
 running	bezig
 Refresh	Vernieuwen
-Your places, trips and settings stay on this phone. There is no account, no IDFMium server, no ads and no tracking.	Je plekken, reizen en instellingen blijven op deze telefoon. Er is geen account, geen IDFMium-server, geen reclame en geen tracking.
+Your places, trips and settings stay on this phone. There is no account, no Around server, no ads and no tracking.	Je plekken, reizen en instellingen blijven op deze telefoon. Er is geen account, geen Around-server, geen reclame en geen tracking.
 Your location is only used to compute a trip or to guide you. It then goes to the service doing that, without your name.	Je locatie dient alleen om een reis te berekenen of je de weg te wijzen. Ze gaat dan naar de dienst die dat doet, zonder je naam.
 Services used: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, and Carto if you pick its map. An AI only if you add its key: it then receives your question and the times found.	Gebruikte diensten: Île-de-France Mobilités, Transitous, Train Nomade, SNCF, IGN, Annuaire des entreprises, OpenFreeMap, OpenStreetMap, en Carto als je die kaart kiest. Een AI alleen als je haar sleutel toevoegt: die krijgt dan je vraag en de gevonden tijden.
 Save to a file	Opslaan in een bestand
@@ -557,7 +557,7 @@ Backup saved	Back-up opgeslagen
 Saving failed.	Opslaan is mislukt.
 Restore from a file	Terugzetten uit een bestand
 Everything is back	Alles is terug
-This file is not an IDFMium backup.	Dit bestand is geen back-up van IDFMium.
+This file is not an Around backup.	Dit bestand is geen back-up van Around.
 Erase everything	Alles wissen
 Erase everything?	Alles wissen?
 Your places, trips, settings and keys will be removed from this phone.	Je plekken, reizen, instellingen en sleutels worden van deze telefoon verwijderd.
@@ -620,7 +620,7 @@ MIT licence: copy, change, share, crediting joynix28.	MIT-licentie: kopieer, wij
 The code on GitHub	De code op GitHub
 Check for an update	Zoeken naar een update
 You have the latest version.	Je hebt de nieuwste versie.
-IDFMium {1} is available.	IDFMium {1} is beschikbaar.
+Around {1} is available.	Around {1} is beschikbaar.
 Report a problem	Een probleem melden
 A question, an idea, a network, a company:␣	Een vraag, een idee, een netwerk, een bedrijf:␣
 All the licences	Alle licenties
@@ -634,7 +634,7 @@ Work saved	Werk opgeslagen
 Shared point	Gedeeld punt
 This phone has no voice input. The keyboard's own works too.	Deze telefoon heeft geen spraakinvoer. Die van het toetsenbord werkt ook.
 Location is turned off on this phone.	Locatie staat uit op deze telefoon.
-Location is denied for IDFMium.	Locatie is geweigerd voor IDFMium.
+Location is denied for Around.	Locatie is geweigerd voor Around.
 Added to your stops	Toegevoegd aan je haltes
 Traffic up to date	Verkeer bijgewerkt
 Line number, stop	Lijnnummer, halte
@@ -720,7 +720,7 @@ No shared bikes published here.	Hier zijn geen deelfietsen bekend.
 RER A: slow service	RER A: vertraagde dienst
 Touch a look to set it up and place it.	Tik op een uiterlijk om het in te stellen en te plaatsen.
 Place on the home screen	Op het startscherm zetten
-Your home screen does not allow placing it from here. Long-press it, then Widgets, IDFMium.	Je startscherm laat plaatsen vanaf hier niet toe. Houd het ingedrukt, dan Widgets, IDFMium.
+Your home screen does not allow placing it from here. Long-press it, then Widgets, Around.	Je startscherm laat plaatsen vanaf hier niet toe. Houd het ingedrukt, dan Widgets, Around.
 Look	Uiterlijk
 Which stop?	Welke halte?
 Find a stop	Een halte zoeken
@@ -759,7 +759,7 @@ Your station's screen	Het scherm van je station
 At home, before you go out.	Thuis, voor je vertrekt.
 Your trips are checked for you.	Je reizen worden voor je gecontroleerd.
 One key, to go further	Eén sleutel, voor nog meer
-IDFMium has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	IDFMium heeft geen server: uw telefoon praat rechtstreeks met de vervoerders. Alles werkt al zonder sleutel, ook realtime. In Île-de-France voegt uw eigen gratis sleutel de officiële bron toe: meer live vertrektijden en meer perrons.
+Around has no server: your phone talks directly to the transport services. Everything already works without a key, live times included. In Île-de-France, your own free key adds the official source: more live departures and more platforms.	Around heeft geen server: uw telefoon praat rechtstreeks met de vervoerders. Alles werkt al zonder sleutel, ook realtime. In Île-de-France voegt uw eigen gratis sleutel de officiële bron toe: meer live vertrektijden en meer perrons.
 You can add it later, in More, Access keys. The assistant has its own, optional, in the same place.	U kunt hem later toevoegen, in Meer, Toegangssleutels. De assistent heeft een eigen, optionele sleutel, op dezelfde plek.
 Two permissions, up to you	Twee toestemmingen, jij kiest
 Everything works without them, a little less well.	Alles werkt ook zonder, alleen iets minder goed.
@@ -797,7 +797,7 @@ Normally	Normaal
 Longest walk	Verste looproute
 Do not use	Niet gebruiken
 Reset	Herstellen
-Map of the towns where IDFMium works	Kaart van de plaatsen waar IDFMium werkt
+Map of the towns where Around works	Kaart van de plaatsen waar Around werkt
 In town	In de stad
 Between towns	Tussen de steden
 Boats	Boten
@@ -842,7 +842,7 @@ Ask the assistant	Vraag het de assistent
 A place	Een plek
 Add your Île-de-France Mobilités key	Voeg uw sleutel van Île-de-France Mobilités toe
 Live times already work without it, through a free relay. With it, the app also reads the official source: more live departures and more platforms. It is free.	Realtime werkt al zonder, via een vrije dienst. Met de sleutel leest de app ook de officiële bron: meer live vertrektijden en meer perrons. Hij is gratis.
-IDFMium {1} is available	IDFMium {1} is beschikbaar
+Around {1} is available	Around {1} is beschikbaar
 Touch to download it from GitHub.	Tik om hem van GitHub te downloaden.
 My trips	Mijn reizen
 Lines	Lijnen

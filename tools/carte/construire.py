@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Écrit les fonds de carte d'IDFMium, dessinés pour les transports : tout ce qui n'aide pas à se repérer reste pâle.
+"""Écrit les fonds de carte d'Around, dessinés pour les transports : tout ce qui n'aide pas à se repérer reste pâle.
 
     python3 tools/carte/construire.py [phosphor/assets]
 
@@ -110,7 +110,7 @@ def noms(c, lieux=True):
     return out
 
 OSM = '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-def style(nom, sources, couches): return {"version": 8, "name": "IDFMium " + nom, "sources": sources, "sprite": "asset://carte/lieux", "glyphs": TUILES + "/fonts/{fontstack}/{range}.pbf", "transition": {"duration": 220, "delay": 0}, "light": {"anchor": "viewport", "color": "#ffffff", "intensity": 0.18, "position": [1.2, 210, 35]}, "layers": couches}
+def style(nom, sources, couches): return {"version": 8, "name": "Around " + nom, "sources": sources, "sprite": "asset://carte/lieux", "glyphs": TUILES + "/fonts/{fontstack}/{range}.pbf", "transition": {"duration": 220, "delay": 0}, "light": {"anchor": "viewport", "color": "#ffffff", "intensity": 0.18, "position": [1.2, 210, 35]}, "layers": couches}
 MONDE = {"monde": {"type": "vector", "url": TUILES + "/planet", "attribution": OSM}}
 def image(url, attribution, maxi=19, taille=256): return {"image": {"type": "raster", "tiles": [url] if isinstance(url, str) else url, "tileSize": taille, "maxzoom": maxi, "attribution": attribution}}
 def ign(couche, fmt, maxi): return "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=%s&STYLE=normal&FORMAT=image/%s&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}" % (couche, fmt)

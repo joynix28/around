@@ -86,7 +86,7 @@ def suivre():
 def carte():
     swipe(1150, 1950); time.sleep(6); shot("carte"); tap("Choisir la carte"); shot("carte-choix")
     for nom, photo in (("Carto", "carto"), ("Plan IGN", "ign"), ("Vue du ciel", "ciel"), ("En 1950", "1950")): cartes(nom); time.sleep(1); back(); time.sleep(9); shot("carte-" + photo); tap("Choisir la carte")
-    cartes("IDFMium"); back(); time.sleep(3)
+    cartes("Around"); back(); time.sleep(3)
     for _ in range(2): sh("input swipe 700 700 380 900 250"); time.sleep(.6)
     time.sleep(6); shot("carte-ailleurs"); swipe(1950, 900); time.sleep(1); swipe(1950, 700); shot("accueil-ouvert"); swipe(700, 1900); swipe(300, 1300)
 def horaires():
@@ -111,7 +111,7 @@ def france():
     go("NEW"); text("tarbes verdun vers gare"); time.sleep(7); shot("a-vers-b"); tap("Verdun, Tarbes", exact=True, wait=3); expect("trajet écrit d'un trait", "Partez", "Partir", seconds=45); time.sleep(2); shot("a-vers-b-trajets"); go("ASK"); time.sleep(2); shot("assistant"); ici(*HOUILLES); fermer()
 def ailleurs():
     """Un pays voisin : ce qui passe, la carte officielle, les lignes d'ici, un trajet qui passe la frontière."""
-    aller(BRUXELLES, 15); shot("bruxelles-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=10); shot("bruxelles-carte"); tap("Choisir la carte"); cartes("Plan IGN", must=False) or cartes("IGN Belgique", must=False); back(); time.sleep(8); shot("bruxelles-carte-officielle"); tap("Choisir la carte"); cartes("IDFMium", must=False); back()
+    aller(BRUXELLES, 15); shot("bruxelles-accueil"); swipe(1150, 1950); tap("Me retrouver", must=False, wait=10); shot("bruxelles-carte"); tap("Choisir la carte"); cartes("Plan IGN", must=False) or cartes("IGN Belgique", must=False); back(); time.sleep(8); shot("bruxelles-carte-officielle"); tap("Choisir la carte"); cartes("Around", must=False); back()
     swipe(1950, 900); tap("Les lignes", must=False, wait=9); shot("bruxelles-lignes"); back(); chercher("lille flandres", "Lille", "bruxelles-lille")
     aller(LISBONNE, 15); shot("lisbonne-accueil"); chercher("belem", "Belém, Portugal", "lisbonne-belem"); ici(*HOUILLES); time.sleep(3)
 FAMILLES = (("TRIP", "trajet"), ("COUNT", "compte"), ("STOP", "passages"), ("BOARD", "gare"), ("LINE", "ligne"), ("TRAFFIC", "trafic"), ("SEARCH", "recherche"), ("PLACES", "lieux"))

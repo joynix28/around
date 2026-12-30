@@ -44,7 +44,9 @@ suspend inline fun <T> attempt(crossinline f: suspend () -> T): Result<T> = try 
 
 /** Toutes les connexions passent par ici : HTTPS, réponses gardées un instant, demandes identiques fondues en une, comptées par service. */
 object Http {
-    const val HOME = "https://github.com/joynix28/idfmium"
+    const val HOME = "https://github.com/joynix28/around"
+    /** Les fichiers du dépôt, tels qu'ils sont en ce moment. */
+    const val RAW = "https://raw.githubusercontent.com/joynix28/around/main/"
     @Volatile var version = "dev"
 
     private class Kept(val at: Long, val body: String)
@@ -130,7 +132,7 @@ object Http {
     private suspend fun <T> call(url: String, accept: String, connect: Int, read: Int, headers: Map<String, String>, f: (HttpURLConnection) -> T): T = runInterruptible(Dispatchers.IO) {
         require(url.startsWith("https://")); val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = connect; c.readTimeout = read; c.setRequestProperty("User-Agent", "IDFMium/$version (+$HOME)"); c.setRequestProperty("Accept", accept); c.setRequestProperty("Accept-Encoding", "gzip")
+            c.connectTimeout = connect; c.readTimeout = read; c.setRequestProperty("User-Agent", "Around/$version (+$HOME)"); c.setRequestProperty("Accept", accept); c.setRequestProperty("Accept-Encoding", "gzip")
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }; f(c)
         } catch (e: Fault) { throw e
         } catch (e: SocketTimeoutException) { throw Fault(Fault.Kind.SLOW)

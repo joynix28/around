@@ -47,7 +47,7 @@ object Notices {
     /** La carte vivante. Dès Android 16, elle se voit aussi dans la barre d'état, avec le trajet dessiné aux couleurs de ses lignes. */
     fun guide(c: Context, s: Guide.State?): Notification {
         val b = NotificationCompat.Builder(c, GUIDE).setSmallIcon(R.drawable.ic_note).setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setCategory(NotificationCompat.CATEGORY_NAVIGATION).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).setContentIntent(Links.pending(c, Links.Go.LIVE)).setColor(0xFF12429B.toInt())
-        val q = s?.cue ?: return b.setContentTitle("IDFMium").setContentText(tr("Préparation du guidage", "Getting guidance ready")).build()
+        val q = s?.cue ?: return b.setContentTitle("Around").setContentText(tr("Préparation du guidage", "Getting guidance ready")).build()
         val j = s.journey; val now = System.currentTimeMillis(); val whole = (j.end - j.start).coerceAtLeast(1); val l = j.legs.getOrNull(q.leg); val m = Times.left(q.until, now)
         val title = if (q.phase == Phase.WALK && q.turnIn > 0) Geo.words(q.turnIn) + " · " + q.title else q.title
         val short = when (q.phase) { Phase.RIDE -> if (q.hops <= 1) tr("Descendez", "Get off") else "${q.hops} " + tr("arrêts", "stops"); Phase.WAIT -> if (m <= 0) tr("arrive", "due") else if (m < 60) "$m min" else Times.hm(q.until, l?.from?.clock); Phase.WALK -> Geo.words(if (q.turnIn > 0) q.turnIn else q.metersLeft); Phase.SOON -> Times.hm(q.until, l?.from?.clock); Phase.DONE -> tr("Arrivé", "Arrived") }

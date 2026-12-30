@@ -185,7 +185,7 @@ object Direct {
                 return Stop((c["StopPointRef"] ?: return null).let { if (plain) nu(it) else it }, a, d, if (d != null && pd != null) d - pd else if (a != null && pa != null) a - pa else null, how) }
         }.read(b); return Feed(out) }
 
-    private fun ask(now: Long): String { val t = Times.toIso(now); val head = "<siri:RequestTimestamp>$t</siri:RequestTimestamp>"; val tail = "<siri:MessageIdentifier>IDFMium::${now / 1000}</siri:MessageIdentifier>"
+    private fun ask(now: Long): String { val t = Times.toIso(now); val head = "<siri:RequestTimestamp>$t</siri:RequestTimestamp>"; val tail = "<siri:MessageIdentifier>Around::${now / 1000}</siri:MessageIdentifier>"
         return "<S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><sw:GetEstimatedTimetable xmlns:sw=\"http://wsdl.siri.org.uk\" xmlns:siri=\"http://www.siri.org.uk/siri\"><ServiceRequestInfo>$head<siri:RequestorRef>open-data</siri:RequestorRef>$tail</ServiceRequestInfo><Request version=\"2.0:FR-IDF-2.4\">$head$tail</Request><RequestExtension/></sw:GetEstimatedTimetable></S:Body></S:Envelope>" }
 
     // --- Un arrêt à la fois, comme à Grenoble
