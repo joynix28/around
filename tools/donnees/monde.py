@@ -137,7 +137,7 @@ def coeur(t):
 
 def coupe(t, bout):
     """Ce qui se compare d'un numéro de course quand son habillage change d'un fichier à l'autre : les chiffres d'un bout, ou, à la SNCB, tout sauf le tampon « :T3992197117 »."""
-    if bout == "train": return coeur(re.sub(r":T\d+$", "", t))
+    if bout == "partiel": return coeur(re.sub(r":T\d+$", "", t))
     c = re.match(r"\d+", t) if bout == "debut" else re.search(r"\d+$", t) if bout == "fin" else None; return c.group() if c else coeur(t)
 
 
@@ -215,7 +215,7 @@ def reconnaitre(courses, prevus, P, entiers):
     près sans un mot de retard, n'est pas du direct : l'application ne la montre pas comme telle, et elle ne compte pas ici.
     Dès qu'une seule course se reconnaît à son numéro entier, on ne le coupe pas : « 648:3 » et « 648:4 » sont deux départs."""
     mieux = 0, ""; exacts = {coeur(p[0]) for p in P}; entiers = entiers or any(coeur(t) in exacts for t in courses)
-    for bout in ("",) if entiers else ("", "train", "debut", "fin"):
+    for bout in ("",) if entiers else ("", "partiel", "debut", "fin"):
         C = {coupe(t, bout): A for t, A in courses.items()}; ici = {coupe(p[0], bout) for p in P}
         if bout and (len(C) < len(courses) or len(ici) < len({p[0] for p in P}) or not ici or min(map(len, ici)) < 4): continue
         # Ligne par ligne, comme l'application : certains services numérotent autrement les courses d'une partie de leurs lignes.
@@ -403,7 +403,8 @@ def direct(vus, D, jeux):
 
 
 # Hors de France. Au Portugal, l'autorité des transports de Lisbonne rassemble le temps réel de bien des réseaux (GO Hub,
-# CC BY 4.0). GTFS.be donne celui des trains belges, sans compte ni limite, à qui renseigne des voyageurs. En Belgique, le portail commun donne la place des bus wallons et l'attente à chaque arrêt de Bruxelles
+# CC BY 4.0). GTFS.be donne celui des trains belges et des bus et
+# trams flamands, sans compte ni limite, à qui renseigne des voyageurs ; l'un et l'autre ne parlent que de quelques arrêts (« partiel »). En Belgique, le portail commun donne la place des bus wallons et l'attente à chaque arrêt de Bruxelles
 # (CC BY 4.0, cent demandes par jour sans compte). Au Pays basque, Open Data Euskadi publie celui de Moveuskadi (CC BY 4.0).
 # À Cordoue et à Venise, c'est le réseau lui-même.
 GO = "https://go.tmlmobilidade.pt/hub/api/v1/{}/eta/gtfs.pb"; GO_PLACE = GO.replace("eta", "vehicles/positions")
@@ -413,10 +414,14 @@ BASQUE = "https://opendata.euskadi.eus/transport/moveuskadi/{0}/gtfsrt_{0}_trip_
 DEHORS = [("pt-Comboios-de-Portugal(CP)", "EST", GO.format("0XJC9"), "GO Hub", [(38.744, -9.158)]), ("pt-Cascais-Próxima", "EST", GO.format("0XJC9"), "GO Hub", [(38.700, -9.418)]), ("pt-Madeira-SIGA", "EST", GO.format("CBBG5"), "GO Hub", [(32.648, -16.908)]), ("pt-Flaviamobil", "EST", GO.format("QCY2N"), "GO Hub", [(41.740, -7.470)]),
           ("pt-Fergatus", "VP", GO_PLACE.format("0XJC9"), "GO Hub", [(38.7445, -9.1485), (38.666, -9.181), (38.530, -8.885)]),
           ("be-sncb", "RT", "https://data.gtfs.be/rt/nmbssncb/tripupdates.pb", "GTFS.be", [(50.8355, 4.3363), (51.0357, 3.7106), (51.2172, 4.4211), (50.6245, 5.5665), (50.8815, 4.7150), (51.1970, 3.2170), (50.4045, 4.4385), (50.4690, 4.8620), (50.4535, 3.9420), (51.2280, 2.9250), (50.8240, 3.2640), (49.6800, 5.8090)]),
+          ("be-delijn", "RT", "https://data.gtfs.be/rt/delijn/tripupdates.pb", "GTFS.be", [(51.0543, 3.7174), (51.2194, 4.4025), (51.2093, 3.2247), (50.8798, 4.7005), (51.2300, 2.9200), (50.8280, 3.2649), (51.0259, 4.4776), (50.9307, 5.3325), (50.8467, 4.3525)]),
           ("be-stib", "STIB", STIB, "Belgian Mobility", [(50.847, 4.353)]), ("be-tec", "VP", TEC, "Belgian Mobility", [(50.411, 4.444), (50.633, 5.567), (50.464, 4.865), (50.454, 3.952), (50.606, 3.388), (50.745, 3.219), (50.479, 4.187), (50.589, 5.863), (50.669, 4.613), (50.261, 4.912), (50.000, 5.715), (49.683, 5.817)]),
           ("es-Transportes-Urbanos-de-Vitoria-(TUVISA)", "RT", BASQUE.format("tuvisa"), "Open Data Euskadi", [(42.847, -2.673)]), ("es-Euskotren", "RT", BASQUE.format("euskotren"), "Open Data Euskadi", [(42.847, -2.673), (43.263, -2.935)]), ("es-Metro-Bilbao", "PAIR", BASQUE.format("metro_bilbao"), "Open Data Euskadi", [(43.263, -2.935)]),
           ("es-Autobús-urbano-de-Córdoba", "RT", "https://api.aucorsa.es/GTFSRTapi/api/tripupdate", "AUCORSA", [(37.888, -4.779)]),
           ("it-Veneto-Venezia-Bus", "PAIR", "https://tpl.actv.it/aut/GTFSRT/tripUpdates", "ACTV", [(45.482, 12.231), (45.438, 12.319)])]
+
+# Leurs courses ne parlent que de quelques arrêts : ceux où le retard change, ou ceux que le bus vient de passer.
+PARTIELS = {"be-sncb", "be-delijn"}
 
 
 def ailleurs(L, avant, jour):
@@ -439,8 +444,8 @@ def ailleurs(L, avant, jour):
             except Exception as e: print("  temps réel illisible :", f, str(e)[:90])
         print(f"  {f:44} {genre:4} {n:5} passages reconnus sur {len(P)}", flush=True)
         for a, o in points:
-            if n >= 3: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", jour.isoformat()] + [bout][:len(bout)])
-            elif (f, "") in avant and (jour - datetime.date.fromisoformat(avant[f, ""][6])).days < 45: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", avant[f, ""][6]])
+            if n >= 3: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", jour.isoformat()] + (["partiel"] if f in PARTIELS else [bout][:len(bout)]))
+            elif (f, "") in avant and (jour - datetime.date.fromisoformat(avant[f, ""][6])).days < 45: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", avant[f, ""][6]] + avant[f, ""][7:8])
 
 
 # Ceux-là publient leur temps réel, mais ne l'ouvrent qu'à qui le demande.
