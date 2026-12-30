@@ -16,10 +16,10 @@ class Piece(val name: String, val about: String, val on: Boolean)
 
 /**
  * La reprise de l'ancienne application.
- * @param here elle est encore sur le téléphone. @param late elle est trop ancienne pour confier ce qu'elle garde. @param took ce qui est arrivé ; null, on le demande encore.
+ * @param here elle est encore sur le téléphone. @param late elle est trop ancienne pour confier ce qu'elle garde. @param took ce qui est arrivé ; null, on le demande encore. @param mute elle ne répond pas.
  */
-class MoveState(val here: Boolean, val late: Boolean, val took: Moved?, val pieces: List<Piece>, val fetch: Fetch, val allowed: Boolean, val error: String? = null)
-interface MoveActions : FetchActions { fun back(); fun again(); fun remove(); fun place(i: Int); fun done() }
+class MoveState(val here: Boolean, val late: Boolean, val took: Moved?, val pieces: List<Piece>, val fetch: Fetch, val allowed: Boolean, val mute: Boolean = false)
+interface MoveActions : FetchActions { fun back(); /** Ouvre l'ancienne application. */ fun wake(); fun remove(); fun place(i: Int); fun done() }
 
 /** Le train va de l'ancienne application à celle-ci, et dit ce qu'il apporte. */
 @Composable
@@ -34,7 +34,7 @@ fun MoveView(s: MoveState, a: MoveActions, pad: PaddingValues = PaddingValues())
             when {
                 s.took != null -> { if (s.here) MainButton(tr("Enlever l'ancienne application", "Remove the old app"), full, Ic.Trash, onClick = a::remove); if (s.here) QuietButton(tr("Continuer", "Continue"), full, onClick = a::done) else MainButton(tr("Continuer", "Continue"), full, onClick = a::done) }
                 s.late -> { Fetching(s.fetch, s.allowed, tr("Mettre à jour l'ancienne application", "Update the old app"), a); if (s.fetch !is Fetch.Load && s.fetch !is Fetch.Check) QuietButton(tr("Commencer sans elle", "Start without it"), full, onClick = a::done) }
-                s.error != null -> { Notice(Level.BLOCKED, tr("L'ancienne application ne répond pas", "The old app is not answering"), s.error, lines = 6); MainButton(tr("Réessayer", "Try again"), full, Ic.Refresh, onClick = a::again); QuietButton(tr("Commencer sans elle", "Start without it"), full, onClick = a::done) }
+                s.mute -> { Notice(Level.DISTURBED, tr("L'ancienne application ne répond pas", "The old app is not answering"), tr("Certains téléphones l'empêchent de se réveiller toute seule. Ouvrez-la, puis revenez ici.", "Some phones stop it from waking up by itself. Open it, then come back here."), lines = 4); MainButton(tr("Ouvrir l'ancienne application", "Open the old app"), full, Ic.Next, onClick = a::wake); QuietButton(tr("Commencer sans elle", "Start without it"), full, onClick = a::done) }
                 else -> Row(full.heightIn(min = 54.dp), Arrangement.Center, Alignment.CenterVertically) { Spinner(size = 22.dp) }
             } } }
         s.took?.let { t -> item("quoi") { Card(Modifier.padding(horizontal = 12.dp)) { t.words().forEachIndexed { i, x -> if (i > 0) Rule(52.dp); Row(full.padding(horizontal = 16.dp, vertical = 13.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icon(Ic.Ok, null, Modifier.size(22.dp), c.live); Txt(x, style = Ui.t.strong) } } } }

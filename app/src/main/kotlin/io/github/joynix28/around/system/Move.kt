@@ -53,6 +53,7 @@ object Move {
 
     /** Le fichier qui met l'ancienne à jour, pour qu'elle sache tout confier. */
     suspend fun bridge(): Release = Release.read(Http.get(Http.HOME + "/releases/download/v$BRIDGE/sha256.txt", timeout = 10_000)) ?: throw Fault(Fault.Kind.NOTHING)
+    fun open() { Graph.app.packageManager.getLaunchIntentForPackage(OLD)?.let(Phone::start) }
     /** Android demande toujours son accord. */
     fun remove() = Phone.start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", OLD, null)))
 }

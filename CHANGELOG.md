@@ -1,5 +1,9 @@
 # Versions
 
+## 1.8.1
+
+- Certains téléphones empêchent l'ancienne application de se réveiller toute seule : la reprise le dit et propose de l'ouvrir. De retour ici, tout arrive.
+
 ## 1.8.0
 
 - **Tout s'appelle Around, jusque dans le téléphone.** Le nom de paquet est `io.github.joynix28.around`, et le code aussi. Pour Android, c'est donc une autre application que la précédente.

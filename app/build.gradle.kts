@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.joynix28.around"
         minSdk = 26
         targetSdk = 36
-        versionCode = 280
-        versionName = "1.8.0"
+        versionCode = 281
+        versionName = "1.8.1"
         // Pour essayer la mise à jour depuis l'application : la même, qui se croit ancienne.
         if (providers.gradleProperty("ancienne").isPresent) { versionCode = 1; versionName = "1.0.0" }
         ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }

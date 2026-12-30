@@ -14,11 +14,12 @@ for i in 1 2; do
 done
 adb logcat -d -b crash,main,system -v time > "$out/journal.txt"
 python3 - "$out" "$pkg" <<'P' || bad=1
-import sys
+import re, sys
 out, pkg = sys.argv[1:3]; t = open(f"{out}/journal.txt", errors="ignore").read().splitlines(); found = []
 for i, l in enumerate(t):
     if "Fermeture inattendue" in l or "FATAL EXCEPTION" in l and any(f"Process: {pkg}" in x for x in t[i:i + 3]): found.append("\n".join(t[i:i + 60]))
-    elif f"ANR in {pkg}" in l or "Fatal signal" in l and pkg[-12:] in " ".join(t[i:i + 12]): found.append("\n".join(t[i:i + 40]))
+    # Le processus est nommé au bout de la ligne, par ses quinze derniers signes : l'arrêt d'un autre, au même instant, n'est pas le nôtre.
+    elif f"ANR in {pkg}" in l or (m := re.search(r"Fatal signal .*\(([^()]+)\)\s*$", l)) and pkg.endswith(m[1]): found.append("\n".join(t[i:i + 40]))
     elif "Erreur sans gravité" in l: print("\n".join(t[i:i + 12]))
 open(f"{out}/arrets.txt", "w").write("\n\n".join(found) or "aucun")
 print("\n\n".join(found[:3]) or "aucun arrêt"); sys.exit(1 if found else 0)

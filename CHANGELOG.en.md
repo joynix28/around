@@ -1,5 +1,9 @@
 # Versions
 
+## 1.8.1
+
+- Some phones stop the old app from waking up by itself: the takeover now says so and offers to open it. Come back here, and everything arrives.
+
 ## 1.8.0
 
 - **Everything is called Around, down to the phone itself.** The package name is `io.github.joynix28.around`, and so is the code. To Android, this is therefore a different app from the previous one.
