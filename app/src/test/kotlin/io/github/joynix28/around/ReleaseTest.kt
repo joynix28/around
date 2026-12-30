@@ -20,6 +20,8 @@ class ReleaseTest {
     private val notes = "# Versions\n\n## 1.7.1\n\n- **Un.** Voir [la liste](docs/liste.md) et le widget *Mon trajet*.\n  suite de la phrase.\n  - un détail\n\n## 1.7.0\n\n- Deux\n\n## 1.6.14\n\n- Trois\n"
     @Test fun `on lit tout ce qui a change depuis sa version`() { val l = Change.read(notes, "1.6.14"); assertEquals(listOf("1.7.1", "1.7.0"), l.map { it.version }); assertEquals(listOf(0 to "**Un.** Voir la liste et le widget « Mon trajet ». suite de la phrase.", 1 to "un détail"), l[0].points) }
     @Test fun `a jour, on relit la derniere`() { assertEquals(listOf("1.7.1"), Change.read(notes, "1.7.1").map { it.version }); assertTrue(Change.read("", "1.0").isEmpty()) }
+    /** Les notes d'une version sont écrites avant qu'elle ne sorte. */
+    @Test fun `une version pas encore sortie n'est pas annoncee`() { assertEquals(listOf("1.7.0"), Change.read(notes, "1.6.14", "1.7.0").map { it.version }); assertEquals("à jour, on lit les notes de sa propre version", listOf("1.7.0"), Change.read(notes, "1.7.0", "1.7.0").map { it.version }) }
     /** Les notes livrées se lisent, dans les deux langues, et parlent des mêmes versions. */
     @Test fun `les vraies notes se lisent`() { val fr = Change.read(File("../CHANGELOG.md").readText(), "1.6.14"); val en = Change.read(File("../CHANGELOG.en.md").readText(), "1.6.14"); assertEquals(fr.map { it.version }, en.map { it.version }); for ((a, b) in fr.zip(en)) assertEquals("autant de points en ${a.version}", a.points.map { it.first }, b.points.map { it.first })
         for (c in fr + en) for ((_, t) in c.points) { assertTrue(t, t.length > 8 && "](" !in t); assertEquals("gras mal fermé : $t", 1, t.split("**").size % 2) } }

@@ -19,11 +19,11 @@ data class Release(val version: String, val file: String, val mark: String) {
 class Change(val version: String, val points: List<Pair<Int, String>>) {
     companion object {
         private val link = Regex("\\[([^\\]]+)]\\([^)]*\\)"); private val thin = Regex("(?<!\\*)\\*(?!\\*)([^*]+)(?<!\\*)\\*(?!\\*)")
-        /** Les versions plus récentes que [since], la dernière d'abord ; à défaut, la dernière seule. */
-        fun read(text: String, since: String): List<Change> { val all = ArrayList<Change>(); var v = ""; var l = ArrayList<Pair<Int, String>>()
+        /** Les versions plus récentes que [since], la dernière d'abord, sans dépasser [upTo] : une version écrite mais pas encore sortie n'est pas annoncée. À défaut, celle de [since], ou la dernière écrite. */
+        fun read(text: String, since: String, upTo: String? = null): List<Change> { val all = ArrayList<Change>(); var v = ""; var l = ArrayList<Pair<Int, String>>()
             fun close() { if (v.isNotEmpty() && l.isNotEmpty()) all += Change(v, l); l = ArrayList() }
             for (raw in text.lineSequence()) { val t = raw.trimEnd(); if (t.startsWith("## ")) { close(); v = t.drop(3).trim(); continue }; if (v.isEmpty() || t.isBlank()) continue
                 val s = t.trimStart(); val say = s.removePrefix("- ").replace(link, "$1").replace(thin, "« $1 »").replace("`", ""); if (s.startsWith("- ") || l.isEmpty()) l += (t.length - s.length) / 2 to say else l[l.lastIndex] = l.last().let { it.first to it.second + " " + say } }
-            close(); return all.filter { Release.newer(it.version, since) }.ifEmpty { all.take(1) } }
+            close(); return all.filter { Release.newer(it.version, since) && (upTo == null || !Release.newer(it.version, upTo)) }.ifEmpty { all.filter { it.version == since } }.ifEmpty { all.take(1) } }
     }
 }

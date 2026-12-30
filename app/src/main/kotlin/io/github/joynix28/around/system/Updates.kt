@@ -44,7 +44,7 @@ object Updates {
     fun known(): Release? = Graph.store.text("version")?.let { runCatching { Jx.decodeFromString(Release.serializer(), it) }.getOrNull() }?.takeIf { Release.newer(it.version, now) }
 
     /** Ce qui change depuis la version de ce téléphone, ou dans celle-ci quand il n'y en a pas de plus récente. */
-    suspend fun changes(): List<Change> = Change.read(Http.get(Http.RAW + if (Lang.french) "CHANGELOG.md" else "CHANGELOG.en.md", ttl = 600_000, timeout = 10_000), now)
+    suspend fun changes(): List<Change> = Change.read(Http.get(Http.RAW + if (Lang.french) "CHANGELOG.md" else "CHANGELOG.en.md", ttl = 600_000, timeout = 10_000), now, known()?.version ?: now)
 
     fun stop() { job?.cancel(); going = null; fetch.value = Fetch.Idle }
     /** Prend la version, la vérifie, puis propose de l'installer. Un téléchargement coupé reprend où il en était. @param who l'application qu'elle remplace : celle-ci, ou l'ancienne. */
