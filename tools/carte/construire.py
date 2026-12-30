@@ -110,16 +110,14 @@ def style(nom, sources, couches): return {"version": 8, "name": "Idfmium " + nom
 MONDE = {"monde": {"type": "vector", "url": TUILES + "/planet", "attribution": OSM}}
 def image(url, attribution, maxi=19, taille=256): return {"image": {"type": "raster", "tiles": [url] if isinstance(url, str) else url, "tileSize": taille, "maxzoom": maxi, "attribution": attribution}}
 def ign(couche, fmt, maxi): return "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=%s&STYLE=normal&FORMAT=image/%s&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}" % (couche, fmt)
-IGN = '© <a href="https://geoservices.ign.fr/">IGN</a>'; CARTO = '© <a href="https://carto.com/attributions">CARTO</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+IGN = '© <a href="https://geoservices.ign.fr/">IGN</a>'
 PHOTO = dict(NUIT, nom="#FFFFFF", nom2="#F1F5FA", rue_nom="#FFFFFF", halo="#1A2430CC", parc_nom="#D6F2D2", eau_texte="#D3ECFF", poi="#FFFFFF")
 raster = [{"id": "fond", "type": "background", "paint": {"background-color": "#DDE2DD"}}, {"id": "image", "type": "raster", "source": "image", "paint": {"raster-fade-duration": 150}}]
-nuit_raster = [{"id": "fond", "type": "background", "paint": {"background-color": "#121922"}}, raster[1]]
 routes = [{"id": "photo-rues", "type": "line", "source": "monde", "source-layer": "transportation", "minzoom": 13, "filter": ["in", ["get", "class"], ["literal", ["minor", "tertiary", "secondary", "primary", "trunk", "motorway"]]], "layout": {"line-cap": "round", "line-join": "round"}, "paint": {"line-color": "#FFFFFF", "line-opacity": 0.32, "line-width": z(13, 1, 16, 5, 19, 20, base=1.5)}}]
 STYLES = {
     "plan-jour": style("Jour", MONDE, fond(JOUR) + noms(JOUR)), "plan-nuit": style("Nuit", MONDE, fond(NUIT) + noms(NUIT)),
     "satellite": style("Satellite", {**image(ign("ORTHOIMAGERY.ORTHOPHOTOS", "jpeg", 19), IGN), **MONDE}, raster + routes + noms(PHOTO, False)),
     "ign": style("Plan IGN", image(ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "png", 19), IGN), raster),
-    "carto-jour": style("CARTO", image(["https://%s.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png" % s for s in "abc"], CARTO, 20, 256), raster), "carto-nuit": style("CARTO nuit", image(["https://%s.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png" % s for s in "abc"], CARTO, 20, 256), nuit_raster),
 }
 
 def icones(source):

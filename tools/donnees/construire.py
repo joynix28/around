@@ -41,6 +41,9 @@ def propre(s): return " ".join(str("" if s is None else s).replace("\t", " ").sp
 
 def ecrire(nom, titre, lignes):
     os.makedirs(SORTIE, exist_ok=True); chemin = os.path.join(SORTIE, nom)
+    # Un jeu publié à moitié ne doit jamais remplacer le bon : tout s'arrête, l'ancien reste.
+    avant = sum(1 for l in open(chemin, encoding="utf-8") if not l.startswith("#")) if os.path.exists(chemin) else 0
+    if len(lignes) < avant * 0.8: raise SystemExit(f"{nom} : {len(lignes)} lignes au lieu de {avant}, rien n'est écrit")
     with open(chemin, "w", encoding="utf-8", newline="\n") as f:
         f.write("# " + titre + "\n")
         for l in lignes: f.write("\t".join(propre(c) for c in l) + "\n")

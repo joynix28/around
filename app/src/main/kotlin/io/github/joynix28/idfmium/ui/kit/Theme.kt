@@ -28,8 +28,8 @@ data class Skin(
 )
 
 val Day = Skin(
-    false, bg = Color(0xFFF1F4F8), card = Color(0xFFFFFFFF), sunk = Color(0xFFE8EDF3), ink = Color(0xFF0C1A2B), ink2 = Color(0xFF46566B), ink3 = Color(0xFF6D7C90), rule = Color(0xFFE2E7EE),
-    accent = Color(0xFF12429B), onAccent = Color.White, soft = Color(0xFFDFE9FB), onSoft = Color(0xFF0F3782), live = Color(0xFF0A7F47), late = Color(0xFFB45100), bad = Color(0xFFC61F2D), badSoft = Color(0xFFFCE7E8), lateSoft = Color(0xFFFDEEDC), liveSoft = Color(0xFFDDF3E7), walk = Color(0xFF7E8DA1),
+    false, bg = Color(0xFFF1F4F8), card = Color(0xFFFFFFFF), sunk = Color(0xFFE8EDF3), ink = Color(0xFF0C1A2B), ink2 = Color(0xFF46566B), ink3 = Color(0xFF5B6A7F), rule = Color(0xFFE2E7EE),
+    accent = Color(0xFF12429B), onAccent = Color.White, soft = Color(0xFFDFE9FB), onSoft = Color(0xFF0F3782), live = Color(0xFF0A7842), late = Color(0xFFAB4D00), bad = Color(0xFFC61F2D), badSoft = Color(0xFFFCE7E8), lateSoft = Color(0xFFFDEEDC), liveSoft = Color(0xFFDDF3E7), walk = Color(0xFF7E8DA1),
 )
 val Night = Skin(
     true, bg = Color(0xFF0B1017), card = Color(0xFF151C26), sunk = Color(0xFF202A37), ink = Color(0xFFF0F4FA), ink2 = Color(0xFFAFBCCD), ink3 = Color(0xFF8695A9), rule = Color(0xFF263140),
@@ -67,11 +67,16 @@ class Type(f: Fonts, val big: Float = 1f) {
 val LocalSkin = staticCompositionLocalOf { Day }
 val LocalType = staticCompositionLocalOf<Type> { error("pas de police") }
 val LocalFeel = staticCompositionLocalOf { Feel() }
+/** L'écran est large : tablette, pliant ouvert, téléphone couché. Les panneaux se rangent alors sur le côté. */
+val LocalWide = androidx.compose.runtime.compositionLocalOf { false }
+/** La largeur d'un panneau rangé sur le côté. */
+val SIDE = 420
 
 object Ui {
     val c @Composable get() = LocalSkin.current
     val t @Composable get() = LocalType.current
     val feel @Composable get() = LocalFeel.current
+    val wide @Composable get() = LocalWide.current
 }
 
 @Composable

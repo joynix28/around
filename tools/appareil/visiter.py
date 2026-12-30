@@ -20,11 +20,14 @@ def bienvenue():
     for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"): sh(f"pm grant {PKG} android.permission.{p}")
     tap("Continuer"); shot("bienvenue-adresses"); tap("C'est parti", wait=14); shot("accueil")
 def carte():
-    swipe(1150, 1950); time.sleep(6); shot("carte"); tap("Choisir la carte"); shot("carte-choix"); tap("Satellite", exact=True); time.sleep(1); back(); time.sleep(7); shot("carte-satellite"); tap("Choisir la carte"); tap("Idfmium", exact=True); back(); time.sleep(3)
+    swipe(1150, 1950); time.sleep(6); shot("carte"); tap("Choisir la carte"); shot("carte-choix")
+    for nom, photo in (("Plan IGN", "ign"), ("Vue du ciel", "ciel"), ("En 1950", "1950")):
+        tap(nom, exact=True, must=photo != "1950") or (sh("input swipe 900 1500 300 1500 250"), time.sleep(1), tap(nom, exact=True)); time.sleep(1); back(); time.sleep(9); shot("carte-" + photo); tap("Choisir la carte")
+    sh("input swipe 300 1500 900 1500 250"); time.sleep(1); tap("Idfmium", exact=True); back(); time.sleep(3)
     for _ in range(2): sh("input swipe 700 700 380 900 250"); time.sleep(.6)
     time.sleep(6); shot("carte-ailleurs"); swipe(1950, 900); time.sleep(1); swipe(1950, 700); shot("accueil-ouvert"); swipe(700, 1900); swipe(300, 1300)
 def trajet():
-    go("NEW"); shot("recherche-vide"); text("nation"); time.sleep(3); shot("recherche"); tap("Nation", exact=True, low=False, wait=3); wait("Partez", 45); time.sleep(3); shot("resultats"); swipe(); shot("resultats-2"); swipe(700, 1800); swipe(700, 1800)
+    go("NEW"); shot("recherche-vide"); text("nation"); time.sleep(4); shot("recherche"); tap("Paris 11e", exact=True, wait=3); wait("Partez", 45); time.sleep(3); shot("resultats"); swipe(); shot("resultats-2"); swipe(700, 1800); swipe(700, 1800)
     tap("Garder", exact=True); time.sleep(1); tap("Partir maintenant"); tap("Partir à", exact=True); time.sleep(1); shot("quand"); back(); tap("Options"); time.sleep(1); shot("options"); back()
     p = find("Partez dans") or find("Partez à") or find("Partez")
     if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(12)
@@ -33,7 +36,8 @@ def trajet():
 def horaires():
     go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); shot("horaires"); swipe(); tap("Gare Saint-Lazare", wait=10, must=False); shot("arret"); tap("Ajouter à mes arrêts"); swipe(); shot("arret-2"); swipe(700, 1800); tap("Écran de gare", must=False, wait=9); shot("ecran-de-gare")
 def trafic():
-    go("TRAFFIC"); time.sleep(2); shot("trafic"); go("LINE", "C01739"); time.sleep(4); shot("ligne"); tap("Voir sur la carte", must=False, wait=9); shot("ligne-carte")
+    go("TRAFFIC"); time.sleep(16); shot("trafic"); swipe(); shot("trafic-2"); go("LINE", "C01742"); time.sleep(6); shot("ligne"); tap("En direct", must=False, wait=9); shot("ligne-direct"); tap("Voir sur la carte", must=False, wait=11); shot("ligne-carte"); back(); back()
+    tap("Plus", exact=True, low=True, wait=2); tap("Plans officiels", wait=8); shot("plans"); tap("Plan Métro", wait=9, must=False); shot("plan-metro"); sh("input tap 540 1100; input tap 540 1100"); time.sleep(3); shot("plan-metro-gros")
 def widgets():
     go("WIDGETS"); time.sleep(2); shot("widgets")
     for x in ("Compte à rebours", "Prochains passages"): tap(x, exact=True, must=False, wait=3); shot("widgets-" + re.sub(r"\W+", "-", x).lower())

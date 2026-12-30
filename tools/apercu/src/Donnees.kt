@@ -34,6 +34,11 @@ object Real {
     val found by lazy { trip(houilles, nation) }
     /** Le même, porte à porte, pour les écrans qui montrent la marche. */
     val door by lazy { trip(Place("Mairie de Houilles", "Houilles", 48.92270, 2.18870, Kind.POI), Place("Place de la Nation", "Paris", 48.84840, 2.39590, Kind.ADDRESS)) }
+    // --- Les images du README : une vraie matinée, de vrais horaires, dans des lieux que tout le monde connaît.
+    /** Demain à huit heures et demie : l'heure où l'on se sert de l'application. */
+    val rush: Long by lazy { Times.day(now).let { if (now.paris().hour >= 8) it.plusDays(1) else it }.atTime(8, 30).atZone(PARIS).toInstant().toEpochMilli() }
+    fun morning(a: Place, b: Place, w: Wishes = Wishes()): Found = runBlocking { repo.plan(a, b, w.copy(at = rush)) }
+    fun board(p: Place): Table = runBlocking { Table(io.github.joynix28.idfmium.net.Open.departures(p, at = rush).filter { it.time >= rush }.sortedBy { it.time }, Source.OPEN, rush - 8_000) }
     /** Un moment avant ce départ. */
     val then by lazy { found.options.first().first.start - 9 * 60_000 }
 }

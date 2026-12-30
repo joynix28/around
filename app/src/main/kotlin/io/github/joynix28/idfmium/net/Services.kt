@@ -23,7 +23,7 @@ class Service(
 private fun rx(vararg s: String) = s.map { Regex(it) }
 
 object Services {
-    val PRIM = Service("PRIM", "Île-de-France Mobilités", false, Service.Cost.FREE, "https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification", words = { tr("Les horaires en direct de tous les bus, métros, RER, trains et trams d'Île-de-France, les itinéraires officiels et le trafic. Sans elle, rien de tout cela ne s'affiche.", "Live times for every bus, metro, RER, train and tram in Île-de-France, official trips and traffic. Without it, none of this is shown.") }) { listOf(
+    val PRIM = Service("PRIM", "Île-de-France Mobilités", false, Service.Cost.FREE, "https://prim.iledefrance-mobilites.fr/fr/mes-jetons-authentification", words = { tr("Les horaires en direct de tous les bus, métros, RER, trains et trams d'Île-de-France, les voies et les itinéraires officiels. Sans elle, l'Île-de-France suit les fiches horaires : un métro en retard ne se voit pas.", "Live times for every bus, metro, RER, train and tram in Île-de-France, platforms and official trips. Without it, Île-de-France follows the timetable: a late metro does not show.") }) { listOf(
         tr("Créez un compte gratuit sur prim.iledefrance-mobilites.fr et confirmez votre adresse e-mail.", "Create a free account on prim.iledefrance-mobilites.fr and confirm your e-mail address."),
         tr("Dans votre compte, ouvrez « Mes jetons d'authentification », puis « Générer un jeton ».", "In your account, open “Mes jetons d'authentification”, then “Générer un jeton”."),
         tr("Copiez le jeton tout de suite : le site ne le montre qu'une fois. Un nouveau jeton peut annuler l'ancien.", "Copy the token at once: the site shows it only once. A new token may cancel the old one.")) }

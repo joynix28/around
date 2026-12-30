@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
@@ -86,7 +87,10 @@ fun Modifier.tap(label: String? = null, enabled: Boolean = true, role: Role = Ro
 
 @Composable
 fun Card(modifier: Modifier = Modifier, color: Color = Ui.c.card, shape: Shape = Round, onClick: (() -> Unit)? = null, onLong: (() -> Unit)? = null, label: String? = null, content: @Composable ColumnScope.() -> Unit) =
-    Column((if (onClick != null) modifier.tapShape(shape, color, label, onLong, onClick) else modifier.clip(shape).background(color)).fillMaxWidth(), content = content)
+    Column((if (onClick != null) modifier.tapShape(shape, color, label, onLong, onClick) else modifier.clip(shape).background(color)).border(HAIR, Ui.c.rule, shape).fillMaxWidth(), content = content)
+
+/** Un trait plus fin qu'un point : il détache une surface sans la cerner. */
+val HAIR = 0.6.dp
 
 private fun Modifier.tapShape(shape: Shape, color: Color, label: String?, onLong: (() -> Unit)?, onClick: () -> Unit) = composed {
     val source = remember { MutableInteractionSource() }; val down by source.collectIsPressedAsState(); val calm = Ui.feel.calm
@@ -117,7 +121,7 @@ fun MainButton(text: String, modifier: Modifier = Modifier, icon: ImageVector? =
 @Composable fun QuietButton(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) = MainButton(text, modifier, icon, enabled, Ui.c.sunk, Ui.c.ink, onClick)
 
 @Composable
-fun IconButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: Color = Ui.c.ink, back: Color = Color.Transparent, size: Dp = 46.dp, glyph: Dp = 22.dp, enabled: Boolean = true, onClick: () -> Unit) = Box(modifier.size(size).clip(CircleShape).background(back).tap(label, enabled, give = 0.92f, onClick = onClick).semantics { contentDescription = label }, Alignment.Center) { Icon(icon, null, Modifier.size(glyph), if (enabled) tint else tint.copy(alpha = 0.35f)) }
+fun IconButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: Color = Ui.c.ink, back: Color = Color.Transparent, size: Dp = 48.dp, glyph: Dp = 22.dp, enabled: Boolean = true, onClick: () -> Unit) = Box(modifier.size(size).clip(CircleShape).background(back).tap(label, enabled, give = 0.92f, onClick = onClick).semantics { contentDescription = label }, Alignment.Center) { Icon(icon, null, Modifier.size(glyph), if (enabled) tint else tint.copy(alpha = 0.35f)) }
 
 @Composable
 fun Chip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, on: Boolean = false, drop: Boolean = false, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
@@ -146,12 +150,16 @@ fun Toggle(on: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.size(48.dp, 28.dp)) { drawRoundRect(back, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)); val r = size.height / 2 - 3.dp.toPx(); drawCircle(knob, r, Offset(size.height / 2 + (size.width - size.height) * t, size.height / 2)) }
 }
 
-/** Une ligne de réglage ou de menu. */
+/** L'icône d'un réglage sur sa tuile de couleur : on retrouve sa ligne à la couleur, sans lire. */
 @Composable
-fun Item(icon: ImageVector?, title: String, modifier: Modifier = Modifier, note: String? = null, value: String? = null, on: Boolean? = null, tint: Color = Ui.c.ink2, arrow: Boolean = on == null, enabled: Boolean = true, onClick: (() -> Unit)? = null) = Row(
+fun Tile(icon: ImageVector, color: Color, modifier: Modifier = Modifier, size: Dp = 34.dp) = Box(modifier.size(size).clip(RoundedCornerShape(size * 0.29f)).background(Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(color, Color.White, 0.16f), androidx.compose.ui.graphics.lerp(color, Color.Black, 0.08f)))), Alignment.Center) { Icon(icon, null, Modifier.size(size * 0.57f), Color.White) }
+
+/** Une ligne de réglage ou de menu. @param tile l'icône posée sur une tuile de cette couleur. */
+@Composable
+fun Item(icon: ImageVector?, title: String, modifier: Modifier = Modifier, note: String? = null, value: String? = null, on: Boolean? = null, tint: Color = Ui.c.ink2, arrow: Boolean = on == null, enabled: Boolean = true, tile: Color? = null, onClick: (() -> Unit)? = null) = Row(
     (if (onClick != null) modifier.tap(enabled = enabled, role = if (on != null) Role.Switch else Role.Button, onClick = onClick) else modifier).fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 11.dp).semantics(true) {}, verticalAlignment = Alignment.CenterVertically,
 ) {
-    if (icon != null) { Icon(icon, null, Modifier.size(22.dp), tint); Spacer(Modifier.width(16.dp)) }
+    if (icon != null && tile != null) { Tile(icon, tile); Spacer(Modifier.width(14.dp)) } else if (icon != null) { Icon(icon, null, Modifier.size(22.dp), tint); Spacer(Modifier.width(16.dp)) }
     Column(Modifier.weight(1f)) { Txt(title, style = Ui.t.strong, color = if (enabled) Ui.c.ink else Ui.c.ink3); if (note != null) Txt(note, style = Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = Ui.c.ink3) }
     if (value != null) Txt(value, Modifier.padding(start = 10.dp).widthIn(max = 150.dp), Ui.t.label, Ui.c.ink2, 2, TextAlign.End)
     if (on != null) { Spacer(Modifier.width(12.dp)); Toggle(on) } else if (arrow && onClick != null) Icon(Ic.Next, null, Modifier.padding(start = 8.dp).size(16.dp), Ui.c.ink3)

@@ -41,7 +41,7 @@ object Planner {
 
     private fun pending(c: Context) = PendingIntent.getBroadcast(c, 1, Intent(c, Wake::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     fun exact(c: Context) = Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
-    private fun lines(c: Context): Long? = if (!Graph.store.prefs.value.alerts || Graph.store.mine.value.lines.isEmpty() || !Graph.repo.prim.ready) null else { val t = maxOf(Graph.store.long("lignes") + 1_800_000, System.currentTimeMillis() + 5_000); val h = t.paris().hour; if (h in 1..4) Times.day(t).atTime(5, 0).atZone(PARIS).toInstant().toEpochMilli() else t }
+    private fun lines(c: Context): Long? = if (!Graph.store.prefs.value.alerts || Graph.store.mine.value.lines.isEmpty()) null else { val t = maxOf(Graph.store.long("lignes") + 1_800_000, System.currentTimeMillis() + 5_000); val h = t.paris().hour; if (h in 1..4) Times.day(t).atTime(5, 0).atZone(PARIS).toInstant().toEpochMilli() else t }
 
     fun set(c: Context) { runCatching {
         val now = System.currentTimeMillis(); val m = c.getSystemService(AlarmManager::class.java)
@@ -73,7 +73,7 @@ object Planner {
     }
 
     private suspend fun traffic(c: Context) {
-        val now = System.currentTimeMillis(); val t = Graph.repo.traffic(); val told = Graph.store.told(); val fresh = ArrayList<String>()
+        val now = System.currentTimeMillis(); val t = Graph.repo.traffic(only = Graph.store.mine.value.lines.mapNotNull { Book[it] }); val told = Graph.store.told(); val fresh = ArrayList<String>()
         for (id in Graph.store.mine.value.lines) { val l = Book[id] ?: continue; val a = t.by[id].orEmpty().filter { it.active(now) && it.level <= Level.DISTURBED && it.whole }.minByOrNull { it.level } ?: continue; val k = "L$id" + a.title.hashCode(); if (k in told) continue; fresh += k; Notices.channels(c); Notices.line(c, l, a) }
         if (fresh.isNotEmpty()) Graph.store.tell(fresh)
     }

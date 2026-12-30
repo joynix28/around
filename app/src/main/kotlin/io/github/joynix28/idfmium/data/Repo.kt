@@ -3,6 +3,9 @@ package io.github.joynix28.idfmium.data
 
 import io.github.joynix28.idfmium.core.*
 import io.github.joynix28.idfmium.net.*
+import java.io.File
+import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -11,10 +14,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
-import java.io.File
-import kotlin.math.abs
 
 /** Les deux calculateurs officiels, avec la clé que chacun attend. */
 fun idfm(k: Ring) = Navitia("https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia", Source.PRIM, k) { mapOf("apikey" to it) }
@@ -308,5 +310,33 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
 
     @Volatile private var kept: Prim.Traffic? = null
     val lastTraffic get() = kept
-    suspend fun traffic(force: Boolean = false): Prim.Traffic { val now = System.currentTimeMillis(); kept?.takeIf { !force && now - it.at < 90_000 }?.let { return it }; return prim.traffic(if (force) 0 else 60_000).also { kept = it } }
+    /** @param only ces lignes suffisent. Sans clé officielle, cela évite d'écouter tout le réseau. */
+    suspend fun traffic(force: Boolean = false, only: Collection<Line>? = null, part: (Prim.Traffic) -> Unit = {}): Prim.Traffic { val now = System.currentTimeMillis(); kept?.takeIf { !force && now - it.at < 90_000 }?.let { return it }; var why: Throwable? = null
+        if (prim.ready) attempt { prim.traffic(if (force) 0 else 60_000) }.onSuccess { kept = it; return it }.onFailure { why = it }
+        val r = attempt { listen(only ?: Book.famous, part) }.getOrElse { throw why ?: it }; if (only == null) kept = r; return r }
+
+    private val heard = HashMap<String, Pair<Long, Map<Line, List<Alert>>>>()
+    /** Les mêmes annonces officielles sans clé : lues dans le service ouvert, aux quelques gares où passent toutes ces lignes. */
+    private suspend fun listen(lines: Collection<Line>, part: (Prim.Traffic) -> Unit): Prim.Traffic = coroutineScope { val now = System.currentTimeMillis(); val gate = kotlinx.coroutines.sync.Semaphore(6); val i = open.stops
+        // Une seule ligne : à ses deux bouts et au milieu, pour entendre aussi ce qui n'en concerne qu'un morceau.
+        val spots = lines.singleOrNull()?.let { l -> i.on(l).let { s -> listOfNotNull(s.firstOrNull(), s.getOrNull(s.size / 2), s.lastOrNull()).distinct() } } ?: withContext(Dispatchers.Default) { i.cover(lines) }; val modes = lines.mapTo(HashSet()) { it.mode }
+        val by = HashMap<String, LinkedHashMap<String, Alert>>(); var good = 0
+        fun sum() = Prim.Traffic(now, synchronized(by) { by.mapValues { (_, a) -> a.values.sortedWith(compareBy({ it.level.ordinal }, { !it.whole })) } }, open = true)
+        // Chaque gare entendue s'affiche aussitôt, sans attendre les autres.
+        spots.map { s -> async { gate.acquire(); try { val k = s.zone + modes.sorted().joinToString(); (synchronized(heard) { heard[k] }?.takeIf { now - it.first < 420_000 }?.second ?: attempt { Open.news(Pt(s.lat.toDouble(), s.lon.toDouble()), if (i.isRail(s)) 380 else 130, modes) }.getOrNull()?.also { synchronized(heard) { heard[k] = now to it } })?.let { m ->
+            good++; synchronized(by) { m.forEach { (l, a) -> val box = by.getOrPut(l.id) { LinkedHashMap() }; a.forEach { box.putIfAbsent(it.title, it) } } }; part(sum()) } } finally { gate.release() } } }.awaitAll()
+        if (spots.isNotEmpty() && good == 0) throw Fault(Fault.Kind.OFFLINE); sum() }
+
+    /** Tout ce qui roule sur une ligne, sans clé : ce que le service ouvert voit dans son cadre, réduit à elle. */
+    suspend fun hops(l: Line): List<Open.Hop> { val s = open.stops.on(l); if (s.isEmpty()) return emptyList(); val (z, fine) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4
+        // Des tracés grossiers suffisent, dix fois plus légers : les vraies voies sont dans le téléphone.
+        val h = Open.hops(Pt(s.minOf { it.lat }.toDouble() - 0.004, s.minOf { it.lon }.toDouble() - 0.004), Pt(s.maxOf { it.lat }.toDouble() + 0.004, s.maxOf { it.lon }.toDouble() + 0.004), z, System.currentTimeMillis(), fine).filter { it.line.id == l.id }
+        return withContext(Dispatchers.Default) { h.map { it.along(open.rails.along(l.id, listOf(it.from.pt, it.to.pt))) } } }
+
+    /** Les parcours d'une ligne, de bout en bout : l'officiel, sinon le service ouvert. */
+    suspend fun ways(l: Line): List<Pair<String, List<Call>>> { if (prim.ready) attempt { nav.ways(l.id, System.currentTimeMillis()).map { it.toward to it.calls } }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
+        val s = open.stops.on(l); if (s.isEmpty()) throw Fault(Fault.Kind.NOTHING); // Là où il passe peu d'autres lignes, on voit loin dans la journée ; et loin les uns des autres, pour n'oublier aucune branche.
+        val calm = s.sortedBy { it.lines.size }.take((s.size / 2).coerceAtLeast(6)).map { Pt(it.lat.toDouble(), it.lon.toDouble()) }; val at = arrayListOf(calm.first()); val want = if (l.mode.heavy) 4 else 2
+        while (at.size < minOf(want, calm.size)) at += calm.filter { it !in at }.maxByOrNull { p -> at.minOf { Geo.meters(it, p) } } ?: break
+        return Open.ways(l, at).map { it.toward to it.calls }.ifEmpty { throw Fault(Fault.Kind.NOTHING) } }
 }

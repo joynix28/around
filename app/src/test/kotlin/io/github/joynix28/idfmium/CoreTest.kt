@@ -30,6 +30,16 @@ class CoreTest {
         assertEquals("ici > Nation 31 9:00 arrivée", r("Nation avant 9 h")); assertEquals("ici > Nation", r("je vais à Nation")); assertEquals("ici > Opéra 30 18:00", r("Opéra à 18h")); assertEquals("ici > Nation 31 9:00 arrivée", r("je dois être à Nation demain pour 9h"))
         for (s in listOf("houilles", "gare de lyon", "saint-lazare", "12 rue de la paix paris", "marne-la-vallée chessy", "place d'italie", "rer a", "96", "7 rue du 8 mai")) assertNull(s, r(s))
     }
+    @Test fun `une demande simple se comprend sans ia`() {
+        val now = java.time.LocalDate.of(2026, 12, 30).atTime(10, 0).atZone(PARIS).toInstant().toEpochMilli()
+        fun r(s: String) = when (val w = Want.read(s, now)) { null -> null; is Want.Go -> "${w.trip.from ?: "ici"} > ${w.trip.to}" + (w.trip.at?.let { " " + Times.day(it).dayOfMonth + " " + Times.hm(it) } ?: "") + (if (w.trip.arrive) " arrivée" else "") + w.avoid.sorted().joinToString("") { " -" + it.name } + if (w.lessWalk) " peu" else ""; is Want.Next -> "passages ${w.stop} [${w.line ?: ""}]"; is Want.State -> "état ${w.line}" }
+        assertEquals("ici > Nation 31 9:00 arrivée -BUS -NIGHT", r("Je dois être à Nation demain à 9 h, sans bus")); assertEquals("Houilles > Nation", r("Houilles vers Nation")); assertEquals("ici > Chatelet", r("comment aller à Châtelet ?")); assertEquals("ici > Bastille peu", r("Je veux aller à Bastille en marchant le moins possible"))
+        assertEquals("Lille > Tourcoing -METRO", r("de Lille à Tourcoing sans métro")); assertEquals("ici > Republique 30 18:30 arrivée", r("il faut que je sois à République à 18h30 s'il te plaît"))
+        assertEquals("passages Houilles []", r("Quand passe le prochain train à Houilles ?")); assertEquals("passages Nation [rer A]", r("prochain RER A à Nation")); assertEquals("passages Bastille [bus 96]", r("prochains bus 96 à Bastille")); assertEquals("passages  []", r("prochain bus ?"))
+        assertEquals("état rer A", r("Le RER A roule bien ?")); assertEquals("état metro 13", r("trafic métro 13")); assertEquals("état J", r("il y a un problème sur la ligne J ?")); assertEquals("état T3b", r("le T3b fonctionne ?"))
+        // Tout ce qui demande de réfléchir est laissé à une IA.
+        for (s in listOf("Trouve une pharmacie près de chez moi", "Quel est le meilleur moyen d'éviter la ligne 13 avec une poussette ?", "combien coûte un ticket", "je voudrais passer par Bastille puis aller à Nation", "bonjour", "à quelle heure faut-il partir pour être à Nation à 9h si je passe chez Paul")) assertNull(s + " : " + r(s), r(s))
+    }
     @Test fun `noms des autres reseaux`() {
         assertEquals("Verdun" to "Tarbes", Words.stop("TARBES - Verdun")); assertEquals("Gare SNCF Hautmont" to "", Words.stop("GARE SNCF HAUTMONT")); assertEquals("Piscine" to "Hautmont", Words.stop("PISCINE (HAUTMONT)")); assertEquals("Villeneuve d'Ascq Hôtel de Ville", Words.stop("Villeneuve D'Ascq Hôtel De Ville").first); assertEquals("La Défense", Words.stop("La Défense").first); assertEquals("Rue d'Hautmont", Words.stop("RUE D' HAUTMONT").first)
     }

@@ -41,7 +41,7 @@ interface SearchActions { fun back(); fun whole() {} fun type(t: TextFieldValue)
 fun SearchView(s: SearchState, a: SearchActions, pad: PaddingValues = PaddingValues(), focus: FocusRequester? = null) = Column(Modifier.fillMaxSize().background(Ui.c.bg)) {
     Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(top = pad.calculateTopPadding()).padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(Ic.Back, tr("Retour", "Back"), onClick = a::back)
-        Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Ui.c.sunk).heightIn(min = 54.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).then(if (s.whereTo) Modifier.shared("recherche") else Modifier).clip(RoundedCornerShape(16.dp)).background(Ui.c.sunk).heightIn(min = 54.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 if (s.text.text.isEmpty()) Txt(s.hint, style = Ui.t.head.copy(fontWeight = FontWeight.Medium), color = Ui.c.ink3, lines = 1)
                 BasicTextField(s.text, a::type, Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier), textStyle = Ui.t.head.copy(color = Ui.c.ink, fontWeight = FontWeight.Medium), singleLine = true, cursorBrush = SolidColor(Ui.c.accent), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false), keyboardActions = KeyboardActions(onSearch = { if (s.whole?.ready == true) a.whole() else (s.hits?.stops?.firstOrNull() ?: s.hits?.places?.firstOrNull())?.let(a::pick) }))
@@ -65,7 +65,7 @@ fun SearchView(s: SearchState, a: SearchActions, pad: PaddingValues = PaddingVal
         if (h.stops.isNotEmpty()) { item { Title(tr("Arrêts et gares", "Stops and stations")) }; group(h.stops, s, a, "s", q) }
         if (h.places.isNotEmpty()) { item { Title(tr("Adresses et lieux", "Addresses and places")) }; group(h.places, s, a, "p", q) }
         if (s.found.isNotEmpty()) { item { Title("Google Maps") }; group(s.found, s, a, "m", q) }
-        if (!h.busy && h.stops.isEmpty() && h.places.isEmpty() && h.lines.isEmpty() && s.found.isEmpty()) item { Empty(Ic.Search, tr("Rien trouvé", "Nothing found"), h.failed ?: s.askError ?: tr("Ajoutez la ville, ou essayez avec l'adresse.", "Add the town, or try with the address.")) }
+        if (!h.busy && h.stops.isEmpty() && h.places.isEmpty() && h.lines.isEmpty() && s.found.isEmpty() && s.whole?.let { it.busy || it.ready } != true) item { Empty(Ic.Search, tr("Rien trouvé", "Nothing found"), h.failed ?: s.askError ?: tr("Ajoutez la ville, ou essayez avec l'adresse.", "Add the town, or try with the address.")) }
         if (s.ai && q.length >= 3 && !s.stopsOnly) item { Card(Modifier.padding(top = 12.dp)) { Item(Ic.Spark, if (s.asking) tr("Recherche avec Google Maps", "Searching with Google Maps") else tr("Chercher « $q » avec Google Maps", "Search “$q” with Google Maps"), tint = Ui.c.accent, arrow = false, enabled = !s.asking, onClick = a::ask); Rule(); Item(Ic.Chat, tr("En parler à l'assistant", "Ask the assistant"), arrow = false, onClick = a::chat) } }
     }
 }

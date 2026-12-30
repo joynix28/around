@@ -54,7 +54,7 @@ class HomePage : Page(), HomeActions {
         Seen(Phone.turn) { if (Graph.where.allowed) Graph.where.follow(4_000).collect { f -> chart.me = f; near(f.pt); if (!centred) { centred = true; chart.go(f.pt, 15.2) } } }
         Seen(mine.trips.map { it.id to it.wishes }, Phone.turn) { while (true) { attempt { trips() }; delay(60_000) } }
         Seen(mine.watches.size) { while (true) { attempt { stops() }; delay(30_000) } }
-        Seen(mine.lines) { if (mine.lines.isNotEmpty() && Graph.repo.prim.ready) while (true) { attempt { Graph.repo.traffic() }.onSuccess { t -> val n = System.currentTimeMillis(); alerts = mine.lines.mapNotNull { id -> Book[id]?.let { l -> state(t, id, n)?.takeIf { it.level <= Level.DISTURBED }?.let { l to it } } } }; delay(120_000) } }
+        Seen(mine.lines) { if (mine.lines.isNotEmpty()) while (true) { attempt { Graph.repo.traffic(only = mine.lines.mapNotNull { Book[it] }) }.onSuccess { t -> val n = System.currentTimeMillis(); alerts = mine.lines.mapNotNull { id -> Book[id]?.let { l -> state(t, id, n)?.takeIf { it.level <= Level.DISTURBED }?.let { l to it } } } }; delay(120_000) } }
         LaunchedEffect(Unit) { update = Updates.check() }
         // Mode simple : ses trajets, ses arrêts, et les deux arrêts les plus proches. Rien d'autre.
         Vehicles(prefs.mapVehicles && !prefs.simple)
@@ -64,7 +64,7 @@ class HomePage : Page(), HomeActions {
                 Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(s.ai, this@HomePage, Modifier.padding(horizontal = 16.dp)); Shortcuts(mine, this@HomePage) }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = pad.calculateBottomPadding() + 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { homeItems(s, now, this@HomePage) }
             }
-            androidx.compose.animation.AnimatedVisibility(!sheet.top, Modifier.align(Alignment.TopEnd), androidx.compose.animation.fadeIn(), androidx.compose.animation.fadeOut()) { MapButtons(Modifier.padding(top = pad.calculateTopPadding() + 10.dp, end = 12.dp)) { locate() } }
+            androidx.compose.animation.AnimatedVisibility(!sheet.top || Ui.wide, Modifier.align(Alignment.TopEnd), androidx.compose.animation.fadeIn(), androidx.compose.animation.fadeOut()) { MapButtons(Modifier.padding(top = pad.calculateTopPadding() + 10.dp, end = 12.dp)) { locate() } }
         }
     }
 
@@ -72,7 +72,7 @@ class HomePage : Page(), HomeActions {
     @Composable
     private fun Vehicles(on: Boolean) {
         Seen(on) { if (!on) { chart.vehicles = emptyList(); return@Seen }
-            launch { snapshotFlow { chart.seen }.collectLatest { v -> if (v == null || v.zoom < 12.2) { hops = emptyList(); chart.vehicles = emptyList(); return@collectLatest }; delay(350); while (true) { attempt { Open.hops(v.a, v.b, v.zoom, System.currentTimeMillis()) }.onSuccess { hops = it }; delay(50_000) } } }
+            launch { snapshotFlow { chart.seen }.collectLatest { v -> if (v == null || v.zoom < 12.2) { hops = emptyList(); chart.vehicles = emptyList(); return@collectLatest }; delay(350); while (true) { attempt { Open.hops(v.a, v.b, v.zoom, System.currentTimeMillis(), if (v.zoom < 15.3) 4 else 5) }.onSuccess { l -> hops = withContext(Dispatchers.Default) { l.map { x -> if (x.line.mode.rail && x.line.id.startsWith("C")) x.along(Graph.open.rails.along(x.line.id, listOf(x.from.pt, x.to.pt))) else x } } }; delay(50_000) } } }
             while (true) { val l = hops; val t = System.currentTimeMillis(); if (l.isNotEmpty()) chart.vehicles = withContext(Dispatchers.Default) { l.mapNotNull { it.at(t) }.distinctBy { it.id }.sortedBy { it.line.mode.ordinal }.take(140) }; delay(1_000) }
         }
     }

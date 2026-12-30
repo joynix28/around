@@ -2,9 +2,9 @@
 package io.github.joynix28.idfmium.ui.screen
 
 import android.os.Build
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -36,6 +38,7 @@ import io.github.joynix28.idfmium.ui.kit.*
 import io.github.joynix28.idfmium.ui.map.ChartView
 import io.github.joynix28.idfmium.widget.Ink
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
@@ -49,24 +52,33 @@ fun AppTheme(content: @Composable () -> Unit) {
 
 @Composable
 fun Root() = AppTheme {
-    val p by Graph.store.prefs.collectAsState(); val page = Nav.top; val insets = bars();  val chart = Nav.chart; val glass = p.glass && Build.VERSION.SDK_INT >= 33
-    val layer = rememberGraphicsLayer(); val back = remember(glass) { if (glass) Backdrop(layer) else null }; val calm = p.calm
-    BackHandler(Nav.stack.isNotEmpty() || Nav.sheet != null) { Nav.back() }
-    val bar = 64.dp; val tabs = page.tab >= 0; val pad = PaddingValues(top = insets.calculateTopPadding(), bottom = insets.calculateBottomPadding() + if (tabs) bar else 0.dp)
+    val p by Graph.store.prefs.collectAsState(); val page = Nav.top; val insets = bars();  val chart = Nav.chart; val glass = p.glass && Build.VERSION.SDK_INT >= 31
+    val layer = rememberGraphicsLayer(); val back = remember(glass) { if (glass) Backdrop(layer) else null }; val calm = p.calm; val sheer = rememberGraphicsLayer(); val front = remember(glass) { if (glass) Backdrop(sheer) else null }
+    // La page qui défile sous la barre : le verre la suit.
+    val follow = remember(front) { object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection { override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset { front?.let { it.frame++ }; return androidx.compose.ui.geometry.Offset.Zero } } }
+    LaunchedEffect(page, front) { val f = front ?: return@LaunchedEffect; val end = System.currentTimeMillis() + 700; while (System.currentTimeMillis() < end) { androidx.compose.runtime.withFrameNanos { }; f.frame++ }; while (true) { delay(1_000); f.frame++ } }
+    // Le geste retour : la page se détache et suit le doigt avant de partir, ou revient si l'on change d'avis.
+    val pull = remember { androidx.compose.animation.core.Animatable(0f) }; var side by remember { mutableFloatStateOf(1f) }
+    androidx.activity.compose.PredictiveBackHandler(Nav.stack.isNotEmpty() || Nav.sheet != null) { moves -> try { moves.collect { e -> if (!calm && Nav.sheet == null) { side = if (e.swipeEdge == androidx.activity.BackEventCompat.EDGE_LEFT) 1f else -1f; pull.snapTo(e.progress) } }; Nav.back(); pull.snapTo(0f) } catch (e: kotlinx.coroutines.CancellationException) { withContext(kotlinx.coroutines.NonCancellable) { pull.animateTo(0f, tween(220, easing = Motion.out)) }; throw e } }
+    val room0 = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize; val wide = with(androidx.compose.ui.platform.LocalDensity.current) { room0.width.toDp() } >= 700.dp; val rail = if (wide && page.tab >= 0) 96.dp else 0.dp
+    val bar = if (wide) 0.dp else if (p.simple) 72.dp else 80.dp; val tabs = page.tab >= 0; val pad = PaddingValues(top = insets.calculateTopPadding(), bottom = insets.calculateBottomPadding() + if (tabs) bar else 0.dp)
     // Une page de plus haut est posée sur la carte : ses boutons savent où finit la barre d'état.
     val high = with(androidx.compose.ui.platform.LocalDensity.current) { insets.calculateTopPadding().roundToPx() }; LaunchedEffect(high) { chart.bar = high }
     val room = with(androidx.compose.ui.platform.LocalDensity.current) { 58.dp.roundToPx() }
     LaunchedEffect(page, high) { if (page !is LivePage) chart.top = if (page is DetailPage || page is LineMapPage) high + room else high; if (!page.map) chart.moving = false }
-    CompositionLocalProvider(LocalBackdrop provides back) {
+    // Tablette, pliant ouvert, téléphone couché : les onglets passent à gauche, les panneaux aussi.
+    val taken = with(androidx.compose.ui.platform.LocalDensity.current) { (rail + (SIDE + 24).dp).roundToPx() }; LaunchedEffect(wide, page.map, taken) { chart.left = if (wide && page.map) taken else 0 }
+    CompositionLocalProvider(LocalBackdrop provides back, LocalWide provides wide) {
         Box(Modifier.fillMaxSize().background(Ui.c.bg)) {
             Box(Modifier.fillMaxSize().backdrop(back)) { ChartView(chart, Modifier.fillMaxSize()) }
-            AnimatedContent(page, Modifier.fillMaxSize(), {
+            @OptIn(ExperimentalSharedTransitionApi::class) SharedTransitionLayout(Modifier.fillMaxSize()) { AnimatedContent(page, Modifier.fillMaxSize().nestedScroll(follow).backdrop(front).graphicsLayer { val p = pull.value; if (p > 0f) { val s = 1f - 0.09f * p; scaleX = s; scaleY = s; translationX = side * p * 26.dp.toPx(); shape = RoundedCornerShape((30 * p).dp); clip = true; shadowElevation = 18.dp.toPx() * p } }, {
                 if (calm) EnterTransition.None togetherWith ExitTransition.None
                 else if (targetState.tab >= 0 && initialState.tab >= 0) fadeIn(tween(160)) togetherWith fadeOut(tween(90))
                 else if (Nav.forward) (fadeIn(tween(200)) + slideInHorizontally(tween(260)) { it / 9 }) togetherWith fadeOut(tween(110))
                 else fadeIn(tween(200)) togetherWith (fadeOut(tween(140)) + slideOutHorizontally(tween(220)) { it / 9 })
-            }, label = "page") { x -> Box(Modifier.fillMaxSize().then(if (x.map) Modifier else Modifier.background(Ui.c.bg).stopTouches())) { x.Show(pad) } }
-            AnimatedVisibility(tabs, Modifier.align(Alignment.BottomCenter), if (calm) EnterTransition.None else fadeIn(tween(160)) + slideInVertically { it / 3 }, if (calm) ExitTransition.None else fadeOut(tween(100))) { Tabs(page.tab, insets.calculateBottomPadding()) }
+            }, label = "page") { x -> CompositionLocalProvider(LocalShared provides Shared(this@SharedTransitionLayout, this)) { Box(Modifier.fillMaxSize().then(if (x.map) Modifier else Modifier.background(Ui.c.bg).stopTouches()).padding(start = if (wide && x.tab >= 0) 96.dp else 0.dp), Alignment.TopCenter) { Box(if (wide && !x.full) Modifier.widthIn(max = 760.dp).fillMaxSize() else Modifier.fillMaxSize()) { x.Show(pad) } } } } }
+            AnimatedVisibility(tabs && wide, Modifier.align(Alignment.CenterStart), if (calm) EnterTransition.None else fadeIn(tween(160)), if (calm) ExitTransition.None else fadeOut(tween(100))) { Rail(page.tab, insets, listOfNotNull(back, front)) }
+            AnimatedVisibility(tabs && !wide, Modifier.align(Alignment.BottomCenter), if (calm) EnterTransition.None else fadeIn(tween(160)) + slideInVertically { it / 3 }, if (calm) ExitTransition.None else fadeOut(tween(100))) { Tabs(page.tab, insets.calculateBottomPadding(), listOfNotNull(back, front)) }
             Toast(Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = pad.calculateBottomPadding() + 14.dp))
         }
         val sheet = Nav.sheet
@@ -85,16 +97,36 @@ fun Root() = AppTheme {
 /** Une page pleine ne laisse pas passer le doigt jusqu'à la carte. */
 private fun Modifier.stopTouches() = pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
 
+private fun tabs() = listOf(Triple(tr("Aller", "Go"), Ic.Route, Ic.RouteFill), Triple(tr("Horaires", "Departures"), Ic.Clock, Ic.ClockFill), Triple(tr("Trafic", "Traffic"), Ic.Pulse, Ic.PulseFill), Triple(tr("Plus", "More"), Ic.Menu, Ic.MenuFill))
+
+/** Les mêmes onglets, debout à gauche, quand l'écran est large. */
 @Composable
-private fun Tabs(now: Int, bottom: androidx.compose.ui.unit.Dp) { val going by Guide.state.collectAsState()
-    Column(Modifier.fillMaxWidth()) {
-        if (going != null && now != 0) Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().clip(Round).background(Ui.c.accent).tap { Nav.open(LivePage()) }.padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Icon(Ic.Here, null, Modifier.size(20.dp), Ui.c.onAccent); Txt(going!!.cue.title, Modifier.weight(1f), Ui.t.strong, Ui.c.onAccent, 1); Icon(Ic.Next, null, Modifier.size(16.dp), Ui.c.onAccent) }
-        Row(Modifier.fillMaxWidth().shadow(if (Ui.feel.simple) 0.dp else 14.dp, ambientColor = Color(0x22000000), spotColor = Color(0x33000000)).background(Ui.c.card).padding(bottom = bottom).height(64.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-            listOf(Triple(tr("Aller", "Go"), Ic.Route, Ic.RouteFill), Triple(tr("Horaires", "Departures"), Ic.Clock, Ic.ClockFill), Triple(tr("Trafic", "Traffic"), Ic.Pulse, Ic.PulseFill), Triple(tr("Plus", "More"), Ic.Menu, Ic.MenuFill)).forEachIndexed { i, (name, line, full) -> Tab(name, if (i == now) full else line, i == now, Modifier.weight(1f)) { Nav.tab(i) } }
-        }
+private fun Rail(now: Int, insets: PaddingValues, over: List<Backdrop>) { val going by Guide.state.collectAsState(); val shape = RoundedCornerShape(30.dp); val all = tabs(); val calm = Ui.feel.calm; val slide by androidx.compose.animation.core.animateFloatAsState(now.coerceAtLeast(0).toFloat(), if (calm) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(0.78f, 380f), label = "onglet"); val soft = Ui.c.soft
+    Column(Modifier.padding(start = 12.dp, top = insets.calculateTopPadding(), bottom = insets.calculateBottomPadding()).width(76.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+        if (going != null && now != 0) Box(Modifier.size(56.dp).clip(RoundedCornerShape(20.dp)).background(Ui.c.accent).tap(tr("Reprendre le guidage", "Back to guidance")) { Nav.open(LivePage()) }, Alignment.Center) { Icon(Ic.Here, tr("Reprendre le guidage", "Back to guidance"), Modifier.size(24.dp), Ui.c.onAccent) }
+        Box(Modifier.width(76.dp).height((all.size * 66 + 10).dp).shadow(14.dp, shape, clip = false, ambientColor = Color(0x26000000), spotColor = Color(0x3A000000)).glass(shape, Ui.c.card, 30.dp, over, 16.dp, if (Ui.c.dark) 0.70f else 0.74f)) {
+            Canvas(Modifier.matchParentSize().padding(5.dp)) { val h = size.height / all.size; drawRoundRect(soft.copy(alpha = 0.92f), androidx.compose.ui.geometry.Offset(0f, h * slide), androidx.compose.ui.geometry.Size(size.width, h), androidx.compose.ui.geometry.CornerRadius(25.dp.toPx())) }
+            Column(Modifier.matchParentSize().padding(vertical = 5.dp), Arrangement.SpaceEvenly) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f).fillMaxWidth(), false) { Nav.tab(i) } } }
+        } } }
+
+/**
+ * Les quatre onglets, sur une barre de verre qui flotte : la page passe dessous. La pastille glisse d'un onglet
+ * à l'autre. En mode simple, une barre pleine, plus haute, collée au bord.
+ */
+@Composable
+private fun Tabs(now: Int, bottom: androidx.compose.ui.unit.Dp, over: List<Backdrop>) { val going by Guide.state.collectAsState(); val simple = Ui.feel.simple; val calm = Ui.feel.calm; val all = tabs()
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (going != null && now != 0) Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).widthIn(max = 520.dp).fillMaxWidth().clip(Round).background(Ui.c.accent).tap { Nav.open(LivePage()) }.padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Icon(Ic.Here, null, Modifier.size(20.dp), Ui.c.onAccent); Txt(going!!.cue.title, Modifier.weight(1f), Ui.t.strong, Ui.c.onAccent, 1); Icon(Ic.Next, null, Modifier.size(16.dp), Ui.c.onAccent) }
+        if (simple) Row(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = bottom).height(72.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), i == now) { Nav.tab(i) } } }
+        else { val shape = RoundedCornerShape(32.dp); val slide by androidx.compose.animation.core.animateFloatAsState(now.coerceAtLeast(0).toFloat(), if (calm) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(0.78f, 380f), label = "onglet"); val soft = Ui.c.soft
+            Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = bottom + 8.dp).widthIn(max = 520.dp).fillMaxWidth().height(64.dp).shadow(16.dp, shape, clip = false, ambientColor = Color(0x26000000), spotColor = Color(0x3A000000)).glass(shape, Ui.c.card, 32.dp, over, 16.dp, if (Ui.c.dark) 0.70f else 0.74f)) {
+                Canvas(Modifier.matchParentSize().padding(5.dp)) { val w = size.width / all.size; drawRoundRect(soft.copy(alpha = 0.92f), androidx.compose.ui.geometry.Offset(w * slide, 0f), androidx.compose.ui.geometry.Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
+                Row(Modifier.matchParentSize().padding(horizontal = 5.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { all.forEachIndexed { i, (n, l, f) -> Tab(n, if (i == now) f else l, i == now, Modifier.weight(1f), false) { Nav.tab(i) } } }
+            } }
     }
 }
-@Composable private fun Tab(name: String, icon: ImageVector, on: Boolean, modifier: Modifier, onClick: () -> Unit) = Column(modifier.fillMaxHeight().tap(name, role = Role.Tab, onClick = onClick).semantics { selected = on }, Arrangement.Center, Alignment.CenterHorizontally) { Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) Ui.c.soft else Color.Transparent).padding(horizontal = 18.dp, vertical = 4.dp)) { Icon(icon, null, Modifier.size(22.dp), if (on) Ui.c.onSoft else Ui.c.ink2) }; Txt(name, Modifier.padding(top = 3.dp), Ui.t.small.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium), if (on) Ui.c.ink else Ui.c.ink2, 1) }
+@Composable private fun Tab(name: String, icon: ImageVector, on: Boolean, modifier: Modifier, pill: Boolean, onClick: () -> Unit) { val c = Ui.c; val ink by androidx.compose.animation.animateColorAsState(if (on) c.onSoft else c.ink2, tween(180), label = "encre"); val up by androidx.compose.animation.core.animateFloatAsState(if (on && !Ui.feel.calm) 1.08f else 1f, androidx.compose.animation.core.spring(0.5f, 500f), label = "icône")
+    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(26.dp)).tap(name, role = Role.Tab, onClick = onClick).semantics { selected = on }, Arrangement.Center, Alignment.CenterHorizontally) { Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (pill) c.soft else Color.Transparent).padding(horizontal = 18.dp, vertical = 2.dp)) { Icon(icon, null, Modifier.size(23.dp).graphicsLayer { scaleX = up; scaleY = up }, ink) }; Txt(name, Modifier.padding(top = 2.dp), Ui.t.small.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium), ink, 1) } }
 
 @Composable
 private fun Toast(modifier: Modifier) { val n = Nav.note; var shown by remember { mutableStateOf<Nav.Note?>(null) }

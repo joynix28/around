@@ -30,7 +30,7 @@ interface HomeActions { fun search(); fun mic(); fun ask(); fun go(p: Place); fu
 
 /** Le champ de recherche : la seule chose qu'on doit voir en ouvrant l'application. */
 @Composable
-fun WhereTo(ai: Boolean, a: HomeActions, modifier: Modifier = Modifier) = Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Ui.c.sunk).tap(onClick = a::search).heightIn(min = 60.dp).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+fun WhereTo(ai: Boolean, a: HomeActions, modifier: Modifier = Modifier) = Row(modifier.fillMaxWidth().shared("recherche").clip(RoundedCornerShape(18.dp)).background(Ui.c.sunk).tap(onClick = a::search).heightIn(min = 60.dp).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
     Icon(Ic.Search, null, Modifier.size(23.dp), Ui.c.accent); Txt(tr("Où allons-nous ?", "Where to?"), Modifier.weight(1f).padding(horizontal = 14.dp), Ui.t.head)
     if (ai) IconButton(Ic.Spark, tr("Demander à l'assistant", "Ask the assistant"), tint = Ui.c.accent, onClick = a::ask); IconButton(Ic.Mic, tr("Dicter", "Dictate"), tint = Ui.c.ink2, onClick = a::mic)
 }
@@ -51,7 +51,7 @@ private fun Quick(icon: ImageVector, title: String, note: String, set: Boolean, 
 fun LazyListScope.homeItems(s: HomeState, now: Long, a: HomeActions) {
     val side = Modifier.padding(horizontal = 12.dp)
     s.ongoing?.let { j -> item("encours") { Ongoing(j, s.cue, now, a, side) } }
-    if (s.nokey) item("cle") { Notice(Level.DISTURBED, tr("Il manque votre clé Île-de-France Mobilités", "Your Île-de-France Mobilités key is missing"), tr("Sans elle, pas de temps réel officiel ni d'état du trafic. Elle est gratuite : touchez pour l'ajouter.", "Without it there are no official live times nor traffic state. It is free: touch to add it."), side, 4, a::keys) }
+    if (s.nokey) item("cle") { Notice(Level.DISTURBED, tr("Il manque votre clé Île-de-France Mobilités", "Your Île-de-France Mobilités key is missing"), tr("Sans elle, les métros, les trams et les bus d'Île-de-France suivent la fiche horaire, pas le temps réel. Elle est gratuite : touchez pour l'ajouter.", "Without it, metros, trams and buses in Île-de-France follow the timetable, not live times. It is free: touch to add it."), side, 5, a::keys) }
     s.update?.let { v -> item("maj") { Notice(Level.INFO, tr("Idfmium $v est disponible", "Idfmium $v is available"), tr("Touchez pour la télécharger sur GitHub.", "Touch to download it from GitHub."), side, onClick = a::update) } }
     if (s.alerts.isNotEmpty()) items(s.alerts.take(3), { "alerte" + it.first.id }) { (l, x) -> Row(side.fillMaxWidth().clip(Soft).background(x.level.back()).tap(onClick = { a.line(l) }).padding(horizontal = 12.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(l, size = 24.dp); Txt(x.title, Modifier.weight(1f), Ui.t.label, lines = 2); Icon(x.level.icon(), x.level.label(), Modifier.size(18.dp), x.level.tint()) } }
     if (s.mine.trips.isNotEmpty()) { item("trajets") { Title(tr("Mes trajets", "My trips"), Modifier.padding(horizontal = 16.dp), tr("Surveiller", "Watch"), a::plans) }; items(s.mine.trips, { "t" + it.id }) { t -> TripCard(t, s.trips[t.id], now, a, side.animateItem()) } }
@@ -76,7 +76,7 @@ fun TripCard(t: Trip, s: TripNow?, now: Long, a: HomeActions, modifier: Modifier
             else Column(Modifier.padding(end = 10.dp)) {
                 val m = Times.left(j.start, now)
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Row(Modifier, Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (j.live && !j.cancelled) Live(); Txt(when { j.cancelled -> tr("Supprimé", "Cancelled"); m <= 0 -> tr("Partez maintenant", "Leave now"); m < 60 -> tr("Partez dans $m min", "Leave in $m min"); else -> tr("Partez à ", "Leave at ") + Times.hm(j.start) }, style = Ui.t.title, color = if (j.cancelled) c.bad else if (j.live) c.live else c.ink) } }
+                    Column(Modifier.weight(1f)) { Row(Modifier, Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (j.live && !j.cancelled) Live(); Counted(when { j.cancelled -> tr("Supprimé", "Cancelled"); m <= 0 -> tr("Partez maintenant", "Leave now"); m < 60 -> tr("Partez dans $m min", "Leave in $m min"); else -> tr("Partez à ", "Leave at ") + Times.hm(j.start) }, Ui.t.title, if (j.cancelled) c.bad else if (j.live) c.live else c.ink) } }
                     Column(horizontalAlignment = Alignment.End) { Txt(Times.hm(j.end), style = Ui.t.item); Txt(Times.span(j.minutes), style = Ui.t.small, color = c.ink3) }
                 }
                 Strip(j, Modifier.padding(top = 12.dp), art = 26.dp)
@@ -110,5 +110,5 @@ fun GroupRow(g: Group, now: Long, modifier: Modifier = Modifier) = Row(modifier.
 /** « 4 min », « à quai », « 21:05 ». L'attente en direct est verte et porte ses ondes ; l'horaire théorique reste gris. */
 @Composable
 fun Wait(d: Departure, now: Long, main: Boolean) { val m = Times.left(d.time, now); val c = Ui.c
-    Row(Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { if (d.live && main && !d.cancelled) Live(size = 11.dp); Txt(when { d.cancelled -> tr("supprimé", "cancelled"); d.atStop && m <= 1 -> tr("à quai", "at stop"); m <= 0 -> tr("arrive", "due"); m < 60 -> if (main) "$m min" else "$m"; else -> Times.hm(d.time) }, style = if (main) Ui.t.item else Ui.t.label, color = when { d.cancelled -> c.bad; !main -> c.ink3; d.live -> c.live; else -> c.ink2 }) }
+    Row(Modifier, Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { if (d.live && main && !d.cancelled) Live(size = 11.dp); Counted(when { d.cancelled -> tr("supprimé", "cancelled"); d.atStop && m <= 1 -> tr("à quai", "at stop"); m <= 0 -> tr("arrive", "due"); m < 60 -> if (main) "$m min" else "$m"; else -> Times.hm(d.time) }, if (main) Ui.t.item else Ui.t.label, when { d.cancelled -> c.bad; !main -> c.ink3; d.live -> c.live; else -> c.ink2 }) }
 }

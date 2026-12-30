@@ -99,6 +99,10 @@ class StopIndex(tsv: Sequence<String>) {
     /** Les gares où passent le plus de lignes de train, de RER et de métro. Comptées, pas choisies. */
     val big: List<Row> by lazy { rows.filter { it.modes and heavy != 0 }.sortedByDescending { r -> lines(r).filter { Book.open(it) }.distinctBy { it.mode.name + it.name }.sumOf { (if (it.mode.heavy) 3 else if (it.mode.rail) 2 else 0).toInt() } }.take(8) }
 
+    /** Le moins d'arrêts possible où, à eux tous, passent toutes ces lignes. */
+    fun cover(want: Collection<Line>): List<Row> { val left = want.mapNotNullTo(HashSet()) { it.id.drop(1).toIntOrNull() }; val out = ArrayList<Row>(); val pool = rows.filter { r -> r.lines.any { it in left } }
+        while (left.isNotEmpty()) { val b = pool.maxByOrNull { r -> r.lines.count { it in left } * 100 - r.lines.size } ?: break; val g = b.lines.filter { it in left }; if (g.isEmpty()) break; out += b; left -= g.toSet() }; return out }
+
     fun on(line: Line): List<Row> { val n = line.id.drop(1).toIntOrNull() ?: return emptyList(); return rows.filter { n in it.lines } }
 }
 

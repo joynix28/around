@@ -27,8 +27,9 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Où l'on est. Trois sources à la fois (celle du système, le GPS, le réseau), une position vieille ou vague
- * n'est jamais montrée comme bonne, et un saut à l'autre bout de la ville est écarté.
+ * Où l'on est. Trois sources à la fois (celle du système, le GPS, le réseau). Le réseau se tait tant que le GPS
+ * répond, une position vieille ou vague n'est jamais montrée comme bonne, et un saut à l'autre bout de la ville
+ * est écarté.
  */
 class Locator(private val c: Context) {
     private val m = c.getSystemService(LocationManager::class.java)
@@ -42,7 +43,7 @@ class Locator(private val c: Context) {
     fun fresh(age: Long = 180_000): Fix? = here_.value?.takeIf { System.currentTimeMillis() - it.at < age }
 
     private fun age(l: Location) = (SystemClock.elapsedRealtimeNanos() - l.elapsedRealtimeNanos) / 1_000_000
-    private fun fix(l: Location) = Fix(Pt(l.latitude, l.longitude), if (l.hasAccuracy()) l.accuracy else 120f, if (l.hasSpeed()) l.speed else null, System.currentTimeMillis() - age(l).coerceAtLeast(0))
+    private fun fix(l: Location): Fix { val a = if (l.hasAccuracy()) l.accuracy else 120f; return Fix(Pt(l.latitude, l.longitude), a, if (l.hasSpeed()) l.speed else null, System.currentTimeMillis() - age(l).coerceAtLeast(0), l.provider == LocationManager.NETWORK_PROVIDER || l.provider == "fused" && a > 60f, if (l.hasBearing() && l.hasSpeed() && l.speed > 0.8f) l.bearing else null) }
 
     private fun sources(): List<String> { val all = runCatching { m.getProviders(true) }.getOrDefault(emptyList()); return listOfNotNull("fused".takeIf { Build.VERSION.SDK_INT >= 31 }, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).filter { it in all } }
 
@@ -53,8 +54,8 @@ class Locator(private val c: Context) {
     @SuppressLint("MissingPermission")
     fun follow(every: Long = 2_000, sharp: Boolean = true): Flow<Fix> = callbackFlow {
         if (!allowed) { close(); return@callbackFlow }
-        val clean = Smoother()
-        fun give(f: Fix) { clean.push(f)?.let { here_.value = it; trySend(it) } }
+        val clean = Smoother(); val gate = Gate()
+        fun give(f: Fix) { if (!gate.lets(f)) return; clean.push(f)?.let { here_.value = it; trySend(it) } }
         last(45_000)?.let(::give)
         val l = object : LocationListener { override fun onLocationChanged(x: Location) = give(fix(x)); override fun onProviderDisabled(p: String) {}; override fun onProviderEnabled(p: String) {}; @Deprecated("ancien Android") override fun onStatusChanged(p: String?, s: Int, e: android.os.Bundle?) {} }
         for (s in sources()) if (sharp || s != LocationManager.GPS_PROVIDER) runCatching { m.requestLocationUpdates(s, if (s == LocationManager.NETWORK_PROVIDER) maxOf(every, 6_000) else every, 0f, l, Looper.getMainLooper()) }

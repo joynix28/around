@@ -34,7 +34,7 @@ object Notices {
         add(LINES, tr("Mes lignes", "My lines"), tr("Quand une ligne suivie est perturbée", "When a line you follow is disrupted"), NotificationManager.IMPORTANCE_DEFAULT)
     }
     fun allowed(c: Context) = NotificationManagerCompat.from(c).areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-    @SuppressLint("MissingPermission") fun post(c: Context, id: Int, n: Notification) { if (allowed(c)) runCatching { NotificationManagerCompat.from(c).notify(id, n) } }
+    @SuppressLint("MissingPermission") fun post(c: Context, id: Int, n: Notification) { if (allowed(c)) runCatching { NotificationManagerCompat.from(c).notify(id, n) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) } }
     fun clearGuide(c: Context) = NotificationManagerCompat.from(c).cancel(GUIDE_ID)
 
     /** Ce qui se voit dans la notification : elle n'est refaite que si cela change. */
@@ -47,10 +47,11 @@ object Notices {
         val j = s.journey; val now = System.currentTimeMillis(); val whole = (j.end - j.start).coerceAtLeast(1); val l = j.legs.getOrNull(q.leg); val m = Times.left(q.until, now)
         val title = if (q.phase == Phase.WALK && q.turnIn > 0) Geo.words(q.turnIn) + " · " + q.title else q.title
         val short = when (q.phase) { Phase.RIDE -> if (q.hops <= 1) tr("Descendez", "Get off") else "${q.hops} " + tr("arrêts", "stops"); Phase.WAIT -> if (m <= 0) tr("arrive", "due") else if (m < 60) "$m min" else Times.hm(q.until); Phase.WALK -> Geo.words(if (q.turnIn > 0) q.turnIn else q.metersLeft); Phase.SOON -> Times.hm(q.until); Phase.DONE -> tr("Arrivé", "Arrived") }
-        val style = NotificationCompat.ProgressStyle().setStyledByProgress(false).setProgress((q.progress * 1000).toInt().coerceIn(0, 1000)).setProgressSegments(j.legs.filter { it.end > it.start }.map { x -> NotificationCompat.ProgressStyle.Segment(((x.end - x.start) * 1000 / whole).toInt().coerceAtLeast(1)).setColor(x.line?.color ?: 0xFF9AA8BA.toInt()) })
-        (l?.line)?.let { style.setProgressTrackerIcon(IconCompat.createWithBitmap(Ink.vehicle(c, it, 26))) }
+        // Le trajet dessiné n'existe que depuis Android 16, et des systèmes de constructeur le refusent : ailleurs, une barre simple et tout le texte.
+        val done = (q.progress * 1000).toInt().coerceIn(0, 1000); val rich = if (Build.VERSION.SDK_INT < 36) null else runCatching { NotificationCompat.ProgressStyle().setStyledByProgress(false).setProgress(done).setProgressSegments(j.legs.filter { it.end > it.start }.map { x -> NotificationCompat.ProgressStyle.Segment(((x.end - x.start) * 1000 / whole).toInt().coerceAtLeast(1)).setColor(x.line?.color ?: 0xFF9AA8BA.toInt()) }).also { s -> l?.line?.let { s.setProgressTrackerIcon(IconCompat.createWithBitmap(Ink.vehicle(c, it, 26))) } } }.getOrNull()
         l?.line?.let { b.setLargeIcon(Ink.badge(c, it, 40)) }
-        b.setContentTitle(title).setContentText(s.news ?: q.text).setSubText(tr("Arrivée ", "Arrives ") + Times.hm(q.arrive)).setStyle(style).setRequestPromotedOngoing(true).setShortCriticalText(short)
+        b.setContentTitle(title).setContentText(s.news ?: if (q.phase == Phase.RIDE && q.hops <= 1 && q.after != null) q.text + " · " + q.after.text else q.text).setSubText(tr("Arrivée ", "Arrives ") + Times.hm(q.arrive)).setRequestPromotedOngoing(true).setShortCriticalText(short)
+        if (rich != null) b.setStyle(rich) else b.setProgress(1000, done, false).setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(s.news ?: q.text, q.after?.text).joinToString("\n")))
         if (q.phase == Phase.WAIT && q.until > now) b.setWhen(q.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true) else b.setShowWhen(false)
         fun act(a: String, id: Int) = PendingIntent.getService(c, id, GuideService.intent(c, a), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         if (q.phase != Phase.DONE) b.addAction(0, when (q.phase) { Phase.RIDE -> tr("Je suis descendu", "I got off"); Phase.WAIT -> tr("Je suis dedans", "I am on board"); else -> tr("J'y suis", "I am there") }, act(GuideService.NEXT, 11))

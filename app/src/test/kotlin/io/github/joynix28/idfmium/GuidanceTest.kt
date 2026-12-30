@@ -49,4 +49,11 @@ class GuidanceTest {
     }
 
     @Test fun `la personne peut toujours passer à la suite`() { val g = Guidance(trip()); g.next(); assertEquals(Phase.WAIT, g.tick(t0).phase); g.next(); assertEquals(Phase.RIDE, g.tick(t0).phase); g.back(); assertEquals(Phase.WAIT, g.tick(t0).phase); g.next(); g.next(); g.next(); assertTrue(g.done) }
+
+    @Test fun `le reseau se tait tant que le gps repond`() { val g = Gate(); assertTrue(g.lets(Fix(a, 900f, null, t0, rough = true))); assertTrue(g.lets(Fix(a, 8f, 1f, t0 + 1_000)))
+        assertFalse(g.lets(Fix(a, 20f, null, t0 + 2_500, rough = true))); assertFalse("trop vague face au GPS", g.lets(Fix(a, 90f, null, t0 + 6_000, rough = true))); assertTrue(g.lets(Fix(a, 40f, null, t0 + 6_000, rough = true))); assertTrue("le GPS est muet depuis longtemps", g.lets(Fix(a, 900f, null, t0 + 30_000, rough = true))) }
+
+    @Test fun `la consigne annonce aussi la suite`() { val g = Guidance(trip()); g.next(); val w = g.tick(t0); assertEquals(Phase.WAIT, w.phase); assertTrue(w.after!!.text, w.after!!.text.startsWith("Puis descendez à")); g.next(); assertNotNull(g.tick(t0).after) }
+
+    @Test fun `dans le mauvais vehicule, on le sait`() { val g = Guidance(trip()); g.next(); g.next(); repeat(5) { i -> g.locate(Fix(Geo.move(a, 180.0, 4_000.0 + 300 * i), 12f, 14f, t0 + i * 1_000L)) }; assertTrue(g.strayed) }
 }

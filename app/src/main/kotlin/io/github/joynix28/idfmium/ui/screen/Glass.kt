@@ -42,37 +42,43 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toIntSize
 import io.github.joynix28.idfmium.ui.kit.*
 
-/** Ce que le verre laisse voir : la carte. */
-class Backdrop(val layer: GraphicsLayer) { var at by mutableStateOf(Offset.Zero) }
+/** Ce que le verre laisse voir : la carte, ou la page. @param frame change à chaque mouvement : le verre se redessine alors. */
+class Backdrop(val layer: GraphicsLayer) { var at by mutableStateOf(Offset.Zero); var frame by mutableIntStateOf(0) }
 val LocalBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
 /** Garde une copie de ce qui est dessiné ici, pour que le verre posé dessus puisse le courber. */
 fun Modifier.backdrop(b: Backdrop?) = if (b == null) this else onGloballyPositioned { b.at = it.positionInRoot() }.drawWithContent { b.layer.record { this@drawWithContent.drawContent() }; drawLayer(b.layer) }
 
-/** Une loupe douce : le bord dévie la lumière, le centre reste net. */
+/**
+ * Un verre dépoli et doux. Le flou d'abord, puis un bord bombé qui dévie à peine la lumière, des couleurs un peu
+ * ravivées, et un reflet en haut : on devine ce qu'il y a derrière sans jamais gêner ce qui est écrit dessus.
+ */
 private const val LENS = """
-uniform shader image; uniform float2 size; uniform float radius; uniform float depth;
+uniform shader image; uniform float2 size; uniform float radius; uniform float depth; uniform float vivid;
 float edge(float2 p, float2 b, float r) { float2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 half4 main(float2 xy) {
-  float2 c = size * 0.5; float2 p = xy - c; float d = edge(p, c, radius); float t = clamp(1.0 + d / depth, 0.0, 1.0); float k = t * t * t;
-  float2 n = normalize(p + 0.0001); half4 col = image.eval(xy - n * k * depth * 0.55);
-  float shine = smoothstep(0.86, 1.0, t) * (0.5 - 0.5 * n.y) * 0.22; return half4(col.rgb + shine, 1.0);
+  float2 c = size * 0.5; float2 p = xy - c; float d = edge(p, c, radius); float t = clamp(1.0 + d / depth, 0.0, 1.0); float k = t * t * (3.0 - 2.0 * t);
+  float2 n = normalize(p + 0.0001); half4 col = image.eval(xy - n * k * k * depth * 0.42);
+  half g = dot(col.rgb, half3(0.2126, 0.7152, 0.0722)); col.rgb = mix(half3(g), col.rgb, half(vivid));
+  float shine = smoothstep(0.80, 1.0, t) * (0.5 - 0.5 * n.y) * 0.14; return half4(clamp(col.rgb + half(shine), 0.0, 1.0), 1.0);
 }"""
 
-@RequiresApi(33) private fun lens(w: Float, h: Float, r: Float, depth: Float, blur: Float): RenderEffect { val s = RuntimeShader(LENS); s.setFloatUniform("size", w, h); s.setFloatUniform("radius", r); s.setFloatUniform("depth", depth); return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(s, "image"), RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP)) }
+@RequiresApi(33) private fun lens(w: Float, h: Float, r: Float, depth: Float, blur: Float): RenderEffect { val s = RuntimeShader(LENS); s.setFloatUniform("size", w, h); s.setFloatUniform("radius", r); s.setFloatUniform("depth", depth); s.setFloatUniform("vivid", 1.35f); return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(s, "image"), RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP)) }
+/** Android 12 sait flouter, sans la loupe. */
+@RequiresApi(31) private fun frost(blur: Float): RenderEffect = RenderEffect.createChainEffect(RenderEffect.createColorFilterEffect(android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(1.35f) })), RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP))
 
-/** Du verre quand le téléphone sait le faire sans effort, une couleur pleine sinon. */
-fun Modifier.glass(shape: Shape, tint: Color, radius: Dp): Modifier = composed {
-    val b = LocalBackdrop.current; val on = Ui.feel.glass && b != null && Build.VERSION.SDK_INT >= 33
-    if (!on) return@composed clip(shape).drawBehind { drawRect(tint.copy(alpha = 0.97f)) }
-    val own = rememberGraphicsLayer(); var at by remember { mutableStateOf(Offset.Zero) }; val chart = Nav.chart; val dark = Ui.c.dark
+/** Du verre quand le téléphone sait le faire sans effort, une couleur pleine sinon. @param over ce qu'il y a derrière, du plus loin au plus près. */
+fun Modifier.glass(shape: Shape, tint: Color, radius: Dp, over: List<Backdrop>? = null, blur: Dp = 10.dp, veil: Float? = null): Modifier = composed {
+    val b = over ?: listOfNotNull(LocalBackdrop.current); val on = Ui.feel.glass && b.isNotEmpty() && Build.VERSION.SDK_INT >= 31; val rule = Ui.c.rule; val dark = Ui.c.dark
+    if (!on) return@composed clip(shape).drawBehind { drawRect(tint.copy(alpha = 0.97f)); drawOutline(shape.createOutline(size, layoutDirection, this), rule, style = Stroke(1.2.dp.toPx())) }
+    val own = rememberGraphicsLayer(); var at by remember { mutableStateOf(Offset.Zero) }; val chart = Nav.chart
     onGloballyPositioned { at = it.positionInRoot() }.clip(shape).drawBehind {
-        chart.frame // tant que la carte bouge, le verre se redessine avec elle
+        chart.frame; b.forEach { it.frame } // tant que ce qui est derrière bouge, le verre se redessine avec
         if (size.minDimension <= 1f) return@drawBehind
-        own.record(size = size.toIntSize()) { translate(b!!.at.x - at.x, b.at.y - at.y) { drawLayer(b.layer) } }
-        if (Build.VERSION.SDK_INT >= 33) own.renderEffect = lens(size.width, size.height, radius.toPx().coerceAtMost(size.minDimension / 2), 16.dp.toPx(), 5.dp.toPx()).asComposeRenderEffect()
-        drawLayer(own); drawRect(tint.copy(alpha = if (dark) 0.62f else 0.68f))
-        val o: Outline = shape.createOutline(size, layoutDirection, this); drawOutline(o, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.26f else 0.95f), Color.White.copy(alpha = if (dark) 0.05f else 0.25f))), style = Stroke(1.dp.toPx()))
+        own.record(size = size.toIntSize()) { drawRect(tint); b.forEach { x -> translate(x.at.x - at.x, x.at.y - at.y) { drawLayer(x.layer) } } }
+        if (Build.VERSION.SDK_INT >= 33) own.renderEffect = lens(size.width, size.height, radius.toPx().coerceAtMost(size.minDimension / 2), 20.dp.toPx(), blur.toPx()).asComposeRenderEffect() else if (Build.VERSION.SDK_INT >= 31) own.renderEffect = frost(blur.toPx()).asComposeRenderEffect()
+        drawLayer(own); drawRect(tint.copy(alpha = veil ?: if (dark) 0.56f else 0.60f)); drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = if (dark) 0.07f else 0.30f), 0.5f to Color.White.copy(alpha = 0f)))
+        val o: Outline = shape.createOutline(size, layoutDirection, this); drawOutline(o, Color.Black.copy(alpha = if (dark) 0.35f else 0.07f), style = Stroke(1.4.dp.toPx())); drawOutline(o, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.24f else 0.90f), Color.White.copy(alpha = if (dark) 0.05f else 0.30f))), style = Stroke(1.2.dp.toPx()))
     }
 }
 

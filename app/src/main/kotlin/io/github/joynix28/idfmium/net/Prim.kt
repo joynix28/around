@@ -67,8 +67,8 @@ class Prim(private val keys: Ring) {
 
     // --- Trafic de tout le réseau
 
-    /** @param by les messages de chaque ligne, le plus grave d'abord. */
-    class Traffic(val at: Long, val by: Map<String, List<Alert>>)
+    /** @param by les messages de chaque ligne, le plus grave d'abord. @param open lus dans le service ouvert, sans clé. */
+    class Traffic(val at: Long, val by: Map<String, List<Alert>>, val open: Boolean = false)
 
     suspend fun traffic(ttl: Long = 60_000): Traffic = readTraffic(ask("trafic", "disruptions_bulk/disruptions/v2", ttl, 25_000))
 

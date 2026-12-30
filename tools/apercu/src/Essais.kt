@@ -34,6 +34,16 @@ fun main(a: Array<String>) = runBlocking {
         go(st("64741"), st("71673"), Wishes()); go(st("64741"), Place("12 Rue de la Paix", "Paris", 48.8692, 2.3312, Kind.ADDRESS), Wishes()); go(Place("Nantes", "", 47.2173, -1.5421, Kind.ADDRESS), st("71370"), Wishes(at = now + 40_000_000))
         println("quotas : " + Http.used.value.map { "${it.key} ${it.value.asked}" }); return@runBlocking
     }
+    if ("lignes" in a) {
+        // Le trafic, les parcours et les véhicules, sans aucune clé.
+        val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis(); var t0 = System.nanoTime(); fun ms() = ((System.nanoTime() - t0) / 1_000_000).also { t0 = System.nanoTime() }
+        val t = repo.traffic(); println("trafic en ${ms()} ms, ${t.by.size} lignes entendues ; muettes : " + Book.famous.filter { it.id !in t.by }.joinToString { it.name })
+        for (l in Book.famous) t.by[l.id].orEmpty().filter { it.active(now) }.take(3).forEach { println("  ${l.name.padEnd(4)} ${it.level} ${if (it.whole) "ligne" else "arrêts"} ${it.title.take(110)}") }
+        for (n in listOf("C01371", "C01742", "C01391", "C01127")) { val l = Book[n]!!; ms(); val w = runCatching { repo.ways(l) }.getOrElse { println("  ${l.name} : $it"); emptyList() }; println("${l.words()} : parcours en ${ms()} ms " + w.joinToString { "${it.first} (${it.second.size})" })
+            val s = repo.open.stops.on(l); val at = now.paris().toLocalDate().atTime(8, 30).atZone(PARIS).toInstant().toEpochMilli(); val (z, fine) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4; ms()
+            val h = runCatching { Open.hops(Pt(s.minOf { it.lat }.toDouble(), s.minOf { it.lon }.toDouble()), Pt(s.maxOf { it.lat }.toDouble(), s.maxOf { it.lon }.toDouble()), z, at, fine) }.getOrElse { println("  $it"); emptyList() }; val mine = h.filter { it.line.id == l.id }; println("   véhicules à 8 h 30 en ${ms()} ms : ${mine.mapNotNull { it.at(at) }.distinctBy { it.id }.size} de la ligne, ${h.size} en tout") }
+        println(repo.traffic(only = listOf(Book["C01127"]!!)).by.mapValues { it.value.map { a -> a.title.take(80) } }); return@runBlocking
+    }
     if ("ailleurs" in a) {
         // Le reste de la France, sans aucune clé : chercher, voir ce qui passe, y aller, suivre un véhicule.
         val repo = Repo(OpenData { res("donnees/$it") }, { emptyList() }, null); val now = System.currentTimeMillis()

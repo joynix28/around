@@ -11,6 +11,9 @@ object Words {
     private val small = setOf("de", "du", "des", "la", "le", "les", "l", "d", "et", "a", "au", "aux", "en", "sur", "sous")
 
     /** Minuscules, sans accents ni ponctuation. */
+    /** Sans accents, tout le reste intact : majuscules, ponctuation, ordre. */
+    fun fold(s: String): String = java.text.Normalizer.normalize(s.replace('’', '\'').replace("œ", "oe").replace("Œ", "OE"), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+
     fun plain(s: String): String = marks.replace(Normalizer.normalize(s, Normalizer.Form.NFD), "").lowercase().replace("œ", "oe").replace("æ", "ae").replace(seps, " ").trim()
 
     fun list(s: String): List<String> = plain(s).split(' ').filter { it.isNotEmpty() }.flatMap { (short[it] ?: it).split(' ') }.let { l -> l.filter { it !in small }.ifEmpty { l } }

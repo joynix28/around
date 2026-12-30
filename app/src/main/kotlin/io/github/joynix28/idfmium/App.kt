@@ -12,11 +12,15 @@ import io.github.joynix28.idfmium.data.OpenData
 import io.github.joynix28.idfmium.data.Repo
 import io.github.joynix28.idfmium.net.Ai
 import io.github.joynix28.idfmium.net.Http
+import io.github.joynix28.idfmium.net.Shelf
 import io.github.joynix28.idfmium.system.*
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import io.github.joynix28.idfmium.data.Fresh
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -37,21 +41,28 @@ object Graph {
     lateinit var vault: Vault; private set
     lateinit var repo: Repo; private set
     lateinit var where: Locator; private set
+    lateinit var shelf: Shelf; private set
+    lateinit var fresh: Fresh; private set
     val open get() = repo.open
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> Crash.note(e) })
     val started get() = ::app.isInitialized
 
     fun start(c: Context) {
         if (started) return
-        app = c.applicationContext; store = Store(app); vault = Vault(app); Lang.forced = store.prefs.value.language
+        app = c.applicationContext; shelf = Shelf(File(app.filesDir, "garde")); store = Store(app); vault = Vault(app); Lang.forced = store.prefs.value.language
         Http.version = BuildConfig.VERSION_NAME; Http.restore(store.uses()); Http.onUse = { store.keepUses(it) }
-        fun read(name: String): Sequence<String> = sequence { app.assets.open("donnees/$name").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } }
-        Book.load(read("lignes.tsv"))
-        val keys = { vault.keys.value }; repo = Repo(OpenData(::read), keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })); repo.seats = { store.mine.value.seats }; where = Locator(app)
+        fun shipped(name: String): Sequence<String> = sequence { app.assets.open("donnees/$name").bufferedReader().use { r -> while (true) yield(r.readLine() ?: break) } }
+        fresh = Fresh(File(app.filesDir, "donnees").apply { mkdirs() }, ::shipped) { v -> val old = store.flag("lot-essai"); if (v != null) store.flag("lot-essai", v); old }
+        fresh.trying(true); val first = OpenData(fresh::read)
+        val keys = { vault.keys.value }; repo = Repo(first, keys, File(app.filesDir, "horaires").apply { mkdirs() }, Ai(keys, { store.text("ia") }, { store.text("ia", it) })); repo.seats = { store.mine.value.seats }; where = Locator(app)
         // Les arrêts sont prêts avant la première lettre tapée.
-        scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations }
+        scope.launch(Dispatchers.Default) { repo.open.stops; repo.open.stations; repo.open.rails; fresh.trying(false) }
+        scope.launch { delay(12_000); if (System.currentTimeMillis() - store.long("lot") > 86_400_000) refresh() }
         scope.launch(Dispatchers.Default) { Shortcuts.set(app) }
     }
+
+    /** Prend les données ouvertes du moment, s'il y en a de plus récentes. @return true : elles ont changé. */
+    suspend fun refresh(): Result<Boolean> { val r = fresh.check(); r.onSuccess { new -> store.long("lot", System.currentTimeMillis()); if (new) { val o = withContext(Dispatchers.Default) { OpenData(fresh::read).also { it.stops; it.stations } }; repo.open = o } }; return r }
 
     fun restart() { val i = app.packageManager.getLaunchIntentForPackage(app.packageName) ?: return; app.startActivity(android.content.Intent.makeRestartActivityTask(i.component)); Process.killProcess(Process.myPid()) }
 }

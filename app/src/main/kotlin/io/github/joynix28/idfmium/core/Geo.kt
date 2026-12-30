@@ -43,7 +43,7 @@ object Geo {
 
     /** Polyligne de Google. */
     fun decode(s: String, precision: Int = 5): List<Pt> {
-        val out = ArrayList<Pt>(s.length / 4); val f = if (precision == 6) 1e6 else if (precision == 7) 1e7 else 1e5
+        val out = ArrayList<Pt>(s.length / 4); val f = Math.pow(10.0, precision.toDouble())
         var i = 0; var la = 0L; var lo = 0L
         fun next(): Long { var r = 0L; var shift = 0; while (i < s.length) { val b = s[i++].code - 63; r = r or ((b and 0x1F).toLong() shl shift); shift += 5; if (b < 0x20) break }; return if (r and 1L != 0L) (r shr 1).inv() else r shr 1 }
         while (i < s.length) { la += next(); lo += next(); out += Pt(la / f, lo / f) }

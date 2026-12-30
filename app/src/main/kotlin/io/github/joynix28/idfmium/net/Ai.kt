@@ -143,6 +143,9 @@ class Ai(private val keys: () -> List<Key>, private val load: () -> String? = { 
         Tooling("next_departures", "Live next departures at a stop, shown to the user as a board.", listOf("stop"), listOf(Arg("stop", "Name of the stop, with its town when known. HERE for the nearest one."), Arg("line", "Only this line: A, J, 9, T3b, 96…"))),
         Tooling("line_status", "Live state of one line, or of the user's lines when left out.", emptyList(), listOf(Arg("line", "A, J, 9, T3b, 96…"))),
         Tooling("find_place", "Finds where a place is: shop, school, company, address, monument.", listOf("text"), listOf(Arg("text", "What to look for, with the town."))),
+        Tooling("nearby", "The closest stops with everything that is about to pass there, shown as cards.", emptyList(), listOf(Arg("place", "Around where. Leave out for where the user is."))),
+        Tooling("watch_trip", "Prepares an alert for a repeated trip: the app then checks it by itself and warns before leaving. The user confirms on the card.", listOf("to", "time"), listOf(Arg("to", "Destination, same rules as plan_trip."), Arg("from", "Start. Leave out for where the user is."), Arg("time", "HH:MM"), Arg("arrive", "true when the time is the arrival.", true), Arg("days", "Digits, 1 Monday to 7 Sunday, like 12345. Leave out for weekdays."))),
+        Tooling("open_screen", "Shows a button that opens a part of the app.", listOf("screen"), listOf(Arg("screen", "One of MAPS (official network maps), WIDGETS, ALERTS (watched trips), KEYS (access keys), DISPLAY (theme, text size, simple mode), GUIDANCE (voice, vibration), TRAFFIC."))),
     )
     /** Le même outil, décrit pour Google (types en capitales) ou pour les autres. */
     private fun schema(t: Tooling, google: Boolean) = buildJsonObject {

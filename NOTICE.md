@@ -9,13 +9,13 @@ Idfmium's code is under the [MIT](LICENSE) licence, © 2026 joynix28. What follo
 |---|---|---|
 | [Île-de-France Mobilités, PRIM](https://prim.iledefrance-mobilites.fr) | Passages, itinéraires, trafic, véhicules · Departures, trips, traffic, vehicles | Conditions d'utilisation de PRIM, clé personnelle |
 | [Transitous](https://transitous.org) ([MOTIS](https://github.com/motis-project/motis)) | Trajets et passages dans toute la France · Trips and departures all over France | Service libre ; [sources](https://transitous.org/sources/) |
-| [API SNCF](https://numerique.sncf.com/startup/api/) | Trains, facultatif · Trains, optional | Clé personnelle |
-| [Géoplateforme de l'IGN](https://geoservices.ign.fr) | Adresses, chemins à pied, photos aériennes, Plan IGN · Addresses, walking routes, aerial photos, map | Licence Ouverte 2.0 |
+| [Train Nomade](https://trainnomade.fr) | Tableaux des gares en direct : voies, retards, suppressions · Live station boards: platforms, delays, cancellations | ODbL ; tirés des données ouvertes de la SNCF sur [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/horaires-sncf) |
+| [API SNCF](https://numerique.sncf.com/startup/api/) | Calculateur de secours, facultatif · Backup planner, optional | Clé personnelle |
+| [Géoplateforme de l'IGN](https://geoservices.ign.fr) | Adresses, chemins à pied, Plan IGN, photos aériennes d'aujourd'hui et de 1950, carte d'état-major · Addresses, walking routes, map, aerial photos of today and of 1950, 19th-century army map | Licence Ouverte 2.0 |
 | [Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) | Commerces, écoles · Shops, schools | Licence Ouverte 2.0 |
 | [Vélib' Métropole](https://opendata.paris.fr) | Vélos disponibles · Bikes available | Licence Ouverte |
 | [OpenFreeMap](https://openfreemap.org), [LFMaps](https://lfmaps.fr) | Tuiles de la carte · Map tiles | Données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL ; schéma © [OpenMapTiles](https://www.openmaptiles.org), CC BY 4.0 |
 | [routing.openstreetmap.de](https://routing.openstreetmap.de) | Chemins à pied, en secours · Walking routes, fallback | ODbL |
-| [CARTO](https://carto.com/attributions) | Fond de carte au choix · Optional map background | © CARTO, © contributeurs OpenStreetMap |
 | [Google Gemini et Google Maps](https://ai.google.dev/gemini-api/terms), [Groq](https://console.groq.com/docs/legal), [OpenRouter](https://openrouter.ai/terms), [Cerebras](https://www.cerebras.ai/terms-of-service), [Mistral](https://mistral.ai/terms), [OpenAI](https://openai.com/policies), [Anthropic](https://www.anthropic.com/legal/commercial-terms), [xAI](https://x.ai/legal), [DeepSeek](https://platform.deepseek.com) | Assistant, facultatif, celui que vous choisissez · Assistant, optional, whichever you choose | Clé personnelle, conditions de chaque service · Personal key, each service's terms |
 
 ## Données embarquées dans l'application · Data shipped in the app

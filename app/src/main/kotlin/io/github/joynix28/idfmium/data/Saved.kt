@@ -21,12 +21,13 @@ data class Alarm(val id: String, val trip: Trip, val days: Set<Int>, val minute:
 
 enum class Look { AUTO, DAY, NIGHT, BLACK }
 enum class Colors { IDFMIUM, WALLPAPER }
-enum class MapStyle { PLAN, COLOR, SATELLITE, IGN, CARTO }
+/** Les fonds de carte. CARTO : le plan clair de l'IGN, sous le nom gardé par les anciens réglages. PAST : les photos aériennes de 1950. OLD : la carte d'état-major du XIXe siècle. */
+enum class MapStyle { PLAN, COLOR, SATELLITE, IGN, CARTO, PAST, OLD }
 
 @Serializable
 data class Prefs(
     val look: Look = Look.AUTO, val colors: Colors = Colors.IDFMIUM, val big: Float = 1f, val strong: Boolean = false, val calm: Boolean = false, val simple: Boolean = false, val glass: Boolean = true,
-    val map: MapStyle = MapStyle.PLAN, val map3d: Boolean = true, val mapLines: Boolean = true, val mapVehicles: Boolean = true,
+    val map: MapStyle = MapStyle.PLAN, val map3d: Boolean = true, val mapLines: Boolean = true, val mapVehicles: Boolean = true, /** En guidage à pied, le nord reste en haut. */ val northUp: Boolean = false,
     val voice: Boolean = true, val buzz: Boolean = true, val wakeScreen: Boolean = true, val ai: Boolean = true, val alerts: Boolean = true, val language: String? = null, val welcomed: Boolean = false, val hinted: Int = 0,
 )
 

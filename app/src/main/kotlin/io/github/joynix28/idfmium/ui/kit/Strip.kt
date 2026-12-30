@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.joynix28.idfmium.core.*
 
+/** Les couleurs d'un panneau : son fond, un ton plus sombre pour ce qui vient ensuite, son encre. */
+class Tone(val back: Color, val deep: Color, val ink: Color)
+
 /** Un morceau du trajet, tel que le ruban le dessine. */
 private class Bit(val leg: Leg, val min: Float, val weight: Float)
 
@@ -38,13 +41,16 @@ private class Bit(val leg: Leg, val min: Float, val weight: Float)
  */
 @Composable
 fun Strip(j: Journey, modifier: Modifier = Modifier, art: Dp = 30.dp, at: Float = -1f, labels: Boolean = true) {
-    val c = Ui.c; val t = Ui.t; val measure = rememberTextMeasurer(); val words = remember(j) { say(j) }
-    Canvas(modifier.fillMaxWidth().height(stripHeight(art, t, labels)).clearAndSetSemantics { contentDescription = words }) { strip(j, c, t, measure, art, at, labels) }
+    val c = Ui.c; val t = Ui.t; val measure = rememberTextMeasurer(); val words = remember(j) { say(j) }; val calm = Ui.feel.calm
+    // La première fois, le trajet se dessine de gauche à droite et les véhicules entrent en gare. Ensuite, le repère avance sans saut.
+    val draw = remember(j.key) { androidx.compose.animation.core.Animatable(if (calm) 1f else 0f) }; androidx.compose.runtime.LaunchedEffect(j.key) { draw.animateTo(1f, androidx.compose.animation.core.tween(760, 60, Motion.out)) }
+    val here = if (calm || at < 0f) at else androidx.compose.animation.core.animateFloatAsState(at, androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing), label = "repère").value
+    Canvas(modifier.fillMaxWidth().height(stripHeight(art, t, labels)).clearAndSetSemantics { contentDescription = words }) { strip(j, c, t, measure, art, here, labels, draw.value) }
 }
 fun stripHeight(art: Dp, t: Type, labels: Boolean = true): Dp = art + 11.dp + if (labels) (26 * (1 + (t.big - 1) * 0.6f)).dp else 0.dp
 
-/** Le même ruban, à l'écran comme dans un widget. */
-fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp, at: Float = -1f, labels: Boolean = true) {
+/** Le même ruban, à l'écran comme dans un widget. @param draw de 0 à 1, ce qui en est déjà dessiné. */
+fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp, at: Float = -1f, labels: Boolean = true, draw: Float = 1f) {
     val legs = j.legs.filterIndexed { i, l -> l.ride || l.minutes >= 2 || j.legs.size == 1 || (l.minutes >= 1 && (i == 0 || i == j.legs.lastIndex) && j.legs.size < 6) }; if (legs.isEmpty()) return
     val rides = legs.count { it.ride }; val gap = 5.dp.toPx(); val room = size.width - gap * (legs.size - 1)
     // Les véhicules rapetissent plutôt que de se marcher dessus.
@@ -53,12 +59,14 @@ fun DrawScope.strip(j: Journey, c: Skin, t: Type, measure: TextMeasurer, art: Dp
     val bits = legs.map { l -> Bit(l, if (l.ride) Drawings.of(l.mode).width * k + 6.dp.toPx() else 26.dp.toPx(), (l.end - l.start).toFloat().coerceAtLeast(60_000f)) }
     val need = bits.sumOf { it.min.toDouble() }.toFloat(); val spare = (room - need).coerceAtLeast(0f); val total = bits.sumOf { it.weight.toDouble() }.toFloat(); val squeeze = if (need > room) room / need else 1f
     val y = art.toPx(); val h = 7.dp.toPx(); var x = 0f; val whole = (j.end - j.start).coerceAtLeast(1); var mark: Offset? = null
+    val seen = (size.width + 40.dp.toPx()) * draw; val late = (1 - draw) * 30.dp.toPx()
     for (b in bits) {
+        if (x > seen) break
         val w = b.min * squeeze + spare * b.weight / total; val l = b.leg; val mid = x + w / 2
         if (l.ride) {
-            val color = l.line!!.color; drawRoundRect(color.color(), Offset(x, y), Size(w, h), CornerRadius(h / 2))
-            for (e in listOf(x + h / 2, x + w - h / 2)) drawCircle(Color.White, h * 0.27f, Offset(e, y + h / 2))
-            val d = Drawings.of(l.mode); vehicle(d, color, c.dark, mid - d.width * k / 2, y - 39.6f * k, k, if (l.cancelled) 0.35f else 1f)
+            val color = l.line!!.color; val part = minOf(w, seen - x); val shown = (part / w).coerceIn(0f, 1f); drawRoundRect(color.color(), Offset(x, y), Size(part.coerceAtLeast(h), h), CornerRadius(h / 2))
+            for (e in listOf(x + h / 2, x + part.coerceAtLeast(h) - h / 2)) drawCircle(Color.White, h * 0.27f, Offset(e, y + h / 2))
+            val d = Drawings.of(l.mode); vehicle(d, color, c.dark, mid - d.width * k / 2 - late, y - 39.6f * k, k, (if (l.cancelled) 0.35f else 1f) * shown)
             if (labels) label(l.line, "${l.minutes} min", x, w, y + h + 7.dp.toPx(), measure, t, c)
         } else {
             val n = (w / 7.dp.toPx()).toInt().coerceIn(2, 40); for (i in 0 until n) drawCircle(c.walk, 1.7.dp.toPx(), Offset(x + w * (i + 0.5f) / n, y + h / 2))
@@ -100,12 +108,12 @@ private fun hot(b: Board, n: Int): Set<Int> { if (b.of == n && b.car in 1..n) re
  * la réponse se lit d'un coup d'œil, sans rien toucher.
  *
  * @param b null : personne ne sait où monter ici. Chaque tiers de la rame porte alors sa porte, et [onPick] retient celle que l'on touche.
- * @param sign sur la plaque bleue du guidage.
+ * @param sign sur le panneau du guidage, avec ses couleurs.
  */
 @Composable
-fun Cars(b: Board?, line: Line, modifier: Modifier = Modifier, sign: Boolean = false, onPick: ((Board.Zone) -> Unit)? = null) {
-    val c = Ui.c; val white = Color.White; val color = line.color.color(); val hotBody = if (sign) Color(0xFFFFD34D) else color; val hotPane = if (sign) Color(0xFF0F3B8C) else line.ink.color().copy(alpha = 0.88f)
-    val coldBody = if (sign) white.copy(alpha = 0.24f) else c.ink3.copy(alpha = 0.26f); val coldPane = if (sign) white.copy(alpha = 0.5f) else c.card.copy(alpha = 0.85f); val floor = if (sign) white.copy(alpha = 0.45f) else c.ink3.copy(alpha = 0.45f); val ink = if (sign) white else c.ink; val pale = if (sign) white.copy(alpha = 0.72f) else c.ink3
+fun Cars(b: Board?, line: Line, modifier: Modifier = Modifier, sign: Tone? = null, onPick: ((Board.Zone) -> Unit)? = null) {
+    val c = Ui.c; val color = line.color.color(); val hotBody = sign?.ink ?: color; val hotPane = sign?.back ?: line.ink.color().copy(alpha = 0.88f)
+    val coldBody = sign?.ink?.copy(alpha = 0.27f) ?: c.ink3.copy(alpha = 0.26f); val coldPane = sign?.back?.copy(alpha = 0.7f) ?: c.card.copy(alpha = 0.85f); val floor = (sign?.ink ?: c.ink3).copy(alpha = 0.45f); val ink = sign?.ink ?: c.ink; val pale = sign?.ink?.copy(alpha = 0.74f) ?: c.ink3
     val calm = Ui.feel.calm; val n = if (b != null && b.of in 3..10) b.of else 6; val on = b?.let { hot(it, n) }.orEmpty()
     // La rame entre en gare, puis la porte appelle doucement.
     val enter = remember { androidx.compose.animation.core.Animatable(if (calm) 1f else 0f) }; androidx.compose.runtime.LaunchedEffect(Unit) { enter.animateTo(1f, androidx.compose.animation.core.tween(620, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
@@ -122,11 +130,11 @@ fun Cars(b: Board?, line: Line, modifier: Modifier = Modifier, sign: Boolean = f
                     val side = (w - dw) / 2 - 7.dp.toPx(); if (side > 3.dp.toPx()) for (q in listOf(x + 3.5.dp.toPx(), x + w / 2 + dw / 2 + 3.5.dp.toPx())) drawRoundRect(pane, Offset(q, y + 5.dp.toPx()), Size(side, 6.5.dp.toPx()), CornerRadius(1.6.dp.toPx())) }
                 drawRoundRect(floor, Offset(0f, y + h + 2.6.dp.toPx()), Size(size.width, 2.dp.toPx()), CornerRadius(2.dp.toPx()))
                 val spots = if (b != null) listOf(on.map { (n - it) * (w + gap) + w / 2 }.average().toFloat() to 1f) else listOf(1f / 6, 0.5f, 5f / 6).map { (size.width - nose) * it to 0.75f }
-                spots.forEach { (x, a) -> val top = if (b != null) 0.5.dp.toPx() + 3.2.dp.toPx() - up else 2.dp.toPx(); val tint = if (sign) Color(0xFFFFD34D) else if (b == null) c.accent else if (Tint.contrast(line.color, if (c.dark) 0xFF141B26.toInt() else -1) < 2.4) c.ink else color; glyph(if (b != null) Ic.Door else Ic.Door, x - door / 2 + slide, top, door, tint.copy(alpha = a * enter.value)) }
+                spots.forEach { (x, a) -> val top = if (b != null) 0.5.dp.toPx() + 3.2.dp.toPx() - up else 2.dp.toPx(); val tint = if (sign != null) sign.ink else if (b == null) c.accent else if (Tint.contrast(line.color, if (c.dark) 0xFF141B26.toInt() else -1) < 2.4) c.ink else color; glyph(if (b != null) Ic.Door else Ic.Door, x - door / 2 + slide, top, door, tint.copy(alpha = a * enter.value)) }
             }
             if (onPick != null) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(48.dp)) { for ((z, t) in listOf(Board.Zone.BACK to tr("La sortie était à l'arrière", "The exit was at the back"), Board.Zone.MIDDLE to tr("La sortie était au milieu", "The exit was in the middle"), Board.Zone.FRONT to tr("La sortie était à l'avant", "The exit was at the front"))) androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight().tap(t) { onPick(z) }) }
         }
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { for ((z, t) in listOf(Board.Zone.BACK to tr("Arrière", "Back"), Board.Zone.MIDDLE to tr("Milieu", "Middle"), Board.Zone.FRONT to tr("Avant", "Front"))) { val me = b?.zone == z; Txt(t, Modifier.weight(1f).then(if (onPick != null) Modifier.tap { onPick(z) } else Modifier), if (me) Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) else Ui.t.small, if (me) (if (sign) Color(0xFFFFE08A) else ink) else pale, 1, align = androidx.compose.ui.text.style.TextAlign.Center) } }
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { for ((z, t) in listOf(Board.Zone.BACK to tr("Arrière", "Back"), Board.Zone.MIDDLE to tr("Milieu", "Middle"), Board.Zone.FRONT to tr("Avant", "Front"))) { val me = b?.zone == z; Txt(t, Modifier.weight(1f).then(if (onPick != null) Modifier.tap { onPick(z) } else Modifier), if (me) Ui.t.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) else Ui.t.small, if (me) ink else pale, 1, align = androidx.compose.ui.text.style.TextAlign.Center) } }
     }
 }
 

@@ -78,7 +78,7 @@ class Chart {
     var moving by mutableStateOf(false)
     var frame by mutableIntStateOf(0)
     /** Marges en pixels : ce que les panneaux cachent. */
-    var bottom by mutableIntStateOf(0); var top by mutableIntStateOf(0); /** La barre d'état du téléphone. */ var bar by mutableIntStateOf(0)
+    var bottom by mutableIntStateOf(0); var top by mutableIntStateOf(0); /** Ce que cache un panneau rangé à gauche, sur un écran large. */ var left by mutableIntStateOf(0); /** La barre d'état du téléphone. */ var bar by mutableIntStateOf(0)
     var bearing by mutableFloatStateOf(0f)
     var onStop: (Place) -> Unit = {}; var onVehicle: (Vehicle) -> Unit = {}; var onPoint: (Pt) -> Unit = {}; var onPoi: (Place) -> Unit = {}
     fun clear() { journey = null; cue = null; vehicles = emptyList(); pin = null; line = null; docks = emptyList() }
@@ -91,7 +91,26 @@ private object Tiles {
     val server = mutableStateOf(MAIN); private var at = 0L
     /** OpenFreeMap, ou LFMaps, qui sert les mêmes tuiles depuis la France quand le premier ne répond pas. */
     suspend fun check() { if (System.currentTimeMillis() - at < 600_000) return; at = System.currentTimeMillis(); attempt { Http.get("$MAIN/planet", ttl = 1_800_000, timeout = 7_000) }.onSuccess { server.value = MAIN }.onFailure { attempt { Http.get("$SPARE/planet", ttl = 600_000, timeout = 7_000) }.onSuccess { server.value = SPARE } } }
-    fun json(c: Context, s: MapStyle, dark: Boolean, server: String): String = c.assets.open("carte/" + when (s) { MapStyle.SATELLITE -> "satellite"; MapStyle.IGN -> "ign"; MapStyle.CARTO -> if (dark) "carto-nuit" else "carto-jour"; else -> if (dark) "plan-nuit" else "plan-jour" } + ".json").bufferedReader().use { it.readText() }.replace(MAIN, server)
+    /** @param font la police que sert ce fond, pour écrire nos noms avec. @param vector un vrai plan dessiné, où nos lignes passent sous les noms de rues. */
+    class Ground(val json: String, val font: String = "Noto Sans Bold", val vector: Boolean = false, val night: Boolean = false)
+
+    suspend fun ground(c: Context, s: MapStyle, dark: Boolean, server: String): Ground { fun own(n: String) = c.assets.open("carte/$n.json").bufferedReader().use { it.readText() }.replace(MAIN, server)
+        return when (s) {
+            MapStyle.SATELLITE -> Ground(own("satellite"), vector = true, night = true)
+            // Le plan de l'IGN vient de l'IGN : son dessin est repris chaque semaine, comme ses tuiles.
+            MapStyle.IGN, MapStyle.CARTO -> Graph.shelf.text(if (s == MapStyle.IGN) "plan-ign.json" else "plan-ign-clair.json", "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/" + (if (s == MapStyle.IGN) "standard" else "epure") + ".json", 7) { "\"layers\"" in it && "plan_ign" in it }?.let { ign(it, dark) }?.let { Ground(it, "Source Sans Pro Bold", night = dark) } ?: Ground(own("ign"))
+            MapStyle.PAST -> Ground(photo("ORTHOIMAGERY.ORTHOPHOTOS.1950-1965", "BDORTHOHISTORIQUE", "png", 18, server), night = true); MapStyle.OLD -> Ground(photo("GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40", "normal", "jpeg", 15, server))
+            else -> Ground(own(if (dark) "plan-nuit" else "plan-jour"), vector = true, night = dark)
+        } }
+    private fun photo(layer: String, look: String, kind: String, max: Int, server: String) = """{"version":8,"name":"$layer","sources":{"image":{"type":"raster","tiles":["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=$layer&STYLE=$look&FORMAT=image/$kind&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"],"tileSize":256,"minzoom":6,"maxzoom":$max,"attribution":"© <a href=\"https://geoservices.ign.fr/\">IGN</a>"}},"sprite":"asset://carte/lieux","glyphs":"$server/fonts/{fontstack}/{range}.pbf","layers":[{"id":"fond","type":"background","paint":{"background-color":"#8A8F94"}},{"id":"image","type":"raster","source":"image"}]}"""
+
+    /** Le plan de l'IGN tel quel, ou sa version de nuit, calculée : chaque couleur garde sa teinte, le clair devient sombre. */
+    private fun ign(s: String, dark: Boolean): String? = runCatching { val src = s.indexOf("\"plan_ign\"", s.indexOf("\"sources\"")); val from = s.indexOf('{', src); var i = from; var depth = 0; do { if (s[i] == '{') depth++ else if (s[i] == '}') depth--; i++ } while (depth > 0)
+        val out = s.substring(0, from) + """{"type":"vector","tiles":["https://data.geopf.fr/tms/1.0.0/PLAN.IGN/{z}/{x}/{y}.pbf"],"minzoom":0,"maxzoom":18,"attribution":"© <a href=\"https://geoservices.ign.fr/\">IGN</a>"}""" + s.substring(i); if (dark) COLOR.replace(out) { night(it.groupValues[1]) } else out }.getOrNull()
+    private val COLOR = Regex("\"(#[0-9A-Fa-f]{6}|rgba?\\([^\"]*\\))\""); private val NUMBER = Regex("[0-9.]+")
+    private fun night(t: String): String { var a = 1.0; val v = if (t[0] == '#') t.drop(1).chunked(2).map { it.toInt(16) } else NUMBER.findAll(t).map { it.value.toDouble() }.toList().also { if (it.size > 3) a = it[3] }.take(3).map { it.toInt() }
+        val h = FloatArray(3); androidx.core.graphics.ColorUtils.RGBToHSL(v[0], v[1], v[2], h); val grey = h[1] < 0.12f; h[2] = 0.085f + Math.pow(1.0 - h[2], 0.85).toFloat() * 0.80f; h[1] = if (grey) 0.13f else minOf(h[1] * 0.36f, 0.42f); if (grey) h[0] = 215f
+        val c = androidx.core.graphics.ColorUtils.HSLToColor(h); return "\"rgba(${c shr 16 and 255},${c shr 8 and 255},${c and 255},${"%.3f".format(java.util.Locale.ROOT, a)})\"" }
 }
 
 private const val NONE = """{"type":"FeatureCollection","features":[]}"""
@@ -121,6 +140,13 @@ private fun disc(c: Context, l: Line): Bitmap { val m = Ink.measure(c); val s = 
 private fun nose(c: Context, color: Int): Bitmap = Ink.draw(c, 50f, 50f) { val x = size.width / 2; val p = Path().apply { moveTo(x, 1.dp.toPx()); lineTo(x + 8.dp.toPx(), 12.dp.toPx()); lineTo(x - 8.dp.toPx(), 12.dp.toPx()); close() }; drawPath(p, Color.White, style = Stroke(3.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)); drawPath(p, color.color()) }
 /** Vers où pointe le téléphone. */
 private fun cone(c: Context, color: Color): Bitmap = Ink.draw(c, 92f, 92f) { val o = Offset(size.width / 2, size.height / 2); drawArc(androidx.compose.ui.graphics.Brush.radialGradient(listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0f)), o, size.width / 2), -122f, 64f, true) }
+/** Nous, en guidage : une flèche posée au sol, dans le sens où l'on va. */
+private fun arrow(c: Context, color: Color): Bitmap = Ink.draw(c, 58f, 58f) { val o = Offset(size.width / 2, size.height / 2); drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(color.copy(alpha = 0.34f), color.copy(alpha = 0f)), o, size.width / 2), size.width / 2, o); drawCircle(Color(0x33000000), 18.dp.toPx(), o + Offset(0f, 1.2.dp.toPx())); drawCircle(Color.White, 17.6.dp.toPx(), o)
+    fun d(v: Float) = v.dp.toPx()
+    val p = Path().apply { moveTo(o.x, o.y - d(11.5f)); lineTo(o.x + d(8.6f), o.y + d(8.8f)); quadraticTo(o.x + d(7.4f), o.y + d(10.4f), o.x + d(5.4f), o.y + d(9.2f)); lineTo(o.x, o.y + d(6f)); lineTo(o.x - d(5.4f), o.y + d(9.2f)); quadraticTo(o.x - d(7.4f), o.y + d(10.4f), o.x - d(8.6f), o.y + d(8.8f)); close() }; drawPath(p, color); drawPath(p, color, style = Stroke(d(1.6f), join = androidx.compose.ui.graphics.StrokeJoin.Round)) }
+/** La pointe du virage. */
+private fun tip(c: Context): Bitmap = Ink.draw(c, 34f, 34f) { fun d(v: Float) = v.dp.toPx()
+    val p = Path().apply { moveTo(d(17f), d(5f)); lineTo(d(28f), d(21f)); lineTo(d(6f), d(21f)); close() }; drawPath(p, Color(0xFF0C1A2B), style = Stroke(d(6f), join = androidx.compose.ui.graphics.StrokeJoin.Round)); drawPath(p, Color.White, style = Stroke(d(2f), join = androidx.compose.ui.graphics.StrokeJoin.Round)); drawPath(p, Color.White) }
 private fun drop(c: Context, color: Color, flag: Boolean): Bitmap = Ink.draw(c, 40f, 50f) { val x = size.width / 2; val r = 17.dp.toPx(); val y = 19.dp.toPx(); drawOval(Color(0x33000000), Offset(x - 7.dp.toPx(), size.height - 6.dp.toPx()), Size(14.dp.toPx(), 5.dp.toPx())); val p = Path().apply { moveTo(x, size.height - 3.dp.toPx()); lineTo(x - 11.dp.toPx(), y + 12.dp.toPx()); lineTo(x + 11.dp.toPx(), y + 12.dp.toPx()); close() }; drawPath(p, Color.White, style = Stroke(4.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)); drawCircle(Color.White, r + 2.dp.toPx(), Offset(x, y)); drawPath(p, color); drawCircle(color, r, Offset(x, y)); val s = 18.dp.toPx(); glyph(if (flag) Ic.Flag else Ic.Pin, x - s / 2, y - s / 2, s, Color.White) }
 private fun bike(c: Context, n: Int): Bitmap { val m = Ink.measure(c); return Ink.draw(c, 26f, 26f) { drawCircle(Color.White); drawCircle(if (n == 0) Color(0xFF7A8798) else Color(0xFF179053), size.width / 2 - 2.dp.toPx()); val t = m.measure("$n", Ink.type.badge.copy(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp), color = Color.White)); drawText(t, (size.width - t.size.width) / 2, (size.height - t.size.height) / 2) } }
 
@@ -135,8 +161,8 @@ private fun name(l: Line) = "v:${l.name.replace("|", "")}|${l.mode.ordinal}|${l.
 
 // --- Couches
 
-private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean) {
-    for (i in listOf("reseau", "ailleurs", "gares", "arrets", "trajet", "etapes", "plaques", "velos", "vehicules", "but", "cercle", "moi")) s.addSource(GeoJsonSource(i, NONE))
+private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean, font: String) {
+    for (i in listOf("reseau", "ailleurs", "gares", "arrets", "trajet", "etapes", "plaques", "velos", "vehicules", "but", "cercle", "moi", "virage", "pointe")) s.addSource(GeoJsonSource(i, NONE))
     val skin = if (dark) Night else Day; val halo = if (dark) "#0C1219" else "#FFFFFF"; val ink = if (dark) "#E4EAF3" else "#1E2D42"; val blue = if (dark) "#5B95FF" else "#1D5FD6"
     fun under(l: Layer) { if (vector && s.getLayer("eau-nom") != null) s.addLayerBelow(l, "eau-nom") else s.addLayer(l) }
     fun w(a: Float, b: Float, d: Float, e: Float) = interpolate(linear(), zoom(), stop(9, a), stop(12, b), stop(15, d), stop(18, e))
@@ -148,8 +174,12 @@ private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean) {
     under(LineLayer("trajet", "trajet").withProperties(lineColor(toColor(get("color"))), lineWidth(w(4f, 6f, 9f, 14f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(switchCase(eq(get("past"), literal(1)), literal(0.35f), literal(1f)))).withFilter(ride))
     under(LineLayer("marche-b", "trajet").withProperties(lineColor("#FFFFFF"), lineWidth(w(6f, 8f, 11f, 15f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(0.85f)).withFilter(walk))
     under(LineLayer("marche", "trajet").withProperties(lineColor(blue), lineWidth(w(3.5f, 5f, 7f, 10f)), lineCap(Property.LINE_CAP_ROUND), lineDasharray(arrayOf(0.01f, 1.7f)), lineOpacity(switchCase(eq(get("past"), literal(1)), literal(0.35f), literal(1f)))).withFilter(walk))
+    // Le prochain virage, dessiné sur le chemin : on le voit avant de lire.
+    s.addLayer(LineLayer("virage-b", "virage").withProperties(lineColor("#0C1A2B"), lineWidth(w(9f, 11f, 14f, 21f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND), lineOpacity(0.92f)))
+    s.addLayer(LineLayer("virage", "virage").withProperties(lineColor("#FFFFFF"), lineWidth(w(5f, 6.5f, 8.5f, 13.5f)), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND)))
+    s.addLayer(SymbolLayer("virage-pointe", "pointe").withProperties(iconImage("pointe"), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(14, 0.55f), stop(17, 0.95f), stop(19, 1.3f)))))
     s.addLayer(CircleLayer("gares-point", "gares").withProperties(circleColor("#FFFFFF"), circleRadius(interpolate(linear(), zoom(), stop(10, 1.4f), stop(12.6, 3f))), circleStrokeColor(if (dark) "#0C1219" else "#1E2D42"), circleStrokeWidth(interpolate(linear(), zoom(), stop(10, 0.8f), stop(12.6, 1.6f)))).apply { minZoom = 10.6f; maxZoom = 12.8f })
-    fun name(size: Float, y: Float) = arrayOf(textField(get("name")), textFont(arrayOf("Noto Sans Bold")), textSize(size), textColor(ink), textHaloColor(halo), textHaloWidth(1.5f), textAnchor(Property.TEXT_ANCHOR_TOP), textOffset(arrayOf(0f, y)), textMaxWidth(9f), textOptional(true), iconImage(get("icon")), iconPadding(2f), textPadding(2f), symbolSortKey(get("rank")))
+    fun name(size: Float, y: Float) = arrayOf(textField(get("name")), textFont(arrayOf(font)), textSize(size), textColor(ink), textHaloColor(halo), textHaloWidth(1.5f), textAnchor(Property.TEXT_ANCHOR_TOP), textOffset(arrayOf(0f, y)), textMaxWidth(9f), textOptional(true), iconImage(get("icon")), iconPadding(2f), textPadding(2f), symbolSortKey(get("rank")))
     val rail = eq(get("rail"), literal(1))
     s.addLayer(CircleLayer("ailleurs-point", "ailleurs").withProperties(circleColor("#FFFFFF"), circleRadius(interpolate(linear(), zoom(), stop(8, 1.6f), stop(12.6, 3.4f))), circleStrokeColor(if (dark) "#0C1219" else "#1E2D42"), circleStrokeWidth(interpolate(linear(), zoom(), stop(8, 0.9f), stop(12.6, 1.7f)))).withFilter(rail).apply { minZoom = 8.4f; maxZoom = 12.4f })
     s.addLayer(SymbolLayer("ailleurs", "ailleurs").withProperties(*name(11.5f, 1.05f)).apply { minZoom = 12.4f })
@@ -157,14 +187,16 @@ private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean) {
     s.addLayer(SymbolLayer("gares", "gares").withProperties(*name(12.5f, 1.15f)).apply { minZoom = 12.8f })
     s.addLayer(SymbolLayer("velos", "velos").withProperties(iconImage(get("icon")), iconAllowOverlap(false), iconSize(interpolate(linear(), zoom(), stop(14, 0.7f), stop(16.5, 1f)))).apply { minZoom = 13.8f })
     s.addLayer(CircleLayer("etapes", "etapes").withProperties(circleColor("#FFFFFF"), circleStrokeColor(switchCase(eq(get("end"), literal(1)), literal("#0C1A2B"), toColor(get("color")))), circleRadius(interpolate(linear(), zoom(), stop(9, switchCase(eq(get("end"), literal(1)), literal(4f), literal(1.2f))), stop(14, switchCase(eq(get("end"), literal(1)), literal(6.5f), literal(3.4f))))), circleStrokeWidth(switchCase(eq(get("end"), literal(1)), literal(2.8f), literal(1.4f)))))
-    s.addLayer(SymbolLayer("etapes-nom", "etapes").withProperties(textField(get("name")), textFont(arrayOf("Noto Sans Bold")), textSize(interpolate(linear(), zoom(), stop(11, 11.5f), stop(16, 14f))), textColor(ink), textHaloColor(halo), textHaloWidth(1.8f), textVariableAnchor(arrayOf("left", "right", "top", "bottom")), textRadialOffset(0.95f), textMaxWidth(9f), symbolSortKey(get("rank"))))
+    s.addLayer(SymbolLayer("etapes-nom", "etapes").withProperties(textField(get("name")), textFont(arrayOf(font)), textSize(interpolate(linear(), zoom(), stop(11, 11.5f), stop(16, 14f))), textColor(ink), textHaloColor(halo), textHaloWidth(1.8f), textVariableAnchor(arrayOf("left", "right", "top", "bottom")), textRadialOffset(0.95f), textMaxWidth(9f), symbolSortKey(get("rank"))))
     s.addLayer(SymbolLayer("plaques", "plaques").withProperties(iconImage(get("icon")), iconAllowOverlap(false), iconPadding(4f)))
     s.addLayer(SymbolLayer("vehicules-sens", "vehicules").withProperties(iconImage(get("nose")), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(10, 0.45f), stop(14, 0.8f), stop(16, 1f)))))
     s.addLayer(SymbolLayer("vehicules", "vehicules").withProperties(iconImage(get("icon")), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(10, 0.45f), stop(14, 0.8f), stop(16, 1f)))))
     s.addLayer(SymbolLayer("but", "but").withProperties(iconImage(get("icon")), iconAnchor(Property.ICON_ANCHOR_BOTTOM), iconAllowOverlap(true), iconIgnorePlacement(true)))
-    s.addLayer(SymbolLayer("moi-sens", "moi").withProperties(iconImage("cone"), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true)).withFilter(has("cap")))
-    s.addLayer(CircleLayer("moi-b", "moi").withProperties(circleColor("#FFFFFF"), circleRadius(10.5f), circleStrokeColor("#00000022"), circleStrokeWidth(1f)))
-    s.addLayer(CircleLayer("moi", "moi").withProperties(circleColor(blue), circleRadius(7.4f)))
+    s.addLayer(SymbolLayer("moi-sens", "moi").withProperties(iconImage("cone"), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true)).withFilter(all(has("cap"), eq(get("nav"), literal(0)))))
+    s.addLayer(CircleLayer("moi-b", "moi").withProperties(circleColor("#FFFFFF"), circleRadius(10.5f), circleStrokeColor("#00000022"), circleStrokeWidth(1f)).withFilter(eq(get("nav"), literal(0))))
+    s.addLayer(CircleLayer("moi", "moi").withProperties(circleColor(blue), circleRadius(7.4f)).withFilter(eq(get("nav"), literal(0))))
+    s.addLayer(SymbolLayer("moi-fleche", "moi").withProperties(iconImage("fleche"), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP), iconAllowOverlap(true), iconIgnorePlacement(true)).withFilter(eq(get("nav"), literal(1))))
+    s.addImage("fleche", arrow(c, Color(android.graphics.Color.parseColor(blue)))); s.addImage("pointe", tip(c))
     s.addImage("cone", cone(c, Color(android.graphics.Color.parseColor(blue)))); s.addImage("but", drop(c, skin.accent.let { if (dark) Color(0xFF2B6BE0) else it }, true)); s.addImage("lieu", drop(c, Color(0xFFD33B48), false))
 }
 
@@ -179,7 +211,7 @@ private fun circle(p: Pt, m: Double): String { val k = cos(Math.toRadians(p.lat)
 fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) {
     val c = LocalContext.current; val dark = Ui.c.dark; val prefs by Graph.store.prefs.collectAsState(); val server by Tiles.server; val owner = LocalLifecycleOwner.current
     var map by remember { mutableStateOf<MapLibreMap?>(null) }; var style by remember { mutableStateOf<Style?>(null) }
-    val night by rememberUpdatedState(dark || prefs.map == MapStyle.SATELLITE); val view = remember { MapLibre.getInstance(c); val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
+    val night by rememberUpdatedState(if (prefs.map == MapStyle.OLD) false else dark || prefs.map == MapStyle.SATELLITE || prefs.map == MapStyle.PAST); val view = remember { MapLibre.getInstance(c); val h = Graph.where.fresh(3_600_000)?.pt ?: Graph.store.mine.value.home?.pt ?: Pt(48.8606, 2.3470)
         MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(texture).compassEnabled(false).logoEnabled(false).attributionEnabled(true).maxZoomPreference(19.4).minZoomPreference(4.0).camera(CameraPosition.Builder().target(LatLng(h.lat, h.lon)).zoom(13.4).build())).apply { onCreate(null) } }
     LaunchedEffect(Unit) { Tiles.check() }
     DisposableEffect(owner) {
@@ -198,8 +230,8 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         }
         onDispose { owner.lifecycle.removeObserver(o); val st = owner.lifecycle.currentState; if (st.isAtLeast(Lifecycle.State.RESUMED)) view.onPause(); if (st.isAtLeast(Lifecycle.State.STARTED)) view.onStop(); map = null; style = null; view.onDestroy() }
     }
-    LaunchedEffect(map, prefs.map, dark, server, prefs.map3d) { val m = map ?: return@LaunchedEffect; style = null; val vector = prefs.map == MapStyle.PLAN || prefs.map == MapStyle.COLOR || prefs.map == MapStyle.SATELLITE; val json = withContext(Dispatchers.IO) { Tiles.json(c, prefs.map, dark, server) }
-        m.setStyle(Style.Builder().fromJson(json)) { x -> runCatching { dress(c, x, dark || prefs.map == MapStyle.SATELLITE, vector); if (!prefs.map3d) x.getLayer("bati3d")?.setProperties(visibility(Property.NONE)) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) }; style = x } }
+    LaunchedEffect(map, prefs.map, dark, server, prefs.map3d) { val m = map ?: return@LaunchedEffect; val g = withContext(Dispatchers.IO) { Tiles.ground(c, prefs.map, dark, server) }; style = null
+        m.setStyle(Style.Builder().fromJson(g.json)) { x -> runCatching { dress(c, x, g.night, g.vector, g.font); if (!prefs.map3d) x.getLayer("bati3d")?.setProperties(visibility(Property.NONE)) }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) }; style = x } }
 
     // Le réseau : pâle dès qu'un trajet est montré, réduit à une ligne quand on la regarde.
     LaunchedEffect(style, s.line, prefs.mapLines) { val x = style ?: return@LaunchedEffect; if (!prefs.mapLines && s.line == null) { x.put("reseau", NONE); return@LaunchedEffect }; val j = withContext(Dispatchers.Default) { network(s.line?.id) }; x.put("reseau", j) }
@@ -226,15 +258,26 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
         x.put("plaques", set(rides.mapNotNull { (_, l) -> val t = Track(l.path.ifEmpty { l.calls.map { it.pt } }); if (t.pts.size < 2) null else feature(point(t.at(t.length / 2)), "icon" to name(l.line!!)) })) }
     LaunchedEffect(style, s.vehicles) { val x = style ?: return@LaunchedEffect; x.put("vehicules", set(s.vehicles.map { v -> feature(point(v.pt), "icon" to name(v.line), "nose" to "n:${v.line.color}", "cap" to v.heading.toInt()) })) }
     LaunchedEffect(style, s.docks) { val x = style ?: return@LaunchedEffect; x.put("velos", set(s.docks.map { d -> feature(point(Pt(d.lat, d.lon)), "icon" to "k:${d.bikes}") })) }
-    LaunchedEffect(style, s.me, s.heading, s.cue?.here) { val x = style ?: return@LaunchedEffect; val f = s.me; if (f == null) { x.put("moi", NONE); x.put("cercle", NONE); return@LaunchedEffect }; val p = s.cue?.takeIf { it.located && !it.off }?.here ?: f.pt; val h = s.heading; x.put("moi", set(listOf(if (h == null) feature(point(p)) else feature(point(p), "cap" to h.toInt())))); x.put("cercle", if (f.accuracy < 18) NONE else set(listOf(feature(circle(f.pt, f.accuracy.toDouble()))))) }
+    // Nous : d'une position à l'autre sans saut, comme on marche. En guidage, une flèche dans le sens où l'on va.
+    val shown = remember { arrayOfNulls<Pt>(1) }
+    LaunchedEffect(style, s.me, s.cue?.here, s.cue == null) { val x = style ?: return@LaunchedEffect; val f = s.me; if (f == null) { x.put("moi", NONE); x.put("cercle", NONE); shown[0] = null; return@LaunchedEffect }
+        x.put("cercle", if (f.accuracy < 18) NONE else set(listOf(feature(circle(f.pt, f.accuracy.toDouble())))))
+        val to = s.cue?.takeIf { it.located && !it.off }?.here ?: f.pt; val from = shown[0]?.takeIf { Geo.meters(it, to) in 0.4..400.0 }; val n = if (from == null || prefs.calm) 1 else 20
+        for (i in 1..n) { val t = i / n.toDouble(); val p = if (from == null) to else Pt(from.lat + (to.lat - from.lat) * t, from.lon + (to.lon - from.lon) * t); shown[0] = p; val q = s.cue; val nav = q != null && q.phase != Phase.DONE; val moving = (s.me?.speed ?: 0f) > 0.8f; val cap = (if (nav && moving) s.me?.course ?: q?.heading?.toFloat() else null) ?: s.heading ?: if (nav) q?.heading?.toFloat() else null
+            x.put("moi", set(listOf(if (cap == null) feature(point(p), "nav" to 0) else feature(point(p), "cap" to cap.toInt(), "nav" to if (nav) 1 else 0)))); if (i < n) delay(48) } }
+    LaunchedEffect(style, s.heading?.let { (it / 3).toInt() }) { val x = style ?: return@LaunchedEffect; val p = shown[0] ?: return@LaunchedEffect; val h = s.heading ?: return@LaunchedEffect; if (s.cue != null && (s.me?.speed ?: 0f) > 0.8f) return@LaunchedEffect; x.put("moi", set(listOf(feature(point(p), "cap" to h.toInt(), "nav" to if (s.cue != null) 1 else 0)))) }
+    // Le prochain virage : vingt mètres avant, vingt mètres après, une pointe au bout.
+    val bend = s.cue?.let { q -> if (q.phase == Phase.WALK && !q.off && q.turn != null && q.turn != Turn.STRAIGHT && q.turn != Turn.ARRIVE) q.leg to (q.along + q.turnIn).let { (it / 4).toInt() * 4 } else null }
+    LaunchedEffect(style, bend, s.journey) { val x = style ?: return@LaunchedEffect; val l = bend?.let { s.journey?.legs?.getOrNull(it.first) }; if (bend == null || l == null || l.path.size < 2) { x.put("virage", NONE); x.put("pointe", NONE); return@LaunchedEffect }
+        val t = Track(l.path); val at = bend.second.toDouble().coerceIn(0.0, t.length); val a = (at - 18).coerceAtLeast(0.0); val b = (at + 20).coerceAtMost(t.length); if (b - a < 12) { x.put("virage", NONE); x.put("pointe", NONE) } else { x.put("virage", set(listOf(feature(path(t.slice(a, b)))))); x.put("pointe", set(listOf(feature(point(t.at(b)), "cap" to Geo.bearing(t.at((b - 5).coerceAtLeast(0.0)), t.at(b)).toInt())))) } }
     LaunchedEffect(style, s.pin, s.journey == null) { val x = style ?: return@LaunchedEffect; val j = s.journey; x.put("but", set(listOfNotNull(s.pin?.let { feature(point(it.pt), "icon" to "lieu") }, j?.legs?.last()?.to?.let { feature(point(it.pt), "icon" to "but") }))) }
 
-    LaunchedEffect(map, s.aim, s.bottom, s.top) { val m = map ?: return@LaunchedEffect; val a = s.aim ?: return@LaunchedEffect; if (s.free) return@LaunchedEffect; repeat(25) { if (view.width == 0) delay(40) }; val d = c.resources.displayMetrics.density; val e = (46 * d).toInt(); val h = view.height; val bottom = s.bottom.coerceAtMost((h * 0.72f).toInt()); val top = s.top.coerceAtMost((h * 0.3f).toInt())
+    LaunchedEffect(map, s.aim, s.bottom, s.top, s.left) { val m = map ?: return@LaunchedEffect; val a = s.aim ?: return@LaunchedEffect; if (s.free) return@LaunchedEffect; repeat(25) { if (view.width == 0) delay(40) }; val d = c.resources.displayMetrics.density; val e = (46 * d).toInt(); val h = view.height; val bottom = s.bottom.coerceAtMost((h * 0.72f).toInt()); val top = s.top.coerceAtMost((h * 0.3f).toInt())
         runCatching {
-            val u = if (a.points.size == 1 || a.points.all { Geo.meters(it, a.points[0]) < 40 }) CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(a.points[0].lat, a.points[0].lon)).zoom(a.zoom).bearing(a.up ?: 0.0).tilt(a.tilt).padding(0.0, top.toDouble(), 0.0, bottom.toDouble()).build())
-            else { m.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, 0.0)); CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().apply { a.points.forEach { include(LatLng(it.lat, it.lon)) } }.build(), 0.0, 0.0, e, top + e, e, bottom + e) }
+            val u = if (a.points.size == 1 || a.points.all { Geo.meters(it, a.points[0]) < 40 }) CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(a.points[0].lat, a.points[0].lon)).zoom(a.zoom).bearing(a.up ?: 0.0).tilt(a.tilt).padding(s.left.toDouble(), top.toDouble(), 0.0, bottom.toDouble()).build())
+            else { m.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, 0.0)); CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().apply { a.points.forEach { include(LatLng(it.lat, it.lon)) } }.build(), 0.0, 0.0, s.left + e, top + e, e, bottom + e) }
             if (a.quick) m.moveCamera(u) else m.animateCamera(u, if (a.up != null) 900 else 650)
         }.onFailure { io.github.joynix28.idfmium.system.Crash.note(it) } }
-    LaunchedEffect(map, s.top, s.bar) { val d = c.resources.displayMetrics.density; map?.uiSettings?.setAttributionMargins((8 * d).toInt(), maxOf(s.top, s.bar) + (12 * d).toInt(), 0, 0) }
+    LaunchedEffect(map, s.top, s.bar, s.left) { val d = c.resources.displayMetrics.density; map?.uiSettings?.setAttributionMargins(s.left + (8 * d).toInt(), maxOf(s.top, s.bar) + (12 * d).toInt(), 0, 0) }
     AndroidView({ view }, modifier.semantics { contentDescription = tr("Carte", "Map") })
 }

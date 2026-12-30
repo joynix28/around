@@ -2,6 +2,8 @@
 package io.github.joynix28.idfmium.ui.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import io.github.joynix28.idfmium.Graph
 import io.github.joynix28.idfmium.core.*
@@ -79,10 +82,17 @@ fun StepsSheet(s: Guide.State) { val now = rememberNow(5_000); val a = remember 
 @Composable
 fun OtherTrips(l: List<Option>, onPick: (Journey) -> Unit) { val now = rememberNow(5_000); LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { item { Txt(tr("D'ici, vous pouvez", "From here, you can"), Modifier.padding(horizontal = 8.dp), Ui.t.title) }; items(l.size) { i -> Box(Modifier.clip(RoundedCornerShape(20.dp)).background(Ui.c.sunk).padding(2.dp)) { OptionCard(l[i], now, i == 0) { onPick(it) } } } } }
 
+/** Un fond de carte, montré tel qu'il est : le bout de l'île de la Cité, six fois. */
+@Composable
+private fun Ground(s: MapStyle, on: Boolean, onClick: () -> Unit) { val c = androidx.compose.ui.platform.LocalContext.current; val name = when (s) { MapStyle.IGN -> "ign"; MapStyle.CARTO -> "epure"; MapStyle.SATELLITE -> "ciel"; MapStyle.PAST -> "1950"; MapStyle.OLD -> "1850"; else -> "plan" }; val image = remember(name) { runCatching { c.assets.open("carte/vignette-$name.webp").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull() }
+    val ring by androidx.compose.animation.core.animateDpAsState(if (on) 3.dp else 0.6.dp, androidx.compose.animation.core.spring(0.6f, 500f), label = "choisi"); val shape = RoundedCornerShape(18.dp)
+    Column(Modifier.width(84.dp).tap(s.label(), role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) { Box(Modifier.size(84.dp).clip(shape).background(Ui.c.sunk).border(ring, if (on) Ui.c.accent else Ui.c.rule, shape).padding(if (on) 5.dp else 0.dp).clip(RoundedCornerShape(if (on) 14.dp else 18.dp))) { if (image != null) androidx.compose.foundation.Image(image, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }; Txt(s.label(), style = Ui.t.label.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium), color = if (on) Ui.c.ink else Ui.c.ink2, lines = 1) } }
+
 /** Ce que montre la carte. */
 @Composable
 fun MapSheet() { val p by Graph.store.prefs.collectAsState()
-    Page0(tr("La carte", "The map")) { Ask(tr("Fond", "Background")) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { for (s in listOf(MapStyle.PLAN, MapStyle.SATELLITE, MapStyle.IGN, MapStyle.CARTO)) Chip(s.label(), on = p.map == s) { Graph.store.set { it.copy(map = s) } } } }
+    Page0(tr("La carte", "The map")) { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) { for (s in listOf(MapStyle.PLAN, MapStyle.IGN, MapStyle.CARTO, MapStyle.SATELLITE, MapStyle.PAST, MapStyle.OLD)) Ground(s, p.map == s || s == MapStyle.PLAN && p.map == MapStyle.COLOR) { Graph.store.set { it.copy(map = s) } } }
+        if (p.map == MapStyle.PAST || p.map == MapStyle.OLD) Txt(if (p.map == MapStyle.PAST) tr("Photos aériennes prises entre 1950 et 1965, avec les lignes d'aujourd'hui.", "Aerial photos taken between 1950 and 1965, with today's lines.") else tr("Carte d'état-major, levée de 1820 à 1866, avec les lignes d'aujourd'hui.", "Army map drawn from 1820 to 1866, with today's lines."), style = Ui.t.label, color = Ui.c.ink2)
         Card(color = Ui.c.sunk) { Item(Ic.Route, tr("Lignes de métro, RER, train et tram", "Metro, RER, train and tram lines"), on = p.mapLines) { Graph.store.set { it.copy(mapLines = !it.mapLines) } }; Item(Ic.Bus, tr("Véhicules en direct", "Live vehicles"), note = tr("Places calculées d'après les horaires en direct", "Positions computed from live times"), on = p.mapVehicles) { Graph.store.set { it.copy(mapVehicles = !it.mapVehicles) } }; Item(Ic.Building, tr("Immeubles en relief", "Buildings in relief"), on = p.map3d) { Graph.store.set { it.copy(map3d = !it.map3d) } }; Item(Ic.Bike, tr("Vélos en libre-service", "Shared bikes"), note = tr("Vélib', V'Lille, vélo STAR… autour du centre de la carte", "Vélib', V'Lille, vélo STAR… around the centre of the map"), arrow = false) { val c = Nav.chart.seen?.centre ?: return@Item; Nav.sheet = null; Nav.home.scope.launchDocks(c) } } } }
-fun MapStyle.label() = when (this) { MapStyle.SATELLITE -> "Satellite"; MapStyle.IGN -> "Plan IGN"; MapStyle.CARTO -> "CARTO"; else -> "Idfmium" }
+fun MapStyle.label() = when (this) { MapStyle.SATELLITE -> tr("Vue du ciel", "Aerial"); MapStyle.IGN -> "Plan IGN"; MapStyle.CARTO -> tr("IGN clair", "Light IGN"); MapStyle.PAST -> tr("En 1950", "In 1950"); MapStyle.OLD -> tr("En 1850", "In 1850"); else -> "Idfmium" }
 private fun kotlinx.coroutines.CoroutineScope.launchDocks(c: Pt) { launch { attempt { Open.bikes(Geo.move(c, 225.0, 1_900.0), Geo.move(c, 45.0, 1_900.0)).ifEmpty { if (Geo.inIdf(c)) Places.docks(c, 1_500) else emptyList() } }.onSuccess { l -> Nav.chart.docks = l.sortedBy { Geo.meters(c, Pt(it.lat, it.lon)) }.take(260); Nav.chart.go(c, 15.0); if (l.isEmpty()) Nav.tell(tr("Aucun vélo en libre-service publié ici.", "No shared bikes published here.")) }.onFailure { Nav.tell(it.say, bad = true) } } }

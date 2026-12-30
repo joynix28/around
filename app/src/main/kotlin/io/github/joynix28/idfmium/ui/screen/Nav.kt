@@ -28,6 +28,7 @@ abstract class Page {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> Crash.note(e) })
     /** La carte reste visible derrière. */ open val map: Boolean get() = false
     /** Un des quatre onglets. */ open val tab: Int get() = -1
+    /** Prend toute la largeur d'une tablette ; les autres pages gardent des lignes courtes, plus faciles à lire. */ open val full: Boolean get() = map
     @Composable abstract fun Show(pad: PaddingValues)
     /** Revient d'un pas à l'intérieur de la page, s'il y en a un. */ open fun step(): Boolean = false
     open fun leave() { scope.cancel() }

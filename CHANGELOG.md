@@ -1,5 +1,20 @@
 # Versions
 
+## 1.4.0
+
+- Le trafic sans aucune clé : chaque ligne de métro, de RER, de train et de tram, avec les annonces officielles et les ascenseurs en panne. Les véhicules et les parcours de chaque ligne aussi.
+- Le guidage : panneau vert à pied, à la couleur de la ligne dans un véhicule, « Puis » annonce la suite, le prochain virage se dessine sur la carte, une flèche avance avec vous.
+- Si un trajet ne tient plus (départ raté, suppression, correspondance perdue), un autre est cherché tout seul et proposé.
+- Hors du chemin : « Recalculer maintenant ». L'état du GPS se lit sur la carte. La carte tourne avec vous, ou garde le nord en haut.
+- Le réseau Wi-Fi et les antennes ne déplacent plus votre position tant que le GPS répond.
+- La carte de l'IGN, dessinée et de nuit aussi, les photos aériennes d'aujourd'hui et de 1950, la carte d'état-major.
+- Les plans officiels d'Île-de-France Mobilités et les fiches horaires s'ouvrent dans l'application, nets à tous les agrandissements, et restent lisibles sans réseau.
+- Arrêts, lignes et tracés se mettent à jour tout seuls, chaque semaine, sans nouvelle version.
+- L'assistant répond aux demandes simples sans IA ni clé, propose la suite (le retour, plus tard, sans bus, me prévenir) et prépare une alerte.
+- Une barre d'onglets en verre dépoli, des réglages en tuiles de couleur, des chiffres qui roulent, le geste retour animé.
+- Tablettes, pliants ouverts et téléphones couchés : les panneaux se rangent sur le côté.
+- Bien moins de données pour voir les véhicules sur la carte.
+
 ## 1.3.0
 
 - Toute la France, sans aucune clé : arrêts, passages, trajets et véhicules des réseaux de Lille, Maubeuge, Tarbes, Mont-de-Marsan, Rennes, et de centaines d'autres. Bus, cars, trams, métros, bacs et trains.

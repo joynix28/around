@@ -3,7 +3,8 @@ package io.github.joynix28.idfmium.ui.screen
 
 import android.Manifest
 import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.*
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -138,9 +139,9 @@ class DetailPage(j: Journey, private val to: Place, private val wishes: Wishes, 
                     LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(top = 14.dp, bottom = 104.dp + pad.calculateBottomPadding())) { detailSteps(s, now, this@DetailPage) }
                 }
             }
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Ui.c.card.copy(alpha = 0f), 0.35f to Ui.c.card)).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 14.dp + pad.calculateBottomPadding())) { MainButton(tr("Démarrer", "Start"), Modifier.fillMaxWidth(), Ic.Here) { start() } }
-            Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
-            if (!sheet.top) MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { chart.free = false; chart.fit(j.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }) }
+            Box((if (Ui.wide) Modifier.align(Alignment.BottomStart).padding(start = 12.dp).width(SIDE.dp) else Modifier.align(Alignment.BottomCenter).fillMaxWidth()).background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Ui.c.card.copy(alpha = 0f), 0.35f to Ui.c.card)).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 14.dp + pad.calculateBottomPadding())) { MainButton(tr("Démarrer", "Start"), Modifier.fillMaxWidth(), Ic.Here) { start() } }
+            Row(Modifier.padding(top = pad.calculateTopPadding() + 8.dp, start = if (Ui.wide) (SIDE + 24).dp else 12.dp)) { GlassButton(Ic.Back, tr("Retour", "Back")) { Nav.back() } }
+            if (!sheet.top || Ui.wide) MapButtons(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 8.dp, end = 12.dp)) { chart.free = false; chart.fit(j.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }) }
         } }
 
     private suspend fun fresh() { val now = System.currentTimeMillis(); if (j.end < now) return; busy = true
@@ -175,17 +176,20 @@ class LivePage : Page(), LiveActions {
     override fun Show(pad: PaddingValues) {
         val g by Guide.state.collectAsState(); val prefs by Graph.store.prefs.collectAsState(); val now = rememberNow(1_000); val view = LocalView.current; var high by remember { mutableIntStateOf(0) }; val d = androidx.compose.ui.platform.LocalDensity.current
         val s = g; LaunchedEffect(s == null) { if (s == null) { delay(50); if (Guide.state.value == null && Nav.top === this@LivePage) Nav.back() } }; if (s == null) return
-        val before = s.journey.legs.getOrNull(s.cue.leg - 1)?.takeIf { it.ride && s.cue.phase != Phase.RIDE && it.board == null && (it.line!!.mode.heavy || it.line.mode == Mode.METRO) }; val live = LiveState(s.journey, s.cue, prefs.voice, s.checked, s.others, s.missed, s.news ?: s.trouble, before != null && told != s.cue.leg)
+        val before = s.journey.legs.getOrNull(s.cue.leg - 1)?.takeIf { it.ride && s.cue.phase != Phase.RIDE && it.board == null && (it.line!!.mode.heavy || it.line.mode == Mode.METRO) }; val live = LiveState(s.journey, s.cue, prefs.voice, s.checked, s.others, s.missed, s.news ?: s.trouble, before != null && told != s.cue.leg, s.gps, s.fix, s.better?.why, s.better?.journey, s.better?.busy == true)
         DisposableEffect(prefs.wakeScreen) { view.keepScreenOn = prefs.wakeScreen; Guide.watched = true; onDispose { view.keepScreenOn = false; Guide.watched = false } }
         LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onVehicle = {}; chart.onPoint = {}; chart.onPoi = {}; chart.free = false }
         LaunchedEffect(s) { chart.journey = s.journey; chart.cue = s.cue; chart.me = s.fix; val l = s.journey.legs.drop(s.cue.leg).firstOrNull { it.ride }; chart.vehicles = s.vehicles.filter { v -> l != null && v.line.id == l.line!!.id && (Words.alike(v.toward, l.toward) > 0.4 || v.mission == l.mission && l.mission.isNotEmpty()) } }
         Seen { Graph.where.heading { view.display?.rotation ?: 0 }.collect { chart.heading = it } }
         // La carte suit : au sol dans le sens de la marche, plus haut dans un véhicule.
-        val q = s.cue; LaunchedEffect(q.here, q.leg, q.phase, chart.free, q.heading?.let { (it / 12).toInt() }) { if (chart.free) return@LaunchedEffect; val at = q.here ?: s.journey.legs.getOrNull(q.leg)?.from?.pt ?: return@LaunchedEffect; chart.aim = when (q.phase) { Phase.WALK -> Aim(listOf(at), 17.3, up = q.heading, tilt = 48.0); Phase.WAIT -> Aim(listOf(at), 16.2); Phase.RIDE -> Aim(listOf(at), 14.6); Phase.DONE -> Aim(listOf(s.journey.legs.last().to.pt), 16.0); Phase.SOON -> { val l = s.journey.legs[q.leg]; Aim(l.path.ifEmpty { listOf(l.from.pt, l.to.pt) }) } } }
+        val q = s.cue; LaunchedEffect(q.here, q.leg, q.phase, chart.free, prefs.northUp, q.heading?.let { (it / 12).toInt() }) { if (chart.free) return@LaunchedEffect; val at = q.here ?: s.journey.legs.getOrNull(q.leg)?.from?.pt ?: return@LaunchedEffect; chart.aim = when (q.phase) { Phase.WALK -> if (prefs.northUp) Aim(listOf(at), 17.0) else Aim(listOf(at), 17.3, up = q.heading, tilt = 48.0); Phase.WAIT -> Aim(listOf(at), 16.2); Phase.RIDE -> Aim(listOf(at), 14.6); Phase.DONE -> Aim(listOf(s.journey.legs.last().to.pt), 16.0); Phase.SOON -> { val l = s.journey.legs[q.leg]; Aim(l.path.ifEmpty { listOf(l.from.pt, l.to.pt) }) } } }
         Box(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxWidth().padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp, end = 12.dp).onSizeChanged { high = it.height; chart.top = it.height + with(d) { (pad.calculateTopPadding() + 8.dp).roundToPx() } }, Arrangement.spacedBy(8.dp)) { LiveSign(live, now) }
-            Column(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 18.dp + with(d) { high.toDp() }, end = 12.dp), Arrangement.spacedBy(10.dp)) { AnimatedVisibility(chart.free) { GlassButton(Ic.Here, tr("Recentrer", "Recentre")) { chart.free = false } }; GlassButton(Ic.Expand, tr("Voir tout le trajet", "See the whole trip")) { chart.fit(s.journey.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }); chart.free = false; scope.launch { delay(60); chart.free = true } } }
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { chart.bottom = it.height }.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(top = 18.dp, bottom = 14.dp + pad.calculateBottomPadding())) { LivePanel(live, now, this@LivePage) }
+            val wide = Ui.wide; Column((if (wide) Modifier.width((SIDE + 24).dp) else Modifier.fillMaxWidth()).padding(top = pad.calculateTopPadding() + 8.dp, start = 12.dp, end = 12.dp).onSizeChanged { high = it.height; chart.top = it.height + with(d) { (pad.calculateTopPadding() + 8.dp).roundToPx() } }, Arrangement.spacedBy(8.dp)) { LiveSign(live, now) { Guide.again() } }
+            GpsChip(s.gps, s.fix, q.phase == Phase.RIDE, Modifier.padding(top = pad.calculateTopPadding() + 18.dp + with(d) { high.toDp() }, start = 12.dp)) { gps() }
+            Column(Modifier.align(Alignment.TopEnd).padding(top = pad.calculateTopPadding() + 18.dp + with(d) { high.toDp() }, end = 12.dp), Arrangement.spacedBy(10.dp)) { AnimatedVisibility(chart.free, enter = scaleIn(spring(0.7f, 500f)) + fadeIn(), exit = scaleOut() + fadeOut()) { GlassButton(Ic.Here, tr("Recentrer", "Recentre"), tint = Ui.c.accent) { chart.free = false } }
+                GlassButton(Ic.Compass, if (prefs.northUp) tr("Tourner la carte dans le sens de la marche", "Turn the map the way you walk") else tr("Garder le nord en haut", "Keep north up"), turn = if (prefs.northUp) 0f else -chart.bearing) { Graph.store.set { it.copy(northUp = !it.northUp) }; chart.free = false; Nav.tell(if (Graph.store.prefs.value.northUp) tr("Le nord reste en haut", "North stays up") else tr("La carte tourne avec vous", "The map turns with you")) }
+                GlassButton(Ic.Expand, tr("Voir tout le trajet", "See the whole trip")) { chart.fit(s.journey.legs.flatMap { l -> l.path.ifEmpty { listOf(l.from.pt, l.to.pt) } }); chart.free = false; scope.launch { delay(60); chart.free = true } } }
+            Column((if (wide) Modifier.align(Alignment.BottomStart).padding(start = 12.dp).width(SIDE.dp) else Modifier.align(Alignment.BottomCenter).fillMaxWidth()).onSizeChanged { chart.bottom = if (wide) 0 else it.height }.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ui.c.card).padding(top = 18.dp, bottom = 14.dp + pad.calculateBottomPadding())) { LivePanel(live, now, this@LivePage) }
         }
     }
     override fun quit() { if (Guide.state.value?.cue?.phase == Phase.DONE) { Guide.stop(); Nav.tab(0) } else Nav.sheet = { Sure(tr("Arrêter le guidage ?", "Stop guidance?"), tr("Vous pourrez le relancer depuis le trajet.", "You can start it again from the trip."), tr("Arrêter", "Stop")) { Guide.stop() } } }
@@ -194,6 +198,9 @@ class LivePage : Page(), LiveActions {
     override fun back() = Guide.back()
     override fun steps() { Nav.sheet = { val s = Guide.state.collectAsState().value; if (s != null) StepsSheet(s) } }
     override fun take(d: Departure) = Guide.take(d)
+    override fun again() = Guide.again()
+    override fun follow(j: Journey) { Guide.start(j, Guide.target, Guide.taste); Nav.tell(tr("Nouveau trajet suivi", "Following the new trip")) }
+    override fun gps() { when (Guide.state.value?.gps) { Gps.DENIED -> Phone.locate { }; Gps.OFF -> Phone.start(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)); Gps.LOST -> Nav.tell(tr("Le GPS ne répond pas, souvent sous terre. Le guidage suit les horaires en direct.", "No GPS signal, often underground. Guidance follows live times.")); Gps.WEAK -> Nav.tell(tr("Position approximative. Elle se précise à l'air libre.", "Approximate position. It sharpens in the open.")); else -> Nav.tell(tr("Position précise à ${Guide.state.value?.fix?.accuracy?.toInt() ?: 0} m.", "Position precise to ${Guide.state.value?.fix?.accuracy?.toInt() ?: 0} m.")) } }
     override fun seat(z: Board.Zone) { val s = Guide.state.value ?: return; val l = s.journey.legs.getOrNull(s.cue.leg - 1)?.takeIf { it.ride } ?: return; told = s.cue.leg; keepSeat(l, z) }
     override fun replan() { if (busy) return; busy = true; scope.launch { attempt { Guide.replan() }.onSuccess { l -> val o = l.firstOrNull(); if (o == null) Nav.tell(tr("Aucun autre trajet trouvé.", "No other trip found."), bad = true) else Nav.sheet = { OtherTrips(l) { j -> Nav.sheet = null; Guide.start(j, Guide.target, Guide.taste) } } }.onFailure { Nav.tell(it.say, bad = true) }; busy = false } }
 }

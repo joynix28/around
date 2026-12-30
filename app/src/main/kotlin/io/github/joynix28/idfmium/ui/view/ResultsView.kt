@@ -54,7 +54,7 @@ fun ResultsView(s: ResultsState, now: Long, a: ResultsActions, pad: PaddingValue
                 else s.why?.let { w -> item("panne") { Notice(Level.INFO, tr("Le service officiel n'a pas répondu.", "The official service did not answer."), w) } }
                 // La nuit : le dire, plutôt que de laisser croire qu'il n'y a que la marche.
                 val first = l.map { it.first }.filter { it.rides.isNotEmpty() && !it.cancelled }.minOfOrNull { it.start }; if (s.wishes.at == null && first != null && first - now > 5_400_000) item("nuit") { Notice(Level.INFO, tr("Plus rien ne passe pour l'instant. Premier départ ", "Nothing is running right now. First departure ") + moment(first, now) + ".") }
-                itemsIndexed(l, { _, o -> o.key }) { i, o -> OptionCard(o, now, i == 0, Modifier.animateItem(), s.wishes.at != null) { a.open(o, it) } }
+                itemsIndexed(l, { _, o -> o.key }) { i, o -> OptionCard(o, now, i == 0, Modifier.animateItem(fadeInSpec = null).arrive(i), s.wishes.at != null) { a.open(o, it) } }
                 item("suite") { Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp)) { QuietButton(tr("Plus tôt", "Earlier"), Modifier.weight(1f), Ic.Up, !s.busy, a::earlier); QuietButton(tr("Plus tard", "Later"), Modifier.weight(1f), Ic.Down, !s.busy, a::later) } }
             }
         }
@@ -103,7 +103,7 @@ fun OptionCard(o: Option, now: Long, best: Boolean, modifier: Modifier = Modifie
                             j.cancelled -> Txt(tr("Supprimé", "Cancelled"), style = Ui.t.strong, color = c.bad)
                             j.broken -> Txt(tr("Correspondance manquée", "Connection missed"), style = Ui.t.strong, color = c.bad)
                             planned || left > 90 -> Txt(Words.cap(Times.dayLabel(j.start, now)) + if (planned) "" else tr(", dans ", ", in ") + Times.span(left), style = Ui.t.strong, color = c.ink2)
-                            else -> { if (j.live) Live(size = 12.dp); Txt(if (left <= 0) tr("Partez maintenant", "Leave now") else tr("Partez dans $left min", "Leave in $left min"), style = Ui.t.strong, color = if (j.live) c.live else c.ink2) }
+                            else -> { if (j.live) Live(size = 12.dp); Counted(if (left <= 0) tr("Partez maintenant", "Leave now") else tr("Partez dans $left min", "Leave in $left min"), Ui.t.strong, if (j.live) c.live else c.ink2) }
                         }
                     }
                 }
