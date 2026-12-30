@@ -1,5 +1,14 @@
 # Versions
 
+## 1.5.5
+
+- La Belgique en direct. À Bruxelles, l'attente réelle à chaque arrêt de métro, de tram et de bus (STIB). En Wallonie, les bus du TEC suivis par leur position : Liège, Charleroi, Namur, Mons, Tournai, Mouscron, Arlon.
+- Des trajets qui mélangent tout : un bus que seul le téléphone connaît, puis un train, un métro ou un car. De la plage de Barra à Porto, de Cahors à Toulouse, de Morlaix à Brest. Une longue marche jusqu'à la gare laisse la place au bus qui y mène.
+- Ces trajets se suivent en direct comme les autres, et se remettent à l'heure en route.
+- Un bus qui enchaîne plusieurs courses montre la bonne, et non la précédente.
+- À Porto, chaque bus avance sur la carte d'arrêt en arrêt, et son heure tient compte de l'allure réelle de la ville.
+- [Le temps réel dans les pays voisins](docs/temps-reel.md), réseau par réseau : Portugal, Belgique, Luxembourg, Suisse, Allemagne, Espagne, Italie.
+
 ## 1.5.4
 
 - Le Portugal, presque en entier. En direct : les trains de toute la CP, Cascais, Madère, Chaves, et à Porto les 71 lignes de la STCP, dont chaque bus est suivi par sa position. Avec leurs horaires : Coimbra, Aveiro, Penafiel, Amarante.

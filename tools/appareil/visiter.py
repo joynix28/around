@@ -49,7 +49,7 @@ def horaires():
     go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); shot("horaires"); tap("Houilles - Carrières-sur-Seine", exact=True, wait=10, must=False); shot("arret"); tap("Ajouter à mes arrêts"); swipe(); shot("arret-2"); swipe(700, 1800); tap("Écran de gare", must=False, wait=9); shot("ecran-de-gare")
 def fiche():
     """Toutes les lignes d'un arrêt, puis la journée entière d'une ligne."""
-    go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); swipe(); tap("Gare du Nord", wait=9, must=False); shot("arret-lignes"); tap("Fiche horaire", must=False, wait=5); shot("fiche-lignes"); sh("input tap 540 800"); time.sleep(9); shot("fiche"); swipe(); shot("fiche-2"); back(); back(); back()
+    go("TRAFFIC"); tap("Horaires", exact=True, low=True, wait=5); tap("Houilles - Carrières-sur-Seine", exact=True, wait=9, must=False); shot("arret-lignes"); tap("Fiche horaire", must=False, wait=5); shot("fiche-lignes"); sh("input tap 540 800"); time.sleep(9); shot("fiche"); swipe(); shot("fiche-2"); back(); back(); back()
 def partout():
     """Où ça marche : la France, une région, un pays voisin."""
     go("TRAFFIC"); tap("Plus", exact=True, low=True, wait=2); tap("Où ça marche", wait=6); shot("partout"); tap("France", exact=True, must=False, wait=4); shot("partout-france"); swipe(); shot("partout-regions"); tap("Occitanie", must=False, wait=4); shot("partout-region"); swipe(700, 1900); tap("Belgique", exact=True, must=False, wait=4); shot("partout-belgique"); back()

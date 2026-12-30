@@ -231,6 +231,13 @@ def essayer(genre, url, P):
             if genre == "OTP": c = {coeur(t["tripId"].partition(":")[2]) for m in r if isinstance(m, dict) for t in m.get("times", []) if t.get("realtime")}; n += sum(coeur(p[0]) in c for p in P if p[2] == a)
             else: c = {(d["route_id"], int(datetime.datetime.fromisoformat(d["AimedDepartureTime"]).timestamp()) // 60) for d in r.get("departures", []) if d.get("ExpectedDepartureTime") and d.get("AimedDepartureTime")}; n += sum((p[1], p[3] // 60) in c for p in P if p[2] == a)
         return n
+    if genre == "STIB":
+        r = json.loads(lire(url.replace("{}", ",".join(f"%22{a}%22" for a in sorted({p[2] for p in P})[:40]))))["results"]; c = {(x["pointid"], x["lineid"]) for x in r}; return sum((p[2], p[6]) in c for p in P)
+    if genre == "VP":
+        ids = set()
+        for f, x in proto(lire(url)):
+            if f == 2: ids |= {coeur(w.decode()) for g, y in proto(x) if g == 4 for h, z in proto(y) if h == 1 for k, w in proto(z) if k == 1}
+        return sum(coeur(p[0]) in ids for p in P)
     corps = SIRI.format(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")).encode() if genre == "ET" else None
     with urllib.request.urlopen(urllib.request.Request(url, data=corps, headers={**AGENT, **({"Content-Type": "text/xml; charset=utf-8"} if corps else {})}), timeout=60) as r: b = r.read(); b = gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
     courses, prevus = lire_siri(b) if genre == "ET" else lire_gtfs_rt(b)
@@ -303,22 +310,29 @@ def direct(vus, D, jeux):
     return {l[0]: gagne[l[0]] for l in L}
 
 
-# Au Portugal, l'autorité des transports de Lisbonne rassemble le temps réel de bien des réseaux (GO Hub, CC BY 4.0).
+# Hors de France. Au Portugal, l'autorité des transports de Lisbonne rassemble le temps réel de bien des réseaux (GO Hub,
+# CC BY 4.0). En Belgique, le portail commun donne la place des bus wallons et l'attente à chaque arrêt de Bruxelles
+# (CC BY 4.0, cent demandes par jour sans compte).
 GO = "https://go.tmlmobilidade.pt/hub/api/v1/{}/eta/gtfs.pb"
-AILLEURS = [("pt-Comboios-de-Portugal(CP)", GO.format("0XJC9"), 38.744, -9.158), ("pt-Cascais-Próxima", GO.format("0XJC9"), 38.700, -9.418), ("pt-Madeira-SIGA", GO.format("CBBG5"), 32.648, -16.908), ("pt-Flaviamobil", GO.format("QCY2N"), 41.740, -7.470)]
+TEC = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/tec/rt/vehicle-position?format=protobuf"
+STIB = "https://api-management-discovery-production.azure-api.net/api/datasets/stibmivb/rt/WaitingTimes?where=pointid%20in%20({})"
+AILLEURS = [("pt-Comboios-de-Portugal(CP)", "EST", GO.format("0XJC9"), [(38.744, -9.158)]), ("pt-Cascais-Próxima", "EST", GO.format("0XJC9"), [(38.700, -9.418)]), ("pt-Madeira-SIGA", "EST", GO.format("CBBG5"), [(32.648, -16.908)]), ("pt-Flaviamobil", "EST", GO.format("QCY2N"), [(41.740, -7.470)]),
+            ("be-stib", "STIB", STIB, [(50.847, 4.353)]), ("be-tec", "VP", TEC, [(50.411, 4.444), (50.633, 5.567), (50.464, 4.865), (50.454, 3.952), (50.606, 3.388), (50.745, 3.219), (50.479, 4.187), (50.589, 5.863), (50.669, 4.613), (50.261, 4.912), (50.000, 5.715), (49.683, 5.817)])]
 
 
 def ailleurs(L, avant, jour):
     """Le temps réel des réseaux d'autres pays, lu chez eux. Essayé comme ceux de France : il doit retrouver de vraies courses."""
-    for f, u, la, lo in AILLEURS:
+    for f, genre, u, points in AILLEURS:
+        la, lo = points[0]
         try:
             S = json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode({"center": f"{la},{lo}", "radius": 1500, "exactRadius": "true", "n": 250, "window": 2400, "withAlerts": "false"}), attente=60))["stopTimes"]
-            P = [(s["tripId"][16 + len(f):], s["routeId"][len(f) + 1:], s["place"].get("stopId", "")[len(f) + 1:], 0, la, lo, False) for s in S if s.get("routeId", "").startswith(f + "_") and not s.get("realTime")]
-            n = essayer("EST", u, P)
+            P = [(s["tripId"][16 + len(f):], s["routeId"][len(f) + 1:], s["place"].get("stopId", "")[len(f) + 1:], 0, la, lo, s.get("routeShortName")) for s in S if s.get("routeId", "").startswith(f + "_") and not s.get("realTime")]
+            n = essayer(genre, u, P)
         except Exception as e: print("  temps réel illisible :", f, str(e)[:90]); n = 0
-        else: print(f"  {f:40} EST {n:5} passages reconnus sur {len(P)}", flush=True)
-        if n >= 3: L.append([f, "", "EST", u, f"{la:.3f}", f"{lo:.3f}", jour.isoformat()])
-        elif (f, "") in avant and (jour - datetime.date.fromisoformat(avant[f, ""][6])).days < 45: L.append(avant[f, ""])
+        else: print(f"  {f:40} {genre:4} {n:5} passages reconnus sur {len(P)}", flush=True)
+        for a, o in points:
+            if n >= 3: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", jour.isoformat()])
+            elif (f, "") in avant and (jour - datetime.date.fromisoformat(avant[f, ""][6])).days < 45: L.append([f, "", genre, u, f"{a:.3f}", f"{o:.3f}", avant[f, ""][6]])
 
 
 # Ceux-là publient leur temps réel, mais ne l'ouvrent qu'à qui le demande.
@@ -331,26 +345,44 @@ EN_PARTIE = {"Métropole Aix-Marseille-Provence": "En direct à Marseille (RTM) 
 PORTUGAL = [("Lisbonne", 38.7139, -9.1394), ("Lisbonne", 38.744, -9.158), ("Cascais", 38.700, -9.418), ("Sintra", 38.799, -9.386), ("Setúbal", 38.530, -8.885), ("Almada", 38.688, -9.147), ("Barreiro", 38.652, -9.079), ("Porto", 41.150, -8.608), ("Matosinhos", 41.183, -8.689), ("Gaia", 41.124, -8.612), ("Braga", 41.548, -8.434), ("Guimarães", 41.440, -8.295), ("Coimbra", 40.209, -8.429), ("Aveiro", 40.643, -8.641), ("Leiria", 39.744, -8.807), ("Tomar", 39.603, -8.413), ("Évora", 38.571, -7.909), ("Faro", 37.019, -7.940), ("Portimão", 37.138, -8.537), ("Lagos", 37.102, -8.673), ("Albufeira", 37.089, -8.250), ("Tavira", 37.127, -7.649), ("Olhão", 37.028, -7.841), ("Chaves", 41.740, -7.470), ("Funchal", 32.648, -16.908), ("Machico", 32.718, -16.766)]
 
 
+PAYS = [("Portugal", "PT", PORTUGAL),
+    ("Belgique", "BE", [("Bruxelles", 50.8467, 4.3525), ("Bruxelles", 50.8355, 4.3363), ("Liège", 50.6326, 5.5797), ("Charleroi", 50.4055, 4.4380), ("Namur", 50.4690, 4.8620), ("Mons", 50.4535, 3.9420), ("Tournai", 50.6130, 3.3965), ("Mouscron", 50.7415, 3.2280), ("Arlon", 49.6800, 5.8090), ("Courtrai", 50.8280, 3.2649), ("Gand", 51.0543, 3.7174), ("Bruges", 51.2093, 3.2247), ("Anvers", 51.2194, 4.4025), ("Louvain", 50.8798, 4.7005), ("Ostende", 51.2300, 2.9200)]),
+    ("Luxembourg", "LU", [("Luxembourg", 49.6000, 6.1340), ("Esch-sur-Alzette", 49.4950, 5.9800), ("Ettelbruck", 49.8470, 6.1040)]),
+    ("Suisse", "CH", [("Genève", 46.2044, 6.1432), ("Lausanne", 46.5197, 6.6323), ("Bâle", 47.5476, 7.5897), ("Berne", 46.9480, 7.4474), ("Zurich", 47.3769, 8.5417), ("Neuchâtel", 46.9960, 6.9360), ("Delémont", 47.3620, 7.3490), ("Lugano", 46.0050, 8.9470)]),
+    ("Allemagne", "DE", [("Sarrebruck", 49.2402, 6.9969), ("Kehl", 48.5760, 7.8080), ("Fribourg-en-Brisgau", 47.9959, 7.8522), ("Karlsruhe", 49.0094, 8.4044), ("Trèves", 49.7567, 6.6414), ("Aix-la-Chapelle", 50.7753, 6.0839), ("Cologne", 50.9430, 6.9583), ("Francfort", 50.1072, 8.6638), ("Berlin", 52.5250, 13.3694), ("Munich", 48.1402, 11.5600), ("Stuttgart", 48.7838, 9.1829), ("Lörrach", 47.6140, 7.6640)]),
+    ("Espagne", "ES", [("Barcelone", 41.3870, 2.1701), ("Barcelone", 41.3790, 2.1400), ("Madrid", 40.4065, -3.6895), ("Valence", 39.4699, -0.3763), ("Séville", 37.3891, -5.9845), ("Bilbao", 43.2630, -2.9350), ("Saint-Sébastien", 43.3209, -1.9841), ("Irun", 43.3390, -1.7890), ("Saragosse", 41.6488, -0.8891), ("Malaga", 36.7213, -4.4214), ("Gérone", 41.9794, 2.8214), ("Figueres", 42.2660, 2.9610), ("Pampelune", 42.8125, -1.6458), ("Palma", 39.5696, 2.6502)]),
+    ("Italie", "IT", [("Turin", 45.0628, 7.6785), ("Milan", 45.4642, 9.1900), ("Gênes", 44.4168, 8.9210), ("Vintimille", 43.7920, 7.6080), ("Aoste", 45.7370, 7.3200), ("Rome", 41.9010, 12.5010), ("Florence", 43.7760, 11.2480), ("Bologne", 44.5060, 11.3420), ("Venise", 45.4820, 12.2310), ("Naples", 40.8530, 14.2720), ("Vérone", 45.4290, 10.9820), ("Cuneo", 44.3890, 7.5480)])]
+# Ce que chaque ville a de particulier, quand son temps réel se lit chez elle.
+CHEZ = {"STIB": ("En direct, l'attente à chaque arrêt", "Belgian Mobility"), "VP": ("En direct pour les bus suivis, d'après leur position", "Belgian Mobility"), "EST": ("En direct pour les véhicules suivis", "GO Hub")}
+
+
 def voisin(points, code):
-    """Les réseaux d'un pays voisin, vus passer autour de ces points : combien sont en direct, et chez qui."""
+    """Les réseaux d'un pays voisin, vus passer autour de ces points : combien sont en direct, et chez qui. Les plus gros d'abord."""
     def une(p):
-        try: return json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode(dict(center=f"{p[1]},{p[2]}", radius=2000, exactRadius="true", n=250, window=2400, withAlerts="false")), 2)).get("stopTimes", [])
+        try: return json.loads(lire("https://api.transitous.org/api/v6/stoptimes?" + urllib.parse.urlencode(dict(center=f"{p[1]},{p[2]}", radius=1500, exactRadius="true", n=250, window=2400, withAlerts="false")), 2)).get("stopTimes", [])
         except Exception as e: print("  sans réponse :", p[0], str(e)[:60], flush=True); return []
-    G = collections.defaultdict(lambda: [0, 0, [], set()]); hub = {f for f, *_ in AILLEURS}; tete = code.lower() + "-"
+    G = collections.defaultdict(lambda: [0, 0, [], ""]); hub = {f: g for f, g, *_ in AILLEURS}; tete = code.lower() + "-"
     with concurrent.futures.ThreadPoolExecutor(3) as ex:
         for p, S in zip(points, ex.map(une, points)):
             for s in S:
                 f = (s.get("routeId") or "").split("_")[0]
                 if not f.startswith(tete): continue
-                g = G[f]; g[0] += 1; g[1] += bool(s.get("realTime")); g[3].add(s.get("agencyName") or f)
+                g = G[s.get("agencyName") or f]; g[0] += 1; g[1] += bool(s.get("realTime")); g[3] = f
                 if p[0] not in g[2]: g[2].append(p[0])
     T = []
-    for f, (n, v, ou, noms) in G.items():
-        e = f"En direct, {max(1, round(100 * v / n))} % des passages" if v else "En direct pour les véhicules suivis" if f in hub else "Horaires. Aucun temps réel ouvert et sans clé"
-        T.append((-n, sorted(noms, key=len)[0], ", ".join(ou[:5]), e, "Transitous" if v else "GO Hub" if f in hub else ""))
-    index = os.path.join(ASSETS, "donnees", "carnets.tsv"); C = {c[1]: len(c) > 13 for c in (l.rstrip("\n").split("\t") for l in open(index, encoding="utf-8")) if c[2:3] == [code]} if os.path.exists(index) else {}
+    for nom, (n, v, ou, f) in G.items():
+        if n < 8 and len(G) > 12: continue
+        part = round(100 * v / n); e, q = CHEZ[hub[f]] if f in hub and part < 30 else (f"En direct, {max(1, part)} % des passages", "Transitous") if v else ("Horaires. Pas de temps réel pour l'instant", "")
+        T.append((-n, nom, ", ".join(ou[:5]), e, q))
+    T = sorted(T)[:26]; index = os.path.join(ASSETS, "donnees", "carnets.tsv"); C = {c[1]: len(c) > 13 for c in (l.rstrip("\n").split("\t") for l in open(index, encoding="utf-8")) if c[2:3] == [code]} if os.path.exists(index) else {}
     for n in C: T.append((0, n, {"STCP": "Porto", "SMTUC": "Coimbra", "SIT Região de Coimbra": "Coimbra et ses environs", "Busway CIRA": "Aveiro et ses environs", "Linhas do Tâmega e Sousa": "Penafiel, Amarante, Paredes"}.get(n, ""), "En direct, d'après la position de chaque bus" if C[n] else "Horaires, lus par le téléphone lui-même", "Ville de Porto" if C[n] else ""))
     return [f"| {n} | {o} | {e} | {q} |" for _, n, o, e, q in sorted(T)]
+
+
+def pays():
+    T = []
+    for nom, code, points in PAYS: T += [f"## {nom}", "", "| Réseau | Où | Ce que montre l'application | Lu chez |", "|---|---|---|---|"] + voisin(points, code) + [""]
+    return T
 
 
 def rapport(D, flux, vus, chez):
@@ -377,7 +409,7 @@ def rapport(D, flux, vus, chez):
          f"**{total['En direct']} réseaux en direct**, {total['Horaires']} avec leurs seuls horaires, {total['Pas encore dans l' + chr(39) + 'application']} pas encore servis. Un passage n'est « en direct » que si le véhicule est suivi : un bus qui part dans une demi-heure ne l'est souvent pas encore, un métro automatique presque jamais.", ""]
     for r in sorted(out, key=lambda r: R.get(r, "zz")):
         T += [f"## {R.get(r, 'Toute la France')}", "", "| Réseau | Territoire | Ce que montre l'application | Lu chez |", "|---|---|---|---|"] + [f"| {n} | {t} | {e} | {q} |" for _, _, n, t, e, q in sorted(out[r])] + [""]
-    T += ["## Portugal", "", "| Réseau | Où | Ce que montre l'application | Lu chez |", "|---|---|---|---|"] + voisin(PORTUGAL, "PT") + [""]
+    T += pays()
     p = os.path.join(RACINE, "docs", "temps-reel.md"); open(p, "w", encoding="utf-8", newline="\n").write("\n".join(T)); print("  → docs/temps-reel.md :", dict(total), flush=True)
 
 
@@ -478,7 +510,7 @@ def a_voir(): return [l.rstrip("\n").split("\t") for l in open(os.path.join(ICI,
 
 
 def villes(titres, vivant):
-    V = a_voir(); vif = {("fr", f) for f in vivant}
+    V = a_voir(); vif = {("fr", f) for f in vivant} | {(f[:2], f[3:]) for f, *_ in AILLEURS}
     for c in sorted({v[0] for v in V} - {"FR"}):
         try: vif |= {(c.lower(), re.sub(r"--\d+$", "", s["name"])) for s in json.loads(lire(f"https://raw.githubusercontent.com/public-transport/transitous/main/feeds/{c.lower()}.json", 2))["sources"] if not s.get("skip") and s.get("spec") in ("gtfs-rt", "siri")}
         except Exception: print("  pas de liste pour", c)

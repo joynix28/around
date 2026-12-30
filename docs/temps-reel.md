@@ -567,31 +567,170 @@
 
 | Réseau | Où | Ce que montre l'application | Lu chez |
 |---|---|---|---|
-| Carris | Lisbonne, Almada | En direct, 49 % des passages | Transitous |
-| Carris Metropolitana | Lisbonne, Cascais, Sintra, Setúbal, Almada | En direct, 41 % des passages | Transitous |
-| HF | Funchal, Machico | En direct pour les véhicules suivis | GO Hub |
-| Transportes Urbanos de Braga | Braga | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Carris | Lisbonne | En direct, 50 % des passages | Transitous |
+| Carris Metropolitana | Lisbonne, Cascais, Sintra, Setúbal, Almada | En direct, 47 % des passages | Transitous |
+| Transportes Urbanos de Braga | Braga | Horaires. Pas de temps réel pour l'instant |  |
+| HF | Funchal | En direct pour les véhicules suivis | GO Hub |
 | UNIR | Porto, Matosinhos, Gaia, Aveiro | En direct, 13 % des passages | Transitous |
-| Metro do Porto | Porto, Matosinhos, Gaia | Horaires. Aucun temps réel ouvert et sans clé |  |
-| Metropolitano de Lisboa, E.P.E. | Lisbonne | Horaires. Aucun temps réel ouvert et sans clé |  |
-| CP - Comboios de Portugal | Lisbonne, Cascais, Sintra, Setúbal, Barreiro | En direct, 9 % des passages | Transitous |
-| Transportes Colectivos do Barreiro | Barreiro | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Metro do Porto | Porto, Matosinhos, Gaia | Horaires. Pas de temps réel pour l'instant |  |
+| CP - Comboios de Portugal | Lisbonne, Cascais, Sintra, Setúbal, Barreiro | En direct pour les véhicules suivis | GO Hub |
+| Metropolitano de Lisboa, E.P.E. | Lisbonne | Horaires. Pas de temps réel pour l'instant |  |
+| RMTejo II | Leiria, Tomar | Horaires. Pas de temps réel pour l'instant |  |
+| Companhia de Autocarros da Madeira (CAM), S.A. | Funchal, Machico | En direct pour les véhicules suivis | GO Hub |
 | Cascais Próxima | Cascais | En direct pour les véhicules suivis | GO Hub |
-| Vai e Vem - Circuito Urbano | Portimão | Horaires. Aucun temps réel ouvert et sans clé |  |
-| Metro Mondego | Coimbra | Horaires. Aucun temps réel ouvert et sans clé |  |
-| Próximo - Transportes Urbanos de Faro | Faro | Horaires. Aucun temps réel ouvert et sans clé |  |
-| RMTejo II | Leiria, Tomar | Horaires. Aucun temps réel ouvert et sans clé |  |
-| Vamus Algarve | Faro, Portimão, Lagos, Albufeira, Tavira | Horaires. Aucun temps réel ouvert et sans clé |  |
-| GIRO - Transportes Urbanos | Albufeira | Horaires. Aucun temps réel ouvert et sans clé |  |
+| Transportes Colectivos do Barreiro | Barreiro | Horaires. Pas de temps réel pour l'instant |  |
+| Vai e Vem - Circuito Urbano | Portimão | Horaires. Pas de temps réel pour l'instant |  |
+| Metro Mondego | Coimbra | Horaires. Pas de temps réel pour l'instant |  |
+| GIRO - Transportes Urbanos | Albufeira | Horaires. Pas de temps réel pour l'instant |  |
+| A Onda - Mobilidade Urbana | Lagos | Horaires. Pas de temps réel pour l'instant |  |
 | Flaviamobil | Chaves | En direct pour les véhicules suivis | GO Hub |
-| A Onda - Mobilidade Urbana | Lagos | Horaires. Aucun temps réel ouvert et sans clé |  |
-| CUBO | Olhão | Horaires. Aucun temps réel ouvert et sans clé |  |
-| Sobe e Desce - Transportes Urbanos de Tavira | Tavira | Horaires. Aucun temps réel ouvert et sans clé |  |
-| Metro Transportes do Sul | Almada | Horaires. Aucun temps réel ouvert et sans clé |  |
-| TTSL - Transtejo Soflusa | Lisbonne, Almada, Barreiro | Horaires. Aucun temps réel ouvert et sans clé |  |
-| Fertagus | Lisbonne, Setúbal | Horaires. Aucun temps réel ouvert et sans clé |  |
+| CUBO | Olhão | Horaires. Pas de temps réel pour l'instant |  |
+| Próximo - Transportes Urbanos de Faro | Faro | Horaires. Pas de temps réel pour l'instant |  |
+| Sobe e Desce - Transportes Urbanos de Tavira | Tavira | Horaires. Pas de temps réel pour l'instant |  |
+| Vamus Algarve | Faro, Portimão, Lagos, Albufeira, Tavira | Horaires. Pas de temps réel pour l'instant |  |
+| SIGA Rodoeste | Funchal | En direct pour les véhicules suivis | GO Hub |
+| Metro Transportes do Sul | Almada | Horaires. Pas de temps réel pour l'instant |  |
+| Fertagus | Lisbonne, Setúbal | Horaires. Pas de temps réel pour l'instant |  |
+| TTSL - Transtejo Soflusa | Lisbonne, Almada, Barreiro | Horaires. Pas de temps réel pour l'instant |  |
 | Busway CIRA | Aveiro et ses environs | Horaires, lus par le téléphone lui-même |  |
 | Linhas do Tâmega e Sousa | Penafiel, Amarante, Paredes | Horaires, lus par le téléphone lui-même |  |
 | SIT Região de Coimbra | Coimbra et ses environs | Horaires, lus par le téléphone lui-même |  |
 | SMTUC | Coimbra | Horaires, lus par le téléphone lui-même |  |
 | STCP | Porto | En direct, d'après la position de chaque bus | Ville de Porto |
+
+## Belgique
+
+| Réseau | Où | Ce que montre l'application | Lu chez |
+|---|---|---|---|
+| De Lijn | Bruxelles, Liège, Courtrai, Gand, Bruges | En direct, 7 % des passages | Transitous |
+| LETEC | Bruxelles, Liège, Charleroi, Namur, Mons | En direct pour les bus suivis, d'après leur position | Belgian Mobility |
+| STIB | Bruxelles | En direct, l'attente à chaque arrêt | Belgian Mobility |
+| NMBS/SNCB | Bruxelles, Liège, Charleroi, Namur, Mons | En direct, 18 % des passages | Transitous |
+
+## Luxembourg
+
+| Réseau | Où | Ce que montre l'application | Lu chez |
+|---|---|---|---|
+| Ville de Luxembourg - Service Autobus | Luxembourg | Horaires. Pas de temps réel pour l'instant |  |
+| Régime Général des Transports Routiers | Luxembourg, Esch-sur-Alzette, Ettelbruck | Horaires. Pas de temps réel pour l'instant |  |
+| TICE | Esch-sur-Alzette | Horaires. Pas de temps réel pour l'instant |  |
+| Luxtram | Luxembourg | Horaires. Pas de temps réel pour l'instant |  |
+| Chemins de Fer Luxembourgeois | Luxembourg, Esch-sur-Alzette, Ettelbruck | Horaires. Pas de temps réel pour l'instant |  |
+| Société Nationale des Chemins de Fer Luxembourgeois | Luxembourg, Ettelbruck | Horaires. Pas de temps réel pour l'instant |  |
+
+## Suisse
+
+| Réseau | Où | Ce que montre l'application | Lu chez |
+|---|---|---|---|
+| Verkehrsbetriebe Zürich | Zurich | En direct, 93 % des passages | Transitous |
+| Transports Publics Genevois | Genève | En direct, 96 % des passages | Transitous |
+| Transports Publics de la Région Lausannoise sa | Lausanne | En direct, 83 % des passages | Transitous |
+| Basler Verkehrsbetriebe | Bâle | En direct, 100 % des passages | Transitous |
+| Städtische Verkehrsbetriebe Bern | Berne | En direct, 90 % des passages | Transitous |
+| Trasporti Pubblici Luganesi SA | Lugano | En direct, 94 % des passages | Transitous |
+| Transports Publics Neuchâtelois SA (tn) | Neuchâtel | En direct, 100 % des passages | Transitous |
+| PostAuto AG | Berne, Zurich, Neuchâtel, Delémont, Lugano | En direct, 43 % des passages | Transitous |
+| Baselland Transport | Bâle | En direct, 99 % des passages | Transitous |
+| Schweizerische Bundesbahnen SBB | Genève, Lausanne, Bâle, Berne, Zurich | En direct, 98 % des passages | Transitous |
+| Autolinee Regionali Luganesi | Lugano | En direct, 89 % des passages | Transitous |
+| BLS AG (bls) | Bâle, Berne, Neuchâtel, Delémont | En direct, 100 % des passages | Transitous |
+| Autobusbetrieb RBS | Berne | En direct, 95 % des passages | Transitous |
+| Lugano-Ponte Tresa | Lugano | En direct, 100 % des passages | Transitous |
+| Sihltal-Zürich-Uetliberg-Bahn | Zurich | En direct, 100 % des passages | Transitous |
+| Transports Publics Neuchâtelois SA | Neuchâtel | Horaires. Pas de temps réel pour l'instant |  |
+| Regionalverkehr Bern-Solothurn | Berne | En direct, 100 % des passages | Transitous |
+| Mouettes genevoises SA | Genève | En direct, 100 % des passages | Transitous |
+| Funiculaire Neuchâtel-Université - Neuchâtel-Gare | Neuchâtel | Horaires. Pas de temps réel pour l'instant |  |
+| Poly-Bahn Zürich | Zurich | Horaires. Pas de temps réel pour l'instant |  |
+| Lausanne-Echallens-Bercher | Lausanne | Horaires. Pas de temps réel pour l'instant |  |
+
+## Allemagne
+
+| Réseau | Où | Ce que montre l'application | Lu chez |
+|---|---|---|---|
+| Aachener Straßenbahn- und Energieversorgungs-AG | Aix-la-Chapelle | En direct, 80 % des passages | Transitous |
+| Stadtwerke Verkehrsgesellschaft Frankfurt | Francfort | En direct, 100 % des passages | Transitous |
+| Berliner Verkehrsbetriebe | Berlin | En direct, 62 % des passages | Transitous |
+| Saarbahn GmbH | Sarrebruck | En direct, 83 % des passages | Transitous |
+| Stadtbahn | Stuttgart | En direct, 100 % des passages | Transitous |
+| Stadtwerke Trier | Trèves | En direct, 94 % des passages | Transitous |
+| Kölner VB | Cologne | En direct, 84 % des passages | Transitous |
+| Straßenbahn München | Munich | En direct, 93 % des passages | Transitous |
+| Verkehrsbetriebe Karlsruhe GmbH | Karlsruhe | En direct, 100 % des passages | Transitous |
+| VAG - Stadtbahn | Fribourg-en-Brisgau | En direct, 100 % des passages | Transitous |
+| Bus (SSB) | Stuttgart | En direct, 100 % des passages | Transitous |
+| U-Bahn München | Munich | En direct, 100 % des passages | Transitous |
+| Lörrach | Lörrach | En direct, 73 % des passages | Transitous |
+| Bus München | Munich | En direct, 89 % des passages | Transitous |
+| In-der-City-Bus | Francfort | En direct, 88 % des passages | Transitous |
+| DB Regio AG S-Bahn München | Munich | En direct, 97 % des passages | Transitous |
+| S-Bahn Berlin GmbH | Berlin | En direct, 100 % des passages | Transitous |
+| Albtal-Verkehrs-Gesellschaft mbH | Karlsruhe | En direct, 93 % des passages | Transitous |
+| DB Regio AG S-Bahn Rhein-Main | Francfort | En direct, 99 % des passages | Transitous |
+| DB Regio AG NRW | Aix-la-Chapelle, Cologne | En direct, 95 % des passages | Transitous |
+| VAG - BUS | Fribourg-en-Brisgau | En direct, 99 % des passages | Transitous |
+| DB Regio AG S-Bahn Stuttgart | Stuttgart | En direct, 100 % des passages | Transitous |
+| Offenburg | Kehl | En direct, 22 % des passages | Transitous |
+| Saar-Mobil GmbH | Sarrebruck | En direct, 65 % des passages | Transitous |
+| DB Fernverkehr AG | Sarrebruck, Fribourg-en-Brisgau, Cologne, Francfort, Berlin | En direct, 90 % des passages | Transitous |
+| Jozi-Reisen | Trèves | En direct, 100 % des passages | Transitous |
+
+## Espagne
+
+| Réseau | Où | Ce que montre l'application | Lu chez |
+|---|---|---|---|
+| TMB | Barcelone | Horaires. Pas de temps réel pour l'instant |  |
+| EMT Valencia | Valence | Horaires. Pas de temps réel pour l'instant |  |
+| Transportes Urbanos de Sevilla S.A.M. | Séville | Horaires. Pas de temps réel pour l'instant |  |
+| Bilbobus | Bilbao | Horaires. Pas de temps réel pour l'instant |  |
+| EMTMALAGA | Malaga | En direct, 89 % des passages | Transitous |
+| TCC Pamplona | Pampelune | Horaires. Pas de temps réel pour l'instant |  |
+| Empresa Municipal de Transports Urbans de Palma de Mallorca | Palma | Horaires. Pas de temps réel pour l'instant |  |
+| Dbus | Saint-Sébastien | En direct, 33 % des passages | Transitous |
+| Renfe Cercanias | Barcelone, Madrid, Valence, Séville, Bilbao | En direct, 41 % des passages | Transitous |
+| Transports Municipals del Girones | Gérone | Horaires. Pas de temps réel pour l'instant |  |
+| Bizkaibus | Bilbao | En direct, 39 % des passages | Transitous |
+| Transports Elèctrics Interurbans, SA -TEISA- | Barcelone, Gérone, Figueres | Horaires. Pas de temps réel pour l'instant |  |
+| Avanza | Barcelone | En direct, 90 % des passages | Transitous |
+| Metro Valencia | Valence | Horaires. Pas de temps réel pour l'instant |  |
+| Urbano De Irun | Irun | Horaires. Pas de temps réel pour l'instant |  |
+| Metro Bilbao | Bilbao | Horaires. Pas de temps réel pour l'instant |  |
+| Lur-e-01_ekialdebus Garraio Taldea Sl | Saint-Sébastien, Irun | Horaires. Pas de temps réel pour l'instant |  |
+| RENFE OPERADORA | Barcelone, Madrid, Valence, Séville, Saint-Sébastien | En direct, 5 % des passages | Transitous |
+| Monbus i Julià | Barcelone | En direct, 89 % des passages | Transitous |
+| SARBUS | Barcelone | Horaires. Pas de temps réel pour l'instant |  |
+| DIREXIS TUSGSAL | Barcelone | En direct, 76 % des passages | Transitous |
+| Moventis (Hospitalet) | Barcelone | En direct, 63 % des passages | Transitous |
+| Euskotren Tranbia Bilbao | Bilbao | Horaires. Pas de temps réel pour l'instant |  |
+| Monbus (Aerobús) | Barcelone | En direct, 61 % des passages | Transitous |
+| FGC | Barcelone | En direct, 31 % des passages | Transitous |
+| Euskotren Trena | Bilbao, Saint-Sébastien, Irun | Horaires. Pas de temps réel pour l'instant |  |
+
+## Italie
+
+| Réseau | Où | Ce que montre l'application | Lu chez |
+|---|---|---|---|
+| Atac | Rome | En direct, 45 % des passages | Transitous |
+| at - Firenze urbano | Florence | En direct, 29 % des passages | Transitous |
+| GTT Servizio Urbano | Turin | En direct, 79 % des passages | Transitous |
+| TPER · Bologna | Bologne | En direct, 51 % des passages | Transitous |
+| AMT Genova | Gênes | Horaires. Pas de temps réel pour l'instant |  |
+| Azienda Napoletana Mobilità | Naples | Horaires. Pas de temps réel pour l'instant |  |
+| ACTVs.p.a | Venise | Horaires. Pas de temps réel pour l'instant |  |
+| ATV · Azienda Trasporti Verona | Vérone | En direct, 86 % des passages | Transitous |
+| ATM | Milan | Horaires. Pas de temps réel pour l'instant |  |
+| SVAP · Società Valdostana Autoservizi Pubblici | Aoste | En direct, 70 % des passages | Transitous |
+| GEST S.p.A. | Florence | Horaires. Pas de temps réel pour l'instant |  |
+| TRENITALIA | Turin, Gênes, Vintimille, Aoste, Rome | En direct, 27 % des passages | Transitous |
+| Consorzio GrandaBus | Cuneo | En direct, 42 % des passages | Transitous |
+| Eav srl - Divisione Autolinea | Naples | Horaires. Pas de temps réel pour l'instant |  |
+| Arriva Italia | Turin, Vérone | En direct, 28 % des passages | Transitous |
+| Autolinee Nuova Benese S.r.l. | Cuneo | En direct, 77 % des passages | Transitous |
+| Arriva Italia · Valle d’Aosta | Aoste | En direct, 52 % des passages | Transitous |
+| Italo | Rome, Florence, Bologne, Venise, Naples | En direct, 4 % des passages | Transitous |
+| at - Firenze extraurbano | Florence | En direct, 27 % des passages | Transitous |
+| Bus Company | Cuneo | En direct, 68 % des passages | Transitous |
+| Cavourese | Turin | En direct, 15 % des passages | Transitous |
+| Eav srl - Divisione Ferrovia | Naples | Horaires. Pas de temps réel pour l'instant |  |
+| Autolinee Valle Pesio S.r.l. | Cuneo | Horaires. Pas de temps réel pour l'instant |  |
+| SAV Autolinee S.r.l. | Cuneo | En direct, 30 % des passages | Transitous |

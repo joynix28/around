@@ -51,7 +51,8 @@ object Local {
     private class Stop(val id: String, val name: String, val pt: Pt, val quay: String?)
     private class Route(val id: String, val short: String, val long: String, val mode: String, val color: String?, val ink: String?)
     /** Un parcours : ses arrêts dans l'ordre. @param marks par arrêt : « m » on n'y monte pas, « d » on n'y descend pas, « r » sur réservation. */
-    private class Way(val route: Route, val dir: String, val head: String, val stops: IntArray, val marks: String, val path: String) { val times = ArrayList<Time>(); val last get() = stops.lastIndex; fun mark(i: Int) = marks.getOrElse(i) { '.' }; val line by lazy { Geo.decode(path, 5) } }
+    private class Way(val route: Route, val dir: String, val head: String, val stops: IntArray, val marks: String, val path: String) { val times = ArrayList<Time>(); val last get() = stops.lastIndex; fun mark(i: Int) = marks.getOrElse(i) { '.' }; val line by lazy { Geo.decode(path, 5) }
+        var n = 0; /** Entre le départ et chaque arrêt, le moins et le plus de temps qu'il y met. */ val least by lazy { IntArray(stops.size) { i -> times.minOfOrNull { it.off[i] } ?: 0 } }; val most by lazy { IntArray(stops.size) { i -> times.maxOfOrNull { it.off[i] } ?: 0 } } }
     /** Les durées d'un parcours, en secondes depuis le premier arrêt. */
     private class Time(val way: Way, val off: IntArray) { val runs = ArrayList<Run>() }
     /** Des départs aux mêmes durées, les mêmes jours. @param start en secondes depuis minuit, du plus tôt au plus tard ; après 24 h, c'est la nuit suivante. */
@@ -78,13 +79,17 @@ object Local {
     /**
      * Un véhicule vu sur la route, que la fiche ne connaît pas : ce jour-là, le réseau roule sur d'autres horaires que
      * ceux qu'il publie. Sa place et son parcours sont sûrs ; la suite se compte au temps que ce parcours demande
-     * d'habitude à cette heure-là. @param since en secondes, du départ jusqu'à l'endroit où il a été vu.
+     * d'habitude à cette heure-là. @param since en secondes, du départ jusqu'à l'endroit où il a été vu. @param pace le temps
+     * qu'il met vraiment, comparé à la fiche : mesuré sur tous les véhicules de la ville entre deux relevés.
      */
-    private class Free(val id: String, day: LocalDate, way: Way, val off: IntArray, override val along: Double, override val next: Int, val since: Int, override val seen: Long) : Trip(way, day) { override fun plan(pos: Int): Long? = null; override fun real(pos: Int) = seen - since + off[pos] }
+    private class Free(val id: String, day: LocalDate, way: Way, val off: IntArray, override val along: Double, override val next: Int, val since: Int, override val seen: Long, val pace: Double) : Trip(way, day) { override fun plan(pos: Int): Long? = null; override fun real(pos: Int) = seen + ((off[pos] - since) * pace).toLong() }
+
+    /** Les départs d'un parcours, un jour, du plus tôt au plus tard. */
+    private class Day(val base: Long, val start: IntArray, val run: Array<Run>, val k: IntArray)
 
     private class Net(val entry: Entry, val first: LocalDate, val stops: List<Stop>, val ways: List<Way>, val runs: List<Run>) {
         /** Pour chaque arrêt : les parcours qui y passent, et à quel rang. */
-        val calls: Array<IntArray> = Array(stops.size) { ArrayList<Int>() }.also { l -> ways.forEachIndexed { w, x -> x.stops.forEachIndexed { i, s -> l[s] += w shl 10 or i } } }.let { l -> Array(l.size) { l[it].toIntArray() } }
+        val calls: Array<IntArray> = Array(stops.size) { ArrayList<Int>() }.also { l -> ways.forEachIndexed { w, x -> x.n = w; x.stops.forEachIndexed { i, s -> l[s] += w shl 10 or i } } }.let { l -> Array(l.size) { l[it].toIntArray() } }
         private val grid = HashMap<Long, MutableList<Int>>().also { g -> stops.forEachIndexed { i, s -> g.getOrPut(cell(s.pt.lat, s.pt.lon)) { ArrayList() } += i } }
         private fun cell(la: Double, lo: Double) = Math.floor(la / STEP).toLong() * 1_000_003 + Math.floor(lo / STEP).toLong()
         fun around(p: Pt, meters: Double): List<Pair<Int, Double>> { val dy = (meters / 111_000 / STEP).toInt() + 1; val dx = (meters / 111_000 / cos(Math.toRadians(p.lat)) / STEP).toInt() + 1
@@ -107,6 +112,8 @@ object Local {
         fun booked(r: Run, k: Int, day: LocalDate, base: Long) = Booked(r, k, day, base, if (spots.isEmpty()) null else spots["${r.n}.$k.$day"])
         /** Selon la fiche, il devrait déjà rouler ; or on suit cette ligne, et on ne le voit pas : il n'existe pas. */
         fun ghost(t: Booked, pos: Int) = t.spot == null && t.way.route.id in other && t.plan(pos) < good / 1000 + t.run.time.off[pos]
+        // Un jour où la fiche n'est pas la bonne est le plus souvent un jour calme : les bus vont d'abord un peu plus vite qu'elle.
+        var spentReal = 540.0; var spentPlan = 600.0; val pace get() = (spentReal / spentPlan).coerceIn(0.7, 1.3); val before = HashMap<String, Pair<Int, Long>>()
         fun forget() { moving = emptyMap(); spots = emptyMap(); other = emptySet() }
 
         /** Minuit moins une heure les jours où l'heure change : les fiches comptent depuis midi moins douze heures. */
@@ -114,14 +121,17 @@ object Local {
         fun day(sec: Long): LocalDate = java.time.Instant.ofEpochSecond(sec).atZone(entry.zone).toLocalDate()
         fun on(r: Run, d: LocalDate): Boolean { val i = java.time.temporal.ChronoUnit.DAYS.between(first, d); return i in 0..2_000 && r.days.testBit(i.toInt()) }
 
+        private val days = java.util.concurrent.ConcurrentHashMap<Long, Day>()
+        fun table(w: Way, d: LocalDate): Day = days.getOrPut(w.n * 100_000L + d.toEpochDay()) { if (days.size > 3_000) days.clear(); val l = ArrayList<Pair<Int, Pair<Run, Int>>>(); for (t in w.times) for (r in t.runs) if (on(r, d)) r.start.forEachIndexed { k, x -> l += x to (r to k) }; l.sortBy { it.first }; Day(base(d), IntArray(l.size) { l[it].first }, Array(l.size) { l[it].second.first }, IntArray(l.size) { l[it].second.second }) }
         /** Le premier véhicule de ce parcours qui quitte cet arrêt à partir de [sec]. */
-        fun next(w: Way, pos: Int, sec: Long): Trip? { var best: Trip? = moving[w]?.filter { pos >= it.next && it.at(pos) >= sec }?.minByOrNull { it.at(pos) }; val d0 = day(sec)
-            for (d in listOf(d0.minusDays(1), d0, d0.plusDays(1))) { val base = base(d); for (t in w.times) for (r in t.runs) { val want = sec - base - t.off[pos]; var i = r.start.binarySearch(want.coerceIn(-1_000_000, 1_000_000).toInt()).let { if (it < 0) -it - 1 else it }; while (i > 0 && r.start[i - 1] >= want) i--
-                if (i < r.start.size && on(r, d)) while (i < r.start.size) { val x = booked(r, i, d, base); if (best != null && x.plan(pos) >= best!!.at(pos)) break; if (x.spot == null && !ghost(x, pos)) { best = x; break }; i++ } } }
+        fun next(w: Way, pos: Int, sec: Long): Trip? { var best: Trip? = moving[w]?.filter { pos >= it.next && it.at(pos) >= sec }?.minByOrNull { it.at(pos) }; var at = best?.at(pos) ?: Long.MAX_VALUE; val d0 = day(sec)
+            for (n in -1L..1L) { val d = d0.plusDays(n); val t = table(w, d); if (t.start.isEmpty()) continue; val want = sec - t.base; var i = t.start.binarySearch((want - w.most[pos]).coerceIn(-1_000_000, 1_000_000).toInt()).let { if (it < 0) -it - 1 else it }; while (i > 0 && t.start[i - 1] >= want - w.most[pos]) i--
+                while (i < t.start.size && t.base + t.start[i] + w.least[pos] < at) { val x = t.start[i] + t.run[i].time.off[pos]; if (x >= want && t.base + x < at) { val y = booked(t.run[i], t.k[i], d, t.base); if (y.spot == null && !ghost(y, pos)) { best = y; at = t.base + x } }; i++ } }
             return best }
         /** Le dernier qui part de [a] sans attendre pour rien, et arrive en [b] au plus tard à [sec]. */
         fun late(w: Way, a: Int, b: Int, sec: Long, than: Trip): Trip { var best = than; moving[w]?.forEach { if (a >= it.next && it.at(b) <= sec && it.at(a) > best.at(a)) best = it }; val d0 = day(sec)
-            for (d in listOf(d0.minusDays(1), d0)) { val base = base(d); for (t in w.times) for (r in t.runs) if (on(r, d)) { val i = r.start.indexOfLast { base + it + t.off[b] <= sec }; if (i >= 0) booked(r, i, d, base).let { if (it.spot == null && it.plan(a) > best.at(a) && !ghost(it, a)) best = it } } }
+            for (n in -1L..0L) { val d = d0.plusDays(n); val t = table(w, d); val want = sec - t.base; var i = t.start.lastIndex; while (i >= 0 && t.start[i] + w.least[b] > want) i--
+                while (i >= 0 && t.base + t.start[i] + w.most[a] > best.at(a)) { val o = t.run[i].time.off; if (t.start[i] + o[b] <= want && t.base + t.start[i] + o[a] > best.at(a)) { val y = booked(t.run[i], t.k[i], d, t.base); if (y.spot == null && !ghost(y, a)) best = y }; i-- } }
             return best }
     }
     private const val STEP = 0.004
@@ -170,14 +180,16 @@ object Local {
     /** Le dernier arrêt derrière lui, et la part du chemin faite vers le suivant. */
     private fun Net.between(w: Way, a: Double): Pair<Int, Double> { val rule = rule(w); val i = rule.indexOfLast { it <= a + 15 }.coerceIn(0, w.last - 1); val span = rule[i + 1] - rule[i]; return i to if (span < 1) 0.0 else ((a - rule[i]) / span).coerceIn(0.0, 1.0) }
     private fun Net.spot(t: Booked, p: Pt, sec: Long, cap: Double?): Spot? { val w = t.way; if (w.line.size < 2) return null; val rule = rule(w); val off = t.run.time.off; val a = fit(w, p, cap, rule[off.indexOfLast { it <= sec - t.plan(0) }.coerceIn(0, w.last)]) ?: return null; val (i, share) = between(w, a)
-        val late = (sec - t.plan(i) - (off[i + 1] - off[i]) * share).toInt().let { if (i == 0 && a - rule[0] < 120 && it < 0) 0 else it }; return if (late !in -900..5_400) null else Spot(a, if (a > rule[i] + 40) i + 1 else i, late, sec) }
+        val late = (sec - t.plan(i) - (off[i + 1] - off[i]) * share).toInt().let { if (i == 0 && a - rule[0] < 120 && it < 0) 0 else it }; return if (late !in -1_800..5_400) null else if (late < -180) (0..w.last).firstOrNull { t.plan(it) >= sec }?.let { Spot(rule[it], it, 0, sec) } else Spot(a, if (a > rule[i] + 40) i + 1 else i, late, sec) }
     private fun Net.free(id: String, w: Way, p: Pt, sec: Long, cap: Double?): Free? { if (w.line.size < 2) return null; val rule = rule(w); val a = fit(w, p, cap, null) ?: return null
         // Au terminus, personne ne sait quand il partira ; à l'arrivée, sa course est finie.
         if (a < rule[0] + 120 || a > rule[w.last] - 40) return null; val (i, share) = between(w, a); val d = day(sec); val clock = sec - base(d)
         fun since(o: IntArray) = (o[i] + (o[i + 1] - o[i]) * share).toInt()
         // Le temps que ce parcours demande à cette heure-ci, un jour semblable si l'on en trouve un.
         val all = w.times.flatMap { t -> t.runs.map { r -> Triple(t, r, r.start.minOf { abs(clock - it - since(t.off)) }) } }; val o = (all.filter { on(it.second, d) }.ifEmpty { all }).minByOrNull { it.third }?.first?.off ?: return null
-        return Free(id, d, w, o, a, if (a > rule[i] + 40) i + 1 else i, since(o), sec) }
+        // Le même véhicule, une minute plus tard : le chemin qu'il a fait dit à quelle allure la ville roule.
+        val now = since(o); before.put(id, now to sec)?.let { (s, t) -> val gone = sec - t; val made = now - s; if (gone in 40..400 && made in 15..900) { spentReal = spentReal * 0.998 + gone; spentPlan = spentPlan * 0.998 + made } }; if (before.size > 2_000) before.clear()
+        return Free(id, d, w, o, a, if (a > rule[i] + 40) i + 1 else i, now, sec, pace) }
     /** Un de ces réseaux passe-t-il par ici ? */
     fun near(p: Pt) = table().any { live(it) && it.has(p) }
 
@@ -234,21 +246,22 @@ object Local {
             .map { (i, _, _) -> JsonObject(net.mark(i) + mapOf("type" to JsonPrimitive("STOP"), "id" to JsonPrimitive(net.id(net.stops[i])), "country" to JsonPrimitive(net.entry.land))) } } }
 
     private val pieces = java.util.concurrent.ConcurrentHashMap<String, String>()
-    /** Ce qui roule dans ce cadre en ce moment, d'après les fiches. @param fine décimales des tracés. */
+    /** Un véhicule, de l'arrêt précédent à l'arrêt [n], entre deux instants. */
+    private fun Net.hop(x: Trip, n: Int, start: Long, end: Long, line: String): JsonObject { val w = x.way; val o = said(w); val late = x.plan(n)?.let { x.at(n) - it } ?: 0
+        return obj(*o, "realTime" to if (x.real(n) != null) YES else NO, "trips" to JsonArray(listOf(obj(*o, "tripId" to s(number(x))))), "departure" to sec(start), "scheduledDeparture" to sec(start - late), "arrival" to sec(end), "scheduledArrival" to sec(end - late), "from" to place(w.stops[n - 1], x, n - 1, dep = true), "to" to place(w.stops[n], x, n, arr = true), "polyline" to s(line)) }
+    /** Ce qui roule dans ce cadre, sur deux minutes. @param fine décimales des tracés. */
     suspend fun hops(a: Pt, b: Pt, now: Long, fine: Int): List<JsonElement> { val mid = Pt((a.lat + b.lat) / 2, (a.lon + b.lon) / 2); val l = here(mid); if (l.isEmpty()) return emptyList(); follow(l)
-        return withContext(Dispatchers.Default) { if (pieces.size > 4_000) pieces.clear(); val out = ArrayList<JsonElement>(); val t0 = now / 1000; val la = minOf(a.lat, b.lat)..maxOf(a.lat, b.lat); val lo = minOf(a.lon, b.lon)..maxOf(a.lon, b.lon)
-            for (net in l) for (w in net.ways) { if (w.stops.none { net.stops[it].pt.let { p -> p.lat in la && p.lon in lo } }) continue
-                val list = net.moving[w].orEmpty(); if (list.isNotEmpty()) { val track = Track(w.line); val rule = net.rule(w)
-                    // Suivi par GPS, il part de l'endroit même où il a été vu.
-                    for (x in list) { val n = x.next.coerceAtLeast(1); val here = track.at(x.along); val q = net.stops[w.stops[n]]; if ((here.lat !in la || here.lon !in lo) && (q.pt.lat !in la || q.pt.lon !in lo)) continue
-                        val eta = maxOf(x.seen + 8, x.at(n)); val plan = x.plan(n); val late = if (plan == null) 0 else x.at(n) - plan; net.run { val o = said(w); out += obj(*o, "realTime" to YES, "trips" to JsonArray(listOf(obj(*o, "tripId" to s(number(x))))), "departure" to sec(x.seen), "scheduledDeparture" to sec(x.seen - late), "arrival" to sec(eta), "scheduledArrival" to sec(eta - late), "from" to place(w.stops[n - 1], x, n - 1, dep = true), "to" to place(w.stops[n], x, n, arr = true), "polyline" to s(encode(track.slice(x.along, maxOf(x.along + 3, rule[n])), Math.pow(10.0, fine.toDouble())))) } } }
+        return withContext(Dispatchers.Default) { if (pieces.size > 4_000) pieces.clear(); val out = ArrayList<JsonElement>(); val t0 = now / 1000 - 15; val t1 = t0 + 115; val la = minOf(a.lat, b.lat)..maxOf(a.lat, b.lat); val lo = minOf(a.lon, b.lon)..maxOf(a.lon, b.lon); val f = Math.pow(10.0, fine.toDouble()); fun seen(p: Pt) = p.lat in la && p.lon in lo
+            for (net in l) for ((wi, w) in net.ways.withIndex()) { if (w.stops.none { seen(net.stops[it].pt) }) continue; val list = net.moving[w].orEmpty()
+                fun piece(i: Int) = pieces.getOrPut("${net.entry.tag}$wi.$i.$fine") { val p = net.stops[w.stops[i]].pt; val q = net.stops[w.stops[i + 1]].pt; val track = if (w.line.size < 2) null else Track(w.line); val m = track?.snap(p); val n = track?.snap(q, m?.along ?: 0.0); encode(if (m == null || n == null || n.along - m.along < 5) listOf(p, q) else track.slice(m.along, n.along), f) }
+                fun near(n: Int) = seen(net.stops[w.stops[n - 1]].pt) || seen(net.stops[w.stops[n]].pt)
+                // Suivi par GPS, il part de l'endroit même où il a été vu ; la suite se compte d'arrêt en arrêt.
+                if (list.isNotEmpty()) { val track = Track(w.line); val rule = net.rule(w); for (x in list) { val n0 = x.next.coerceAtLeast(1); for (n in n0..w.last) { val start = if (n == n0) x.seen else x.at(n - 1); if (start > t1) break; val end = maxOf(x.at(n), start + 3); if (end < t0 || !near(n)) continue; val from = if (n == n0) x.along else rule[n - 1]; out += net.hop(x, n, start, end, encode(track.slice(from, maxOf(from + 3, rule[n])), f)) } } }
                 // Les autres : leur place se déduit de leur fiche.
                 if (w.route.id !in net.other) for (t in w.times) for (r in t.runs) for (day in listOf(net.day(t0).minusDays(1), net.day(t0))) if (net.on(r, day)) { val base = net.base(day)
-                    for (k in r.start.indices) { val gone = t0 - base - r.start[k]; if (gone < -60) break; if (gone >= t.off.last()) continue; val x = net.booked(r, k, day, base); if (x.spot != null) continue
-                        val i = t.off.indexOfLast { it <= maxOf(gone, 0) }.coerceIn(0, w.last - 1); val p = net.stops[w.stops[i]]; val q = net.stops[w.stops[i + 1]]; if (p.pt.lat !in la && q.pt.lat !in la || p.pt.lon !in lo && q.pt.lon !in lo) continue
-                        val line = pieces.getOrPut("${net.entry.tag}${net.ways.indexOf(w)}.$i.$fine") { val track = if (w.line.size < 2) null else Track(w.line); val m = track?.snap(p.pt); val n = track?.snap(q.pt, m?.along ?: 0.0); encode(if (m == null || n == null || n.along - m.along < 5) listOf(p.pt, q.pt) else track.slice(m.along, n.along), Math.pow(10.0, fine.toDouble())) }
-                        net.run { val o = said(w); out += obj(*o, "trips" to JsonArray(listOf(obj(*o, "tripId" to s(number(x))))), "departure" to sec(x.at(i)), "scheduledDeparture" to sec(x.at(i)), "arrival" to sec(x.at(i + 1)), "scheduledArrival" to sec(x.at(i + 1)), "from" to place(w.stops[i], x, i, dep = true), "to" to place(w.stops[i + 1], x, i + 1, arr = true), "polyline" to s(line)) } } } }
-            out.take(400) } }
+                    for (k in r.start.indices) { val gone = t0 - base - r.start[k]; if (gone < -115) break; if (gone >= t.off.last()) continue; val x = net.booked(r, k, day, base); if (x.spot != null) continue
+                        for (n in t.off.indexOfLast { it <= maxOf(gone, 0) }.coerceIn(0, w.last - 1) + 1..w.last) { val start = x.at(n - 1); if (start > t1) break; if (near(n)) out += net.hop(x, n, start, maxOf(x.at(n), start + 1), piece(n - 1)) } } } }
+            out.take(900) } }
 
     // --- Des trajets, sans quitter le téléphone
 
@@ -271,13 +284,13 @@ object Local {
         return out }
 
     /** @param arrive arriver avant [time], au lieu de partir après. @param reach en mètres, jusqu'où l'on marche. */
-    suspend fun plan(from: Pt, to: Pt, time: Long, arrive: Boolean, reach: Double, speed: Double, rides: Int, skip: Set<String> = emptySet()): List<JsonElement> { val l = here(from).filter { it.entry.has(to) }; if (l.isEmpty() || Geo.meters(from, to) < 350) return emptyList(); if (abs(time - System.currentTimeMillis()) < 5_400_000) follow(l)
-        return withContext(Dispatchers.Default) { l.flatMap { net -> net.journeys(from, to, time / 1000, arrive, reach, speed, rides, skip) } } }
+    suspend fun plan(from: Pt, to: Pt, time: Long, arrive: Boolean, reach: Double, speed: Double, rides: Int, skip: Set<String> = emptySet(), most: Int = 5, span: Long? = null): List<JsonElement> { val l = here(from).filter { it.entry.has(to) }; if (l.isEmpty() || Geo.meters(from, to) < 350) return emptyList(); if (abs(time - System.currentTimeMillis()) < 5_400_000) follow(l)
+        return withContext(Dispatchers.Default) { l.flatMap { net -> net.journeys(from, to, time / 1000, arrive, reach, speed, rides, skip, most, span) } } }
 
-    private fun Net.journeys(from: Pt, to: Pt, want: Long, arrive: Boolean, reach: Double, speed: Double, rides: Int, skip: Set<String>): List<JsonElement> {
+    private fun Net.journeys(from: Pt, to: Pt, want: Long, arrive: Boolean, reach: Double, speed: Double, rides: Int, skip: Set<String>, most: Int, span: Long?): List<JsonElement> {
         val start = around(from, reach / 1.25).associate { it.first to steps(it.second, speed) }; val goal = around(to, reach / 1.25).associate { it.first to steps(it.second, speed) }; if (start.isEmpty() || goal.isEmpty()) return emptyList()
-        val direct = steps(Geo.meters(from, to), speed); var t = if (arrive) want - minOf(3 * 3_600L, direct / 2 + 5_400L) else want; val stop = if (arrive) want else want + 4 * 3_600; val out = LinkedHashMap<String, Pair<Long, JsonElement>>(); var turn = 0
-        while (t < stop && turn++ < 60 && (arrive || out.size < 5)) { val found = first(start, goal, t, rides, speed, skip); if (found.isEmpty()) break; var soon = Long.MAX_VALUE
+        val direct = steps(Geo.meters(from, to), speed); var t = if (arrive) want - (span ?: minOf(3 * 3_600L, direct / 2 + 5_400L)) else want; val stop = if (arrive) want else want + (span ?: (4 * 3_600L)); val out = LinkedHashMap<String, Pair<Long, JsonElement>>(); var turn = 0
+        while (t < stop && turn++ < 60 && (arrive || out.size < most)) { val found = first(start, goal, t, rides, speed, skip); if (found.isEmpty()) break; var soon = Long.MAX_VALUE
             for (f in found) { val chain = generateSequence(f) { it.prev }.toList().asReversed(); val r = chain.filter { it.trip != null }.toMutableList(); if (r.isEmpty()) continue
                 // Chaque véhicule, le plus tard possible sans rater le suivant : on attend le moins longtemps dehors.
                 for (i in r.size - 2 downTo 0) { val b = r[i + 1]; val foot = chain[chain.indexOf(b) - 1].let { if (it.trip == null) it.walk else 0 }; val x = r[i]; val y = late(x.trip!!.way, x.board, x.alight, b.trip!!.at(b.board) - foot - CHANGE, x.trip); if (y !== x.trip) { val n = Label(y.at(x.alight), y, x.board, x.alight, x.stop, x.prev, 0); r[i] = n } }
@@ -287,7 +300,7 @@ object Local {
                 out.putIfAbsent(r.joinToString { number(it.trip!!) }, leave to build(from, to, a, f.walk, r, leave, f.at)) }
             t = if (soon == Long.MAX_VALUE) break else maxOf(soon, t) + 60 }
         // Un trajet qui part plus tôt et arrive plus tard qu'un autre ne se propose pas.
-        val all = out.values.sortedBy { it.first }.toList(); return (if (arrive) all.takeLast(5) else all.take(5)).map { it.second } }
+        val all = out.values.sortedBy { it.first }.toList(); return (if (arrive) all.takeLast(most) else all.take(most)).map { it.second } }
 
     private fun Net.build(from: Pt, to: Pt, access: Int, egress: Int, r: List<Label>, leave: Long, reach: Long): JsonElement { val legs = ArrayList<JsonElement>()
         fun end(n: String, p: Pt) = obj("name" to s(n), "lat" to JsonPrimitive(p.lat), "lon" to JsonPrimitive(p.lon), "tz" to s(entry.zone.id))
@@ -298,6 +311,16 @@ object Local {
             legs += ride(t, l.board, l.alight)
             if (i == r.lastIndex) legs += walk(place(b), end("END", to), stops[b].pt, to, reach - egress, reach) }
         return obj("id" to s(AGAIN + r.joinToString(";") { "${number(it.trip!!)}~${it.board}~${it.alight}" }), "startTime" to iso(leave), "endTime" to iso(reach), "transfers" to JsonPrimitive(r.size - 1), "legs" to JsonArray(legs)) }
+
+    private val bridges = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, JsonElement?>>()
+    /** Le meilleur chemin par ces réseaux entre un point et un train : arrivé avant [before], en partant le plus tard possible ; ou parti après [after], arrivé le plus tôt. */
+    suspend fun bridge(a: Pt, b: Pt, after: Long?, before: Long?, reach: Double, speed: Double, skip: Set<String> = emptySet()): JsonElement? { if (Geo.meters(a, b) < 600 || table().none { live(it) && it.has(a) && it.has(b) }) return null
+        val now = System.currentTimeMillis(); if (bridges.size > 200) bridges.clear(); val k = "%.4f,%.4f,%.4f,%.4f,%s,%s,%s".format(java.util.Locale.ROOT, a.lat, a.lon, b.lat, b.lon, after, before, skip); bridges[k]?.let { if (now - it.first < 25_000) return it.second }
+        fun end(e: JsonElement) = Times.iso(e.str("endTime")) ?: Long.MAX_VALUE
+        // Un train n'attend pas : une minute et demie de marge. On part d'une heure plus tôt, puis de deux si rien ne passe.
+        val r = if (after != null) plan(a, b, after + 60_000, false, reach, speed, 2, skip, 2, before?.let { (it - after) / 1_000 } ?: 5_400).minByOrNull(::end)?.takeIf { before == null || end(it) <= before - 90_000 }
+            else { val usual = (Geo.meters(a, b) / 5.0).toLong() + 900; listOf(usual, usual * 2 + 1_800).firstNotNullOfOrNull { x -> plan(a, b, before!! - 90_000, true, reach, speed, 2, skip, 1, x).lastOrNull() } }
+        bridges[k] = now to r; return r }
 
     private const val AGAIN = "carnet:"
     /** Ce même trajet, aux heures de maintenant. @param speed en mètres par seconde. */

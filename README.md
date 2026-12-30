@@ -78,7 +78,7 @@ Et les trains de la SNCF, Eurostar, FlixBus et BlaBlaCar Bus. Il manque surtout 
 
 Allemagne, Andorre, Australie, Autriche, Belgique, Brésil, Bulgarie, Canada, Croatie, Danemark, Espagne, Estonie, États-Unis, Finlande, Grèce, Hongrie, Irlande, Islande, Italie, Japon, Lettonie, Lituanie, Luxembourg, Monaco, Norvège, Nouvelle-Zélande, Pays-Bas, Pologne, Portugal, Roumanie, Royaume-Uni, Serbie, Slovaquie, Slovénie, Suède, Suisse, Tchéquie.
 
-La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. En Espagne, en Italie et au Portugal, il manque encore des réseaux de ville, comme le métro de Madrid.
+La Belgique, la Suisse, le Luxembourg, les Pays-Bas et l'Allemagne sont presque complets. Le Portugal l'est aussi, avec les trains, Lisbonne et Porto en direct. En Espagne et en Italie, il manque encore des réseaux de ville, comme le métro de Madrid. [Ce qui est en direct, réseau par réseau](docs/temps-reel.md#portugal).
 
 La carte officielle du pays s'affiche en Suisse, en Allemagne, en Belgique, aux Pays-Bas, en Espagne et en Autriche ; en France, celle de l'IGN, avec les photos aériennes d'aujourd'hui et de 1950.
 

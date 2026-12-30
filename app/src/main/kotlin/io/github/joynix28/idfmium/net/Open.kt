@@ -4,7 +4,9 @@ package io.github.joynix28.idfmium.net
 import io.github.joynix28.idfmium.core.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -17,7 +19,7 @@ import kotlinx.serialization.json.JsonObject
  */
 object Open {
     private const val HOST = "https://api.transitous.org/api"
-    private const val API = "$HOST/v6"
+    internal const val API = "$HOST/v6"
     private const val IDF = "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_"
     /** Ce qui distingue ses numéros d'arrêt de ceux des autres services. */
     const val OWN = "MOTIS:"
@@ -135,24 +137,71 @@ object Open {
     suspend fun plan(from: Place, to: Place, w: Wishes): List<Journey> {
         val all = linkedMapOf("TRAM" to Mode.TRAM, "SUBWAY" to Mode.METRO, "FERRY" to Mode.BOAT, "BUS" to Mode.BUS, "COACH" to Mode.COACH, "HIGHSPEED_RAIL" to Mode.TGV, "LONG_DISTANCE" to Mode.TRAIN, "NIGHT_RAIL" to Mode.TRAIN, "REGIONAL_RAIL" to Mode.TRAIN, "SUBURBAN" to Mode.RER, "FUNICULAR" to Mode.FUNI, "AERIAL_LIFT" to Mode.CABLE)
         val modes = if (w.avoid.isEmpty()) null else all.filter { (_, m) -> m !in w.avoid }.keys.joinToString(",").ifEmpty { "SUBWAY" }; val walk = if (w.lessWalk) 480 else w.maxWalk.coerceIn(5, 45) * 60
-        suspend fun ask(max: Int, direct: Int = 2_700) = parse(Http.get("$API/plan?" + Http.q("fromPlace" to point(from), "toPlace" to point(to), "time" to Times.toIso(w.at ?: System.currentTimeMillis()), "arriveBy" to w.arrive, "numItineraries" to if (Direct.near(from.pt)) 10 else 6, "transitModes" to modes, "maxPreTransitTime" to max, "maxPostTransitTime" to max, "maxDirectTime" to direct, "maxTransfers" to if (w.fewChanges) 1 else null,
+        suspend fun ask(max: Int, direct: Int = 2_700, start: Place? = null, end: Place? = null, at: Long? = w.at) = parse(Http.get("$API/plan?" + Http.q("fromPlace" to point(start ?: from), "toPlace" to point(end ?: to), "time" to Times.toIso(at ?: System.currentTimeMillis()), "arriveBy" to w.arrive, "numItineraries" to if (Direct.near(from.pt)) 10 else 6, "transitModes" to modes, "maxPreTransitTime" to max, "maxPostTransitTime" to max, "maxDirectTime" to direct, "maxTransfers" to if (w.fewChanges) 1 else null,
             "pedestrianSpeed" to w.pace.ms.takeIf { w.pace != Pace.NORMAL }, "pedestrianProfile" to if (w.wheelchair) "WHEELCHAIR" else null, "language" to Lang.code), ttl = 25_000, timeout = 25_000))
         // Les réseaux lus par le téléphone cherchent en même temps, et répondent même sans connexion.
-        val own = coroutineScope { val x = async { attempt { Local.plan(from.pt, to.pt, w.at ?: System.currentTimeMillis(), w.arrive, walk * w.pace.ms, w.pace.ms, if (w.fewChanges) 2 else 3, w.avoid.mapNotNull { kinds[it] }.flatMap { it.split(',') }.toSet()) }.getOrDefault(emptyList()) }; val y = async { attempt { ask(walk) } }; x.await() to y.await() }
+        val skip = w.avoid.mapNotNull { kinds[it] }.flatMap { it.split(',') }.toSet(); val local = Local.near(from.pt) || Local.near(to.pt)
+        val own = coroutineScope { val x = async { attempt { Local.plan(from.pt, to.pt, w.at ?: System.currentTimeMillis(), w.arrive, walk * w.pace.ms, w.pace.ms, if (w.fewChanges) 2 else 3, skip) }.getOrDefault(emptyList()) }; val y = async { attempt { ask(walk) } }
+            // Jusqu'à trois quarts d'heure à pied : la gare est peut-être loin, mais un de ces bus y mène.
+            val z = async { if (!local || walk >= 2_400) emptyList() else attempt { ask(2_700, 0) }.getOrNull().all("itineraries") }; Triple(x.await(), y.await(), z.await()) }
         var r = own.second.getOrElse { if (own.first.isEmpty()) throw it else JsonObject(emptyMap()) }; val feet = r.all("direct")
         // Quand marcher suffit, le service ne cherche pas plus loin que deux heures : on lui redemande sans la marche,
         // sinon le premier bus du matin ne sortirait jamais. Et à la campagne, l'arrêt est parfois loin.
         if (r.all("itineraries").isEmpty() && own.first.isEmpty()) r = attempt { ask(if (feet.isEmpty()) maxOf(walk, 2_400) else walk, 0) }.getOrDefault(r)
-        val every = r.all("itineraries") + own.first; val found = every.filter { i -> i.all("legs").none(::copy) }.ifEmpty { every }; val live = Direct.plans(found); val rides = twins(live.mapIndexedNotNull { i, e -> journey(e, from, to)?.let { if (e === found[i]) it else it.settled() } }); val best = rides.minOfOrNull { it.minutes } ?: Int.MAX_VALUE
-        return rides + feet.mapNotNull { journey(it, from, to) }.filter { rides.isEmpty() || it.minutes <= best + 20 }.take(1)
+        val mixed = if (own.second.isFailure || !local) emptyList() else attempt { mixed(r.all("itineraries"), own.third, from.pt, to.pt, w, walk, skip) { m, d, a, b, t -> ask(m, d, a, b, t) } }.getOrDefault(emptyList())
+        val every = r.all("itineraries") + own.first + mixed; val found = every.filter { i -> i.all("legs").none(::copy) }.ifEmpty { every }; val live = Direct.plans(found); val rides = twins(live.mapIndexedNotNull { i, e -> journey(e, from, to)?.let { if (e === found[i]) it else it.settled() } }); val best = rides.minOfOrNull { it.minutes } ?: Int.MAX_VALUE
+        // Un bus de plus qui part plus tôt et arrive plus tard, sans marcher moins, n'apporte rien.
+        val good = rides.filter { j -> j.ref?.startsWith(MIX) != true || rides.none { k -> k !== j && k.ref?.startsWith(MIX) != true && k.start >= j.start - 60_000 && k.end <= j.end + 60_000 && k.walk <= j.walk + 3 } }
+        return good + feet.mapNotNull { journey(it, from, to) }.filter { rides.isEmpty() || it.minutes <= best + 20 }.take(1)
     }
+
+    // --- Un bus que seul le téléphone connaît, puis un train, un métro, un car
+
+    private fun JsonElement?.spot() = Pt(num("lat") ?: 0.0, num("lon") ?: 0.0); private fun JsonElement?.at(k: String) = Times.iso(str(k)) ?: 0; private fun JsonElement.rides() = all("legs").filter { it.str("mode") != "WALK" }
+    private const val MIX = "mixte:"
+    /** Au-delà, en millisecondes, une marche vaut d'être remplacée. */ private const val FAR = 480_000L
+    /** Une demande au calculateur : combien de secondes à pied au plus, jusqu'où en marchant seulement, d'où, vers où, quand. */
+    private fun interface Ask { suspend fun ask(max: Int, direct: Int, start: Place?, end: Place?, at: Long?): JsonElement }
+    /** Les gares autour d'un point, la plus desservie d'abord. */
+    private suspend fun rail(p: Pt): List<Place> = attempt { parse(Http.get("$API/stoptimes?" + Http.q("center" to "%.3f,%.3f".format(java.util.Locale.ROOT, p.lat, p.lon), "radius" to 20_000, "n" to 40, "mode" to "REGIONAL_RAIL,REGIONAL_FAST_RAIL,LONG_DISTANCE,HIGHSPEED_RAIL"), ttl = 900_000, timeout = 12_000)) }.getOrNull().all("stopTimes").map { it["place"] }.groupBy { it.str("name") }.values.sortedByDescending { it.size }.map { l -> l[0].spot().let { Place(l[0].str("name").orEmpty(), "", it.lat, it.lon, Kind.ADDRESS) } }
+
+    /** Les trajets de Transitous dont les longues marches laissent la place à ces bus-là. */
+    private suspend fun mixed(l: List<JsonElement>, far: List<JsonElement>, from: Pt, to: Pt, w: Wishes, walk: Int, skip: Set<String>, q: Ask): List<JsonElement> = coroutineScope { val reach = walk * w.pace.ms; val now = w.at ?: System.currentTimeMillis()
+        val all = (l + far).distinctBy { it.str("id") }.filter { it.rides().isNotEmpty() }; val lost = all.isEmpty(); val a = Local.near(from); val b = Local.near(to)
+        // La gare est connue : on y va en bus, puis on redemande les trains à partir de là, on en attrape de plus tôt. Et quand rien ne passe à portée de marche, on vise la grande gare du coin.
+        val gates = if (!a) emptyList() else if (lost) rail(from).take(1) else if (w.arrive) emptyList() else all.map { it.rides()[0]["from"] }.filter { Geo.meters(it.spot(), from) > 600 }.distinctBy { Words.plain(it.str("name").orEmpty()) }.take(2).map { x -> x.spot().let { Place(x.str("name").orEmpty(), "", it.lat, it.lon, Kind.ADDRESS) } }
+        val doors = if (b && lost) rail(to).take(1) else emptyList(); val pairs = gates.map { it to null } + doors.map { null to it } + if (gates.isNotEmpty() && doors.isNotEmpty()) listOf(gates[0] to doors[0]) else emptyList()
+        val more = pairs.map { (g, d) -> async { val t = if (g == null || w.arrive) w.at else Local.bridge(from, g.pt, now, null, reach, w.pace.ms, skip)?.at("endTime") ?: return@async emptyList(); attempt { q.ask(900, 0, g, d, t) }.getOrNull().all("itineraries").map { Triple(it, g != null, d != null) } } }.awaitAll().flatten()
+        withContext(Dispatchers.Default) { (all.take(12).map { Triple(it, false, false) } + more).map { (e, g, d) -> async { weave(e, from, to, g, d, reach, w, skip) } }.awaitAll().filterNotNull() } }
+
+    /** @param start ce trajet part d'une gare, et non de chez nous ; @param end il s'arrête à une gare : sans bus pour finir, il ne sert à rien. */
+    private suspend fun weave(e: JsonElement, from: Pt, to: Pt, start: Boolean, end: Boolean, reach: Double, w: Wishes, skip: Set<String>): JsonElement? { val l = e.all("legs"); val first = l.indexOfFirst { it.str("mode") != "WALK" }; val last = l.indexOfLast { it.str("mode") != "WALK" }; if (first < 0) return null; val swaps = LinkedHashMap<Int, JsonElement>(); val v = w.pace.ms
+        // Le bus vaut la peine quand il épargne plus de marche qu'il ne coûte d'attente.
+        fun worth(x: JsonElement, long: Long, extra: Long): Boolean { val saved = long - x.all("legs").filter { it.str("mode") == "WALK" }.sumOf { it.at("endTime") - it.at("startTime") }; return saved >= 240_000 && (long > 1_500_000 || extra <= saved * if (w.lessWalk) 3.0 else 1.3) }
+        fun foot(a: Pt, b: Pt) = (Geo.meters(a, b) * 1_250 / v).toLong()
+        val gate = l[first]["from"].spot(); val go = l[first].at("startTime"); val lead = if (start) foot(from, gate) else go - minOf(go, l.first().at("startTime"))
+        if (lead >= FAR) Local.bridge(from, gate, null, go, reach, v, skip)?.takeIf { worth(it, lead, go - it.at("startTime") - lead) }?.let { swaps[first - 1] = it }; if (start && lead >= FAR && swaps.isEmpty()) return null
+        for (i in first + 1 until last) { val x = l[i]; val span = x.at("endTime") - x.at("startTime"); if (x.str("mode") == "WALK" && span >= FAR) Local.bridge(x["from"].spot(), x["to"].spot(), l[i - 1].at("endTime"), l[i + 1].at("startTime"), reach, v, skip)?.takeIf { worth(it, span, 0) }?.let { swaps[i] = it } }
+        val door = l[last]["to"].spot(); val off = l[last].at("endTime"); val tail = if (end) foot(door, to) else maxOf(0, l.last().at("endTime") - off)
+        if (tail >= FAR) { val x = Local.bridge(door, to, off, null, reach, v, skip)?.takeIf { worth(it, tail, it.at("endTime") - off - tail) }; if (x != null) swaps[last + 1] = x else if (end) return null }
+        return if (swaps.isEmpty()) null else weld(e, swaps) }
+    /** Soude ces bus à la place des marches. Le numéro du trajet garde de quoi le refaire aux heures de maintenant. */
+    private fun weld(e: JsonElement, swaps: Map<Int, JsonElement>): JsonElement { val l = e.all("legs"); val out = ArrayList<JsonElement>()
+        /** Les deux bouts d'un bus prennent le nom et la place de ce qu'ils rejoignent, et gardent leur heure. */
+        fun join(x: JsonElement, before: JsonElement?, after: JsonElement?) { val n = x.all("legs"); fun put(o: JsonElement, side: String, by: JsonElement?, clock: String) = if (by == null) o else JsonObject((o as JsonObject) + (side to JsonObject((by as JsonObject) + listOfNotNull(o[side][clock]?.let { clock to it }))))
+            n.forEachIndexed { i, y -> var z = y; if (i == 0) z = put(z, "from", before, "departure"); if (i == n.lastIndex) z = put(z, "to", after, "arrival"); out += z } }
+        for (i in -1..l.size) { val x = swaps[i]; if (x == null) { l.getOrNull(i)?.let { out += it }; continue }; join(x, if (i <= 0) null else l[i - 1]["to"], if (i >= l.lastIndex) null else l[i + 1]["from"]) }
+        val ref = MIX + "\n" + swaps.entries.joinToString("") { (i, x) -> "$i=${x.str("id")}\n" } + e.str("id").orEmpty()
+        return JsonObject((e as JsonObject) + mapOf("legs" to JsonArray(out), "id" to kotlinx.serialization.json.JsonPrimitive(ref), "startTime" to (out.first()["startTime"] ?: e["startTime"]!!), "endTime" to (out.last()["endTime"] ?: e["endTime"]!!))) }
 
     /** Le même trajet, avec les heures de cet instant. */
     suspend fun renew(j: Journey): Journey? { val a = j.legs.first().from; val b = j.legs.last().to
         fun p(c: Call) = Place(c.name, c.town, c.lat, c.lon, Kind.ADDRESS)
         Local.again(j.ref, a.pt, b.pt, 1.15)?.let { return journey(it, p(a), p(b)) }
-        val e = parse(Http.get("$API/refresh-itinerary?" + Http.q("itineraryId" to (j.ref ?: return null), "language" to Lang.code), ttl = 15_000, timeout = 12_000)); val n = Direct.plans(listOf(e)).first()
-        return journey(n, p(a), p(b))?.let { if (n === e) it else it.settled() } }
+        val parts = j.ref?.takeIf { it.startsWith(MIX) }?.split('\n').orEmpty(); val id = parts.lastOrNull() ?: j.ref ?: return null
+        val e = parse(Http.get("$API/refresh-itinerary?" + Http.q("itineraryId" to id, "language" to Lang.code), ttl = 15_000, timeout = 12_000)); val n = Direct.plans(listOf(e)).first(); if (parts.isEmpty()) return journey(n, p(a), p(b))?.let { if (n === e) it else it.settled() }
+        val l = n.all("legs"); val swaps = parts.drop(1).dropLast(1).associate { x -> val i = x.substringBefore('=').toInt(); val from = if (i <= 0) a.pt else l[i - 1]["to"].spot(); val to = if (i >= l.lastIndex) b.pt else l[i + 1]["from"].spot(); i to (Local.again(x.substringAfter('='), from, to, 1.15) ?: return null) }
+        return journey(weld(n, swaps), p(a), p(b))?.settled() }
 
     // --- Passages
 
@@ -241,7 +290,8 @@ object Open {
         if (!isTrip(id)) return null
         val said = if (Local.mine(id)) listOfNotNull(Local.trip(id)) else parse(Http.get("$API/trip?" + Http.q("tripId" to id, "joinInterlinedLegs" to false, "language" to Lang.code), ttl = 25_000, timeout = 15_000)).all("legs").filter { it.str("mode") != "WALK" }
         val legs = Direct.legs(if (near == null || plan == null) said else said.map { moved(it, near, plan) }, here = near).map { leg(it, null, null) }
-        val l = legs.firstOrNull { x -> near != null && x.calls.any { Geo.meters(it.pt, near) < 260 } } ?: legs.firstOrNull() ?: return null; val now = System.currentTimeMillis()
+        // Le même bus enchaîne parfois plusieurs courses, qui passent toutes ici : la bonne porte ce numéro.
+        val l = legs.firstOrNull { x -> x.trip == id && (near == null || x.calls.any { Geo.meters(it.pt, near) < 260 }) } ?: legs.firstOrNull { x -> near != null && x.calls.any { Geo.meters(it.pt, near) < 260 } } ?: legs.firstOrNull() ?: return null; val now = System.currentTimeMillis()
         return Prim.Run(id, l.line ?: return null, l.toward.ifEmpty { l.to.name }, l.mission, l.mission, null, l.calls, l.calls.indexOfFirst { !it.skipped && maxOf(it.dep ?: 0, it.arr ?: 0) > now - 15_000 }, l.cancelled, l.path, l.live)
     }
 

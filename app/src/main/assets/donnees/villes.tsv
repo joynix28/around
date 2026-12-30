@@ -600,7 +600,7 @@ PT		Amadora	38.7538	-9.2308	178	45	BRM	1	Carris Metropolitana · Carris · CP ·
 PT		Coimbra|Coimbra|Coímbra|Coimbra|Coimbra|Coimbra|Coimbra	40.2069	-8.4200	140	5	B	0	Metro Mondego
 PT		Leiria|Leiria|Leiría|Leiria|Leiria|Leiria|Leiria	39.7436	-8.8071	128	10	CB	0	FlixBus · RMTejo II
 PT		Setúbal	38.5244	-8.8882	118	48	BR	1	Carris Metropolitana · CP · Fertagus
-PT		Funchal	32.6657	-16.9255	105	32	B	0	HF · Companhia de Autocarros da Madeira (CAM)
+PT		Funchal	32.6657	-16.9255	105	32	B	1	HF · Companhia de Autocarros da Madeira (CAM)
 PT		Viseu	40.6617	-7.9090	103	8	C	0	FlixBus
 PT		Queluz	38.7566	-9.2545	103	34	BR	1	Carris Metropolitana · CP
 PT		Cacém	38.7670	-9.2979	93	26	BR	1	Carris Metropolitana · CP

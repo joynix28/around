@@ -24,7 +24,7 @@ class DirectTest {
 
     private val now = System.currentTimeMillis() / 60_000 * 60_000; private val day = java.time.LocalDate.now(PARIS).toString().replace("-", "")
     private fun row(trip: String, line: String, stop: String, at: Long, live: Boolean = false) = parse("""{"place":{"name":"Gare","stopId":"fr-ville_$stop","lat":43.6,"lon":3.88,"departure":"${Times.toIso(at)}","scheduledDeparture":"${Times.toIso(at)}"},"mode":"BUS","realTime":$live,"headsign":"Centre","routeId":"fr-ville_$line","tripId":"${day}_08:00_fr-ville_$trip","routeShortName":"$line","agencyName":"Ville"}""")
-    private fun serve(b: ByteArray, kind: Direct.Kind = Direct.Kind.RT) { Direct.table = { listOf(Direct.Source("ville", "", kind, "https://exemple.test/${System.nanoTime()}", Pt(43.6, 3.88))) }; Http.carrier = { _, _, _ -> 200 to String(b, Charsets.ISO_8859_1) } }
+    private fun serve(b: ByteArray, kind: Direct.Kind = Direct.Kind.RT) { val source = listOf(Direct.Source("ville", "", kind, "https://exemple.test/${System.nanoTime()}", Pt(43.6, 3.88))); Direct.table = { source }; Http.carrier = { _, _, _ -> 200 to String(b, Charsets.ISO_8859_1) } }
     private fun time(e: kotlinx.serialization.json.JsonElement) = Times.iso(e["place"].str("departure"))
 
     @Test fun a_trip_found_by_its_number_takes_its_live_time() = runBlocking {
@@ -89,4 +89,23 @@ class DirectTest {
         fun late(e: kotlinx.serialization.json.JsonElement, plan: Long) = if (e.yes("realTime")) (time(e)!! - plan) / 1000 else null
         val r = Direct.stops(listOf(row("loin", "3", "B", now + 24 * m), row("pres", "3", "B", now + 4 * m), row("tard", "3", "B", now + 10 * m), row("muet", "3", "B", now + 5 * m), row("perdu", "3", "B", now + 50 * m)))
         assertEquals("dix minutes d'avance dans un quart d'heure : le conducteur attendra", 0L, late(r[0], now + 24 * m)); assertEquals("deux minutes d'avance, et il arrive", -120L, late(r[1], now + 4 * m)); assertEquals(240L, late(r[2], now + 10 * m)); assertNull("plus de nouvelles", late(r[3], now + 5 * m)); assertNull("quarante-cinq minutes d'avance : une erreur", late(r[4], now + 50 * m)) }
+
+    @Test fun in_brussels_the_next_two_take_the_place_of_the_timetable() = runBlocking { val m = 60_000L
+        assertEquals("celui de 0 est passé, celui de 10 a six minutes de retard, puis le suivant", listOf(0L, 16 * m, 23 * m, null), Direct.pair(listOf(0L, 10 * m, 20 * m, 30 * m), listOf(16 * m, 23 * m)))
+        assertEquals("deux véhicules qui se suivent", listOf(10 * m, 11 * m, null), Direct.pair(listOf(5 * m, 13 * m, 21 * m), listOf(10 * m, 11 * m)))
+        fun at(t: Long) = java.time.Instant.ofEpochMilli(t).atZone(PARIS).toOffsetDateTime().toString()
+        serve("""{"results":[{"pointid":"B","lineid":"3","passingtimes":"[{\"destination\":{\"fr\":\"NORD\"},\"expectedArrivalTime\":\"${at(now + 6 * m + 300)}\",\"lineId\":\"3\"},{\"destination\":{\"fr\":\"NORD\"},\"expectedArrivalTime\":\"${at(now + 14 * m)}\",\"lineId\":\"3\"}]"}]}""".toByteArray(), Direct.Kind.STIB)
+        val r = Direct.stops(listOf(row("a", "3", "B", now - 12 * m), row("b", "3", "B", now + 3 * m), row("c", "3", "B", now + 13 * m), row("d", "3", "B", now + 23 * m), row("e", "4", "B", now + 5 * m)))
+        assertEquals("celui qui est déjà passé disparaît", 4, r.size); assertEquals(now + 6 * m, time(r[0])!! / m * m); assertTrue(r[0].yes("realTime")); assertEquals(now + 14 * m, time(r[1])); assertFalse(r[2].yes("realTime")); assertFalse("une autre ligne", r[3].yes("realTime")) }
+
+    @Test fun where_a_bus_is_tells_how_late_it_is() = runBlocking { val m = 60_000L; val a = Pt(50.45, 4.0); fun p(i: Int) = Geo.move(a, 90.0, i * 1_000.0)
+        val plan = (0..4).map { Direct.Planned("S$it", p(it), now + (it * 4 - 8) * m, now + (it * 4 - 8) * m) }
+        // Selon la fiche il devrait quitter S2 ; il est à mi-chemin entre S1 et S2 : deux minutes de retard.
+        fun car(stop: String, rank: Int, at: Pt, held: Boolean = false) = Direct.Car("T", null, stop, rank, held, at, now)
+        val t = Direct.follow(car("S2", 2, Geo.move(a, 90.0, 1_500.0)), plan)!!; assertEquals(listOf("S2", "S3", "S4"), t.stops.map { it.id }); assertEquals(2.0 * m, t.stops[1].late!!.toDouble(), 3_000.0)
+        assertEquals("à l'arrêt, porte ouverte", 4 * m, Direct.follow(car("S1", 1, p(1), true), plan)!!.stops[0].late)
+        assertEquals("en avance de deux minutes : cru tout près, pas plus loin", listOf(-2L, 0L), Direct.follow(car("S3", 3, Geo.move(a, 90.0, 2_500.0)), plan)!!.stops.map { Math.round(it.late!! / 60_000.0) })
+        assertEquals("au terminus, il attend son heure", 0L, Direct.follow(car("S0", 0, p(0)), plan.map { Direct.Planned(it.id, it.pt, it.arr!! + 20 * m, it.dep!! + 20 * m) })!!.stops[0].late); assertEquals("un arrêt renuméroté se retrouve à son rang", "S1", Direct.follow(car("ailleurs", 1, p(1)), plan)!!.stops[0].id); assertEquals("douze minutes d'avance : il attend l'heure de sa prochaine course", listOf(0L, 0L), Direct.follow(car("S3", 3, p(3)), plan.map { Direct.Planned(it.id, it.pt, it.arr!! + 12 * m, it.dep!! + 12 * m) })!!.stops.take(2).map { it.late })
+        assertNull("un véhicule qui n'est pas sur sa route", Direct.follow(car("ailleurs", 1, Geo.move(a, 0.0, 9_000.0)), plan))
+        assertEquals("annoncé vers le second arrêt, il attend encore au terminus", listOf("S0", 0L), Direct.follow(car("S1", 1, Geo.move(a, 90.0, 30.0)), plan.map { Direct.Planned(it.id, it.pt, it.arr!! + 13 * m, it.dep!! + 13 * m) })!!.stops[0].let { listOf(it.id, it.late) }) }
 }

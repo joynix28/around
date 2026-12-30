@@ -74,7 +74,7 @@ class LocalTest {
         val h = Open.hops(far(-100.0, -300.0), far(3_100.0, 300.0), 14.0, now * 1000).single(); assertEquals("sur la carte, il est là où il a été vu", 500.0, Geo.meters(a, h.at(now * 1000 + 1_000)!!.pt), 40.0) }
 
     @Test fun a_bus_missing_from_the_sheet_replaces_the_one_that_does_not_exist() = runBlocking { city("X_0_1|355|D6|T9|N3", 500.0)
-        val l = leaving(1); assertEquals(l.joinToString { it.hm + it.live }, 2, l.size); assertTrue(l[0].live); assertNull("aucune heure prévue : on n'invente pas de retard", l[0].plan); assertEquals((now + 200).toDouble(), l[0].time / 1000.0, 8.0); assertFalse(l[1].live)
+        val l = leaving(1); assertEquals(l.joinToString { it.hm + it.live }, 2, l.size); assertTrue(l[0].live); assertNull("aucune heure prévue : on n'invente pas de retard", l[0].plan); assertEquals("un jour calme, un peu plus vite que la fiche", (now + 180).toDouble(), l[0].time / 1000.0, 8.0); assertFalse(l[1].live)
         assertEquals("ce réseau roule sur d'autres horaires, et le dit", 1, Local.strange(spots[1].second, 200).size)
         val r = Open.run(l[0].trip!!, a)!!; assertTrue(r.live); assertEquals(1, r.next); assertEquals(3, r.calls.size) }
 
@@ -82,4 +82,14 @@ class LocalTest {
         val j = Local.plan(spots[1].second, spots[2].second, now * 1000, false, 1_400.0, 1.15, 2).mapNotNull { Open.journey(it, null, null) }.first(); val l = j.rides.single(); assertTrue(l.live); assertEquals((now + 200).toDouble(), l.start / 1000.0, 8.0)
         // Redemandé plus tard, c'est le même bus, à son heure du moment.
         val r = Open.renew(j)!!; assertEquals(l.trip, r.rides.single().trip); assertTrue(r.rides.single().live); assertEquals(j.legs.size, r.legs.size); assertEquals(j.end, r.end) }
+
+    @Test fun a_bus_only_the_phone_knows_leads_to_the_train() = runBlocking { city("aucun", 0.0); val bus = Http.carrier!!; val z = far(50_000.0, 0.0); val gate = far(3_080.0, 0.0); val go = now + 5_400
+        fun iso(t: Long) = java.time.Instant.ofEpochSecond(t).toString()
+        fun end(n: String, p: Pt, k: String, t: Long) = """{"name":"$n","stopId":"t_$n","lat":${p.lat},"lon":${p.lon},"$k":"${iso(t)}"}"""
+        // Transitous ne connaît que le train : il fait marcher trois kilomètres jusqu'à la gare.
+        fun plan() = """{"direct":[],"itineraries":[{"id":"t1","startTime":"${iso(go - 2_700)}","endTime":"${iso(go + 3_000)}","legs":[{"mode":"WALK","from":${end("START", a, "departure", go - 2_700)},"to":${end("Gare", gate, "arrival", go)},"startTime":"${iso(go - 2_700)}","endTime":"${iso(go)}"},{"mode":"REGIONAL_RAIL","routeId":"t_r","tripId":"20270104_08:00_t_x","routeShortName":"R","headsign":"Loin","from":${end("Gare", gate, "departure", go)},"to":${end("END", z, "arrival", go + 3_000)},"startTime":"${iso(go)}","endTime":"${iso(go + 3_000)}"}]}]}"""
+        Http.carrier = { u, x, y -> if ("/plan?" in u) 200 to plan() else if ("refresh-itinerary" in u) 200 to plan().substringAfter("\"itineraries\":[").removeSuffix("]}") else bus(u, x, y) }
+        val l = Open.plan(Place("Chez nous", "", a.lat, a.lon, Kind.ADDRESS), Place("Loin", "", z.lat, z.lon, Kind.ADDRESS), Wishes()); val j = l.single { it.rides.size == 2 }; assertEquals(listOf("1", "R"), j.rides.map { it.line!!.name })
+        assertEquals("il part de chez nous", 0.0, Geo.meters(a, j.legs.first().from.pt), 1.0); assertEquals(z.lon, j.legs.last().to.lon, 1e-6); j.legs.zipWithNext { x, y -> assertTrue("${x.end} ${y.start}", y.start >= x.end - 1_000) }; assertTrue("il a le temps de monter", j.rides[1].start - j.rides[0].end >= 90_000); assertFalse(j.broken)
+        val r = Open.renew(j)!!; assertEquals(j.rides.map { it.trip }, r.rides.map { it.trip }); assertEquals(j.legs.size, r.legs.size); assertEquals(0.0, Geo.meters(a, r.legs.first().from.pt), 1.0) }
 }
