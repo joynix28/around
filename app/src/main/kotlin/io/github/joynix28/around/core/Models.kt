@@ -182,8 +182,11 @@ data class Departure(
 /** L'heure prévue, quand la vraie en diffère d'une minute ou plus. Elle s'écrit barrée à côté : « 18:28, + 11 min » laisserait croire qu'il faut encore les ajouter. */
 fun before(time: Long, plan: Long?, clock: String?): String? = plan?.takeIf { kotlin.math.abs(time - it) >= 60_000 }?.let { Times.hm(it, clock) }
 
-/** Un véhicule en circulation. @param estimated sa place est calculée d'après ses horaires en direct. */
-data class Vehicle(val id: String, val line: Line, val pt: Pt, val heading: Double, val toward: String, val mission: String, val next: String, val nextTime: Long?, val late: Int, val calls: List<Call> = emptyList())
+/** De 0 à 1 comme on roule d'un arrêt au suivant : on démarre, on file, on freine. */
+fun glide(t: Double) = t.coerceIn(0.0, 1.0).let { 0.45 * it + 0.55 * it * it * (3 - 2 * it) }
+
+/** Un véhicule en circulation, là où ses horaires le placent. @param live ils viennent du direct. @param halt il est à quai à [next], et en repart à [nextTime]. */
+data class Vehicle(val id: String, val line: Line, val pt: Pt, val heading: Double, val toward: String, val mission: String, val next: String, val nextTime: Long?, val late: Int, val calls: List<Call> = emptyList(), val live: Boolean = true, val halt: Boolean = false)
 
 /** « voie 3 » pour un train, « quai C » pour un bus ou un tram. */
 fun quay(l: Line?, p: String): String = if (l?.mode?.heavy != false) tr("voie ", "platform ") + p else tr("quai ", "bay ") + p

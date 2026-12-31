@@ -69,12 +69,13 @@ fun DepartureSheet(p: Place, d: Departure) { val now = rememberNow(5_000); var r
         MainButton(tr("Partir avec celui-ci", "Travel with this one"), Modifier.fillMaxWidth(), Ic.Route) { Nav.sheet = null; Nav.search { to -> Nav.back(); Nav.go(to, p, Graph.store.mine.value.wishes.copy(at = d.time - 60_000, arrive = false)) } }; Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { QuietButton(tr("Voir la ligne", "See the line"), Modifier.weight(1f)) { Nav.sheet = null; Nav.open(LinePage(Book[d.line.id] ?: d.line, 1, p)) }; QuietButton(tr("Toute la journée", "Whole day"), Modifier.weight(1f), Ic.Calendar) { Nav.sheet = null; Nav.open(SheetPage(p, d.line, d.toward)) } } } }
 
 @Composable
-fun VehicleSheet(v: Vehicle) = Page0(null) { val now = rememberNow(5_000); var run by remember { mutableStateOf<Prim.Run?>(null) }
+fun VehicleSheet(v: Vehicle, follow: Boolean = true) = Page0(null) { val now = rememberNow(5_000); var run by remember { mutableStateOf<Prim.Run?>(null) }
     // La carte ne connaît que deux arrêts de ce véhicule : la course entière, et sa vraie ligne, se demandent.
     LaunchedEffect(v.id) { if (v.calls.size < 3 && io.github.joynix28.around.net.Open.isTrip(v.id)) attempt { io.github.joynix28.around.net.Open.run(v.id, v.pt) }.onSuccess { run = it } }
     val line = run?.line ?: v.line; val toward = v.toward.ifEmpty { run?.toward.orEmpty() }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { Badge(line, size = 40.dp); Column(Modifier.weight(1f)) { Txt(toward.ifEmpty { Words.cap(line.words()) }, style = Ui.t.head); Txt(listOfNotNull(v.mission.ifEmpty { null }, tr("prochain arrêt ", "next stop ") + v.next, if (v.late >= 1) Words.late(v.late) else tr("à l'heure", "on time")).joinToString(" · "), style = Ui.t.label, color = if (v.late >= 2) Ui.c.late else Ui.c.ink3) } }; VehicleArt(line, height = 40.dp)
     val l = (run?.calls ?: v.calls).filter { (it.time ?: 0) > now - 30_000 }; if (l.isNotEmpty()) Card(color = Ui.c.sunk) { Column(Modifier.padding(vertical = 6.dp)) { l.take(30).forEach { c -> Row(Modifier.fillMaxWidth().tap(give = 1f) { Nav.sheet = null; Nav.open(StopPage(c.known())) }.padding(horizontal = 16.dp, vertical = 9.dp)) { Txt(Times.hm(c.time ?: 0, c.clock), Modifier.width(54.dp), Ui.t.label); Txt(c.name, Modifier.weight(1f), Ui.t.label, Ui.c.ink2, 1); c.platform?.let { Txt(quay(line, it), style = Ui.t.small, color = Ui.c.ink3) } } } } }
+    if (follow) MainButton(tr("Le suivre en direct", "Follow it live"), Modifier.fillMaxWidth(), Ic.Locate) { Nav.sheet = null; Nav.open(FleetPage(first = v)) }
     if (line.id != "?" && l.isNotEmpty()) QuietButton(tr("Voir la ligne", "See the line"), Modifier.fillMaxWidth()) { Nav.sheet = null; Nav.open(LinePage(Book[line.id] ?: line, 1, (l.first()).place())) } }
 
 /** Toutes les étapes, pendant le guidage. */

@@ -37,6 +37,7 @@ Un trajet s'écrit d'un trait : « Houilles vers Nation demain 8 h 30 », « Nat
 
 <img src="docs/images/fr/gare.webp" alt="La page d'un arrêt, l'écran des départs d'une gare et la fiche horaire du métro 14">
 
+- **Les véhicules en direct sur la carte** : métros, RER, trains, trams et bus avancent, s'arrêtent et repartent. Touchez-en un, et la carte le suit. Leur place est calculée d'après leurs horaires, en direct quand le réseau en donne.
 - **L'écran de votre gare** en plein écran : heure, voie, retard, gares desservies. Les trains seulement, ou une ligne, une direction, une voie.
 - **La fiche horaire** de n'importe quelle ligne, à n'importe quel arrêt : toute la journée, dans chaque sens, pour les trente prochains jours.
 - **Le trafic** de chaque ligne, les travaux à venir, les ascenseurs en panne, et les plans officiels, lisibles sans réseau.

@@ -377,18 +377,27 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
 
     fun place(runs: List<Prim.Run>, now: Long): List<Vehicle> = runs.mapNotNull { r ->
         if (r.next < 0 || r.cancelled) return@mapNotNull null
-        val n = r.calls[r.next]; val t = n.arr ?: n.dep ?: return@mapNotNull null; val prev = r.calls.take(r.next).lastOrNull { !it.skipped }; val late = ((t - (n.arrPlan ?: n.depPlan ?: t)) / 60_000).toInt(); val id = r.id
-        fun v(p: Pt, h: Double) = Vehicle(id, r.line, p, h, r.toward, r.mission, n.name, t, late, r.calls)
+        // Son prochain arrêt change en route : celui qu'il n'a pas encore quitté à cet instant.
+        val at = r.calls.indexOfFirst { !it.skipped && maxOf(it.dep ?: 0, it.arr ?: 0) > now }; if (at < 0) return@mapNotNull null
+        val n = r.calls[at]; val t = n.arr ?: n.dep ?: return@mapNotNull null; val prev = r.calls.take(at).lastOrNull { !it.skipped }; val halt = now >= t && n.dep != null; val late = ((t - (n.arrPlan ?: n.depPlan ?: t)) / 60_000).toInt(); val id = r.id
+        fun v(p: Pt, h: Double) = Vehicle(id, r.line, p, h, r.toward, r.mission, n.name, if (halt) n.dep else t, late, r.calls, r.live, halt)
         if (prev == null) {
             // Pas encore parti de son terminus : il ne roule pas.
-            val gone = r.next > 0; val wait = t - now; if (!gone && wait > (if (r.line.mode == Mode.METRO || r.line.mode == Mode.TRAM || r.line.mode.road) 150_000 else 0)) return@mapNotNull null
-            val speed = when (r.line.mode) { Mode.METRO -> 9.0; Mode.TRAM -> 6.5; Mode.BUS, Mode.NIGHT -> 5.0; else -> 14.0 }; val after = r.calls.getOrNull(r.next + 1)
+            val gone = at > 0; val wait = t - now; if (!gone && wait > (if (r.line.mode == Mode.METRO || r.line.mode == Mode.TRAM || r.line.mode.road) 150_000 else 0)) return@mapNotNull null
+            val speed = when (r.line.mode) { Mode.METRO -> 9.0; Mode.TRAM -> 6.5; Mode.BUS, Mode.NIGHT -> 5.0; else -> 14.0 }; val after = r.calls.getOrNull(at + 1)
             val back = open.rails.before(r.line.id, n.pt, after?.pt, (wait / 1000.0).coerceAtLeast(0.0) * speed)
             return@mapNotNull if (back != null) v(back.first, back.second) else if (after != null) v(n.pt, Geo.bearing(n.pt, after.pt)) else v(n.pt, 0.0)
         }
         val left = prev.dep ?: prev.arr ?: return@mapNotNull null; val share = ((now - left).toDouble() / (t - left).coerceAtLeast(1)).coerceIn(0.0, 1.0)
-        val way = if (r.path.size > 1) part(r, prev, n) else way(r.line.id, prev, n); val m = way.length * share; v(way.at(m), way.heading(m))
+        val way = if (r.path.size > 1) part(r, prev, n) else way(r.line.id, prev, n); val m = way.length * if (r.line.mode.rail) glide(share) else share; v(way.at(m), way.heading(m))
     }
+
+    /** Tout ce qui roule dans ce cadre. Les voies d'Île-de-France sont dans le téléphone : on y pose ses trains. */
+    suspend fun moving(a: Pt, b: Pt, zoom: Double): List<Open.Hop> { val (z, fine) = depth(zoom); val h = Open.hops(a, b, z, System.currentTimeMillis(), fine)
+        // Un car de nuit sans arrêt pendant des heures : sa place ne serait qu'une supposition.
+        return withContext(Dispatchers.Default) { h.filter { !it.line.mode.road || it.end - it.start < 1_500_000 }.map { x -> if (x.line.mode.rail && x.line.id.startsWith("C")) x.along(way(x.line.id, x.from, x.to).pts) else x } } }
+    /** Un train d'aujourd'hui, par son numéro : partout en France et autour. */
+    suspend fun trains(number: String): List<Vehicle> { val h = Open.hops(Pt(41.2, -5.3), Pt(51.6, 9.7), 8.0, System.currentTimeMillis(), 2).filter { x -> x.number.split(' ').last().let { it == number || number.length > 2 && it.startsWith(number) } }; return Fleet(h).at(System.currentTimeMillis()).sortedBy { it.mission.length }.take(6) }
 
     // --- Trafic
 
@@ -439,6 +448,10 @@ class Repo(first: OpenData, keys: () -> List<Key>, private val shelf: File?, val
     /** Sa fiche horaire à ce quai, ce jour-là. */
     suspend fun sheet(p: Place, l: Line, q: Quay, day: java.time.LocalDate): List<Departure> { val rail = l.mode.heavy && q.way != null; return Open.sheet(q.id, p.pt, day, p.clock, rail).filter { it.line.id == l.id && (it.way == q.way || !rail && (q.way == null || it.way == null)) } }
 
+    companion object {
+        /** Ce que l'on demande selon le recul : les grands trains, puis ceux des régions, puis tout, de plus en plus fin. */
+        fun depth(zoom: Double) = when { zoom < 7.2 -> 6.0 to 2; zoom < 9.4 -> 8.0 to 3; zoom < 11.5 -> 10.0 to 3; zoom < 15.3 -> 14.0 to 4; else -> 14.0 to 5 }
+    }
     /** De quel zoom, et avec quelle finesse, regarder une ligne entière : un métro se voit de loin, un bus de près. */
     fun mesh(l: Line) = if (l.mode.heavy) 8.0 to 3 else if (l.mode == Mode.METRO || l.mode == Mode.TRAM) 9.0 to 3 else 14.0 to 4
     /** Tout ce qui roule sur une ligne, sans clé : ce que le service ouvert voit dans son cadre, réduit à elle. */

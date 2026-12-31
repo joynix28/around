@@ -89,6 +89,7 @@ class TrafficPage : Page(), TrafficActions {
     override fun retry() { scope.launch { load(true); if (error == null) Nav.tell(tr("Trafic à jour", "Traffic up to date")) } }
     override fun keys() = Nav.open(KeysPage())
     override fun papers() = Nav.open(PapersPage())
+    override fun fleet() = Nav.open(FleetPage())
     override fun find() = Nav.search(tr("Numéro de ligne, arrêt", "Line number, stop"), here = false) { p -> Nav.back(); Nav.stop(p) }
 }
 
@@ -106,32 +107,16 @@ class LinePage(private val l: Line, start: Int = 0, private val near: Place? = n
     override fun mine() { val on = l.id in Graph.store.mine.value.lines; Graph.store.keep { it.copy(lines = if (on) it.lines - l.id else it.lines + l.id) }; io.github.joynix28.around.notify.Planner.set(Graph.app); if (!on) { Nav.tell(tr("Vous serez prévenu si la ligne est perturbée.", "You will be told if the line is disrupted.")); if (!io.github.joynix28.around.notify.Notices.allowed(Graph.app) && android.os.Build.VERSION.SDK_INT >= 33) Phone.ask("android.permission.POST_NOTIFICATIONS") } }
     override fun stop(c: Call) = Nav.open(StopPage(c.known()))
     override fun times(c: Call, toward: String) = Nav.open(SheetPage(c.known(), l, toward))
-    override fun vehicle(v: Vehicle) { Nav.sheet = { VehicleSheet(v) } }
+    override fun vehicle(v: Vehicle) = Nav.open(FleetPage(l, near, v))
     override fun sheet(s: Places.Sheet) = Nav.open(PaperPage(Papers.Paper(s.name, s.url)))
-    override fun map() = Nav.open(LineMapPage(l, near))
+    override fun map() = Nav.open(FleetPage(l, near))
     override fun retry() { turn++ }
     override fun keys() = Nav.open(KeysPage())
 }
 
-/** Une ligne sur la carte, avec ses véhicules qui avancent. */
-class LineMapPage(private val l: Line, private val near: Place? = null) : Page() { private val away = Graph.repo.away(l)
-    override val map get() = true; private val chart get() = Nav.chart; private var n by mutableIntStateOf(-1); private var error by mutableStateOf<String?>(null)
-    @Composable
-    override fun Show(pad: PaddingValues) {
-        LaunchedEffect(Unit) { chart.hold { v -> Nav.sheet = { VehicleSheet(v) } }; chart.line = l; val rail = withContext(Dispatchers.Default) { Graph.open.rails.segments(l.id).flatten() }; chart.fit(rail.ifEmpty { Graph.open.stops.on(l).map { Pt(it.lat.toDouble(), it.lon.toDouble()) } })
-            // Un bus, ou une ligne d'une autre ville : son tracé rue par rue vient de ses propres courses.
-            if (rail.isEmpty()) attempt { Graph.repo.trace(l, near) }.onSuccess { t -> chart.shape = t.map { x -> x.path.ifEmpty { x.calls.map { it.pt } } }; if (away) chart.stops = t.flatMap { it.calls }.map { it.place() }.distinctBy { it.key }; chart.fit(chart.shape.flatten()) }.onFailure { error = it.say } }
-        Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { val r = if (Graph.repo.prim.ready && !away) attempt { Graph.repo.runs(l.id) }.getOrNull()?.takeIf { it.isNotEmpty() } else null
-            if (r != null) { error = null; repeat(15) { val t = System.currentTimeMillis(); val v = withContext(Dispatchers.Default) { Graph.repo.place(r, t) }; chart.vehicles = v; n = v.size; delay(2_000) } }
-            // Sans clé, le service ouvert dit aussi ce qui roule : chaque véhicule entre deux arrêts, avancé seconde par seconde.
-            else attempt { if (away && near != null) Graph.repo.hops(l, near) else Graph.repo.hops(l) }.onSuccess { h -> error = null; repeat(45) { val t = System.currentTimeMillis(); val v = h.mapNotNull { it.at(t) }.distinctBy { it.id }; chart.vehicles = v; n = v.size; delay(1_000) } }.onFailure { error = it.say; delay(30_000) } } }
-        Box(Modifier.fillMaxSize()) {
-            GlassBack(pad)
-            MapCorner(pad) { Phone.locate { ok -> if (ok) scope.launch { Graph.where.now()?.let { chart.me = it; chart.go(it.pt, 15.0) } } } }
-            MapPanel(pad) { LineTitle(l, Words.cap(l.words()), error ?: if (n < 0) tr("Recherche des véhicules", "Looking for vehicles") else count(n, "véhicule en circulation", "vehicle running", "véhicules en circulation", "vehicles running") + tr(", places estimées", ", estimated positions")) { VehicleArt(l, height = 30.dp) } }
-        }
-    }
-}
+/** La course entière d'un véhicule, telle que la carte dessine un trajet. */
+suspend fun Prim.Run.drawn(at: Long): Journey { val path = path.ifEmpty { withContext(Dispatchers.Default) { Graph.open.rails.along(line.id, calls.map { it.pt }) } ?: calls.map { it.pt } }
+    return Journey(listOf(Leg(line.mode, calls.first(), calls.last(), calls.first().time ?: at, calls.last().time ?: at, line = line, toward = toward, calls = calls, path = path)), Source.OPEN, at) }
 
 /** Un véhicule suivi sur la carte, arrêt après arrêt, dans n'importe quelle ville. */
 class RunPage(private val p: Place, private val d: Departure) : Page() {
@@ -140,8 +125,7 @@ class RunPage(private val p: Place, private val d: Departure) : Page() {
     override fun Show(pad: PaddingValues) { val now = rememberNow(1_000)
         LaunchedEffect(Unit) { chart.hold { v -> Nav.sheet = { VehicleSheet(v) } }; chart.go(p.pt, 14.5) }
         Seen { if (Graph.where.allowed) launch { Graph.where.follow(5_000).collect { chart.me = it } }; while (true) { attempt { Graph.repo.run(p, d) }.onSuccess { r -> run = r; error = if (r == null) tr("Le réseau ne dit pas où est ce véhicule.", "The network does not say where this vehicle is.") else null }.onFailure { error = it.say }; delay(25_000) } }
-        LaunchedEffect(run) { val r = run ?: return@LaunchedEffect; val path = r.path.ifEmpty { withContext(Dispatchers.Default) { Graph.open.rails.along(r.line.id, r.calls.map { it.pt }) } ?: r.calls.map { it.pt } }
-            chart.journey = Journey(listOf(Leg(r.line.mode, r.calls.first(), r.calls.last(), r.calls.first().time ?: d.time, r.calls.last().time ?: d.time, line = r.line, toward = r.toward, calls = r.calls, path = path)), Source.OPEN, now)
+        LaunchedEffect(run) { val r = run ?: return@LaunchedEffect; chart.journey = r.drawn(d.time)
             if (!seen) { seen = true; val i = r.calls.indices.minByOrNull { Geo.meters(r.calls[it].pt, p.pt) } ?: 0; chart.fit(r.calls.subList(minOf(i, r.next.coerceAtLeast(0)), minOf(r.calls.size, maxOf(i, r.next) + 4)).map { it.pt }) } }
         Seen(run) { val r = run ?: return@Seen; while (true) { chart.vehicles = withContext(Dispatchers.Default) { Graph.repo.place(listOf(r), System.currentTimeMillis()) }; delay(1_000) } }
         val r = run; val i = r?.calls?.indices?.minByOrNull { Geo.meters(r.calls[it].pt, p.pt) } ?: -1; val left = if (r == null || r.next < 0) -1 else i - r.next

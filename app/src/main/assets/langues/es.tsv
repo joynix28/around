@@ -130,6 +130,12 @@ Gym	Gimnasio
 Trains	Trenes
 Buses	Buses
 All	Todo
+Trams	Tranvías
+Stopped at␣	Parado en␣
+, leaves in␣	, sale en␣
+To␣	Hacia␣
+, in␣	, en␣
+, arriving	, llegando
 place	lugar
 places	lugares
 trip	viaje
@@ -416,12 +422,14 @@ network	red
 networks	redes
 Right now	Ahora mismo
 Other lines	Otras líneas
+This vehicle has finished its trip.	Este vehículo ha terminado su recorrido.
 Location unknown: touch to choose a start.	Ubicación desconocida: toca para elegir un origen.
 Point on the map	Punto en el mapa
 A place to keep	Un lugar para guardar
 Location not found yet.	Ubicación aún no encontrada.
 Find me	Encontrarme
 Choose the map	Elegir el mapa
+Live vehicles	Vehículos en directo
 Put north up	Poner el norte arriba
 Departures	Salidas
 A stop, a station, a line	Una parada, una estación, una línea
@@ -672,10 +680,6 @@ Added to your stops	Añadido a tus paradas
 Traffic up to date	Tráfico al día
 Line number, stop	Número de línea, parada
 You will be told if the line is disrupted.	Recibirás un aviso si la línea tiene incidencias.
-Looking for vehicles	Buscando vehículos
-vehicle running	vehículo en circulación
-vehicles running	vehículos en circulación
-, estimated positions	, posiciones estimadas
 The network does not say where this vehicle is.	La red no dice dónde está este vehículo.
 Looking for the vehicle	Buscando el vehículo
 stop before␣	parada antes de␣
@@ -732,6 +736,7 @@ See the line	Ver la línea
 Whole day	Todo el día
 next stop␣	próxima parada␣
 on time	a la hora
+Follow it live	Seguirlo en directo
 The steps	Los pasos
 From here, you can	Desde aquí puedes
 The map	El mapa
@@ -739,7 +744,6 @@ Aerial photos taken between 1950 and 1965, with today's lines.	Fotos aéreas de 
 Army map drawn from 1820 to 1866, with today's lines.	Mapa militar levantado de 1820 a 1866, con las líneas de hoy.
 Maps:␣	Mapas:␣
 Metro, RER, train and tram lines	Líneas de metro, RER, tren y tranvía
-Live vehicles	Vehículos en directo
 Positions computed from live times	Posiciones calculadas con los horarios en directo
 Buildings in relief	Edificios en relieve
 Shared bikes	Bicis compartidas
@@ -881,6 +885,28 @@ Ride␣	Pedalea␣
 Walk␣	Camina␣
 ␣· {1} early	␣· {1} de antelación
 Show the streets	Ver las calles
+Stop following it	Dejar de seguirlo
+View from above	Vista desde arriba
+On board	A bordo
+Follow it	Seguirlo
+Its stops	Sus paradas
+Looking for vehicles	Buscando vehículos
+Zoom in to see metros, trams and buses.	Acérquese para ver metros, tranvías y autobuses.
+Nothing is running here right now.	Nada circula aquí en este momento.
+vehicle running	vehículo en circulación
+vehicles running	vehículos en circulación
+, {1} of them live	, {1} en directo
+Live	En directo
+The list	La lista
+Another line	Otra línea
+One line	Una línea
+Touch a vehicle to follow it. Positions computed from its times; faded: no live news.	Toque un vehículo para seguirlo. Posiciones calculadas según sus horarios; pálido: sin noticias en directo.
+position computed from its live times	posición calculada según sus horarios en directo
+position computed from the timetable, no live data	posición calculada según el horario, sin datos en directo
+stopped at␣	parado en␣
+Running now	En circulación
+Follow a line	Seguir una línea
+A bus, or a line in another city? Look up its number in the search, then touch “Live”.	¿Un autobús, o una línea de otra ciudad? Busque su número y toque «En directo».
 Globe of the towns where Around works	Globo de las ciudades donde funciona Around
 Ask the assistant	Preguntar al asistente
 A place	Un lugar
@@ -933,7 +959,6 @@ Looking for another trip	Buscando otro trayecto
 No other trip found yet	Aún no hay otro trayecto
 No thanks	No, gracias
 Others	Otros
-Follow it	Seguirlo
 arrival, in␣	llegada, en␣
 Share my arrival time	Compartir mi hora de llegada
 Stop guidance	Salir de la guía
@@ -985,15 +1010,16 @@ Shortest	El más corto
 Least walking	El que menos camina
 Direct	Directo
 Fewest changes	Menos transbordos
-, in␣	, en␣
 : book first	: resérvalo antes
 Board	Sube
 Pick on the map	Elegir en el mapa
+Or type a line, or a train number	O escriba una línea o un número de tren
 “I need to be at Nation at 9 tomorrow, no bus”	«Tengo que estar en Nation mañana a las 9, sin bus»
 All in one line: “Houilles to Nation, tomorrow 8:30”	Todo en una línea: «de Houilles a Nation, mañana 8:30»
 My places	Mis lugares
 Recent	Recientes
 Around you	A su alrededor
+Trains running now	Trenes en circulación
 Town	Ciudad
 Stops and stations	Paradas y estaciones
 Addresses and places	Direcciones y lugares
@@ -1032,6 +1058,7 @@ Last	Último
 Services	Pasos
 By day, one every {1} min or so	De día, uno cada {1} min más o menos
 By day, one every {1} to {2} min	De día, uno cada {1} a {2} min
+Metros, RER, trains, trams and buses moving on the map	Metros, RER, trenes, tranvías y autobuses que avanzan en el mapa
 Find a line	Buscar una línea
 The key is needed here	Aquí hace falta la clave
 Network status comes from Île-de-France Mobilités. Add your key, it is free.	El estado de la red viene de Île-de-France Mobilités. Añade tu clave, es gratis.
@@ -1049,13 +1076,13 @@ normal service	servicio normal
 See on the map	Ver en el mapa
 Follow this line	Seguir esta línea
 Remove from my lines	Quitar de mis líneas
-Live	En directo
 Maps	Planos
 Times	Horarios
 Traffic and live vehicles come from Île-de-France Mobilités. Add your key, it is free.	El tráfico y los vehículos en directo vienen de Île-de-France Mobilités. Añade tu clave, es gratis.
 Coming up	Próximamente
 Lifts out of order	Ascensores averiados
 ␣· positions estimated from live times,␣	␣· posiciones estimadas con los horarios en directo,␣
+Watch them move on the map	Verlos avanzar en el mapa
 Map unavailable	Plano no disponible
 Stops unavailable	Paradas no disponibles
 Pick a stop: its times, all day long, for the next thirty days.	Elige una parada: sus horarios, todo el día, para los próximos treinta días.

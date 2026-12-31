@@ -1,5 +1,15 @@
 # Versions
 
+## 1.9.0
+
+- **Everything that runs, live on the map.** Metros, RER, trains, TGV, Intercités, trams and buses move, stop at the platform and leave again before your eyes. In Île-de-France and wherever a network publishes its times, without any key.
+  - Touch a vehicle: the map follows it, its route is drawn, and you read its next stop, its departure, its delay. “On board” looks at it up close, in its direction of travel.
+  - Choose what you want to see, a single line, or a vehicle from the list.
+  - It is everywhere: a button on the map, “Live” next to every line in the search, the Traffic tab, a line's page and a vehicle's sheet. A train number, such as “TGV 8649”, finds it if it is on its way.
+  - Positions are computed from the times, live when the network gives them. A vehicle without news is paler, and its sheet says so.
+- With an Île-de-France Mobilités key, an Île-de-France line is read at the source.
+- A vehicle no longer disappears from the map while it is stopped.
+
 ## 1.8.2
 
 - **One file for every device, from Android 8 to Android 17.** It now holds all four Android processors, 32 and 64-bit, a signature that older installers can read too, and requires no hardware at all, not even a touchscreen.

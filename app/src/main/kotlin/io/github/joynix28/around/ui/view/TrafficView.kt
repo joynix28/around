@@ -32,12 +32,14 @@ fun state(t: Prim.Traffic?, id: String, now: Long): Alert? = t?.by?.get(id).orEm
 fun troubled(a: Alert?) = a != null && a.level.ordinal <= Level.WORKS.ordinal
 
 class TrafficState(val traffic: Prim.Traffic?, val mine: List<String>, val busy: Boolean, val error: String? = null, val nokey: Boolean = false)
-interface TrafficActions { /** Les plans à lire, à agrandir et à garder. */ fun papers() {}; fun line(l: Line); fun retry(); fun keys(); fun find() }
+interface TrafficActions { /** Les plans à lire, à agrandir et à garder. */ fun papers() {}; /** Tout ce qui roule, sur la carte. */ fun fleet() {}; fun line(l: Line); fun retry(); fun keys(); fun find() }
 
 @Composable
 fun TrafficView(s: TrafficState, now: Long, a: TrafficActions, pad: PaddingValues = PaddingValues()) = PageList(pad) {
     val t = s.traffic
+    fun fleet() = item("vehicules") { Card { Item(Ic.Train, tr("Véhicules en direct", "Live vehicles"), note = tr("Métros, RER, trains, trams et bus qui avancent sur la carte", "Metros, RER, trains, trams and buses moving on the map"), tint = Ui.c.accent, onClick = a::fleet) } }
     item("titre") { Row(Modifier.padding(start = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) { Txt(tr("Trafic", "Traffic"), Modifier.weight(1f), Ui.t.hero); IconButton(Ic.Map, tr("Plans officiels", "Official maps"), onClick = a::papers); IconButton(Ic.Search, tr("Chercher une ligne", "Find a line"), onClick = a::find); IconButton(Ic.Refresh, tr("Actualiser", "Refresh"), onClick = a::retry) } }
+    fleet()
     if (t == null) { if (s.nokey && s.error != null) item { Empty(Ic.Key, tr("La clé est nécessaire ici", "The key is needed here"), tr("L'état du réseau vient d'Île-de-France Mobilités. Ajoutez votre clé, elle est gratuite.", "Network status comes from Île-de-France Mobilités. Add your key, it is free."), action = tr("Ajouter ma clé", "Add my key"), onAction = a::keys) } else pending(s.error, Ic.Offline, tr("Trafic indisponible", "Traffic unavailable"), 4, 130.dp, a::retry); return@PageList }
     val famous = Book.famous; val bad = famous.mapNotNull { l -> state(t, l.id, now)?.takeIf(::troubled)?.let { l to it } }.sortedBy { it.second.level.ordinal }
     item("resume") { Row(Modifier.fillMaxWidth().clip(Round).background(if (bad.none { it.second.level == Level.BLOCKED || it.second.level == Level.DISTURBED }) Ui.c.liveSoft else Ui.c.lateSoft).padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { val ok = bad.isEmpty(); Icon(if (ok) Ic.Ok else Ic.Warn, null, Modifier.size(28.dp), if (ok) Ui.c.live else Ui.c.late); Column(Modifier.weight(1f)) { Txt(if (ok) tr("Tout roule", "All good") else count(bad.size, "ligne à surveiller", "line to watch", "lignes à surveiller", "lines to watch") , style = Ui.t.item); Txt(famous.count { !t.open || it.id in t.by }.let { n -> tr("sur $n lignes de métro, RER, train et tram", "of $n metro, RER, train and tram lines") } + " · " + Times.ago(t.at, now) + if (t.open) tr(" · annonces officielles relayées par Transitous", " · official notices relayed by Transitous") else "", style = Ui.t.label.copy(fontWeight = FontWeight.Normal), color = Ui.c.ink2) } } }
@@ -96,6 +98,7 @@ fun LineView(s: LineState, now: Long, tab: Int, onTab: (Int) -> Unit, a: LineAct
             1 -> {
                 val w = s.ways; val n = s.vehicles
                 if (n != null) item { Row(Modifier.padding(horizontal = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Live(size = 12.dp); Txt(count(n.size, "véhicule en circulation", "vehicle running", "véhicules en circulation", "vehicles running") + tr(" · places estimées d'après les horaires en direct, ", " · positions estimated from live times, ") + Times.ago(s.at, now), style = Ui.t.small, color = c.ink3, lines = 2) } }
+                item { QuietButton(tr("Les voir avancer sur la carte", "Watch them move on the map"), Modifier.fillMaxWidth(), Ic.Map, onClick = a::map) }
                 if (w == null) pending(s.errors["plan"], Ic.Route, tr("Plan indisponible", "Map unavailable"), 3, 120.dp, a::retry)
                 else if (w.isNotEmpty()) {
                     val k = way.coerceIn(0, w.lastIndex); ways(w, k) { way = it }

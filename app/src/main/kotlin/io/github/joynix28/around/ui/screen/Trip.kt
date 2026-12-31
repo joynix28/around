@@ -40,7 +40,11 @@ class SearchPage(private val hint: String, private val stops: Boolean = false, p
     private fun near() = Graph.where.fresh(1_800_000)?.pt ?: Nav.chart.seen?.takeIf { it.zoom > 9 }?.centre
     private fun read() { reading?.cancel(); val p = if (stops || !whereTo) null else Phrase.read(text.text, System.currentTimeMillis()); if (p == null) { whole = null; return }; whole = Whole(p.from, p.to, p.at, p.arrive, null, null, true)
         reading = scope.launch { delay(220); val m = Graph.store.mine.value; val a = p.from?.let { Graph.repo.best(it, near(), m) }; val b = Graph.repo.best(p.to, a?.pt ?: near(), m); whole = Whole(p.from, p.to, p.at, p.arrive, a, b, false) } }
-    private fun look() { read(); job?.cancel(); job = scope.launch { Graph.repo.search(text.text, near(), Graph.store.mine.value.known.distinctBy { it.key }, stops).collectLatest { hits = it
+    /** Les trains de ce numéro qui roulent en ce moment. */ private var trains by mutableStateOf<List<Vehicle>>(emptyList()); private var riding: Job? = null; private val number = Regex("(?i)(?:train|tgv|inoui|ouigo|ter|intercit[ée]s|ic)?\\s*n?°?\\s*(\\d{4,6})")
+    private fun ride() { riding?.cancel(); trains = emptyList(); if (stops) return; val n = number.matchEntire(text.text.trim())?.groupValues?.get(1) ?: return; riding = scope.launch { delay(500); trains = attempt { Graph.repo.trains(n) }.getOrDefault(emptyList()) } }
+    override fun live(l: Line?) = Nav.open(FleetPage(l, if (l != null && Graph.repo.away(l)) near()?.let { Place("", "", it.lat, it.lon, Kind.HERE) } else null))
+    override fun train(v: Vehicle) = Nav.open(FleetPage(first = v))
+    private fun look() { read(); ride(); job?.cancel(); job = scope.launch { Graph.repo.search(text.text, near(), Graph.store.mine.value.known.distinctBy { it.key }, stops).collectLatest { hits = it
         // Rien dans les bases ouvertes : Google Maps est interrogé de lui-même, par la clé que l'on a donnée à l'assistant.
         if (!it.busy && it.none && !stops && whole?.ready != true && text.text.trim().length >= 4 && Graph.store.prefs.value.ai && Graph.repo.ai.ready) { delay(700); google(true) } } } }
     @Composable
@@ -49,7 +53,7 @@ class SearchPage(private val hint: String, private val stops: Boolean = false, p
         LaunchedEffect(Unit) { delay(80); runCatching { focus.requestFocus() }; keys?.show() }
         // Le clavier corrige « Tarbes » en « marbres » : ici, c'est l'application qui comprend les fautes, pas lui.
         @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class) androidx.compose.ui.platform.InterceptPlatformTextInput({ request, next -> next.startInputMethod { info -> request.createInputConnection(info).also { info.inputType = (info.inputType or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) and android.text.InputType.TYPE_TEXT_FLAG_AUTO_CORRECT.inv() } } }) {
-        Box(Modifier.fillMaxSize().imePadding()) { SearchView(SearchState(text, hint, hits, mine, here, near(), stops, prefs.ai && Graph.repo.ai.ready, asking, found, askError, whole, whereTo), this@SearchPage, pad, focus) } }
+        Box(Modifier.fillMaxSize().imePadding()) { SearchView(SearchState(text, hint, hits, mine, here, near(), stops, prefs.ai && Graph.repo.ai.ready, asking, found, askError, whole, whereTo, trains), this@SearchPage, pad, focus) } }
     }
     override fun back() { Nav.back() }
     override fun type(t: TextFieldValue) { val new = t.text != text.text; text = t; if (new) { found = emptyList(); askError = null; look() } }

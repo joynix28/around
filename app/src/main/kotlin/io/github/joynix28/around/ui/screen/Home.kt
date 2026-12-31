@@ -27,7 +27,7 @@ class HomePage : Page(), HomeActions {
     private val sheet = SheetState(1); private val chart get() = Nav.chart
     private val trips = mutableStateMapOf<String, TripNow>(); private val watches = mutableStateMapOf<String, StopNow>(); private val aroundNow = mutableStateMapOf<String, StopNow>()
     private var around by mutableStateOf<List<Pair<Place, Int>>>(emptyList()); private var from: Pt? = null; private var centred = false; private var centre: Pt? = null; private var kept: io.github.joynix28.around.ui.map.Seen? = null
-    private var update by mutableStateOf<String?>(null); private var alerts by mutableStateOf<List<Pair<Line, Alert>>>(emptyList()); private var hops = emptyList<Open.Hop>()
+    private var update by mutableStateOf<String?>(null); private var alerts by mutableStateOf<List<Pair<Line, Alert>>>(emptyList()); private var fleet: Fleet? = null
 
     private suspend fun trips() = coroutineScope { Graph.store.mine.value.trips.take(4).forEach { t -> launch { val old = trips[t.id]; if (old != null && System.currentTimeMillis() - old.at < 55_000) return@launch
         trips[t.id] = TripNow(old?.option, old?.at ?: 0, true); val f = t.from ?: Graph.where.now(6_000)?.let { io.github.joynix28.around.system.Locator.place(it.pt) }
@@ -46,7 +46,7 @@ class HomePage : Page(), HomeActions {
     @Composable
     override fun Show(pad: PaddingValues) {
         val mine by Graph.store.mine.collectAsState(); val prefs by Graph.store.prefs.collectAsState(); val now = rememberNow(5_000); val going by Guide.state.collectAsState(); Graph.vault.keys.collectAsState(); Phone.turn
-        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onPoi = { point(it) }; chart.onPoint = { p -> point(null, p) }; chart.onVehicle = { v -> if (v.line.id.startsWith("C")) Nav.open(LinePage(v.line, 1)) else Nav.sheet = { VehicleSheet(v) } }; kept?.let { k -> chart.free = false; chart.aim = io.github.joynix28.around.ui.map.Aim(listOf(k.centre), k.zoom, quick = true) } }
+        LaunchedEffect(Unit) { chart.clear(); chart.onStop = { Nav.stop(it) }; chart.onPoi = { point(it) }; chart.onPoint = { p -> point(null, p) }; chart.onVehicle = { v -> Nav.open(FleetPage(first = v)) }; kept?.let { k -> chart.free = false; chart.aim = io.github.joynix28.around.ui.map.Aim(listOf(k.centre), k.zoom, quick = true) } }
         DisposableEffect(Unit) { onDispose { kept = chart.seen } }
         // Où l'on est, tant que cet écran est visible.
         Seen(Phone.turn) { if (Graph.where.allowed) Graph.where.follow(4_000).collect { f -> chart.me = f; near(f.pt); val far = centre?.let { Geo.meters(it, f.pt) > 1_500 } ?: true
@@ -64,7 +64,7 @@ class HomePage : Page(), HomeActions {
                 Column(Modifier.fillMaxWidth().background(Ui.c.card).padding(bottom = 14.dp), Arrangement.spacedBy(12.dp)) { WhereTo(s.ai, this@HomePage, Modifier.padding(horizontal = 16.dp)); Shortcuts(mine, this@HomePage) }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = pad.calculateBottomPadding() + 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { homeItems(s, now, this@HomePage) }
             }
-            androidx.compose.animation.AnimatedVisibility(!sheet.top || Ui.wide, Modifier.align(Alignment.TopEnd), androidx.compose.animation.fadeIn(), androidx.compose.animation.fadeOut()) { MapButtons(Modifier.padding(top = pad.calculateTopPadding() + 10.dp, end = 12.dp)) { locate() } }
+            androidx.compose.animation.AnimatedVisibility(!sheet.top || Ui.wide, Modifier.align(Alignment.TopEnd), androidx.compose.animation.fadeIn(), androidx.compose.animation.fadeOut()) { MapButtons(Modifier.padding(top = pad.calculateTopPadding() + 10.dp, end = 12.dp), fleet = !prefs.simple) { locate() } }
         }
     }
 
@@ -72,8 +72,8 @@ class HomePage : Page(), HomeActions {
     @Composable
     private fun Vehicles(on: Boolean) {
         Seen(on) { if (!on) { chart.vehicles = emptyList(); return@Seen }
-            launch { snapshotFlow { chart.seen }.collectLatest { v -> if (v == null || v.zoom < 12.2) { hops = emptyList(); chart.vehicles = emptyList(); return@collectLatest }; delay(350); while (true) { attempt { Open.hops(v.a, v.b, v.zoom, System.currentTimeMillis(), if (v.zoom < 15.3) 4 else 5) }.onSuccess { l -> hops = withContext(Dispatchers.Default) { l.map { x -> if (x.line.mode.rail && x.line.id.startsWith("C")) x.along(Graph.open.rails.along(x.line.id, listOf(x.from.pt, x.to.pt))) else x } } }; delay(50_000) } } }
-            while (true) { val l = hops; val t = System.currentTimeMillis(); if (l.isNotEmpty()) chart.vehicles = withContext(Dispatchers.Default) { l.mapNotNull { it.at(t) }.distinctBy { it.id }.sortedBy { it.line.mode.ordinal }.take(140) }; delay(1_000) }
+            launch { snapshotFlow { chart.seen }.collectLatest { v -> if (v == null || v.zoom < 12.2) { fleet = null; chart.vehicles = emptyList(); return@collectLatest }; delay(350); while (true) { attempt { Graph.repo.moving(v.a, v.b, v.zoom) }.onSuccess { l -> fleet = Fleet(l) }; delay(50_000) } } }
+            while (true) { val l = fleet; val t = System.currentTimeMillis(); if (l != null) chart.vehicles = withContext(Dispatchers.Default) { l.at(t).sortedBy { it.line.mode.ordinal }.take(140) }; delay(1_000) }
         }
     }
 
@@ -105,10 +105,11 @@ class HomePage : Page(), HomeActions {
 
 /** Les boutons posés sur la carte : se retrouver, choisir ce qu'elle montre. */
 @Composable
-fun MapButtons(modifier: Modifier = Modifier, layers: Boolean = true, onLocate: () -> Unit) = Column(modifier, Arrangement.spacedBy(10.dp)) {
+fun MapButtons(modifier: Modifier = Modifier, layers: Boolean = true, fleet: Boolean = false, onLocate: () -> Unit) = Column(modifier, Arrangement.spacedBy(10.dp)) {
     val turned = kotlin.math.abs((Nav.chart.bearing + 180) % 360 - 180) > 4
     GlassButton(if (Nav.chart.free || !Graph.where.allowed) Ic.Locate else Ic.LocateFill, tr("Me retrouver", "Find me"), onClick = onLocate)
     if (layers) GlassButton(Ic.Layers, tr("Choisir la carte", "Choose the map")) { Nav.sheet = { MapSheet() } }
+    if (fleet) GlassButton(Ic.Train, tr("Véhicules en direct", "Live vehicles")) { Nav.open(FleetPage()) }
     if (turned) GlassButton(Ic.Compass, tr("Remettre le nord en haut", "Put north up"), turn = -Nav.chart.bearing) { Nav.chart.seen?.let { Nav.chart.free = false; Nav.chart.aim = io.github.joynix28.around.ui.map.Aim(listOf(it.centre), it.zoom) } }
 }
 

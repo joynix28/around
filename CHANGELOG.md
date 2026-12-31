@@ -1,5 +1,15 @@
 # Versions
 
+## 1.9.0
+
+- **Tout ce qui roule, en direct sur la carte.** Métros, RER, trains, TGV, Intercités, trams et bus avancent, s'arrêtent à quai et repartent sous vos yeux. En Île-de-France et partout où un réseau publie ses horaires, sans aucune clé.
+  - Touchez un véhicule : la carte le suit, son trajet se dessine, et vous lisez son prochain arrêt, son départ, son retard. « Vue à bord » le regarde de près, dans son sens de marche.
+  - Choisissez ce que vous voulez voir, une seule ligne, ou un véhicule dans la liste.
+  - C'est partout : un bouton sur la carte, « En direct » à côté de chaque ligne dans la recherche, l'onglet Trafic, la page d'une ligne et la fiche d'un véhicule. Le numéro d'un train, comme « TGV 8649 », le trouve s'il est en route.
+  - Les places sont calculées d'après les horaires, en direct quand le réseau en donne. Un véhicule sans nouvelles est plus pâle, et sa fiche le dit.
+- Avec une clé Île-de-France Mobilités, une ligne d'Île-de-France se lit à la source.
+- Un véhicule ne disparaît plus de la carte pendant son arrêt.
+
 ## 1.8.2
 
 - **Un seul fichier pour tous les appareils, d'Android 8 à Android 17.** Il contient maintenant les quatre processeurs d'Android, 32 et 64 bits, une signature que lisent aussi les vieux installateurs, et n'exige plus aucun matériel, pas même un écran tactile.

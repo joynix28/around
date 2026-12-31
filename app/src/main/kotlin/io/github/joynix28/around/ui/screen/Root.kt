@@ -67,7 +67,7 @@ fun Root() = AppTheme(true) {
     // Une page de plus haut est posée sur la carte : ses boutons savent où finit la barre d'état.
     val high = with(androidx.compose.ui.platform.LocalDensity.current) { insets.calculateTopPadding().roundToPx() }; LaunchedEffect(high) { chart.bar = high }
     val room = with(androidx.compose.ui.platform.LocalDensity.current) { 58.dp.roundToPx() }
-    LaunchedEffect(page, high) { if (page !is LivePage && !io.github.joynix28.around.guide.Small.on) chart.top = if (page is DetailPage || page is LineMapPage) high + room else high; if (!page.map) chart.moving = false }
+    LaunchedEffect(page, high) { if (page !is LivePage && !io.github.joynix28.around.guide.Small.on) chart.top = if (page is DetailPage || page is FleetPage) high + room else high; if (!page.map) chart.moving = false }
     // Tablette, pliant ouvert, téléphone couché : les onglets passent à gauche, les panneaux aussi.
     val taken = with(androidx.compose.ui.platform.LocalDensity.current) { (rail + (SIDE + 24).dp).roundToPx() }; LaunchedEffect(wide, page.map, taken) { chart.left = if (wide && page.map) taken else 0 }
     CompositionLocalProvider(LocalBackdrop provides back, LocalWide provides wide) {

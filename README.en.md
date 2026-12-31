@@ -37,6 +37,7 @@ A trip can be typed in one go: “Houilles to Nation tomorrow 8:30”, “Nation
 
 <img src="docs/images/en/gare.webp" alt="A stop's page, a station departure board and the timetable of metro line 14">
 
+- **Live vehicles on the map**: metros, RER, trains, trams and buses move, stop and leave again. Touch one, and the map follows it. Positions are computed from their times, live when the network gives them.
 - **Your station's screen**, full size: time, platform, delay, stations served. Trains only, or one line, one direction, one platform.
 - **The timetable** of any line, at any stop: the whole day, in each direction, for the next thirty days.
 - **Traffic** on every line, works to come, broken lifts, and the official maps, readable offline.

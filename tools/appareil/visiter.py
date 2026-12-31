@@ -94,6 +94,11 @@ def horaires():
 def fiche():
     """Toutes les lignes d'un arrêt, puis la journée entière d'une ligne."""
     onglet("Horaires", 5); tap("Houilles - Carrières-sur-Seine", exact=True, wait=9); shot("arret-lignes"); tap("Fiche horaire", wait=5); shot("fiche-lignes"); tap("RER A", exact=True, low=True, wait=9); shot("fiche"); swipe(); shot("fiche-2"); back(); back(); back()
+def direct():
+    """Les véhicules en direct : ceux d'ici, un que l'on suit, une ligne, la France entière, un train par son numéro."""
+    go("FLEET"); time.sleep(12); expect("des véhicules en circulation", "en circulation", seconds=40); shot("direct"); tap("La liste", wait=3); shot("direct-liste"); sh("input tap 540 1500"); time.sleep(9); expect("un véhicule suivi", "Ses arrêts", seconds=15); shot("direct-suivi"); tap("Vue à bord", must=False, wait=6); shot("direct-bord"); time.sleep(8); shot("direct-bord-2"); back(); time.sleep(2)
+    go("FLEET", "C01742"); time.sleep(14); expect("les trains d'une ligne", "en circulation", seconds=40); shot("direct-ligne"); go("FLEET", "C01371"); time.sleep(14); shot("direct-metro"); time.sleep(6); shot("direct-metro-2"); back()
+    go("NEW"); text("rer a"); time.sleep(4); shot("direct-recherche"); tap("En direct", exact=True, wait=10); shot("direct-de-la-recherche"); back(); back()
 def trafic():
     go("TRAFFIC"); time.sleep(16); shot("trafic"); swipe(); shot("trafic-2"); go("LINE", "C01742"); time.sleep(6); shot("ligne"); tap("En direct", must=False, wait=9); shot("ligne-direct"); tap("Voir sur la carte", must=False, wait=11); shot("ligne-carte"); back(); back()
     onglet("Plus"); tap("Plans officiels", wait=8); shot("plans"); tap("Plan Métro", wait=9, must=False); shot("plan-metro"); sh("input tap 540 1100; input tap 540 1100"); time.sleep(3); shot("plan-metro-gros")
@@ -191,6 +196,6 @@ def langues():
     sh(f"cmd locale set-app-locales {t.PKG} --locales fr-FR"); time.sleep(2); launch()
 
 # Chacune tient en une dizaine de minutes : sur GitHub, elles se font en même temps, chacune sur son téléphone.
-VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (recherche, horaires, fiche, trafic, partout), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues), "maj": (maj,), "demenager": (demenager,)}
+VISITES = {"guidage": (ouverture, trajet, marcher, suivre), "carte": (carte, france, ailleurs), "gares": (recherche, horaires, fiche, trafic, partout, direct), "widgets": (widgets,), "reglages": (reglages, nuit, grand, langues), "maj": (maj,), "demenager": (demenager,)}
 for f in (bienvenue, *(f for k, l in VISITES.items() if (k in sys.argv[3:] if len(sys.argv) > 3 else k not in ("maj", "demenager")) for f in l)): part(f)
 sys.exit(fin())

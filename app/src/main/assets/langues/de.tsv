@@ -130,6 +130,12 @@ Gym	Fitnessstudio
 Trains	Züge
 Buses	Busse
 All	Alle
+Trams	Straßenbahnen
+Stopped at␣	Steht in␣
+, leaves in␣	, fährt weiter in␣
+To␣	Nach␣
+, in␣	, in␣
+, arriving	, gleich da
 place	Ort
 places	Orte
 trip	Fahrt
@@ -416,12 +422,14 @@ network	Netz
 networks	Netze
 Right now	Gerade jetzt
 Other lines	Andere Linien
+This vehicle has finished its trip.	Dieses Fahrzeug hat seine Fahrt beendet.
 Location unknown: touch to choose a start.	Standort unbekannt: Tippen Sie, um einen Start zu wählen.
 Point on the map	Punkt auf der Karte
 A place to keep	Einen Ort merken
 Location not found yet.	Standort noch nicht gefunden.
 Find me	Meinen Standort zeigen
 Choose the map	Karte wählen
+Live vehicles	Fahrzeuge live
 Put north up	Norden nach oben
 Departures	Abfahrten
 A stop, a station, a line	Haltestelle, Bahnhof oder Linie
@@ -672,10 +680,6 @@ Added to your stops	Zu Ihren Haltestellen hinzugefügt
 Traffic up to date	Verkehrslage aktuell
 Line number, stop	Liniennummer, Haltestelle
 You will be told if the line is disrupted.	Sie erhalten eine Meldung, wenn die Linie gestört ist.
-Looking for vehicles	Fahrzeuge werden gesucht
-vehicle running	Fahrzeug unterwegs
-vehicles running	Fahrzeuge unterwegs
-, estimated positions	, geschätzte Positionen
 The network does not say where this vehicle is.	Das Netz sagt nicht, wo dieses Fahrzeug ist.
 Looking for the vehicle	Fahrzeug wird gesucht
 stop before␣	Haltestelle vor␣
@@ -732,6 +736,7 @@ See the line	Linie ansehen
 Whole day	Ganzer Tag
 next stop␣	nächster Halt␣
 on time	pünktlich
+Follow it live	Live verfolgen
 The steps	Die Schritte
 From here, you can	Von hier aus können Sie
 The map	Die Karte
@@ -739,7 +744,6 @@ Aerial photos taken between 1950 and 1965, with today's lines.	Luftbilder von 19
 Army map drawn from 1820 to 1866, with today's lines.	Militärkarte von 1820 bis 1866, mit den heutigen Linien.
 Maps:␣	Karten:␣
 Metro, RER, train and tram lines	Metro-, RER-, Zug- und Tramlinien
-Live vehicles	Fahrzeuge live
 Positions computed from live times	Positionen aus den Echtzeitdaten berechnet
 Buildings in relief	Gebäude in 3D
 Shared bikes	Leihräder
@@ -881,6 +885,28 @@ Ride␣	Radfahren:␣
 Walk␣	Zu Fuß:␣
 ␣· {1} early	␣· {1} vor Abfahrt
 Show the streets	Straßen anzeigen
+Stop following it	Nicht mehr verfolgen
+View from above	Von oben
+On board	An Bord
+Follow it	Verfolgen
+Its stops	Seine Halte
+Looking for vehicles	Fahrzeuge werden gesucht
+Zoom in to see metros, trams and buses.	Näher heranzoomen, um U-Bahnen, Straßenbahnen und Busse zu sehen.
+Nothing is running here right now.	Hier ist gerade nichts unterwegs.
+vehicle running	Fahrzeug unterwegs
+vehicles running	Fahrzeuge unterwegs
+, {1} of them live	, davon {1} live
+Live	Live
+The list	Die Liste
+Another line	Andere Linie
+One line	Eine Linie
+Touch a vehicle to follow it. Positions computed from its times; faded: no live news.	Fahrzeug antippen, um es zu verfolgen. Position aus den Zeiten berechnet; blass: keine Live-Daten.
+position computed from its live times	Position aus den Live-Zeiten berechnet
+position computed from the timetable, no live data	Position aus dem Fahrplan berechnet, keine Live-Daten
+stopped at␣	steht in␣
+Running now	Gerade unterwegs
+Follow a line	Eine Linie verfolgen
+A bus, or a line in another city? Look up its number in the search, then touch “Live”.	Ein Bus oder eine Linie in einer anderen Stadt? Nummer suchen, dann „Live“ antippen.
 Globe of the towns where Around works	Globus der Städte, in denen Around funktioniert
 Ask the assistant	Den Assistenten fragen
 A place	Ein Ort
@@ -933,7 +959,6 @@ Looking for another trip	Eine andere Verbindung wird gesucht
 No other trip found yet	Noch keine andere Verbindung gefunden
 No thanks	Nein danke
 Others	Andere
-Follow it	Verfolgen
 arrival, in␣	Ankunft in␣
 Share my arrival time	Meine Ankunftszeit teilen
 Stop guidance	Navigation beenden
@@ -985,15 +1010,16 @@ Shortest	Am kürzesten
 Least walking	Am wenigsten laufen
 Direct	Direkt
 Fewest changes	Am wenigsten umsteigen
-, in␣	, in␣
 : book first	: vorher buchen
 Board	Einstieg
 Pick on the map	Auf der Karte wählen
+Or type a line, or a train number	Oder Linie oder Zugnummer eingeben
 “I need to be at Nation at 9 tomorrow, no bus”	„Ich muss morgen um 9 in Nation sein, ohne Bus“
 All in one line: “Houilles to Nation, tomorrow 8:30”	Alles in einer Zeile: „Houilles nach Nation, morgen 8:30“
 My places	Meine Orte
 Recent	Zuletzt
 Around you	In Ihrer Nähe
+Trains running now	Züge gerade unterwegs
 Town	Ort
 Stops and stations	Haltestellen und Bahnhöfe
 Addresses and places	Adressen und Orte
@@ -1032,6 +1058,7 @@ Last	Letzte
 Services	Fahrten
 By day, one every {1} min or so	Tagsüber etwa alle {1} min
 By day, one every {1} to {2} min	Tagsüber alle {1} bis {2} min
+Metros, RER, trains, trams and buses moving on the map	U-Bahnen, RER, Züge, Straßenbahnen und Busse in Bewegung auf der Karte
 Find a line	Linie suchen
 The key is needed here	Hier wird der Schlüssel gebraucht
 Network status comes from Île-de-France Mobilités. Add your key, it is free.	Der Netzstatus kommt von Île-de-France Mobilités. Fügen Sie Ihren Schlüssel hinzu, er ist kostenlos.
@@ -1049,13 +1076,13 @@ normal service	normaler Betrieb
 See on the map	Auf der Karte ansehen
 Follow this line	Diese Linie merken
 Remove from my lines	Aus meinen Linien entfernen
-Live	Live
 Maps	Pläne
 Times	Zeiten
 Traffic and live vehicles come from Île-de-France Mobilités. Add your key, it is free.	Verkehrslage und Fahrzeuge kommen von Île-de-France Mobilités. Fügen Sie Ihren Schlüssel hinzu, er ist kostenlos.
 Coming up	Demnächst
 Lifts out of order	Defekte Aufzüge
 ␣· positions estimated from live times,␣	␣· Positionen aus Echtzeitdaten geschätzt,␣
+Watch them move on the map	Auf der Karte fahren sehen
 Map unavailable	Plan nicht verfügbar
 Stops unavailable	Haltestellen nicht verfügbar
 Pick a stop: its times, all day long, for the next thirty days.	Wählen Sie eine Haltestelle: ihre Zeiten, den ganzen Tag, für die nächsten dreißig Tage.

@@ -390,10 +390,12 @@ object Open {
     // --- Véhicules
 
     /** Un véhicule entre deux arrêts. Sa place se recalcule à chaque instant, sans rien redemander. */
-    class Hop(val id: String, val line: Line, private val track: Track, val start: Long, val end: Long, val from: Call, val to: Call, private val late: Int) {
+    class Hop(val id: String, val line: Line, private val track: Track, val start: Long, val end: Long, val from: Call, val to: Call, private val late: Int, private val live: Boolean = true, /** « TGV INOUI 8649 », tel qu'il est affiché en gare. */ val number: String = "") {
         /** Le même véhicule sur un tracé plus juste : les vraies voies, quand on les connaît. */
-        fun along(p: List<Pt>?) = if (p == null || p.size < 2) this else Hop(id, line, Track(p), start, end, from, to, late)
-        fun at(now: Long): Vehicle? { if (now !in start..end) return null; val m = track.length * (now - start) / (end - start).coerceAtLeast(1); return Vehicle(id, line, track.at(m), track.heading(m), "", "", to.name, end, late, listOf(from, to)) }
+        fun along(p: List<Pt>?) = if (p == null || p.size < 2) this else Hop(id, line, Track(p), start, end, from, to, late, live, number)
+        fun at(now: Long): Vehicle? { if (now !in start..end) return null; val m = track.length * if (line.mode.rail) glide((now - start).toDouble() / (end - start).coerceAtLeast(1)) else (now - start).toDouble() / (end - start).coerceAtLeast(1); return Vehicle(id, line, track.at(m), track.heading(m), "", number, to.name, end, late, listOf(from, to), live) }
+        /** À quai : à son départ, ou au bout. */
+        fun wait(end: Boolean): Vehicle { val m = if (end) track.length else 0.0; return Vehicle(id, line, track.at(m), track.heading(m), "", number, if (end) to.name else from.name, if (end) null else start, late, listOf(from, to), live, true) }
     }
 
     private val code = Regex("C\\d{5}")
@@ -407,7 +409,7 @@ object Open {
             val start = Times.iso(e.str("departure")) ?: return@mapNotNull null; val end = Times.iso(e.str("arrival")) ?: return@mapNotNull null
             val trip = e.all("trips").firstOrNull { !copy(it) } ?: return@mapNotNull null; val t = Track(Geo.decode(e.str("polyline").orEmpty(), fine)); if (t.pts.size < 2) return@mapNotNull null
             val l = line(JsonObject((trip as? JsonObject).orEmpty() + mapOf("mode" to (e["mode"] ?: return@mapNotNull null)) + listOfNotNull(e["routeColor"]?.let { "routeColor" to it }))).let { own(trip.str("tripId"), it) }
-            Hop(trip.str("tripId") ?: "$start", l, t, start, end, call(e["from"]).copy(dep = start, arr = null), call(e["to"]).copy(arr = end, dep = null), Math.round((start - (Times.iso(e.str("scheduledDeparture")) ?: start)) / 60_000.0).toInt())
+            Hop(trip.str("tripId") ?: "$start", l, t, start, end, call(e["from"]).copy(dep = start, arr = null), call(e["to"]).copy(arr = end, dep = null), Math.round((start - (Times.iso(e.str("scheduledDeparture")) ?: start)) / 60_000.0).toInt(), e["realTime"].text() == "true", trip.str("displayName").orEmpty().takeIf { l.mode.heavy && it != l.name }.orEmpty())
         }.let(::alone)
     }
     /** Le même véhicule décrit par son réseau et par sa région : un seul sur la carte. */

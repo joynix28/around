@@ -130,6 +130,12 @@ Gym	Sportschool
 Trains	Treinen
 Buses	Bussen
 All	Alles
+Trams	Trams
+Stopped at␣	Staat in␣
+, leaves in␣	, vertrekt over␣
+To␣	Naar␣
+, in␣	, over␣
+, arriving	, bijna daar
 place	plaats
 places	plaatsen
 trip	reis
@@ -416,12 +422,14 @@ network	netwerk
 networks	netwerken
 Right now	Op dit moment
 Other lines	Andere lijnen
+This vehicle has finished its trip.	Dit voertuig heeft zijn rit beëindigd.
 Location unknown: touch to choose a start.	Locatie onbekend: tik om een vertrekpunt te kiezen.
 Point on the map	Punt op de kaart
 A place to keep	Een plek om te bewaren
 Location not found yet.	Locatie nog niet gevonden.
 Find me	Mijn locatie tonen
 Choose the map	Kaart kiezen
+Live vehicles	Live voertuigen
 Put north up	Noorden boven zetten
 Departures	Vertrek
 A stop, a station, a line	Een halte, een station, een lijn
@@ -672,10 +680,6 @@ Added to your stops	Toegevoegd aan je haltes
 Traffic up to date	Verkeer bijgewerkt
 Line number, stop	Lijnnummer, halte
 You will be told if the line is disrupted.	Je krijgt bericht als de lijn verstoord is.
-Looking for vehicles	Voertuigen zoeken
-vehicle running	voertuig onderweg
-vehicles running	voertuigen onderweg
-, estimated positions	, geschatte posities
 The network does not say where this vehicle is.	Het netwerk zegt niet waar dit voertuig is.
 Looking for the vehicle	Voertuig zoeken
 stop before␣	halte voor␣
@@ -732,6 +736,7 @@ See the line	De lijn bekijken
 Whole day	De hele dag
 next stop␣	volgende halte␣
 on time	op tijd
+Follow it live	Live volgen
 The steps	De stappen
 From here, you can	Vanaf hier kun je
 The map	De kaart
@@ -739,7 +744,6 @@ Aerial photos taken between 1950 and 1965, with today's lines.	Luchtfoto's van 1
 Army map drawn from 1820 to 1866, with today's lines.	Stafkaart getekend van 1820 tot 1866, met de lijnen van nu.
 Maps:␣	Kaarten:␣
 Metro, RER, train and tram lines	Metro-, RER-, trein- en tramlijnen
-Live vehicles	Live voertuigen
 Positions computed from live times	Posities berekend uit de live tijden
 Buildings in relief	Gebouwen in reliëf
 Shared bikes	Deelfietsen
@@ -881,6 +885,28 @@ Ride␣	Fietsen:␣
 Walk␣	Lopen:␣
 ␣· {1} early	␣· {1} van tevoren
 Show the streets	De straten tonen
+Stop following it	Niet meer volgen
+View from above	Van boven
+On board	Aan boord
+Follow it	Volgen
+Its stops	Zijn haltes
+Looking for vehicles	Voertuigen zoeken
+Zoom in to see metros, trams and buses.	Zoom in om metro's, trams en bussen te zien.
+Nothing is running here right now.	Hier rijdt nu niets.
+vehicle running	voertuig onderweg
+vehicles running	voertuigen onderweg
+, {1} of them live	, waarvan {1} live
+Live	Live
+The list	De lijst
+Another line	Andere lijn
+One line	Eén lijn
+Touch a vehicle to follow it. Positions computed from its times; faded: no live news.	Tik op een voertuig om het te volgen. Plaats berekend uit de tijden; bleek: geen live nieuws.
+position computed from its live times	plaats berekend uit de live tijden
+position computed from the timetable, no live data	plaats berekend uit de dienstregeling, zonder live gegevens
+stopped at␣	staat in␣
+Running now	Nu onderweg
+Follow a line	Een lijn volgen
+A bus, or a line in another city? Look up its number in the search, then touch “Live”.	Een bus, of een lijn in een andere stad? Zoek het nummer en tik op ‘Live’.
 Globe of the towns where Around works	Wereldbol met de steden waar Around werkt
 Ask the assistant	Vraag het de assistent
 A place	Een plek
@@ -933,7 +959,6 @@ Looking for another trip	Een andere reis zoeken
 No other trip found yet	Nog geen andere reis gevonden
 No thanks	Nee, bedankt
 Others	Andere
-Follow it	Volgen
 arrival, in␣	aankomst, over␣
 Share my arrival time	Mijn aankomsttijd delen
 Stop guidance	Navigatie stoppen
@@ -985,15 +1010,16 @@ Shortest	Kortste
 Least walking	Minst lopen
 Direct	Rechtstreeks
 Fewest changes	Minst overstappen
-, in␣	, over␣
 : book first	: eerst reserveren
 Board	Instappen
 Pick on the map	Kies op de kaart
+Or type a line, or a train number	Of typ een lijn of treinnummer
 “I need to be at Nation at 9 tomorrow, no bus”	“Ik moet morgen om 9 uur in Nation zijn, zonder bus”
 All in one line: “Houilles to Nation, tomorrow 8:30”	Alles in één regel: “Houilles naar Nation, morgen 8:30”
 My places	Mijn plekken
 Recent	Recent
 Around you	Bij u in de buurt
+Trains running now	Treinen nu onderweg
 Town	Plaats
 Stops and stations	Haltes en stations
 Addresses and places	Adressen en plekken
@@ -1032,6 +1058,7 @@ Last	Laatste
 Services	Ritten
 By day, one every {1} min or so	Overdag ongeveer om de {1} min
 By day, one every {1} to {2} min	Overdag om de {1} tot {2} min
+Metros, RER, trains, trams and buses moving on the map	Metro's, RER, treinen, trams en bussen die over de kaart rijden
 Find a line	Een lijn zoeken
 The key is needed here	Hier is de sleutel nodig
 Network status comes from Île-de-France Mobilités. Add your key, it is free.	De toestand van het netwerk komt van Île-de-France Mobilités. Voeg je sleutel toe, hij is gratis.
@@ -1049,13 +1076,13 @@ normal service	normale dienst
 See on the map	Bekijk op de kaart
 Follow this line	Deze lijn volgen
 Remove from my lines	Uit mijn lijnen halen
-Live	Live
 Maps	Kaarten
 Times	Tijden
 Traffic and live vehicles come from Île-de-France Mobilités. Add your key, it is free.	Verkeer en live voertuigen komen van Île-de-France Mobilités. Voeg je sleutel toe, hij is gratis.
 Coming up	Binnenkort
 Lifts out of order	Defecte liften
 ␣· positions estimated from live times,␣	␣· posities geschat uit de live tijden,␣
+Watch them move on the map	Zie ze rijden op de kaart
 Map unavailable	Kaart niet beschikbaar
 Stops unavailable	Haltes niet beschikbaar
 Pick a stop: its times, all day long, for the next thirty days.	Kies een halte: de tijden, de hele dag, voor de komende dertig dagen.

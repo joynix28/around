@@ -73,8 +73,12 @@ fun Fresh(t: Table, busy: Boolean, now: Long, onAgain: () -> Unit) = Row(Modifie
     Row(Modifier.clip(Tight).tap(onClick = onAgain).padding(horizontal = 8.dp, vertical = 6.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { Icon(Ic.Refresh, null, Modifier.size(14.dp), Ui.c.accent); Txt(tr("Actualiser", "Refresh"), style = Ui.t.small.copy(fontWeight = FontWeight.Medium), color = Ui.c.accent) }
 }
 
+/** Une ligne de liste que l'on touche. */
 @Composable
-private fun TrainRow(d: Departure, now: Long, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 9.dp).semantics(true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+fun TapRow(gap: androidx.compose.ui.unit.Dp, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) = Row(Modifier.fillMaxWidth().tap(give = 1f, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 9.dp).semantics(true) {}, Arrangement.spacedBy(gap), Alignment.CenterVertically, content)
+
+@Composable
+private fun TrainRow(d: Departure, now: Long, onClick: () -> Unit) = TapRow(12.dp, onClick) {
     val c = Ui.c; val m = Times.left(d.time, now)
     Hour(d.hm, d.was, d.late > 0, Modifier.width(Ui.t.item.ems(3f)), off = d.cancelled)
     Badge(d.line, size = 26.dp)
