@@ -205,7 +205,7 @@ No account, no ads, no tracking, no Around server. Your places, trips and settin
 
 I used [Claude](https://claude.com), Anthropic's AI, to build Around, and I make no secret of it. It wrote the code with me; the ideas, the choices and the standards are mine.
 
-I have checked what is published here, and I stand by it. For each version, automated tests check the maths, robots open the app on five versions of Android and go through its screens, and a version that crashes is withdrawn. If something is still wrong, [tell me](https://github.com/joynix28/around/issues): I will fix it.
+I have checked what is published here, and I stand by it. For each version, automated tests check the maths, robots open the app on every version of Android from 8 to 17 and go through its screens, and a version that crashes is withdrawn. If something is still wrong, [tell me](https://github.com/joynix28/around/issues): I will fix it.
 
 As for those who cry "AI slop", screw them.
 

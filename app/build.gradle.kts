@@ -17,11 +17,11 @@ android {
         applicationId = "io.github.joynix28.around"
         minSdk = 26
         targetSdk = 36
-        versionCode = 281
-        versionName = "1.8.1"
+        versionCode = 282
+        versionName = "1.8.2"
         // Pour essayer la mise à jour depuis l'application : la même, qui se croit ancienne.
         if (providers.gradleProperty("ancienne").isPresent) { versionCode = 1; versionName = "1.0.0" }
-        ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")) }
+        ndk { abiFilters += (providers.gradleProperty("abi").orNull?.split(',') ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")) }
     }
 
     signingConfigs {
@@ -30,6 +30,8 @@ android {
             storePassword = keystore.getProperty("storePassword")
             keyAlias = keystore.getProperty("keyAlias")
             keyPassword = keystore.getProperty("keyPassword")
+            // Android 8 et plus lit la deuxième signature ; certains installateurs de fabricants cherchent encore la première.
+            enableV1Signing = true; enableV2Signing = true
         }
     }
 

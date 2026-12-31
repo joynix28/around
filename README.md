@@ -205,7 +205,7 @@ Pas de compte, pas de publicité, pas de mesure d'audience, pas de serveur Aroun
 
 Je me suis aidé de [Claude](https://claude.com), l'IA d'Anthropic, pour faire Around, et je ne m'en cache pas. Elle a écrit le code avec moi ; les idées, les choix et les exigences sont les miens.
 
-J'ai vérifié ce qui est publié ici, et je l'assume. À chaque version, des essais automatiques contrôlent les calculs, des robots ouvrent l'application sur cinq versions d'Android et en visitent les écrans, et une version qui plante est retirée. Si quelque chose cloche quand même, [dites-le-moi](https://github.com/joynix28/around/issues) : je corrige.
+J'ai vérifié ce qui est publié ici, et je l'assume. À chaque version, des essais automatiques contrôlent les calculs, des robots ouvrent l'application sur toutes les versions d'Android, de la 8 à la 17, et en visitent les écrans, et une version qui plante est retirée. Si quelque chose cloche quand même, [dites-le-moi](https://github.com/joynix28/around/issues) : je corrige.
 
 Quant à ceux qui crient à l'« AI slop », je les emmerde.
 

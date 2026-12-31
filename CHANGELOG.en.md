@@ -1,5 +1,11 @@
 # Versions
 
+## 1.8.2
+
+- **One file for every device, from Android 8 to Android 17.** It now holds all four Android processors, 32 and 64-bit, a signature that older installers can read too, and requires no hardware at all, not even a touchscreen.
+- Each version is now opened by a robot on every version of Android in between, 12 included.
+- Removing the old app brings you back to Around, and notes for a version that is not out yet are no longer announced.
+
 ## 1.8.1
 
 - Some phones stop the old app from waking up by itself: the takeover now says so and offers to open it. Come back here, and everything arrives.
