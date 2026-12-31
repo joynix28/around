@@ -52,7 +52,7 @@ FR	28	Cherbourg-en-Cotentin	49.6424	-1.6244	78	15	BR	1	Cap Cotentin · SNCF TGV,
 FR	75	Mérignac	44.8450	-0.6565	78	18	BT	1	TBM · TBM (Bordeaux Métropole) · Cars Gironde (33)
 FR	93	Antibes	43.5813	7.1279	77	6	BR	1	Bus Proximité ZOU ! · Express ZOU ! · ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole · SNCF TGV, Intercités et TER
 FR	94	Ajaccio	41.9194	8.7391	76	7	B	0	Cars de Corse
-FR	02	Fort-de-France	14.6072	-61.0695	75	36	B	1	Zone Centre (CACEM)
+FR	02	Fort-de-France	14.6072	-61.0695	75	36	B	0	Zone Centre (CACEM)
 FR	52	Saint-Nazaire	47.2733	-2.2139	74	25	BR	1	Ycéo
 FR	93	Cannes	43.5514	7.0126	74	30	BR	1	Palmbus · Bus Proximité ZOU ! · ZOU ! · Express ZOU ! · ZOU ! - Transdev Rail Sud Intermétropole · SNCF TGV, Intercités et TER
 FR	11	Cergy	49.0525	2.0353	70	15	BR	1	Île-de-France Mobilités (IDFM) · Cars Oise (60)
@@ -267,7 +267,7 @@ FR	75	Cestas	44.7412	-0.6844	16	2	B	0	CC Jalle Eau Bourde · Cars Gironde (33)
 FR	27	Lons-le-Saunier	46.6717	5.5586	16	11	BR	1	ECLA Mobilité · Mobigo · SNCF TGV, Intercités et TER
 FR	52	Château-Gontier-sur-Mayenne	47.8261	-0.7071	16	9	B	1	TAD zonal réseau Aléop - Pays de la Loire · Aléop - Pays de la Loire
 FR	93	Châteaurenard	43.8821	4.8556	16	8	B	1	ToPAz · Bus Proximité ZOU !
-FR	76	Mauguio	43.6169	4.0091	16	1	B	0	Transp’Or
+FR	76	Mauguio	43.6169	4.0091	16	1	B	1	Transp’Or
 FR	52	Les Herbiers	46.8691	-1.0135	16	1	B	1	Aléop - Pays de la Loire
 FR	76	Pamiers	43.1148	1.6082	16	4	RB	1	SNCF TGV, Intercités et TER · liO Occitanie
 FR	84	Rumilly	45.8671	5.9426	16	7	BR	1	Jybus · ZOU ! · SNCF TGV, Intercités et TER

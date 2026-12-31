@@ -436,7 +436,7 @@ C00635	2233	BUS	6e491e	ffffff	Marne-la-Vallée			2	1
 C00636	2244	BUS	6e6e00	ffffff	Marne-la-Vallée			2	1
 C00637	7718	BUS	3c91dc	ffffff	Meaux et Ourcq			2	
 C00638	2263	BUS	3c91dc	ffffff	Marne-la-Vallée			2	
-C00639	7719	BUS	3c91dc	ffffff	Marne et Brie			0	
+C00639	7719	BUS	3c91dc	ffffff	Marne et Brie			1	
 C00640	6542	BUS	82c8e6	000000	Poissy - Les Mureaux			2	
 C00641	6527	BUS	d282be	000000	Poissy - Les Mureaux			2	
 C00642	6528	BUS	ff5a00	000000	Poissy - Les Mureaux			2	
@@ -1171,7 +1171,7 @@ C01558	1140	BUS	d2d200	000000	Vexin			1
 C01559	1141	BUS	00643c	ffffff	Vexin			1	
 C01560	1142	BUS	00a092	ffffff	Vexin			1	
 C01561	4609	BUS	b80c4b	ffffff	Paris Saclay				1
-C01562	9101	BUS	0055c8	ffffff	Val d'Yerres Val de Seine			2	0
+C01562	9101	BUS	3c91dc	ffffff	Val d'Yerres Val de Seine			2	0
 C01563	9102	BUS	3c91dc	ffffff	Essonne Sud Ouest			2	0
 C01564	9103	BUS	3c91dc	ffffff	Essonne Sud Ouest			2	
 C01565	4504	BUS	ff1400	ffffff	Cœur d’Essonne			2	1
@@ -2074,7 +2074,7 @@ C02829	1104	BUS	00a092	ffffff	Vexin
 C02830	9514	BUS	3c91dc	ffffff	Vexin				
 C02831	9513	BUS	3c91dc	ffffff	Vexin				
 C02832	9509	BUS	3c91dc	ffffff	Express Roissy			1	
-C02833	18	METRO	00a092	ffffff	Keolis Compagnie du Métro Grand Paris L18	1			
+C02833	18	METRO	00a092	ffffff	Keolis Compagnie du Métro Grand Paris L18	1		1	
 C02834	240	BUS	b90845	ffffff	Plaine Saint-Denis			0	
 C02835	9517	BUS	3c91dc	ffffff	Express Roissy			1	1
 C02836	Soir	NIGHT	640082	ffffff	Val Parisis				
