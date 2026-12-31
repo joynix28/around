@@ -1,5 +1,11 @@
 # Versions
 
+## 1.9.1
+
+- **Tous les métros, trams et bus d'Île-de-France sont là** quand on regarde une seule ligne. Certaines courses arrivent sans le numéro officiel de leur ligne : elles étaient écartées, et la ligne 1 n'en montrait que trois.
+- Un TER annoncé par deux réseaux n'apparaît plus deux fois.
+- De loin, les véhicules sont plus gros et plus lisibles.
+
 ## 1.9.0
 
 - **Tout ce qui roule, en direct sur la carte.** Métros, RER, trains, TGV, Intercités, trams et bus avancent, s'arrêtent à quai et repartent sous vos yeux. En Île-de-France et partout où un réseau publie ses horaires, sans aucune clé.

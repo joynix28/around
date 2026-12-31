@@ -399,8 +399,10 @@ object Open {
     }
 
     private val code = Regex("C\\d{5}")
-    /** Une course d'Île-de-France porte le numéro de sa ligne, ou au moins sa lettre : on retrouve la vraie. */
-    private fun own(trip: String?, l: Line): Line { if (trip == null || IDF !in trip) return l; code.find(trip)?.let { Book[it.value] }?.let { return it }; return Book.lines.firstOrNull { it.mode.heavy && it.name.equals(l.name, true) && !Book.regional(it) } ?: l }
+    private val byName by lazy { Book.lines.filterNot(Book::regional).groupBy { it.name.lowercase() } }
+    /** Une course d'Île-de-France porte le numéro de sa ligne, ou au moins son nom : on retrouve la vraie. Deux villes ont le même numéro de bus : la couleur tranche, sinon on ne devine pas. */
+    internal fun own(trip: String?, l: Line): Line { if (trip == null || IDF !in trip) return l; code.find(trip)?.let { Book[it.value] }?.let { return it }; val same = byName[l.name.lowercase()].orEmpty().filter { if (l.mode.heavy) it.mode.heavy else if (l.mode.road) it.mode.road else it.mode == l.mode }
+        return if (l.mode.rail) same.firstOrNull() ?: l else same.singleOrNull() ?: same.singleOrNull { it.color == l.color } ?: l }
 
     /** Tout ce qui roule dans ce cadre, sur quelques minutes. @param fine décimales des tracés : 5 pour une rue, 3 pour une région, bien plus léger. */
     suspend fun hops(a: Pt, b: Pt, zoom: Double, now: Long, fine: Int = 5): List<Hop> {
@@ -413,6 +415,6 @@ object Open {
         }.let(::alone)
     }
     /** Le même véhicule décrit par son réseau et par sa région : un seul sur la carte. */
-    private fun alone(l: List<Hop>): List<Hop> = l.groupBy { "${family(it.line)}|${it.end / 60_000}" }.values.flatMap { g -> if (g.size < 2) g else { val kept = ArrayList<Hop>()
-        for (h in g.sortedByDescending { named(it.line.id) != null }) if (kept.none { feed(it.line) != feed(h.line) && Geo.meters(it.to.pt, h.to.pt) < 120 && Geo.meters(it.from.pt, h.from.pt) < 160 }) kept += h; kept } }
+    internal fun alone(l: List<Hop>): List<Hop> = l.groupBy { "${family(it.line)}|${it.end / 60_000}" }.values.flatMap { g -> if (g.size < 2) g else { val kept = ArrayList<Hop>()
+        for (h in g.sortedByDescending { (if (it.number.isNotEmpty()) 2 else 0) + if (named(it.line.id) != null) 1 else 0 }) if (kept.none { feed(it.line) != feed(h.line) && Geo.meters(it.to.pt, h.to.pt) < (if (h.line.mode.heavy) 400 else 120) && Geo.meters(it.from.pt, h.from.pt) < (if (h.line.mode.heavy) 400 else 160) }) kept += h; kept } }
 }

@@ -1,5 +1,11 @@
 # Versions
 
+## 1.9.1
+
+- **Every Île-de-France metro, tram and bus is there** when looking at a single line. Some trips arrive without the official number of their line: they were left out, and line 1 only showed three.
+- A TER announced by two networks no longer appears twice.
+- From afar, vehicles are larger and easier to read.
+
 ## 1.9.0
 
 - **Everything that runs, live on the map.** Metros, RER, trains, TGV, Intercités, trams and buses move, stop at the platform and leave again before your eyes. In Île-de-France and wherever a network publishes its times, without any key.

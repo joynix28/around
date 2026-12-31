@@ -35,6 +35,15 @@ class FleetTest {
     @Test fun `ce qu il fait se dit en une phrase`() { fun say(s: Int) = Follow(two.one(s)!!, emptyList()).words(t0 + s * 1000L)
         assertTrue(say(45), say(45).contains("B") && say(45).contains("45 s")); assertTrue(say(100), say(100).contains("20 s")); assertNotEquals("à l'approche, on ne compte plus", say(45).replace("45", "2"), say(88)); assertTrue(say(220).endsWith("C") || say(220) == "C") }
 
+    @Test fun `une course sans numero de ligne retrouve la sienne`() { val trip = "20270101_08:39_fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:"; fun said(n: String, m: Mode, c: Int = 0) = Line("?", n, m, c, -1)
+        for (n in listOf("1", "2", "3bis", "14")) assertEquals(n, Open.own(trip + "RATP:COU_RATP_01JO", said(n, Mode.METRO)).let { assertEquals(Mode.METRO, it.mode); assertNotEquals("?", it.id); it.name.lowercase() })
+        assertEquals(Mode.TRAM, Open.own(trip + "x", said("T3b", Mode.TRAM)).mode); assertEquals("C01742", Open.own(trip + "x", said("A", Mode.RER)).id); assertEquals("C01371", Open.own(trip + "stif:local-1-C01371-2", said("?", Mode.METRO)).id)
+        val twins = Book.lines.filter { it.mode == Mode.BUS }.groupBy { it.name }.values.first { it.size > 1 && it.map { l -> l.color }.toSet().size == it.size }; for (l in twins) assertEquals(l.id, Open.own(trip + "x", said(l.name, Mode.BUS, l.color)).id); assertEquals("deux lignes possibles : on ne devine pas", "?", Open.own(trip + "x", said(twins[0].name, Mode.BUS, 0x123456)).id)
+        assertEquals("ailleurs, on n'y touche pas", "?", Open.own("20270101_08:39_fr-lyon_1", said("1", Mode.METRO)).id) }
+
+    @Test fun `un train dit par deux reseaux ne compte qu une fois`() { val near = Geo.move(b, 0.0, 160.0); val sncf = Line("fr-horaires-sncf_1", "TER", Mode.TRAIN, 1, -1); val idf = sncf.copy(id = "?", color = 2)
+        val l = Open.alone(listOf(Open.Hop("i", idf, Track(listOf(a, near)), t0, t0 + 90_000, call("A", a), call("Gare", near), 0), hop("s", "A" to a, "Gare" to b, 0, 90, sncf))); assertEquals("le plus précis des deux reste", listOf("s"), l.map { it.id }) }
+
     @Test fun `chaque mode a sa case`() { for (m in Mode.entries.filter { it.rail || it.road }) assertNotNull("$m", Kin.of(m)); assertEquals(Kin.BUS, Kin.of(Mode.NIGHT)); assertNull(Kin.of(Mode.WALK)); assertEquals("aucun mode en double", Kin.entries.sumOf { it.modes.size }, Kin.entries.flatMap { it.modes }.toSet().size) }
 
     @Test fun `de loin les trains, de pres les bus`() { val l = listOf(5.0, 8.0, 10.5, 13.0, 16.0).map { Repo.depth(it) }; assertEquals(l.sortedBy { it.first }, l); assertTrue(l.first().first < 7 && l.last().first >= 14); assertEquals(l.map { it.second }.sorted(), l.map { it.second }) }

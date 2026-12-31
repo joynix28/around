@@ -218,7 +218,7 @@ private fun dress(c: Context, s: Style, dark: Boolean, vector: Boolean, font: St
     s.addLayer(SymbolLayer("etapes-nom", "etapes").withProperties(textField(get("name")), textFont(arrayOf(font)), textSize(interpolate(linear(), zoom(), stop(11, 11.5f), stop(16, 14f))), textColor(ink), textHaloColor(halo), textHaloWidth(1.8f), textVariableAnchor(arrayOf("left", "right", "top", "bottom")), textRadialOffset(0.95f), textMaxWidth(9f), symbolSortKey(get("rank"))))
     s.addLayer(SymbolLayer("plaques", "plaques").withProperties(iconImage(get("icon")), iconAllowOverlap(false), iconPadding(4f)))
     // Un véhicule se voit toujours, même sur un nom ou un autre véhicule.
-    val always = arrayOf(iconOpacity(get("o")), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(7, 0.34f), stop(10, 0.45f), stop(14, 0.8f), stop(16, 1f))))
+    val always = arrayOf(iconOpacity(get("o")), iconAllowOverlap(true), iconIgnorePlacement(true), iconSize(interpolate(linear(), zoom(), stop(7, 0.42f), stop(10, 0.56f), stop(14, 0.8f), stop(16, 1f))))
     s.addLayer(SymbolLayer("vehicules-sens", "vehicules").withProperties(iconImage(get("nose")), iconRotate(get("cap")), iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), *always))
     s.addLayer(SymbolLayer("vehicules", "vehicules").withProperties(iconImage(get("icon")), *always))
     s.addLayer(SymbolLayer("but", "but").withProperties(iconImage(get("icon")), iconAnchor(Property.ICON_ANCHOR_BOTTOM), iconAllowOverlap(true), iconIgnorePlacement(true)))
@@ -303,7 +303,7 @@ fun ChartView(s: Chart, modifier: Modifier = Modifier, texture: Boolean = true) 
             if (q != null && i == q.leg && !l.ride && q.along > 5) { val t = Track(p); listOf(feature(path(t.slice(0.0, q.along)), "walk" to w, "color" to col, "past" to 1), feature(path(t.slice(q.along, t.length)), "walk" to w, "color" to col, "past" to 0)) } else listOf(feature(path(p), "walk" to w, "color" to col, "past" to if (past) 1 else 0)) }) }
         x.put("trajet", all); x.put("etapes", set(rides.flatMap { (i, l) -> val n = l.calls.lastIndex; l.calls.mapIndexed { k, y -> val end = k == 0 || k == n; feature(point(y.pt), "color" to css(l.line!!.color, night), "end" to (if (end) 1 else 0), "name" to (if (end) y.name else ""), "rank" to i) } }))
         x.put("plaques", set(rides.mapNotNull { (_, l) -> val t = Track(l.path.ifEmpty { l.calls.map { it.pt } }); if (t.pts.size < 2) null else feature(point(t.at(t.length / 2)), "icon" to name(l.line!!)) })) }
-    LaunchedEffect(style, s.vehicles) { val x = style ?: return@LaunchedEffect; x.put("vehicules", set(s.vehicles.map { v -> feature(point(v.pt), "icon" to name(v.line), "nose" to "n:${v.line.color}", "cap" to v.heading.toInt(), "o" to (if (s.chosen != null && v.id != s.chosen) 0.35 else if (v.live) 1.0 else 0.55)) })) }
+    LaunchedEffect(style, s.vehicles) { val x = style ?: return@LaunchedEffect; x.put("vehicules", set(s.vehicles.map { v -> feature(point(v.pt), "icon" to name(v.line), "nose" to "n:${v.line.color}", "cap" to v.heading.toInt(), "o" to (if (s.chosen != null) { if (v.id == s.chosen) 1.0 else 0.35 } else if (v.live) 1.0 else 0.7)) })) }
     LaunchedEffect(style, s.docks) { val x = style ?: return@LaunchedEffect; x.put("velos", set(s.docks.map { d -> feature(point(Pt(d.lat, d.lon)), "icon" to "k:${d.bikes}") })) }
     // Nous : d'une position à l'autre sans saut, comme on marche. En guidage, une flèche dans le sens où l'on va.
     val shown = remember { arrayOfNulls<Pt>(1) }
