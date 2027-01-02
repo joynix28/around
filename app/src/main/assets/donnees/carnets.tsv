@@ -1,13 +1,13 @@
 # Réseaux que l'application lit elle-même : fichier, nom, pays, latitude et longitude du coin bas puis du coin haut, premier et dernier jour, octets, fuseau, crédit, empreinte, où lire la place de ses véhicules, puis jusqu'où sa fiche est reconduite quand la suite n'est pas parue.
-#date	2027-01-01
+#date	2027-01-02
 aveiro-busway	Busway CIRA	PT	40.148	-8.849	41.045	-8.171	2026-12-02	2027-09-30	123217	Europe/Lisbon	GO Hub, TML, CC BY 4.0	8efc5625
 cars-region-loire-lignes-19-et-32	Cars Région Loire - lignes 19 et 32	FR	45.425	4.040	45.612	4.281	2026-12-01	2028-02-04	5604	Europe/Paris	transport.data.gouv.fr	2c6dc986
 castelo-branco	Mobicab	PT	39.681	-7.740	40.060	-7.296	2026-12-30	2027-01-27	9824	Europe/Lisbon	Município de Castelo Branco, CC BY 4.0	e08803cd
 coimbra-sit	SIT Região de Coimbra	PT	39.862	-8.899	40.643	-7.704	2026-12-01	2027-07-31	443853	Europe/Lisbon	GO Hub, TML, CC BY 4.0	d7f45dc9
-coimbra-smtuc	SMTUC	PT	40.108	-8.551	40.349	-8.354	2026-12-16	2027-01-30	148950	Europe/Lisbon	SMTUC, gtfs.smtuc.pt	675b8047	https://gtfs-api.smtuc.pt/api/vehicle-positions	2027-03-16
-corsica-linea	Corsica Linea	FR	36.752	3.062	43.404	10.297	2027-01-01	2027-10-03	6602	Europe/Paris	transport.data.gouv.fr	423b45a0
+coimbra-smtuc	SMTUC	PT	40.108	-8.551	40.349	-8.354	2026-12-16	2027-01-30	143374	Europe/Lisbon	SMTUC, gtfs.smtuc.pt	5a2247d4	https://gtfs-api.smtuc.pt/api/vehicle-positions	2027-03-16
+corsica-linea	Corsica Linea	FR	36.752	3.062	43.404	10.297	2027-01-02	2027-10-03	6541	Europe/Paris	transport.data.gouv.fr	1dda9f13
 couesnon-connexion	Couesnon Connexion	FR	48.353	-1.728	48.459	-1.200	2026-12-01	2027-08-31	5177	Europe/Paris	transport.data.gouv.fr	51926fdc
-envibus	ENVIBUS	FR	43.547	6.972	43.703	7.148	2026-12-21	2027-02-21	72890	Europe/Paris	transport.data.gouv.fr	a002580c
+envibus	ENVIBUS	FR	43.547	6.972	43.703	7.148	2026-12-25	2027-02-21	65390	Europe/Paris	transport.data.gouv.fr	1ae409bb
 evidence	Evidence	FR	44.413	1.370	44.497	1.516	2026-12-01	2027-12-31	14006	Europe/Paris	transport.data.gouv.fr	fa6e1ad0
 fil-bus	Fil Bus	FR	46.403	-0.223	46.421	-0.197	2027-01-01	2027-12-31	2043	Europe/Paris	transport.data.gouv.fr	5caae2a2
 kar-iles-cote-sous-le-vent	Kar'Îles - Côte Sous Le Vent	FR	15.992	-61.802	16.304	-61.539	2026-12-01	2027-12-31	6211	Europe/Paris	transport.data.gouv.fr	28aef057
@@ -17,7 +17,7 @@ leiria-mobilis	Mobilis	PT	39.701	-8.848	39.789	-8.753	2026-12-01	2027-12-31	1131
 leiria-pombus	POMBUS	PT	39.868	-8.713	39.967	-8.579	2026-12-02	2027-07-30	16526	Portugal	CIM Região de Leiria, CC BY 4.0	ec30173a
 leiria-region	Rodoviária do Lis	PT	39.458	-9.069	40.161	-8.067	2026-12-01	2027-12-31	257873	Europe/Lisbon	CIM Região de Leiria, CC BY 4.0	121c96ee
 leiria-tumg	TUMG	PT	39.698	-9.030	39.880	-8.888	2026-12-01	2026-09-15	11854	Europe/Paris	CIM Região de Leiria, CC BY 4.0	c0be7c1c		2027-03-13
-lineotim	Linéotim	FR	48.441	-3.969	48.712	-3.588	2027-01-01	2027-12-31	21286	Europe/Paris	transport.data.gouv.fr	9a33f7c8
+lineotim	Linéotim	FR	48.441	-3.969	48.712	-3.588	2027-01-02	2027-12-31	21344	Europe/Paris	transport.data.gouv.fr	3bc17172
 madrid-emt	EMT Madrid	ES	40.332	-3.837	40.537	-3.542	2026-12-05	2027-12-31	628591	Europe/Madrid	Powered by EMT de Madrid, CRTM	d586ff88
 madrid-ligero	Metro Ligero	ES	40.222	-3.904	40.508	-3.651	2026-12-07	2027-12-10	3711	Europe/Madrid	Powered by CRTM	93d378ff
 minho-ave	Ave Mobilidade	PT	41.175	-8.770	41.824	-7.736	2026-12-01	2026-12-31	233542	Europe/Lisbon	Minho Access Point, CC BY 4.0	7643978e		2027-06-29
@@ -25,26 +25,24 @@ minho-barcelos	TUBA Barcelos	PT	41.415	-8.756	41.654	-8.508	2026-12-01	2026-12-3
 minho-cavado-l1	Mov Cávado	PT	41.175	-8.840	41.767	-8.293	2026-12-01	2026-12-31	57971	Europe/Lisbon	Minho Access Point, CC BY 4.0	e7cb493d		2027-06-29
 minho-cavado-l2	Mov Cávado	PT	41.544	-8.592	41.852	-8.130	2026-12-01	2026-12-31	109044	Europe/Lisbon	Minho Access Point, CC BY 4.0	16591917		2027-06-29
 minho-famalicao	MobiAve	PT	41.300	-8.624	41.477	-8.324	2026-12-01	2026-12-31	111720	Europe/Lisbon	Minho Access Point, CC BY 4.0	470c9aa3		2027-06-29
-minho-guimabus	Guimabus	PT	41.365	-8.427	41.539	-8.228	2026-12-01	2026-12-31	75706	Europe/Lisbon	Minho Access Point, CC BY 4.0	cf4e09d1		2027-06-29
+minho-guimabus	Guimabus	PT	41.365	-8.427	41.539	-8.228	2026-12-01	2026-12-31	74250	Europe/Lisbon	Minho Access Point, CC BY 4.0	536432d4		2027-06-29
 mobilifees	Mobilifées	FR	47.820	-1.538	47.975	-1.223	2026-12-01	2027-08-31	5088	Europe/Paris	transport.data.gouv.fr	54713412
 navette-saisonniere-meribus	Navette saisonnière Méribus	FR	45.370	6.549	45.443	6.583	2026-12-12	2027-04-18	4414	Europe/Paris	transport.data.gouv.fr	04ba9c38
 navettes-hivernales-de-l-alpe-d-huez	Navettes hivernales de l'Alpe d'Huez	FR	45.081	6.057	45.097	6.084	2026-12-19	2027-04-25	2279	Europe/Paris	transport.data.gouv.fr	92a468f1
 navettes-hivernales-des-2-alpes	Navettes hivernales des 2 Alpes	FR	44.985	6.025	45.063	6.132	2026-12-19	2027-05-02	4921	Europe/Paris	transport.data.gouv.fr	9f56e506
 navettes-hivernales-reseau-vai	Navettes hivernales réseau Vaï	FR	44.483	6.271	44.580	6.623	2026-12-12	2027-04-11	3895	Europe/Paris	transport.data.gouv.fr	a3fb3088
 navettes-hivernales-skibus-courchevel	Navettes hivernales Skibus Courchevel	FR	45.395	6.571	45.449	6.660	2026-12-28	2027-06-30	7591	Europe/Paris	transport.data.gouv.fr	44b7d1c9
-navettes-nav-esapce	Navettes Nav'esapce	FR	45.474	6.029	45.503	6.055	2026-12-01	2026-12-31	846	Europe/Paris	transport.data.gouv.fr	5060b907
 navettes-pornic	Navettes Pornic	FR	47.111	-2.134	47.125	-2.054	2026-12-01	2027-07-02	2482	Europe/Paris	transport.data.gouv.fr	f7dde04e
 navettes-saisonnieres-de-la-cc-du-guillestrois-et-du-queyras	Navettes saisonnières de la CC du Guillestrois et du Queyras	FR	44.650	6.694	44.795	6.993	2026-12-19	2027-03-29	7764	Europe/Paris	transport.data.gouv.fr	bf234298
 navettes-saisonnieres-valmobus	Navettes saisonnières Valmobus	FR	45.457	6.439	45.539	6.506	2026-12-31	2027-04-10	7024	Europe/Paris	transport.data.gouv.fr	87bb24d9
-navettes-skibus-vallee-des-belleville	Navettes Skibus Vallée des Belleville	FR	45.297	6.485	45.437	6.585	2026-12-01	2027-05-02	6633	Europe/Paris	transport.data.gouv.fr	54db4799
-paco	PACO	FR	43.128	-1.670	51.032	7.210	2027-01-13	2027-04-30	3253	Europe/Paris	transport.data.gouv.fr	cd75934f
+navettes-skibus-vallee-des-belleville	Navettes Skibus Vallée des Belleville	FR	45.297	6.485	45.437	6.585	2026-12-01	2027-05-02	6721	Europe/Paris	transport.data.gouv.fr	df7db2c6
+paco	PACO	FR	43.128	-1.670	51.032	7.210	2027-01-13	2027-04-30	3254	Europe/Paris	transport.data.gouv.fr	aa050494
 porto-stcp	STCP	PT	41.081	-8.714	41.256	-8.457	2026-12-10	2027-01-01	229399	Europe/Lisbon	Câmara Municipal do Porto, CC0	3e6b0f1a	https://broker.fiware.urbanplatform.portodigital.pt/v2/entities?q=vehicleType==bus&limit=1000&options=keyValues&attrs=location,annotations,observationDateTime	2027-02-15
 tamega-etapas	Linhas do Tâmega e Sousa	PT	41.175	-8.605	41.365	-8.196	2026-12-01	2027-12-31	56149	Europe/Lisbon	GO Hub, TML, CC BY 4.0	ea9cc7c2
 tamega-expressdiagram	Linhas do Tâmega e Sousa	PT	41.041	-8.605	41.300	-7.736	2026-12-02	2027-12-31	100348	Europe/Lisbon	GO Hub, TML, CC BY 4.0	25733108
 tamega-rota	Linhas do Tâmega e Sousa	PT	41.174	-8.605	41.514	-7.945	2026-12-02	2027-12-31	105656	Europe/Lisbon	GO Hub, TML, CC BY 4.0	2aae133c
 tamega-transdev	Linhas do Tâmega e Sousa	PT	40.929	-8.607	41.278	-7.784	2026-12-01	2027-12-31	211404	Europe/Lisbon	GO Hub, TML, CC BY 4.0	aa5d6211
 ticobus	Ticobus	FR	45.826	5.048	45.867	5.129	2026-12-01	2028-02-04	2049	Europe/Paris	transport.data.gouv.fr	5c91328d
-totoom	TOTOOM	FR	43.413	3.697	43.680	4.194	2026-12-01	2026-12-31	1575	Europe/Paris	transport.data.gouv.fr	09c9ec7f
 transport-par-cable-courchevel	Transport par câble - Courchevel	FR	45.408	6.619	45.432	6.643	2026-12-04	2027-04-18	608	Europe/Paris	transport.data.gouv.fr	c45714ae
 tras-os-montes	CIM Terras de Trás-os-Montes	PT	41.092	-7.750	41.972	-6.216	2026-12-02	2027-08-31	151161	Europe/Lisbon	CIM Terras de Trás-os-Montes, CC BY-SA 4.0	dbf52947
 yole	Yolé	FR	46.826	-1.906	46.866	-1.845	2026-12-01	2027-08-31	3444	Europe/Paris	transport.data.gouv.fr	8756384d
